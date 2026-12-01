@@ -162,9 +162,11 @@ serves them from its overlay; without it the game is stock. Not a plugin .dat: o
 OVMERGE: it merges other mods' edits of overlay files and carries no new data. Release step (orchestrator):
 `py -3.12 re/tools/netmod/netpack.py install re/tools/netmod/examples/landmark_petitions --tree <stage source>`.
 
-netpack puts the English text in `Res\Text\ENGLISH` (owner 2026-11-17, `netpack.py` `_names`), the folder a Spanish
-game reads, so on the owner's install the petition reads in English, like highway_ask's question. The mod's own words
-inside the message follow the records (below). The manifest keeps the Spanish texts in case that rule changes.
+netpack puts the English text in `Res\Text\ENGLISH` (owner 2026-11-17, `netpack.py` `_names`), the folder both a US game
+and the owner's Spanish install read. The package sets `"lang_twin": true` (lmlang, 2026-12-01, `verify/lmlang/RESULTS.md`),
+so netpack also writes its Spanish texts as twins in `overlay\langtwin\es\`. sc3netmod LANGTWIN serves them when that
+folder's Preferences title reads Spanish, so the petition follows the game's language: Spanish on the owner's install,
+English on a US game (both checked in game). The other packages do not set the flag and still read English there.
 
 | piece | stock code | what PETITION does |
 |---|---|---|
@@ -177,5 +179,6 @@ inside the message follow the records (below). The manifest keeps the Spanish te
 | reload | the petitioner load `0x10024316` re-inserts the saved records | an unanswered petition is kept as an entry of LMLOCK's City Planner record {id, landmark group, instance}, second byte = count (the stock loader `0x100071ed` compares the full key with the rewards: skipped); raised again on the first tick |
 
 The words the mod writes into the message ("%d landmarks, among them %s", key `resize.lmp_many`) follow the records'
-language: English when the mods' language is es (that folder holds netpack's English), else the mods' table.
+language: the mods' table, except English when the mods' language is es and no Spanish twin is served
+(`sc3netmod_langtwin()` export: older sc3netmod, `SC3NETMOD_LANGTWIN=0`, or a package installed without twins).
 

@@ -54,6 +54,9 @@ etmod\cross\*.txt. SC3NETMOD_INHERIT=0 / SC3NETMOD_XCROSS=0 turn them off.
  * 9. STYLEPICK (task stylepick 2026-11-21, sc3netmod_stylepick.c): Options > City Properties no longer re-skins standing
  *    buildings; the style picked there (and its "Mix" box, sc3resize) decides which style NEW buildings grow, by
  *    filtering each BUILDFAM family after it is parsed. Saved per city in its own record. SC3NETMOD_STYLEPICK=0 = stock.
+ * 10. LANGTWIN (task lmlang 2026-12-01, sc3netmod_langtwin.c, in the OVERLAY block): a netpack text file in a folder whose
+ *    own text is another language (Res\Text\ENGLISH on a Spanish install) is served from its twin overlay\langtwin\<code>\
+ *    <same path> when netpack wrote one. SC3NETMOD_LANGTWIN=0 = the folder's own files (the 2026-11-17 behaviour).
  * Env: SC3NETMOD_LOG=<path> (default sc3netmod.log beside the DLL), SC3NETMOD_TABLE=<path> (variant table, only that
  * file), SC3NETMOD_FILELOG=1 (log every hooked file call under Apps\Res).
  */
@@ -907,6 +910,7 @@ static void nomix_init(void) {
 }
 
 #include "sc3netmod_ovmerge.c"     /* OVMERGE (task overlaymerge 2026-11-21): other mods' edits of shadowed files */
+#include "sc3netmod_langtwin.c"    /* LANGTWIN (task lmlang 2026-12-01): netpack texts in the text folder's own language */
 
 /* `in` names a file the overlay holds -> overlay path in `out`, 1 */
 static int ov_map(LPCSTR in, char *out) {
@@ -920,6 +924,7 @@ static int ov_map(LPCSTR in, char *out) {
                 lstrcpynA(out, g_nomix, MAX_PATH);
                 return 1;
             }
+            if (lt_twin(rel, out)) return 1;                          /* LANGTWIN: SC3NETMOD_LANGTWIN=0 */
             if (g_ovalt && g_ovalt[i]) { lstrcpynA(out, g_ovalt[i], MAX_PATH); return 1; }   /* OVMERGE: merged copy */
             _snprintf(out, MAX_PATH, "%s%s", g_ovdir, g_ovfiles[i]);
             out[MAX_PATH - 1] = 0;
@@ -1201,6 +1206,7 @@ static void overlay_init(void) {
         ovmerge_init();                                   /* OVMERGE: SC3NETMOD_OVMERGE=0 */
         g_nomix_alt = g_ovalt;
         nomix_init();                                     /* STYLEMIX: SC3NETMOD_STYLEMIX=0 */
+        lt_init();                                        /* LANGTWIN: SC3NETMOD_LANGTWIN=0 */
     }
     if (!g_novfiles && !g_filelog) return;
     o_CreateFileA = (PFN_CreateFileA)GetProcAddress(k, "CreateFileA");

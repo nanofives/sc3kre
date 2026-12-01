@@ -99,6 +99,15 @@ ART_GROUP0 = 0x4E3D0001                         # first group of the merged art 
 ART_MAX_RECORDS = 1022                          # per container: the shipped 0x5000-byte index holds 1,024 slots
 NAME_FILE = "SC3StringsNetpack.IXF"
 TEXTS_FILE = "SC3StringsNetpack_%08X.IXF"   # task hwask: "texts" records of one group (one file per group and language)
+# task lmlang 2026-12-01: language twins. The ENGLISH text folder holds English on a US game and Spanish on the owner's
+# Spanish install (no install has a Spanish folder; ixf_parse.py notes, record 029541f4:334 = "Preferencias"). The folder
+# itself takes the English text (owner 2026-11-17, _names). Each file netpack writes into Text\ENGLISH also gets a twin
+# with the manifests' "ENGLISH" (Spanish) values at langtwin/<code>/<same path>; sc3netmod's overlay serves the twin
+# when that folder's own text is in <code> (sc3netmod LANGTWIN, same probe as sc3mods_lang.c). Overlay mode only.
+# Opt-in per package: manifest "lang_twin": true (orchestrator 2026-12-01: the 11-17 "English only" was the owner's
+# call, so only landmark_petitions sets it; another package gets twins by adding the flag and reinstalling).
+LANGTWIN = "langtwin"
+TWINS = {"ENGLISH": "es"}                       # text folder -> language its manifest key is written in
 SYSPAK = "Apps/Sys/SYS.PAK"
 NETS = ("ROAD", "RAIL", "POWR", "HWAY", "PIPE", "SUBW")
 RESERVED_IDS = range(15130, 15142)              # special-cased by the classifier FUN_1001a5f2 (NEW_PIECE.md 3)
@@ -594,7 +603,18 @@ def _names(v, langs):
             t = nm.get(lang, nm.get(lang.upper(), nm.get("*")))
         if t is not None:
             out[lang] = t
+            # task lmlang: the folder's own key, when it differs, goes to the twin "@<code>/<folder>" (never a folder name)
+            code = TWINS.get(lang.upper())
+            tw = nm.get(lang, nm.get(lang.upper())) if code else None
+            if tw is not None and tw != t:
+                out["@%s/%s" % (code, lang)] = tw
     return out
+
+
+def _twin_keys(langs):
+    """-> [(twin key, text folder, overlay-relative directory)] for the folders that have a language twin."""
+    return [("@%s/%s" % (TWINS[l.upper()], l), l, "%s/%s/Apps/Res/Text/%s" % (LANGTWIN, TWINS[l.upper()], l))
+            for l in langs if l.upper() in TWINS]
 
 
 def _text(t, langs, where):                        # task hwask: one free-standing string {0x2026960B, group, id}
@@ -963,6 +983,12 @@ def compile_pack(stock, pack_dir, man):
         out["style_sets"] = STY.compile_entries(sys.modules[__name__], stock, man, GROW.BUILDFAM, GROW.buildings(stock))
     except STY.StyleError as e:
         raise NetpackError(str(e))
+    if not man.get("lang_twin"):                         # task lmlang: twins only for packages that ask for them
+        for v in out["variants"] + out.get("growables", []):
+            if v.get("names"):
+                v["names"] = {k: t for k, t in v["names"].items() if not k.startswith("@")}
+        for t in out.get("texts", []):
+            t["text"] = {k: x for k, x in t["text"].items() if not k.startswith("@")}
     return out
 
 
@@ -1109,6 +1135,17 @@ def merge(stock, packs):
             if stock.exists("Apps/Res/Text/%s/%s" % (lang, NAME_FILE)):
                 raise NetpackError("Apps\\Res\\Text\\%s\\%s exists in the stock tree" % (lang, NAME_FILE))
             files["Apps/Res/Text/%s/%s" % (lang, NAME_FILE)] = ixf_insert.new_container(recs)
+    for tk, lang, tdir in _twin_keys(langs):                # task lmlang: same records, the folder's own key where given
+        recs, diff = [], 0
+        for v in variants + growables:
+            nm = v["names"] or {}
+            t = nm.get(tk, nm.get(lang))
+            diff += tk in nm
+            if t is not None:
+                b = t.encode("cp1252")
+                recs.append((TEXT_GROUP, v["id"], TEXT_TYPE, struct.pack("<I", len(b)) + b))
+        if recs and diff:
+            files["%s/%s" % (tdir, NAME_FILE)] = ixf_insert.new_container(recs)
     # ---- task hwask: "texts" (free-standing strings, e.g. dialog texts of group 0x029541F4), one container per group
     texts = {}
     for c in comp:
@@ -1130,6 +1167,16 @@ def merge(stock, packs):
                 if stock.exists(rel):
                     raise NetpackError("%s exists in the stock tree" % rel.replace("/", "\\"))
                 files[rel] = ixf_insert.new_container(recs)
+        for tk, lang, tdir in _twin_keys(langs):            # task lmlang: twin of the ENGLISH file
+            recs, diff = [], 0
+            for (tg, ti), (_, tx) in sorted(texts.items()):
+                t = tx.get(tk, tx.get(lang)) if tg == g else None
+                diff += tg == g and tk in tx
+                if t is not None:
+                    b = t.encode("cp1252")
+                    recs.append((g, ti, TEXT_TYPE, struct.pack("<I", len(b)) + b))
+            if recs and diff:
+                files["%s/%s" % (tdir, TEXTS_FILE % g)] = ixf_insert.new_container(recs)
 
     # ---- TilingRules: Set membership for every variant, then the packages' edits (one parse per file)
     edits = {}
@@ -1582,6 +1629,7 @@ def apply_outputs(tree, led, files, tables, cross=None):
         elif os.path.lexists(base):
             os.remove(base)
     else:
+        files = {r: d for r, d in files.items() if not r.startswith(LANGTWIN + "/")}   # task lmlang: twins need the overlay
         for rel, data in sorted(files.items()):
             dst = os.path.join(tree, rel)
             ent = dict(old.get(rel, {}))
