@@ -816,3 +816,59 @@ resize.mt_rotplace=Ruota con TAB piazzando
 resize.rl_desc_look=Stile %s, con la grafica del gioco. Lo stesso premio, con lo stesso effetto.
 # en: The game's own reward, in this city's style (%s).
 resize.rl_desc_stock=Il premio originale del gioco, nello stile di questa città (%s).
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: All
+resize.lms_all=Tutti
+# en: Small
+resize.lms_c1=Piccoli
+# en: Medium
+resize.lms_c2=Medi
+# en: Large
+resize.lms_c3=Grandi
+# en: Huge
+resize.lms_c4=Enormi
+# en: Giant
+resize.lms_c5=Giganti
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: a rule not understood (%.80s)
+resize.lml_badrule=una regola non compresa (%.80s)
+# en: %ld buildings of type %lu
+resize.lml_built=%ld edifici del tipo %lu
+# en: crime %ld or less
+resize.lml_crime=criminalità %ld o meno
+# en: education %ld
+resize.lml_eq=istruzione %ld
+# en: $%s in the treasury
+resize.lml_funds=$%s in cassa
+# en: Unlocks at %.400s.
+resize.lml_label=Si sblocca con %.400s.
+# en: %ld landmarks built
+resize.lml_landmarks=%ld monumenti costruiti
+# en: land value %ld
+resize.lml_landvalue=valore dei terreni %ld
+# en: life expectancy %ld
+resize.lml_le=aspettativa di vita %ld
+# en: %s%s (now %s)
+resize.lml_now=%s%s (ora %s)
+# en: pollution %ld or less
+resize.lml_pollution=inquinamento %ld o meno
+# en: population %s
+resize.lml_pop=%s abitanti
+# en: mayor rating %ld%%
+resize.lml_rating=gradimento del sindaco %ld%%
+# en: %ld rewards built
+resize.lml_rewards=%ld premi costruiti
+# en: next month
+resize.lml_soon=il mese prossimo
+# en: New landmark available: %.80s
+resize.lml_unlocked=Nuovo monumento disponibile: %.80s
+# en: %d new landmarks (%.30s), among them %.80s
+resize.lml_unlocked_cls=%d nuovi monumenti (%.30s), tra cui %.80s
+# en: %d new landmarks, among them %.80s
+resize.lml_unlocked_n=%d nuovi monumenti, tra cui %.80s
+# en: year %ld
+resize.lml_year=anno %ld
+# en: Landmarks: by milestones
+resize.mt_lmlock=Monumenti: per traguardi

@@ -816,3 +816,59 @@ resize.mt_rotplace=Draaien met TAB bij plaatsen
 resize.rl_desc_look=Stijl %s, met de graphics van het spel. Dezelfde beloning, met hetzelfde effect.
 # en: The game's own reward, in this city's style (%s).
 resize.rl_desc_stock=De originele beloning van het spel, in de stijl van deze stad (%s).
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: All
+resize.lms_all=Alle
+# en: Small
+resize.lms_c1=Klein
+# en: Medium
+resize.lms_c2=Middel
+# en: Large
+resize.lms_c3=Groot
+# en: Huge
+resize.lms_c4=Enorm
+# en: Giant
+resize.lms_c5=Reusachtig
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: a rule not understood (%.80s)
+resize.lml_badrule=een onbegrepen regel (%.80s)
+# en: %ld buildings of type %lu
+resize.lml_built=%ld gebouwen van type %lu
+# en: crime %ld or less
+resize.lml_crime=criminaliteit %ld of minder
+# en: education %ld
+resize.lml_eq=onderwijs %ld
+# en: $%s in the treasury
+resize.lml_funds=$%s in kas
+# en: Unlocks at %.400s.
+resize.lml_label=Komt vrij bij %.400s.
+# en: %ld landmarks built
+resize.lml_landmarks=%ld bezienswaardigheden gebouwd
+# en: land value %ld
+resize.lml_landvalue=grondwaarde %ld
+# en: life expectancy %ld
+resize.lml_le=levensverwachting %ld
+# en: %s%s (now %s)
+resize.lml_now=%s%s (nu %s)
+# en: pollution %ld or less
+resize.lml_pollution=vervuiling %ld of minder
+# en: population %s
+resize.lml_pop=%s inwoners
+# en: mayor rating %ld%%
+resize.lml_rating=populariteit burgemeester %ld%%
+# en: %ld rewards built
+resize.lml_rewards=%ld beloningen gebouwd
+# en: next month
+resize.lml_soon=volgende maand
+# en: New landmark available: %.80s
+resize.lml_unlocked=Nieuwe bezienswaardigheid beschikbaar: %.80s
+# en: %d new landmarks (%.30s), among them %.80s
+resize.lml_unlocked_cls=%d nieuwe bezienswaardigheden (%.30s), waaronder %.80s
+# en: %d new landmarks, among them %.80s
+resize.lml_unlocked_n=%d nieuwe bezienswaardigheden, waaronder %.80s
+# en: year %ld
+resize.lml_year=jaar %ld
+# en: Landmarks: by milestones
+resize.mt_lmlock=Bezienswaardigheden: per mijlpaal

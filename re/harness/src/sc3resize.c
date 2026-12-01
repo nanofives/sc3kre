@@ -9207,7 +9207,8 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_civstyle"),  "Cívicos y premios: estilos", "Civic + rewards: game styles" }, NULL, "-SC3RESIZE_CIVSTYLE" },   /* civicstyle 2026-11-21, rewardlook 2026-11-25: also the reward looks */
     { { SC3KEY("resize.mt_newreward"), "Premios nuevos",          "New rewards" },            NULL, "-SC3RESIZE_NEWREWARD" },
     { { SC3KEY("resize.mt_lotgrow"),   "Zonas: edificios no cuadrados", "Non-square zoned buildings" }, NULL, "-SC3SIMRUN_LOTGROW" },   /* lotgrowb 2026-11-24: sc3simrun LOTGROW */
-    { { SC3KEY("resize.mt_rotplace"),  "Girar con TAB al colocar", "TAB rotates when placing" }, NULL, "-SC3RESIZE_ROTPLACE" } };   /* rotrow 2026-11-25: sc3resize ROTPLACE */
+    { { SC3KEY("resize.mt_rotplace"),  "Girar con TAB al colocar", "TAB rotates when placing" }, NULL, "-SC3RESIZE_ROTPLACE" },   /* rotrow 2026-11-25: sc3resize ROTPLACE */
+    { { SC3KEY("resize.mt_lmlock"),   "Destacados: por hitos",   "Landmarks: by milestones" }, NULL, "+SC3RESIZE_LMLOCK" } };   /* lmlock 2026-12-01: sc3resize LMLOCK, off by default */
 #define MT_N ((int)(sizeof(k_mt_rows) / sizeof(k_mt_rows[0])))
 static int g_mt_on0[MT_N];   /* state shown when the page was built */
 
@@ -9273,7 +9274,10 @@ static void mt_vis_all(void *win, int on) {
    notes and the city checkbox sit at 360 / 418, the place measured clear of Volver in hwyspeed; rotrow 2026-11-25,
    eighth row: gap 6 -> 4, heading 18 -> 16, 254 + 8 x 14 = 366, notes at 370, and the note / city lines 18/40/58 -> 16/32/48
    below it, so the city checkbox stays at 418) */
-#define MT_LEFT_DY 14
+#define MT_LEFT_DY 13   /* 13 since lmlock 2026-12-01: its ninth row; with the mods rows at 14 (MT_MODS_DY) the left
+                            column ends at 84 + 10 x 14 + 4 + 16 + 9 x 13 = 361, inside 366, so the notes and the city
+                            checkbox do not move down */
+#define MT_MODS_DY 14
 static int mt_build(void *fac, void *win, int es, DWORD col) {
     int n = 0, i, ym = 84, yf = 84;
     n += ho_add_label(fac, win, MT_TITLE, SC3TR(es, "resize.mt_title", "Activar mods y funciones", "Turn mods and features on or off"), 18, 40, 440);
@@ -9282,7 +9286,7 @@ static int mt_build(void *fac, void *win, int es, DWORD col) {
     for (i = 0; i < MT_N; i++) {
         const MT_ROW *r = &k_mt_rows[i];
         g_mt_on0[i] = mt_state(r);
-        if (r->dll) { n += mp_checkbox(fac, win, MT_ROW0 + i, sc3lang_txt(es, &r->t), g_mt_on0[i], 30, ym, 214, col); ym += MT_FEAT_DY; }
+        if (r->dll) { n += mp_checkbox(fac, win, MT_ROW0 + i, sc3lang_txt(es, &r->t), g_mt_on0[i], 30, ym, 214, col); ym += MT_MODS_DY; }
         else if (r->env[0] != '+' && r->env[0] != '-') { n += mp_checkbox(fac, win, MT_ROW0 + i, sc3lang_txt(es, &r->t), g_mt_on0[i], 262, yf, 208, col); yf += MT_FEAT_DY; }
     }
     ym += 4;   /* the default-off rows (env '+'): left column, under their own heading (6 until rotrow 2026-11-25) */
@@ -10400,6 +10404,9 @@ static void gx_install(HMODULE sui) {
 #include "sc3resize_vdbars.c"   /* VDBARS: Cuadros tabs + bar charts (education, health, water, transport) (SC3RESIZE_VDBARS=0, SC3RESIZE_TRIPMODES=0) */
 #include "sc3resize_rcibars.c"  /* RCIBARS: Aeropuerto / Puerto capacity-in-use bars on the RCI (SC3RESIZE_RCIBARS=0) */
 #include "sc3resize_civic.c"    /* CIVVAR + NEWREWARD + CIVSTYLE + REWARDLOOK: civic and reward looks, new rewards (SC3RESIZE_CIVVAR=0, SC3RESIZE_NEWREWARD=0, SC3RESIZE_REWARDLOOK=0) */
+#define SC3_LMSEL 1   /* lmlock keys its class lookup on this */
+#include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
+#include "sc3resize_lmlock.c"   /* LMLOCK: landmarks locked until city milestones, off by default (SC3RESIZE_LMLOCK=1); after sc3resize_lmsel.c */
 
 /* ================= RELOCATE + PLOPOVER (task relocate 2026-10-28, re/analysis/RELOCATE.md)
  * Owner A: "podemos agregar un boton en el '?' de un edificio especial de premios o remarcables para recolocarlo? al
@@ -18923,6 +18930,7 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
           sw_install();      /* STATIONWARN: poorly connected stations */
           vb_install(sui);   /* VDTABS / VDBARS: Cuadros tabs, bars, trip modes */
           rcb_install(sui);  /* RCIBARS: A / P capacity-in-use bars on the RCI meter */
+          lms_install((BYTE *)sui);   /* LMSEL: landmark list by visual volume + class tabs */
           rl_install();      /* RELOCATE: "Mover" in the "?" of rewards/landmarks, auto-demolish of zoned buildings */
           {   HANDLE t = CreateThread(NULL, 0, cvrw_thread, NULL, 0, NULL);   /* CIVVAR + NEWREWARD: civic looks,
                                                                               new rewards (bldimport plugin data) */
@@ -19037,8 +19045,11 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_civstyle = GetPrivateProfileIntA("buildings", "civicstyles", 1, bp) ? 1 : 0;    /* CIVSTYLE (civicstyle) */
               g_rewardlook = GetPrivateProfileIntA("buildings", "rewardlooks", 1, bp) ? 1 : 0;  /* REWARDLOOK (rewardlook) */
               g_newreward = GetPrivateProfileIntA("buildings", "newrewards", 1, bp) ? 1 : 0;    /* NEWREWARD (civmod) */
+              g_lmsel = GetPrivateProfileIntA("buildings", "lmsel", 1, bp) ? 1 : 0;              /* LMSEL (lmselect) */
               g_rp = GetPrivateProfileIntA("buildings", "rotate", 1, bp) ? 1 : 0; }            /* ROTPLACE (rotplace) */
           if (GetEnvironmentVariableA("SC3RESIZE_CIVVAR", v, sizeof(v))) g_civvar = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_LMSEL", v, sizeof(v))) g_lmsel = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_LMSEL_LOG", v, sizeof(v))) g_lms_log = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_CIVDLG", v, sizeof(v))) g_civdlg = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_CIVSTYLE", v, sizeof(v))) g_civstyle = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_REWARDLOOK", v, sizeof(v))) g_rewardlook = atoi(v);
@@ -19050,6 +19061,11 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
                         GetEnvironmentVariableA("SC3RESIZE_PLOPOVER", v, sizeof(v)) && !atoi(v) && !g_rp;
           if (GetEnvironmentVariableA("SC3RESIZE_RELOCATE_PRICEPCT", v, sizeof(v))) g_rl_price_pct = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_RELOCATE_CLEARCOST", v, sizeof(v))) g_rl_clearcost = atoi(v);
+          {   char lp[MAX_PATH]; HANDLE t;   /* LMLOCK (lmlock 2026-12-01): off by default, sc3resize.ini [lmlock] on=1, env wins */
+              ho_ini_path(lp, sizeof(lp));
+              g_lmlock = GetPrivateProfileIntA("lmlock", "on", 0, lp) ? 1 : 0;
+              if (GetEnvironmentVariableA("SC3RESIZE_LMLOCK", v, sizeof(v))) g_lmlock = atoi(v) ? 1 : 0;
+              if (g_lmlock && (t = CreateThread(NULL, 0, lml_thread, NULL, 0, NULL))) CloseHandle(t); else lml_install(); }
           if (g_hudopt) ho_load_ini();   /* HUDOPT: the Preferences choice, env vars below still override */
           if (GetEnvironmentVariableA("SC3RESIZE_HUDSCALE", v, sizeof(v))) { g_hudscale = atoi(v); g_ho_env |= 1; }
           if (GetEnvironmentVariableA("SC3RESIZE_HUDSCALE_FILTER", v, sizeof(v))) { g_hs_filter = atoi(v); g_ho_env |= 2; }
