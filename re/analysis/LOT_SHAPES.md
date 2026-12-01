@@ -441,3 +441,61 @@ rule uses (`FIXED_FAMILIES` 1, 10, 16, 25, 28, 29, 30). Classes 3500 and 3700 ge
 (of 16) holding the family's members plus ours, and the generic rule rows `2,0xa22653c0`, `3,0xa22653c0` (10 -> 38100),
 `2,0x222c9d00`, `3,0x222c9d00` (16 -> 38116) are rewritten in the overlay SYS.PAK. Measured live: class 3700 members drawn
 by the residential corner rule in Madison (the copy family loaded).
+
+## 13. Lots above 5x5 (lmbig, round 2026-12-01 round 2)
+
+Code: `re/harness/src/sc3perf_lotbig.c` (included by `sc3perf.c`, switch `lot_big` / `SC3PERF_LOT_BIG=0`, switched with
+LOTRECT by the mods page row "Edificios no cuadrados"), importer `bldimport.py` / `bldweb.js` / `classifier.html`
+(BIG_KINDS, BIG_MAX, BIG_PROP), `sc4conv.py` / `sc4web.js`, `lmvolume.py`, `sc3resize_lmsel.c`. Results and pictures:
+`verify/lmbig/RESULTS.md`. DLL addresses are Ghidra VAs.
+
+### 13.1 What stops a lot above 5
+
+| piece | where | above 5 |
+|---|---|---|
+| loading placeholders | SIMSPR `0x10005b42` (init, `sc3_spritecellmap_init`) builds 5 placeholder sprites at cell map `+0x490..+0x4a0`, loop `< 5`; each takes size index 0..4 (`FUN_1000fcfe`, object `+0xc`) and its art from group 0x1b870000 per size and zoom (`FUN_1000fd5a`, 5 x 5 frames) | **breaks**: the record size byte n reads `[map + n*4 + 0x48c]` at 8 sites and Insert reads `[map + (n-1)*4 + 0x490]` at `0x10007b81`. Measured in a normal game: the background loader is on (`+0x3c9` = 1, `sc3_spritecellmap_enable_background_task` `0x10008203`); slot n = 6 is the counter at `+0x4a4` (314055), n = 7 and 8 are NULL. An 8x8 faulted at SIMSPR `0x10007b8d` (read of 0, edi = 7) |
+| the 8 other readers | Remove `0x10007ea9`, tile lookup `0x100080ed`, picks `0x100092c5` and `0x1000997d`, pixel solid `0x1000aeec`, store anchor `0x1000b3d8`, lowzoom list `0x1000c0d9`, highzoom list `0x1000d5d0` | same table, only when the cell is not yet prepared at that zoom (mask `DAT_100624f0`) |
+| cell record, Insert loops, corners, registration, clip, sort, picks | `0x10007b4d`, `0x1000c678`, `0x1000be25`, `0x1000d0f5` (+ LOTRECT's sites) | size byte (255), 16-bit pixel extents `+4/+6`, `n << (zoom + 3)`: no cap below 255. Square draw order is exact for any n (section 8.3 holds for X = Z) |
+| tall sprites off screen | visible spans `0x1000bafa`: the bottom edge grows by the map's max sprite height `+0x31c` (kept by Insert from each sprite's top + bottom) | dynamic |
+| tool, highlight, site check, commit | SIMGEOM `0x1000956b` (`+0x116/+0x117` bytes), `0x1000968b`, `0x10006ba6`, `0x100072f6`, `0x10007760`; levelling SIMDIRT `0x1000a750`, `0x1000ac50`, `0x1000c5d0` | no cap found; measured: tool `+0x116/+0x117` = 11/11 for 12x12, 16x16 placed |
+| occupant grid, bounds, demolish | SIMGEOM `0x1000df90`, `0x1001d305`, `0x1001d3af`, `0x100134fb` | X x Z loops, no cap; measured 9x6 and 6x9 demolished whole, no stale sprite cell |
+| save, load | filler `0x1001cd38` (+ 8 copies) SetSizeInCells `0x1001dd82`: 6 bits per side; load `0x10002cc2` sizes from the exemplar | 63 a side; measured 8x8, 6x9, 9x6, 12x12, 7x6 saved true |
+| stand-in, key gone | SIMINIT `0x1000c60c`: maps for 25 growable parent types only | a landmark is not in them `[static]` |
+| without the mods | the shipped SIMSPR above | the same fault, so a plugin above 5 must not reach the stock game as a size above 5 |
+
+### 13.2 The design
+
+- **Exemplar.** prop 0x66 = (s, height, s), s = min(5, w, d): what a game without LOTBIG (stock, or the switch off) places,
+  draws and loads. The true lot is prop **0x5A3C0066** = (w, d), type uint32, count 2, inserted before the record's end
+  token. Every exemplar record ends with the token {1, uint32, 1} (GZResourceD `cSLTokenRecord::ReadTokensFromSerialRecord`
+  `0x10004698` stops at `DAT_1001c618` = `01 00 00 00 03 00 01 00`): a property after it is never read (measured: the
+  first probe build appended it and GetProperty returned 0). Lookup: `cSLTokenRecord::GetField` `0x10004ab2` (a map by
+  id, then the whole token definition must match).
+- **G** SIMGEOM `0x10022913` (`8B 07 8D 4E 34`), inside `sc3_building_occupant_load_props` `0x1002286f` after its three
+  prop 0x66 reads (`0x100228d4` +0x20 = X, `0x100228ee` +0x28 = height, `0x10022908` +0x24 = Z), esi = attrib, edi =
+  exemplar. The exemplar's GetFieldUint32 (vt+0x38, GZResourceD `0x10004c90`) reads 0x5A3C0066 values 0 and 1 with the
+  descriptor {0x5A3C0066, 3, 2}; 1..16 replace +0x20 / +0x24. Applied only once the placeholder sites are in (log line
+  otherwise), and a non-square one only while LOTRECT is on.
+- **P** the 9 placeholder reads (13.1): a stub per site, n above the last slot takes the 5x5 placeholder, n <= 5 runs the
+  shipped instruction. Byte check of all 9 first, all or nothing.
+- Attribs load at start-up (measured: the first 400 GetProperty calls are growables and stock landmarks, type 18036 at
+  call 400), 8 ms after SIMGEOM maps the patch is in.
+
+### 13.3 Measured (verify/lmbig/RESULTS.md)
+
+Probes 8x8, 6x9, 9x6, 12x12, 16x16 (`verify/lmbig/work/make_lotbig.py`) and imported 12x12, 8x8, 6x9 landmarks and a 7x6
+reward (bldimport.py): placed, whole in 4 rotations at zooms 0..4, saved with the true size, reloaded, demolished whole.
+A 16x16 needs a dry, building-free 16x16: the refusals at other spots were water (DirtBag vt+0x54 true on 97 of 345
+cells) or buildings, not the size. `lot_big=0` on the same save: every big one on its 5x5 core, the game keeps running.
+
+### 13.4 Limits and open
+
+- Importer limit 12 a side (renderer memory: page +0.88 GB at 12x12, Python 1.36 GB). The game side takes up to 16
+  (LB_MAX, the largest measured), the save field 63.
+- Non-square with |w - d| >= 2: LOTRECT's sort key orders neighbours exactly only for |w - d| <= 1 (8.3). The page warns.
+- `[not run]` A big landmark saved, then loaded with the switch off, then built over on its bare cells, then loaded with
+  the switch on again: the big occupant would be inserted over the new buildings (SIMGEOM `0x1000df90` writes the cells
+  without a check).
+- `[not run]` the stock game (no mods) loading a save with a big landmark: the stock control does not load while
+  unfocused; on the owner check list. With the switch off (the same SIMSPR code path for sizes <= 5) it opens.
+- The effect anchors that centre on SizeInCellsX (section 8.2, not changed) put fires and similar on the X side `[not run]`.

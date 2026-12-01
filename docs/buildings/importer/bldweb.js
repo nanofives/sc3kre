@@ -2229,6 +2229,16 @@ function BLDWEB_LIB() {
     }
     throw new BldError('prop 0x66 not present');
   }
+  function tkb1SetBiglot(buf, wd) {    // bldimport.tkb1_set_biglot (task lmbig): 0x66 -> (s, h, s), BIG_PROP (w, d) before the end token
+    const s = Math.min(RECT_MAX, wd[0], wd[1]);
+    const b = tkb1SetFootprint(buf, [s, s]);
+    if (tkb1Get(b, BIG_PROP) !== null) throw new BldError('prop 0x' + hex8(BIG_PROP) + ' already present');
+    const term = [1, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0], k = b.length - 12;
+    if (k < 0 || term.some((v, i) => b[k + i] !== v)) throw new BldError('the exemplar does not end with the end token {1, uint32, 1}');
+    const add = new Uint8Array(16), dv = new DataView(add.buffer);
+    dv.setUint32(0, BIG_PROP, true); dv.setUint16(4, 3, true); dv.setUint16(6, 2, true); dv.setUint32(8, wd[0], true); dv.setUint32(12, wd[1], true);
+    return u8cat([b.subarray(0, k), add, b.subarray(k)]);
+  }
   function pluginPin(keys, name) {       // bldimport.plugin_pin; keys: [[id, name bytes]]
     const pn = name || PLUGIN_NAME;
     let t = '[Admin]\r\nEnabled=ON\r\n\r\n[DBSegments]\r\n0x00000001=0x80C381D7;%PluginDirectory%' + pn + '\\' + pn +
@@ -2568,6 +2578,8 @@ function BLDWEB_LIB() {
   }
   // task lotshape: bldimport.RECT_KINDS / lot_of(m, rect) / lot_wd / lot_base / lot_str. lot = n (square) or [w, d]
   const RECT_KINDS = ['landmark', 'reward', 'civic'], RECT_MAX = 5;   // civic: task civlot
+  // task lmbig: bldimport.BIG_KINDS / BIG_MAX / BIG_PROP / lot_big / tkb1_set_biglot (landmarks and rewards above 5x5)
+  const BIG_KINDS = ['landmark', 'reward'], BIG_MAX = 12, BIG_PROP = 0x5A3C0066;
   // task lotgrowb: bldimport.GROW_RECT / FIXED_FAMILIES / COPY_FAMILIES / grow_families (growables on a w x d lot)
   const GROW_RECT = [[1, 2], [2, 3], [3, 4]];
   const FIXED_FAMILIES = [1, 10, 16, 25, 28, 29, 30];
@@ -2582,11 +2594,12 @@ function BLDWEB_LIB() {
   // task civlot: bldimport.civic_turn / turned_model. A civic look on w x d with w > d is stored turned a quarter (lot d x w)
   const civicTurn = (kind, n) => kind === 'civic' && Array.isArray(n) && n[0] > n[1];
   const turnedModel = m => Object.assign({}, m, { rotate_deg: ('rotate_deg' in m ? m.rotate_deg : 0) + 90, _quarter: 1 });
-  function lotOf(m, rect, grow) {
+  function lotOf(m, rect, grow, big) {
     const lot = 'lot' in m ? m.lot : [1, 1];
     if (!(Array.isArray(lot) && lot.length === 2 && lot.every(x => Number.isInteger(x) || typeof x === 'boolean'))) return [null, 'lot ' + JSON.stringify(lot) + ' is not [n, n]'];
     const a = +lot[0], b = +lot[1];
-    if (rect && !(1 <= a && a <= RECT_MAX && 1 <= b && b <= RECT_MAX)) return [null, 'lot ' + a + 'x' + b + ': landmarks, rewards and civic looks are 1 to ' + RECT_MAX + ' cells on each side'];
+    if (rect && big && !(1 <= a && a <= BIG_MAX && 1 <= b && b <= BIG_MAX)) return [null, 'lot ' + a + 'x' + b + ': landmarks and rewards are 1 to ' + BIG_MAX + ' cells on each side'];
+    if (rect && !big && !(1 <= a && a <= RECT_MAX && 1 <= b && b <= RECT_MAX)) return [null, 'lot ' + a + 'x' + b + ': landmarks, rewards and civic looks are 1 to ' + RECT_MAX + ' cells on each side'];
     if (a !== b) {
       if (rect) return [[a, b], null];
       if (grow && inGrowRect(a, b)) return [[a, b], null];
@@ -2601,6 +2614,7 @@ function BLDWEB_LIB() {
   const lotWd = n => (Array.isArray(n) ? [n[0], n[1]] : [n, n]);
   const lotBase = n => Math.max(...lotWd(n));
   const lotStr = n => lotWd(n).join('x');
+  const lotBig = n => lotBase(n) > RECT_MAX;   // task lmbig
   const xr = m => (m.x_bldrender && typeof m.x_bldrender === 'object' && pyTrue(m.x_bldrender)) ? m.x_bldrender : {};
   function optsOf(m, env) {
     const x = xr(m);
@@ -2627,7 +2641,7 @@ function BLDWEB_LIB() {
         const s0 = civic.get('civic:' + base).lot;
         m = Object.assign({}, m, { lot: [s0, s0] });   // civic: the base's lot by default
       }
-      let [n, lotErr] = lotOf(m, RECT_KINDS.includes('kind' in m ? m.kind : 'growable'), ('kind' in m ? m.kind : 'growable') === 'growable');
+      let [n, lotErr] = lotOf(m, RECT_KINDS.includes('kind' in m ? m.kind : 'growable'), ('kind' in m ? m.kind : 'growable') === 'growable', BIG_KINDS.includes('kind' in m ? m.kind : 'growable'));
       if (!lotErr && civicTurn('kind' in m ? m.kind : 'growable', n)) { n = [n[1], n[0]]; m = turnedModel(m); }   // task civlot: X <= Z
       const exists = typeof f === 'string' && !!(await folder.exists(f));
       if (isBld(f) && exists && !lotErr) {
@@ -2651,7 +2665,7 @@ function BLDWEB_LIB() {
       else if (lotErr) why = lotErr;
       else if (!Number.isInteger(w) || !(1 <= w && w <= 1000)) why = 'weight ' + JSON.stringify(w) + ' is not a whole number from 1 to 1000';
       else if (port !== null && port.copies && w > PORT_MAX_COPIES) why = 'weight ' + w + ': an ' + kind + "'s weight is the number of copies in the airpark's list (the rule ignores Key weights), at most " + PORT_MAX_COPIES;
-      else if ((kind === 'landmark' || kind === 'reward') && lotWd(n).some(x => !LANDMARK.sizes.includes(x))) why = kind + ' lot ' + lotStr(n) + ': ' + kind + 's are ' + LANDMARK.sizes.map(s_ => s_ + 'x' + s_).join(', ');
+      else if ((kind === 'landmark' || kind === 'reward') && lotWd(n).some(x => !LANDMARK.sizes.includes(x) && !(RECT_MAX < x && x <= BIG_MAX))) why = kind + ' lot ' + lotStr(n) + ': ' + kind + 's are ' + LANDMARK.sizes.map(s_ => s_ + 'x' + s_).join(', ');
       else if (port !== null && !port.sizes.includes(n)) why = kind + ' lot ' + n + 'x' + n + ': the ' + port.label.toLowerCase() + ' grows ' + port.sizes.map(s_ => s_ + 'x' + s_).join(' and ');
       else if (port === null && !lm && table && !(Number.isInteger(cls) && table.has(cls))) why = 'class ' + JSON.stringify(cls) + ' is not a growable class (' + [...table.keys()].join(', ') + ')';
       else if (port === null && !lm && table && !Array.isArray(n) && !table.get(cls).bases.has(n)) why = 'class ' + cls + ' has no ' + n + 'x' + n + ' lot (it has ' + [...table.get(cls).bases.keys()].map(s => s + 'x' + s).join(', ') + ')';
@@ -2721,6 +2735,15 @@ function BLDWEB_LIB() {
     info.style = o.style;
     if (info.props && info.props.missing && opt.log) opt.log('  note: ' + m.file + ": props not in this game's Building Architect library: " + info.props.missing.join(', '));
     return { frames: res.frames, info };
+  }
+  // task lmbig: the memory a render needs grows with the lot's cells (measured in the page: verify/lmbig/RESULTS.md)
+  const RENDER_MB_PER_CELL = 7;        // measured: 8x8 +0.43 GB, 12x12 +0.88 GB over the page itself
+  const renderMB = n => RENDER_MB_PER_CELL * lotWd(n)[0] * lotWd(n)[1];
+  function renderErr(job, e) {
+    const msg = String(e && e.message || e);
+    if (!(e instanceof RangeError) && !/memory|allocation/i.test(msg)) return msg;
+    return 'not enough memory to render ' + job.file + ' on a ' + lotStr(job.n) + ' lot (about ' + renderMB(job.n) + ' MB): ' + msg +
+      '. Close other tabs, or use a smaller lot';
   }
   // the worker-side job: OBJ -> 20 frames
   async function renderJob(job, folder, progress) {
@@ -2850,7 +2873,7 @@ function BLDWEB_LIB() {
       if (bld.has(nid)) throw new BldError('id ' + nid + ' already has a stock building exemplar');
       if (opt.onModel) opt.onModel(k0, entries.length, e);
       const { frames, info } = await renderOne(folder, e.model, n, game, Object.assign({}, opt, { log }));
-      const [base, bfile] = tg.bases.get(lotBase(n));
+      const [base, bfile] = tg.bases.get(Math.min(lotBase(n), RECT_MAX));   // task lmbig: a big lot takes the 5x5 base
       let ex = await baseExemplar(game, base, bfile);
       const [tab, tmpl] = await stockTableAndTemplate(game, ex);
       const nm = cp1252Encode(e.name);
@@ -2862,6 +2885,7 @@ function BLDWEB_LIB() {
       if (e.kind === 'landmark' || e.kind === 'reward') ex = tkb1SetU32(ex, 0x65, lu);   // a civic look keeps the base's type
       if (lm && e.desc !== null) ex = tkb1SetKey(ex, 0x7C, [TEXT_TYPE, LM_DESC_GROUP, nid]);
       if (Array.isArray(n) || e.kind === 'civic') ex = tkb1SetFootprint(ex, lotWd(n));   // task lotshape: prop 0x66 = (w, the base's height, d) (civlot: civic, any lot)
+      if (lotBig(n)) ex = tkb1SetBiglot(ex, lotWd(n));   // task lmbig: 0x66 core + BIG_PROP
       if (e.kind === 'landmark' && !info.bld) ex = tkb1SetHeight(ex, heightCells(info.size_m[1]));   // task lmimport: the model's own height
       tkb1Props(ex);
       const precs = e.kind === 'reward' ? rwRecs : lmRecs, pkeys = e.kind === 'reward' ? rwKeys : lmKeys;
@@ -3151,7 +3175,7 @@ function BLDWEB_LIB() {
         const frames = [], tr = [];
         for (const [k, [im, LT]] of res.frames) { frames.push([k, im.w, im.h, im.d, LT]); tr.push(im.d.buffer); }
         self.postMessage({ id, frames, info: res.info }, tr);
-      } catch (e) { self.postMessage({ id, error: String(e && e.message || e) }); }
+      } catch (e) { self.postMessage({ id, error: B.renderErr(job, e) }); }
     };
   }
   function makeWorkerRenderer(onProgress) {
@@ -3173,7 +3197,9 @@ function BLDWEB_LIB() {
         else { const fr_ = new Map(); for (const [k, w, h, d, LT] of m.frames) fr_.set(k, [{ w, h, d: new Uint8Array(d) }, LT]); p.resolve({ frames: fr_, info: m.info }); }
       };
       // a worker that cannot start (some browsers refuse blob workers on file:// pages) -> render on the page
-      worker.onerror = ev => { broken = true; api_.lastWorkerMode = 'inline (worker failed: ' + (ev.message || 'error') + ')'; for (const p of pending.values()) p.fallback(); pending.clear(); };
+      // task lmbig: a big lot's job is not re-run on the page (a worker that ran out of memory would take the tab with it)
+      worker.onerror = ev => { broken = true; api_.lastWorkerMode = 'inline (worker failed: ' + (ev.message || 'error') + ')';
+        for (const p of pending.values()) { if (lotBig(p.job.n)) p.reject(new BldError('the render worker stopped on ' + p.job.file + ' (' + lotStr(p.job.n) + ' lot, about ' + renderMB(p.job.n) + ' MB): ' + (ev.message || 'no message') + '. Not run again on the page, to keep the tab alive')); else p.fallback(); } pending.clear(); };
     }
     // the models folder's files that one OBJ needs: the OBJ, its MTL files and their textures
     async function filesFor(job, folder) {
@@ -3194,7 +3220,8 @@ function BLDWEB_LIB() {
       }
       return { files: out, names };
     }
-    const inline = (job, folder) => renderJob(job, folder, (k, n) => { if (onProgress) onProgress(job, k, n); });
+    const inline = (job, folder) => renderJob(job, folder, (k, n) => { if (onProgress) onProgress(job, k, n); })
+      .catch(e => { throw (e instanceof RangeError ? new BldError(renderErr(job, e)) : e); });
     const render = async (job, folder) => {
       if (!worker || broken) return inline(job, folder);
       const { files, names } = await filesFor(job, folder);
@@ -3213,7 +3240,7 @@ function BLDWEB_LIB() {
     BldError, version: '2026-11-18d',
     // pieces (exported for the tests)
     fma, sha256, pyJson, pyJsonStr, cp1252Encode, rint, decodePNG, slotMesh, powf, encodePNG, decodeImage, pilMedianCut, paletteCut, pilResize, qfsCompress, qfsDecompress,
-    loadObj, place, renderModel, propSet, addProps, decodeBMP, decodeTGA, joinRel, dirOf, renderFrame, grassNorm, readBld, previewFrames, batFrames, sideMatch, ixfBuildings, bldFrames, recordFromImage, spanToImage,
+    loadObj, place, renderModel, renderErr, renderMB, BIG_MAX, BIG_KINDS, RECT_MAX, propSet, addProps, decodeBMP, decodeTGA, joinRel, dirOf, renderFrame, grassNorm, readBld, previewFrames, batFrames, sideMatch, ixfBuildings, bldFrames, recordFromImage, spanToImage,
     records, slots, classTable, portTable, ruleFamilies, stockBuildings, styleOf, STYLES, PORTS, PORT_MAX_COPIES,
     landmarkTable, LANDMARK, LM_PIN, LM_DAT, PLUGIN_DIR, newContainer, milestoneRule, LANDMARK_INI,
     // the tool

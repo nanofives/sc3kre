@@ -9198,7 +9198,7 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_weather"),   "Interruptor de clima",    "Weather switch" },         NULL, "SC3RESIZE_WEATHER" },
     { { SC3KEY("resize.mt_stylemix"),  "Mezcla de estilos",       "Building style mix" },     NULL, "SC3NETMOD_STYLEMIX" },
     { { SC3KEY("resize.mt_stylepick"), "Estilo: solo edificios nuevos", "Style: new buildings only" }, NULL, "SC3NETMOD_STYLEPICK" },   /* task stylepick */
-    { { SC3KEY("resize.mt_lotrect"),   "Edificios no cuadrados",  "Non-square buildings" },   NULL, "SC3PERF_LOT_RECT" },   /* lotdraw: sc3perf LOTRECT */
+    { { SC3KEY("resize.mt_lotrect"),   "Edificios no cuadrados",  "Non-square buildings" },   NULL, "SC3PERF_LOT_RECT;SC3PERF_LOT_BIG" },   /* lotdraw: sc3perf LOTRECT; lmbig: also LOTBIG (lots above 5x5) */
     { { SC3KEY("resize.mt_hwyspeed"),  "Autos rápidos en autopista", "Faster highway cars" }, NULL, "SC3SIMRUN_HWYSPEED" },
     { { SC3KEY("resize.mt_sandbox"),   "Sandbox: sin abandono",   "Sandbox: no abandonment" }, NULL, "+SC3SIMRUN_SANDBOX" },
     { { SC3KEY("resize.mt_gentle"),    "Abandono más suave",   "Gentler abandonment" },    NULL, "+SC3SIMRUN_GENTLE" },

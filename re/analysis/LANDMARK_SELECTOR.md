@@ -119,3 +119,11 @@ that. With `SC3RESIZE_LMSEL_LOG=1` (a line per landmark and per row) the first o
 - Rewards list with the same tabs: not asked (round 2 is greyed rewards).
 - A netmod overlay copy of a landmark exemplar or sprite (`mods\netmod\overlay`) is not read by the index: no
   package ships one today [UNCERTAIN whether one ever will].
+
+## 9. Lots above 5x5 (lmbig, round 2026-12-01 round 2)
+
+A landmark on a lot above 5x5 keeps a 5x5 core in prop 0x66 and its true lot in prop 0x5A3C0066 (LOT_SHAPES 13). The lot
+side n of the measure (`lms_rise`, `lms_footprint`, lmvolume.py) is the longer side of 0x5A3C0066 when the exemplar has it,
+else of prop 0x66, at run time and offline alike. Measured in game (`SC3RESIZE_LMSEL_LOG=1`, dev\lmbig\tree): an imported
+12x12 hall volume 37409 class 5, a 6x9 hall 48150 class 5, an 8x8 hall 24977 class 4. The window's picture box shows the
+12x12 whole (`verify/lmbig/owner_shots/08b`).
