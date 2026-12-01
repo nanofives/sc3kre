@@ -816,3 +816,17 @@ resize.mt_rotplace=Draaien met TAB bij plaatsen
 resize.rl_desc_look=Stijl %s, met de graphics van het spel. Dezelfde beloning, met hetzelfde effect.
 # en: The game's own reward, in this city's style (%s).
 resize.rl_desc_stock=De originele beloning van het spel, in de stijl van deze stad (%s).
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: All
+resize.lms_all=Alle
+# en: Small
+resize.lms_c1=Klein
+# en: Medium
+resize.lms_c2=Middel
+# en: Large
+resize.lms_c3=Groot
+# en: Huge
+resize.lms_c4=Enorm
+# en: Giant
+resize.lms_c5=Reusachtig

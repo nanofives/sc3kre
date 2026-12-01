@@ -816,3 +816,17 @@ resize.mt_rotplace=Tourner avec TAB en plaçant
 resize.rl_desc_look=Style %s, avec les graphismes du jeu. La même récompense, avec le même effet.
 # en: The game's own reward, in this city's style (%s).
 resize.rl_desc_stock=La récompense d'origine du jeu, dans le style de cette ville (%s).
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: All
+resize.lms_all=Tous
+# en: Small
+resize.lms_c1=Petits
+# en: Medium
+resize.lms_c2=Moyens
+# en: Large
+resize.lms_c3=Grands
+# en: Huge
+resize.lms_c4=Énormes
+# en: Giant
+resize.lms_c5=Géants

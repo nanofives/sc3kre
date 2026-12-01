@@ -10400,6 +10400,8 @@ static void gx_install(HMODULE sui) {
 #include "sc3resize_vdbars.c"   /* VDBARS: Cuadros tabs + bar charts (education, health, water, transport) (SC3RESIZE_VDBARS=0, SC3RESIZE_TRIPMODES=0) */
 #include "sc3resize_rcibars.c"  /* RCIBARS: Aeropuerto / Puerto capacity-in-use bars on the RCI (SC3RESIZE_RCIBARS=0) */
 #include "sc3resize_civic.c"    /* CIVVAR + NEWREWARD + CIVSTYLE + REWARDLOOK: civic and reward looks, new rewards (SC3RESIZE_CIVVAR=0, SC3RESIZE_NEWREWARD=0, SC3RESIZE_REWARDLOOK=0) */
+#define SC3_LMSEL 1   /* lmlock keys its class lookup on this */
+#include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
 
 /* ================= RELOCATE + PLOPOVER (task relocate 2026-10-28, re/analysis/RELOCATE.md)
  * Owner A: "podemos agregar un boton en el '?' de un edificio especial de premios o remarcables para recolocarlo? al
@@ -18923,6 +18925,7 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
           sw_install();      /* STATIONWARN: poorly connected stations */
           vb_install(sui);   /* VDTABS / VDBARS: Cuadros tabs, bars, trip modes */
           rcb_install(sui);  /* RCIBARS: A / P capacity-in-use bars on the RCI meter */
+          lms_install((BYTE *)sui);   /* LMSEL: landmark list by visual volume + class tabs */
           rl_install();      /* RELOCATE: "Mover" in the "?" of rewards/landmarks, auto-demolish of zoned buildings */
           {   HANDLE t = CreateThread(NULL, 0, cvrw_thread, NULL, 0, NULL);   /* CIVVAR + NEWREWARD: civic looks,
                                                                               new rewards (bldimport plugin data) */
@@ -19037,8 +19040,11 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_civstyle = GetPrivateProfileIntA("buildings", "civicstyles", 1, bp) ? 1 : 0;    /* CIVSTYLE (civicstyle) */
               g_rewardlook = GetPrivateProfileIntA("buildings", "rewardlooks", 1, bp) ? 1 : 0;  /* REWARDLOOK (rewardlook) */
               g_newreward = GetPrivateProfileIntA("buildings", "newrewards", 1, bp) ? 1 : 0;    /* NEWREWARD (civmod) */
+              g_lmsel = GetPrivateProfileIntA("buildings", "lmsel", 1, bp) ? 1 : 0;              /* LMSEL (lmselect) */
               g_rp = GetPrivateProfileIntA("buildings", "rotate", 1, bp) ? 1 : 0; }            /* ROTPLACE (rotplace) */
           if (GetEnvironmentVariableA("SC3RESIZE_CIVVAR", v, sizeof(v))) g_civvar = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_LMSEL", v, sizeof(v))) g_lmsel = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_LMSEL_LOG", v, sizeof(v))) g_lms_log = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_CIVDLG", v, sizeof(v))) g_civdlg = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_CIVSTYLE", v, sizeof(v))) g_civstyle = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_REWARDLOOK", v, sizeof(v))) g_rewardlook = atoi(v);

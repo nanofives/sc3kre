@@ -816,3 +816,17 @@ resize.mt_rotplace=Ruota con TAB piazzando
 resize.rl_desc_look=Stile %s, con la grafica del gioco. Lo stesso premio, con lo stesso effetto.
 # en: The game's own reward, in this city's style (%s).
 resize.rl_desc_stock=Il premio originale del gioco, nello stile di questa città (%s).
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: All
+resize.lms_all=Tutti
+# en: Small
+resize.lms_c1=Piccoli
+# en: Medium
+resize.lms_c2=Medi
+# en: Large
+resize.lms_c3=Grandi
+# en: Huge
+resize.lms_c4=Enormi
+# en: Giant
+resize.lms_c5=Giganti

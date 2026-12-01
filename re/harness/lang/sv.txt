@@ -816,3 +816,17 @@ resize.mt_rotplace=Rotera med TAB vid placering
 resize.rl_desc_look=Stil %s, med spelets egen grafik. Samma belöning, med samma effekt.
 # en: The game's own reward, in this city's style (%s).
 resize.rl_desc_stock=Spelets originalbelöning, i den här stadens stil (%s).
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: All
+resize.lms_all=Alla
+# en: Small
+resize.lms_c1=Små
+# en: Medium
+resize.lms_c2=Mellan
+# en: Large
+resize.lms_c3=Stora
+# en: Huge
+resize.lms_c4=Enorma
+# en: Giant
+resize.lms_c5=Jättar
