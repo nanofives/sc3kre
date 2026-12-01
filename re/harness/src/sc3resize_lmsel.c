@@ -538,13 +538,20 @@ static DWORD __fastcall lms_build(BYTE *obj) {
     return r;
 }
 
+/* lmlock (combined check 2026-12-01): a locked row leaves obj+0x29 = 0 (stock, 0x10069029), so the direct call below
+   runs for it too and writes the stock "Ya existente" over lmlock's condition text. lmlock sets this pointer
+   (lml_install) to redo its label after that direct call; NULL without lmlock or with LMLOCK off. */
+static void (*g_lms_after_select)(BYTE *obj);
 static void lms_select_first(BYTE *obj) {
     void *lb = *(void **)(obj + 0x3c);
     DWORD a[1];
     if (!lb) return;
     obj[0x29] = 0;
     ho_v(lb, 0x28, 2, 0, 1, 0, 0, 0);                                      /* SetSelection(0, notify) */
-    if (!obj[0x29] && ho_v(lb, 0x68, 0, 0, 0, 0, 0, 0) > 0) { a[0] = 0; rz_thiscall_ret(obj, g_lms_ui + 0x69029, a, 1); }
+    if (!obj[0x29] && ho_v(lb, 0x68, 0, 0, 0, 0, 0, 0) > 0) {
+        a[0] = 0; rz_thiscall_ret(obj, g_lms_ui + 0x69029, a, 1);
+        if (g_lms_after_select) g_lms_after_select(obj);
+    }
 }
 
 static void lms_tabs(BYTE *obj, void *win) {

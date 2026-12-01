@@ -830,3 +830,45 @@ resize.lms_c3=Groß
 resize.lms_c4=Riesig
 # en: Giant
 resize.lms_c5=Gigantisch
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: a rule not understood (%.80s)
+resize.lml_badrule=eine unverstandene Regel (%.80s)
+# en: %ld buildings of type %lu
+resize.lml_built=%ld Gebäude vom Typ %lu
+# en: crime %ld or less
+resize.lml_crime=Kriminalität %ld oder weniger
+# en: education %ld
+resize.lml_eq=Bildung %ld
+# en: $%s in the treasury
+resize.lml_funds=$%s in der Kasse
+# en: Unlocks at %.400s.
+resize.lml_label=Freigeschaltet bei %.400s.
+# en: %ld landmarks built
+resize.lml_landmarks=%ld Wahrzeichen gebaut
+# en: land value %ld
+resize.lml_landvalue=Grundstückswert %ld
+# en: life expectancy %ld
+resize.lml_le=Lebenserwartung %ld
+# en: %s%s (now %s)
+resize.lml_now=%s%s (jetzt %s)
+# en: pollution %ld or less
+resize.lml_pollution=Verschmutzung %ld oder weniger
+# en: population %s
+resize.lml_pop=%s Einwohner
+# en: mayor rating %ld%%
+resize.lml_rating=Beliebtheit des Bürgermeisters %ld%%
+# en: %ld rewards built
+resize.lml_rewards=%ld Belohnungen gebaut
+# en: next month
+resize.lml_soon=nächsten Monat
+# en: New landmark available: %.80s
+resize.lml_unlocked=Neues Wahrzeichen verfügbar: %.80s
+# en: %d new landmarks (%.30s), among them %.80s
+resize.lml_unlocked_cls=%d neue Wahrzeichen (%.30s), darunter %.80s
+# en: %d new landmarks, among them %.80s
+resize.lml_unlocked_n=%d neue Wahrzeichen, darunter %.80s
+# en: year %ld
+resize.lml_year=Jahr %ld
+# en: Landmarks: by milestones
+resize.mt_lmlock=Wahrzeichen: nach Zielen

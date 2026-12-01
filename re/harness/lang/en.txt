@@ -579,6 +579,44 @@ resize.interface=Interface
 resize.interface_scale=Interface scale:
 # sc3resize.c
 resize.language=Language
+# sc3resize_lmlock.c
+resize.lml_badrule=a rule not understood (%.80s)
+# sc3resize_lmlock.c
+resize.lml_built=%ld buildings of type %lu
+# sc3resize_lmlock.c
+resize.lml_crime=crime %ld or less
+# sc3resize_lmlock.c
+resize.lml_eq=education %ld
+# sc3resize_lmlock.c
+resize.lml_funds=$%s in the treasury
+# sc3resize_lmlock.c
+resize.lml_label=Unlocks at %.400s.
+# sc3resize_lmlock.c
+resize.lml_landmarks=%ld landmarks built
+# sc3resize_lmlock.c
+resize.lml_landvalue=land value %ld
+# sc3resize_lmlock.c
+resize.lml_le=life expectancy %ld
+# sc3resize_lmlock.c
+resize.lml_now=%s%s (now %s)
+# sc3resize_lmlock.c
+resize.lml_pollution=pollution %ld or less
+# sc3resize_lmlock.c
+resize.lml_pop=population %s
+# sc3resize_lmlock.c
+resize.lml_rating=mayor rating %ld%%
+# sc3resize_lmlock.c
+resize.lml_rewards=%ld rewards built
+# sc3resize_lmlock.c
+resize.lml_soon=next month
+# sc3resize_lmlock.c
+resize.lml_unlocked=New landmark available: %.80s
+# sc3resize_lmlock.c
+resize.lml_unlocked_cls=%d new landmarks (%.30s), among them %.80s
+# sc3resize_lmlock.c
+resize.lml_unlocked_n=%d new landmarks, among them %.80s
+# sc3resize_lmlock.c
+resize.lml_year=year %ld
 # sc3resize_lmsel.c
 resize.lms_all=All
 # sc3resize_lmsel.c
@@ -627,6 +665,8 @@ resize.mt_hwyspeed=Faster highway cars
 resize.mt_keys=P and 1-4 keys
 # sc3resize.c
 resize.mt_landfill=Landfills
+# sc3resize.c
+resize.mt_lmlock=Landmarks: by milestones
 # sc3resize.c
 resize.mt_lotgrow=Non-square zoned buildings
 # sc3resize.c
