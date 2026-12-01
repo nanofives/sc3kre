@@ -838,8 +838,8 @@ resize.lml_badrule=eine unverstandene Regel (%.80s)
 resize.lml_built=%ld Gebäude vom Typ %lu
 # en: crime %ld or less
 resize.lml_crime=Kriminalität %ld oder weniger
-# en: education %ld
-resize.lml_eq=Bildung %ld
+# en: workforce education %ld
+resize.lml_eq=Bildung der Erwerbstätigen %ld
 # en: $%s in the treasury
 resize.lml_funds=$%s in der Kasse
 # en: Unlocks at %.400s.
@@ -848,8 +848,8 @@ resize.lml_label=Freigeschaltet bei %.400s.
 resize.lml_landmarks=%ld Wahrzeichen gebaut
 # en: land value %ld
 resize.lml_landvalue=Grundstückswert %ld
-# en: life expectancy %ld
-resize.lml_le=Lebenserwartung %ld
+# en: workforce life expectancy %ld
+resize.lml_le=Lebenserwartung der Erwerbstätigen %ld
 # en: %s%s (now %s)
 resize.lml_now=%s%s (jetzt %s)
 # en: pollution %ld or less
@@ -872,3 +872,7 @@ resize.lml_unlocked_n=%d neue Wahrzeichen, darunter %.80s
 resize.lml_year=Jahr %ld
 # en: Landmarks: by milestones
 resize.mt_lmlock=Wahrzeichen: nach Zielen
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %d landmarks, among them %.80s
+resize.lmp_many=%d Wahrzeichen, darunter %.80s

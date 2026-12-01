@@ -838,8 +838,8 @@ resize.lml_badrule=una regola non compresa (%.80s)
 resize.lml_built=%ld edifici del tipo %lu
 # en: crime %ld or less
 resize.lml_crime=criminalità %ld o meno
-# en: education %ld
-resize.lml_eq=istruzione %ld
+# en: workforce education %ld
+resize.lml_eq=istruzione della forza lavoro %ld
 # en: $%s in the treasury
 resize.lml_funds=$%s in cassa
 # en: Unlocks at %.400s.
@@ -848,8 +848,8 @@ resize.lml_label=Si sblocca con %.400s.
 resize.lml_landmarks=%ld monumenti costruiti
 # en: land value %ld
 resize.lml_landvalue=valore dei terreni %ld
-# en: life expectancy %ld
-resize.lml_le=aspettativa di vita %ld
+# en: workforce life expectancy %ld
+resize.lml_le=aspettativa di vita della forza lavoro %ld
 # en: %s%s (now %s)
 resize.lml_now=%s%s (ora %s)
 # en: pollution %ld or less
@@ -872,3 +872,7 @@ resize.lml_unlocked_n=%d nuovi monumenti, tra cui %.80s
 resize.lml_year=anno %ld
 # en: Landmarks: by milestones
 resize.mt_lmlock=Monumenti: per traguardi
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %d landmarks, among them %.80s
+resize.lmp_many=%d monumenti, tra cui %.80s
