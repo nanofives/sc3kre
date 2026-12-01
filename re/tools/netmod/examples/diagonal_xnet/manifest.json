@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "diagonal_xnet",
  "version": "0.1.1",
  "author": "netmod (task diagxnet)",

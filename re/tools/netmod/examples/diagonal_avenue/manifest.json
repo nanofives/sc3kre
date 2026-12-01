@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "diagonal_avenue",
  "version": "0.8.0",
  "author": "netmod (task diagave)",

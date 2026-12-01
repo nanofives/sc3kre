@@ -182,7 +182,7 @@ def cmd_manifest(a):
         nm = "Highway S-curve %s%d %d,%d" % ("S" if hand == 0 else "Z", L, pa, pc)
         for vid, extra in ((pid, ""), (pid + TWIN_OFF, " (lit twin of %d)" % pid)):
             variants.append({"id": vid, "base": BASE, "network": "HWAY",
-                             "name": {"*": nm + extra, "ENGLISH": "Highway"},
+                             "name": {"*": nm + extra, "ENGLISH": "Autopista"},
                              "art": {"from": ART_FROM, "png_dir": "art/%d" % vid, "ground_under": True},
                              "trblkatt": "copy_base"})
             if os.path.isfile(os.path.join(a.pkg, "hwsc_%d.lanes.json" % pid)):
@@ -198,7 +198,7 @@ def cmd_manifest(a):
     for pid, (hand, L, pa, pc) in ps.items():
         lines.append("hwsc %d %d %d %d %d" % (hand, L, pa, pc, pid))
     man = {
-        "netpack": 1, "name": "highway_scurve", "version": "1.0.0", "author": "sc3kre",
+        "netpack": 1, "lang_twin": True, "name": "highway_scurve", "version": "1.0.0", "author": "sc3kre",
         "description": "Task hwyscurve: two parallel highways drawn one cell apart that overlap by 2 to 4 cells "
                        "become an S-curve: the highway shifts sideways over the overlap and keeps going, both "
                        "directions drivable, instead of Highway Construction tiles. Flat ground only; saved as the "

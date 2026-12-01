@@ -179,7 +179,7 @@ def cmd_build(a):
     junc = json.load(open(os.path.join(JUNC, "manifest.json")))
     lines = table_lines(T)
     man = {
-        "netpack": 1, "name": "avenue_diamond", "version": "0.1.0", "author": "netmod (task avdiamond)",
+        "netpack": 1, "lang_twin": True, "name": "avenue_diamond", "version": "0.1.0", "author": "netmod (task avdiamond)",
         "description": (
             "Avenue junctions beside a highway's diamond ramps (task avdiamond, 2026-11-09). sc3netmod's AVX block reads "
             "the stock on-ramp ground ends (15138..15141) as road arms and, on an avenue under an elevated highway, "

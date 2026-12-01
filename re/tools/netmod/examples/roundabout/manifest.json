@@ -1,5 +1,6 @@
 {
   "netpack": 1,
+  "lang_twin": true,
   "name": "roundabout",
   "version": "4.0.0",
   "author": "netmod demo (artkit + lanekit + multitile, unified by task roundabout)",

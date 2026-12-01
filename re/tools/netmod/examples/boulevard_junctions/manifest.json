@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "boulevard_junctions",
  "version": "0.2.0",
  "author": "netmod (task bvx)",

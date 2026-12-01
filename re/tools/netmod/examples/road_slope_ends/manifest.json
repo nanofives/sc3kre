@@ -1,5 +1,6 @@
 {
   "netpack": 1,
+  "lang_twin": true,
   "name": "road_slope_ends",
   "version": "1.1.0",
   "author": "netmod (task slopeend, 2026-10-26)",

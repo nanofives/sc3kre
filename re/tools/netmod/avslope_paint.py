@@ -496,7 +496,7 @@ def bvs_manifest(pkg, avl_pkg):
             lines.append("bvs o %d %d %d" % (vid, b, sd))
         else:
             lines.append("bvs m %d %d" % (vid, b))
-    man = {"netpack": 1, "name": "boulevard_slopes", "version": "1.0.0", "author": "netmod (task avslope)",
+    man = {"netpack": 1, "lang_twin": True, "name": "boulevard_slopes", "version": "1.0.0", "author": "netmod (task avslope)",
            "description": "Boulevards on slopes (owner 2026-10-26: 'check for 3 road avenues for the same'). On a legal "
            "slope the stock game puts the plain slope piece (11202 / 11201, steep 32 / 31) in every road cell; sc3netmod's "
            "BV block writes these instead on a boulevard's sloped cells (sc3netmod_bvs.c): %d..%d the sloped outer "

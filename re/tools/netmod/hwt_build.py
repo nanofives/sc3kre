@@ -311,7 +311,7 @@ def cmd_manifest(pkg):
     for r in hwt_cells.CELLS:
         nm = "Highway T (%s %+d,%+d)" % ("ramp" if r["kind"] == "new" else "junction", r["dx"], r["dz"])
         variants.append({"id": r["id"], "base": r["base"], "network": "HWAY",
-                         "name": {"*": nm, "ENGLISH": "Highway Interchange"},
+                         "name": {"*": nm, "ENGLISH": "Nudo de autopista"},
                          "art": {"from": LAND_ART_FROM if r["kind"] == "new" else 73, "png_dir": "art/%d" % r["id"],
                                  "ground_under": True},
                          "trblkatt": "copy_base"})
@@ -325,7 +325,7 @@ def cmd_manifest(pkg):
     for cp in capped():                                       # task hwcap2: the capped twins
         variants.append({"id": cp["id"], "base": cp["base"], "network": "HWAY",
                          "name": {"*": "Highway T (junction, highway end %+d,%+d)" % (cp["dx"], cp["dz"]),
-                                  "ENGLISH": "Highway Interchange"},
+                                  "ENGLISH": "Nudo de autopista"},
                          "art": {"from": 73, "png_dir": "art/%d" % cp["id"], "ground_under": True},
                          "trblkatt": "copy_base"})
         lanes.append({"piece": cp["id"], "spec": "hwt_%d.lanes.json" % cp["id"]})
@@ -336,7 +336,7 @@ def cmd_manifest(pkg):
     for cp in capped():
         lines.append("hwtc %d %d %d" % (cp["id"], cp["dx"], cp["dz"]))
     man = {
-        "netpack": 1, "name": "hwt_trumpet", "version": "1.0.0", "author": "sc3kre",
+        "netpack": 1, "lang_twin": True, "name": "hwt_trumpet", "version": "1.0.0", "author": "sc3kre",
         "description": "Task hwt: a highway T that connects every movement (a trumpet). A stem that ends beside a "
                        "straight highway, or the stock stub X, becomes ramps: the stem's two lanes bridge over both "
                        "carriageways, a loop and an outer ramp on the far side, two right-turn ramps on the stem side. "

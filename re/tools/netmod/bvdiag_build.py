@@ -459,7 +459,7 @@ def cmd_build(a):
                          "name": {"*": "Boulevard junction", "ENGLISH": "Cruce de bulevar"},
                          "art": {"from": 43, "png_dir": "art/%d" % pid}, "trblkatt": "none"})
     bvman = json.load(open(os.path.join(HERE, "examples", "boulevard", "manifest.json")))
-    man = {"netpack": 1, "name": "boulevard_diagonal", "version": "0.2.0", "author": "netmod (task orthfix)",
+    man = {"netpack": 1, "lang_twin": True, "name": "boulevard_diagonal", "version": "0.2.0", "author": "netmod (task orthfix)",
            "description": "Boulevard x diagonal avenue OPENING box (task orthfix, xsect 39): where a diagonal avenue leaves "
                           "a boulevard through one side and the boulevard runs on, sc3netmod's BV block writes the "
                           "avenue band's nine cells in the boulevard's rows as one paved box (crosswalks where the "

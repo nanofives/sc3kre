@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "boulevard",
  "version": "0.5.0",
  "author": "netmod (task boulevard, bvlanes, orthfix)",

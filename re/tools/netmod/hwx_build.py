@@ -235,7 +235,7 @@ def cmd_manifest(pkg):
         nm = {"land": "Cloverleaf ramp %+d,%+d", "main": "Cloverleaf junction %+d,%+d",
               "core": "Clean flyover %+d,%+d", "capped": "Cloverleaf junction, highway end %+d,%+d"}[p["cls"]] % p["ref"]
         variants.append({"id": pid, "base": p["base"], "network": "HWAY",
-                         "name": {"*": nm, "ENGLISH": "Highway Interchange"},
+                         "name": {"*": nm, "ENGLISH": "Nudo de autopista"},
                          "art": {"from": ART_FROM, "png_dir": "art/%d" % pid,
                                  "ground_under": True},
                          "trblkatt": "copy_base"})
@@ -251,7 +251,7 @@ def cmd_manifest(pkg):
         for (c, put) in sorted(p["cells"]):
             lines.append("hwx %d %d %d %d %d" % (pid, put, c[0], c[1], CLS[p["cls"]]))
     man = {
-        "netpack": 1, "name": "hwx_cloverleaf", "version": "1.0.0", "author": "sc3kre",
+        "netpack": 1, "lang_twin": True, "name": "hwx_cloverleaf", "version": "1.0.0", "author": "sc3kre",
         "description": "Task hwx: a cloverleaf at a straight highway X. When two straight highways cross on flat "
                        "ground with room around them, four loops (left turns) and four outer ramps (right turns) "
                        "connect every movement; the X itself becomes a clean flyover (straight full-width decks). "

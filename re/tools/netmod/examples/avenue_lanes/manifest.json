@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "avenue_lanes",
  "version": "0.4.0",
  "author": "netmod (task avcore)",

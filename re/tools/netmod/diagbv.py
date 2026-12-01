@@ -1012,7 +1012,7 @@ def write_manifest(pack, pieces, stamps):
         if v["id"] == inner:
             v["trblkatt"] = "none"
     lanes.append({"piece": inner, "spec": "dbv_%d.lanes.json" % inner})
-    man = {"netpack": 1, "name": "diagonal_boulevard", "version": VERSION, "author": "netmod (task diagbv)",
+    man = {"netpack": 1, "lang_twin": True, "name": "diagonal_boulevard", "version": VERSION, "author": "netmod (task diagbv)",
            "description": "Diagonal boulevards: draw three diagonal roads joined side by side (each one cell over: "
                           "along x on the down-right diagonal, one cell up on the other) and sc3netmod's DBV block makes "
                           "them one 3-wide boulevard, the straight boulevard's cross-section turned 45 degrees: the "

@@ -90,7 +90,7 @@ def cmd_build(a):
     junc = json.load(open(os.path.join(JUNC, "manifest.json")))
     lines = table_lines(T)
     man = {
-        "netpack": 1, "name": "avenue_ends", "version": "0.1.0", "author": "netmod (task avends)",
+        "netpack": 1, "lang_twin": True, "name": "avenue_ends", "version": "0.1.0", "author": "netmod (task avends)",
         "description": (
             "Avenue ends that used to stay two-way (task avends, 2026-11-09): pieces sc3netmod's AVL / AVX blocks write "
             "where the stock tiler left an irregular end (a corner + T whose linked half is a plain road, ...). "

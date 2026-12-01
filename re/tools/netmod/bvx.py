@@ -318,7 +318,7 @@ def write_manifest(pack):
         variants.append({"id": vid, "base": 11204, "network": "ROAD", "name": {"*": "Avenue", "ENGLISH": "Avenida"},
                          "art": {"from": 11204, "png_dir": "art/%d" % vid},
                          "trblkatt": "none" if bvl(vid) else "copy_base"})
-    man = {"netpack": 1, "name": "boulevard_junctions", "version": "0.1.0", "author": "netmod (task bvx)",
+    man = {"netpack": 1, "lang_twin": True, "name": "boulevard_junctions", "version": "0.1.0", "author": "netmod (task bvx)",
            "description": "Boulevard junctions with avenues and with other boulevards: where an avenue (two parallel "
                           "roads) or another boulevard (three) crosses a boulevard, ends on it, or the boulevard ends on "
                           "it, sc3netmod's BV block makes the crossing one paved box: crosswalks across every arm at the "

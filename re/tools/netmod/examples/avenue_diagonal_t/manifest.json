@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "avenue_diagonal_t",
  "version": "0.1.0",
  "author": "netmod (task orthfix)",

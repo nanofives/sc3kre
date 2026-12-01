@@ -38,6 +38,8 @@ and mods\netmod is deleted.
   py -3.12 netpack.py build <pack> --out <dir> [--stock <tree>]
   py -3.12 netpack.py install <pack> --tree <game root> [--mode overlay|direct] [--allow-tree]
   py -3.12 netpack.py uninstall <name> --tree <game root> [--allow-tree]
+  py -3.12 netpack.py remanifest <pack> [<pack> ...] --tree <game root>   # new manifest.json for installed packages,
+                                                                           # one rebuild, installed art kept (task lmlang)
   py -3.12 netpack.py list --tree <game root>
   py -3.12 netpack.py export-art <piece id> <dir> [--stock <tree>]     # base frames as PNG, for authoring
   py -3.12 netpack.py selftest [--stock <tree>]                        # offline checks U1..U7 (verify/netpack/PRE.md; U7 rule lint)
@@ -1734,6 +1736,52 @@ def install(pack_dir, tree, mode=None, allow=False):
     return led, report
 
 
+def remanifest(pack_dirs, tree, allow=False):
+    r"""Task lmlang 2026-12-01: give installed packages the manifest.json of pack_dirs and rebuild the outputs ONCE.
+    Only the manifest is copied: the installed copy keeps its art and every other file (package art is gitignored, so a
+    worktree's examples\<pack> may not hold it). For manifest-only changes such as "lang_twin"; uninstall + install
+    rebuilds twice per package."""
+    guard_tree(tree, allow)
+    led = ledger_load(tree)
+    if not led or not led["packs"]:
+        raise NetpackError("no netpack ledger with packages in %s" % tree)
+    stock = Stock(tree, led)
+    _check_legacy(stock, led)
+    names = [p["name"] for p in led["packs"]]
+    new = {}
+    for d in pack_dirs:
+        man = load_manifest(d)
+        if man["name"] not in names:
+            raise NetpackError("package %s is not installed in %s" % (man["name"], tree))
+        if man["name"] in new:
+            raise NetpackError("package %s given twice" % man["name"])
+        check_anchors(stock, man)
+        new[man["name"]] = (d, man)
+    staged = {}
+    for name, (d, man) in new.items():                   # the installed copy with the new manifest, in a temp folder
+        inst = os.path.join(tree, PACKS, name)
+        tmp = tempfile.mkdtemp(prefix="netpack_remanifest_")
+        _copy_pack(inst, os.path.join(tmp, name))
+        shutil.copyfile(os.path.join(d, "manifest.json"), os.path.join(tmp, name, "manifest.json"))
+        staged[name] = (tmp, os.path.join(tmp, name), load_manifest(os.path.join(tmp, name)))
+    try:
+        packs = [(staged[n][1], staged[n][2]) if n in staged else (os.path.join(tree, PACKS, n),
+                 load_manifest(os.path.join(tree, PACKS, n))) for n in names]
+        files, tables, report = merge(stock, packs)      # every refusal happens before anything is written
+        for name, (tmp, sdir, man) in staged.items():
+            shutil.copyfile(os.path.join(sdir, "manifest.json"), os.path.join(tree, PACKS, name, "manifest.json"))
+            for p in led["packs"]:
+                if p["name"] == name:
+                    p["version"] = man.get("version")
+                    p["manifest_sha256"] = sha(rd(os.path.join(sdir, "manifest.json")))
+        apply_outputs(tree, led, files, tables, report.get("cross"))
+        ledger_save(tree, led)
+    finally:
+        for tmp, _, _ in staged.values():
+            shutil.rmtree(tmp, ignore_errors=True)
+    return led, report
+
+
 def uninstall(name, tree, allow=False):
     guard_tree(tree, allow)
     led = ledger_load(tree)
@@ -1936,6 +1984,15 @@ def cmd_install(a):
     _print_report(report)
     print("%d file(s) %s" % (len(led["files"]), "in mods\\netmod\\overlay (needs sc3netmod.dll)" if led["mode"] == "overlay"
                              else "written into Apps (stock copies in mods\\netmod\\backup)"))
+    return 0
+
+
+def cmd_remanifest(a):                                   # task lmlang
+    led, report = remanifest(a.packs, a.tree, a.allow_tree)
+    print("new manifests for %s; installed: %s" % (", ".join(os.path.basename(os.path.normpath(d)) for d in a.packs),
+                                                    ", ".join(p["name"] for p in led["packs"])))
+    _print_report(report)
+    print("%d file(s)" % len(led["files"]))
     return 0
 
 
@@ -2355,6 +2412,10 @@ def main(argv):
     s.add_argument("--tree", required=True)
     s.add_argument("--mode", choices=("overlay", "direct"))
     s.add_argument("--allow-tree", action="store_true")
+    s = sub.add_parser("remanifest")                    # task lmlang: manifest-only update, one rebuild
+    s.add_argument("packs", nargs="+")
+    s.add_argument("--tree", required=True)
+    s.add_argument("--allow-tree", action="store_true")
     s = sub.add_parser("uninstall")
     s.add_argument("name")
     s.add_argument("--tree", required=True)
@@ -2369,7 +2430,7 @@ def main(argv):
     s.add_argument("--stock")
     a = ap.parse_args(argv[1:])
     try:
-        return {"new": cmd_new, "validate": cmd_validate, "build": cmd_build, "install": cmd_install,
+        return {"new": cmd_new, "validate": cmd_validate, "build": cmd_build, "install": cmd_install, "remanifest": cmd_remanifest,
                 "uninstall": cmd_uninstall, "list": cmd_list, "export-art": cmd_export_art,
                 "selftest": cmd_selftest}[a.cmd](a)
     except NetpackError as e:

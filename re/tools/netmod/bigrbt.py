@@ -427,7 +427,7 @@ def manifest():
                          "art": {"from": 39, "png_dir": "art/%d" % pid}, "trblkatt": "copy_base"})
         lanes.append({"piece": pid, "spec": "%d.lanes.json" % pid})
     return {
-        "netpack": 1, "name": "big_roundabout", "version": "0.1.0", "author": "netmod (task bigrbt)",
+        "netpack": 1, "lang_twin": True, "name": "big_roundabout", "version": "0.1.0", "author": "netmod (task bigrbt)",
         "description": "Automatic 3x3 roundabouts: draw a 3x3 square of road cells with roads or avenues leaving it "
                        "(at most two per side: an avenue on two neighbouring cells, or two single roads on the outer "
                        "cells) and sc3netmod's RBT9 block turns it into one big roundabout: circular grass island, "

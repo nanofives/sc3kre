@@ -1,5 +1,6 @@
 {
  "netpack": 1,
+ "lang_twin": true,
  "name": "diagonal_boulevard",
  "version": "0.3.1",
  "author": "netmod (task diagbv)",

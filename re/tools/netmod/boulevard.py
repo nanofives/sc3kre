@@ -522,7 +522,7 @@ def write_manifest(pack):
                 json.dump(sp, open(os.path.join(pack, fq), "w", newline="\n"), indent=1)
                 lanes.append({"piece": q, "spec": fq})
                 avx_lines.append("avlq %d %d %d" % (q, base, aside[a]))
-    man = {"netpack": 1, "name": "boulevard", "version": "0.5.0", "author": "netmod (task boulevard, bvlanes, orthfix)",
+    man = {"netpack": 1, "lang_twin": True, "name": "boulevard", "version": "0.5.0", "author": "netmod (task boulevard, bvlanes, orthfix)",
            "description": "Boulevards: draw three parallel straight roads side by side (at least three columns) and "
                           "sc3netmod's BV block makes them one boulevard. The outer roads are the carriageways (stock "
                           "road look, yellow centre line), the middle road gives each one an extra lane and holds a "
