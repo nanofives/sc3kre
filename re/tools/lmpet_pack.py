@@ -14,8 +14,9 @@ stock reward petition (ids 1, 4, 7, 10 in Sc3StringsPetitioner*.IXF: NAME, HEADI
 the window shows one OK). %YOURCITY% and %YOURNAME% are stock tokens (SIMADV 0x1002a773). %LANDMARK% is not: the mod
 replaces it after GetPetitionerStructureFromID with the landmark's name, or "<n> landmarks, among them <name>".
 
-Language note: netpack writes the English text into Res\Text\ENGLISH (netpack.py _names, owner 2026-11-17), so the
-Spanish texts below under "ENGLISH" are kept for a later change of that rule and are not shipped today.
+Language note: netpack writes the English text into Res\Text\ENGLISH (netpack.py _names, owner 2026-11-17), the folder
+both a US game and the owner's Spanish install read. "lang_twin": true (task lmlang 2026-12-01) makes netpack also write
+the Spanish texts below under "ENGLISH" as a twin that sc3netmod LANGTWIN serves when that folder's text is Spanish.
 
   py -3.12 re/tools/lmpet_pack.py            # write the manifest
   py -3.12 re/tools/lmpet_pack.py --check    # exit 1 when the manifest on disk differs
@@ -132,6 +133,7 @@ def manifest():
                        "or mixed), four records each in the stock petitioner groups, like the stock reward petitions; "
                        "%LANDMARK% is filled in by the mod. Without this package the mod shows its in-frame box instead. "
                        "Written by re/tools/lmpet_pack.py; analysis re/analysis/LANDMARK_LOCKS.md 8.",
+        "lang_twin": True,                               # task lmlang: Spanish twin of the ENGLISH folder's texts
         "texts": texts,
         "ini": [{"file": "PetitionerExtraInfo.ini", "section": "PetitionerExtraInfo", "key": "0x%08X" % (ID0 + c),
                  "op": "add", "value": "2,0"} for c in range(6)],

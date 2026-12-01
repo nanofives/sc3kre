@@ -30,6 +30,10 @@
     "description": {
       "type": "string"
     },
+    "lang_twin": {
+      "type": "boolean",
+      "description": "Task lmlang 2026-12-01: also write a Spanish twin of every file this package puts in Res\\Text\\ENGLISH (its \"ENGLISH\" values), at mods\\netmod\\overlay\\langtwin\\es\\<same path>. sc3netmod LANGTWIN serves the twin when that folder's own text is Spanish (the owner's install), so the package reads Spanish there and English on a US game. Absent = the folder gets the English text only (owner rule 2026-11-17). Overlay mode only."
+    },
     "game": {
       "type": "object",
       "description": "Anchors: game-root-relative path -> sha256 of the stock file the package was made against. install and validate refuse a tree whose file differs.",

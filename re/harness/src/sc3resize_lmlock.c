@@ -828,6 +828,14 @@ static BYTE *lmp_find(void *mgr, DWORD id, int *ans) {
     return rec;
 }
 
+/* task lmlang: the language sc3netmod LANGTWIN serves netpack's Res\Text\ENGLISH texts in, "" = none / older sc3netmod */
+static const char *lmp_twin_lang(void) {
+    typedef const char *(__cdecl *PFN_LT)(void);
+    HMODULE m = GetModuleHandleA("sc3netmod.dll");
+    PFN_LT f = m ? (PFN_LT)GetProcAddress(m, "sc3netmod_langtwin") : NULL;
+    const char *c = f ? f() : "";
+    return c ? c : "";
+}
 static int lmp_has_text(void *mgr, DWORD id) { return ho_v(mgr, 0x2c, 2, LMP_KIND_MESSAGE, id, 0, 0, 0) != 0; }   /* GetPetitionerStringGroup */
 
 /* every City Planner tick. The queue is a monthly re-confirm list: the aging 0x100240ab erases each record with
@@ -921,8 +929,11 @@ static BYTE __fastcall lmp_getrec(BYTE *mgr, void *edx, DWORD id, DWORD *rec) {
         key[0] = 0x207EDC0E; key[1] = nt.grp; key[2] = nt.inst;
         lml_notice_name(key, nm, sizeof(nm));
         /* the phrase follows the records' language, not the UI's: netpack writes the English text into Res\Text\ENGLISH
-           (netpack.py _names, owner 2026-11-17), the folder a Spanish game reads, so mods language es -> English */
-        if (nt.count > 1) wsprintfA(rep, !lstrcmpA(sc3lang_code(ho_spanish()), "es") ? "%d landmarks, among them %.80s" :
+           (netpack.py _names, owner 2026-11-17), the folder a Spanish game reads, and a Spanish twin that sc3netmod
+           LANGTWIN serves when that folder's text is Spanish (task lmlang 2026-12-01). So mods language es -> English
+           only when no Spanish twin is served (older sc3netmod, SC3NETMOD_LANGTWIN=0, package installed without twins). */
+        if (nt.count > 1) wsprintfA(rep, !lstrcmpA(sc3lang_code(ho_spanish()), "es") && lstrcmpA(lmp_twin_lang(), "es")
+                                    ? "%d landmarks, among them %.80s" :
                                     SC3TR(ho_spanish(), "resize.lmp_many", "%d edificios destacados, entre ellos %.80s",
                                           "%d landmarks, among them %.80s"), nt.count, nm);
         else lstrcpynA(rep, nm, sizeof(rep));

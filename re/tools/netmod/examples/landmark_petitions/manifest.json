@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "author": "sc3kre",
   "description": "lmpet (round 2026-12-01): the texts of the petition sc3resize LMLOCK raises when landmarks unlock (PETITION block, sc3resize.ini [lmlock] petition=1). Ids 0x4C4D5000 + lmselect class (0 = none or mixed), four records each in the stock petitioner groups, like the stock reward petitions; %LANDMARK% is filled in by the mod. Without this package the mod shows its in-frame box instead. Written by re/tools/lmpet_pack.py; analysis re/analysis/LANDMARK_LOCKS.md 8.",
+  "lang_twin": true,
   "texts": [
     {
       "group": "0x826DD2D0",
