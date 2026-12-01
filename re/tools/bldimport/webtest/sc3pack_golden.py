@@ -56,6 +56,7 @@ def main(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--install-pack", required=True)
     ap.add_argument("--plugin-pack")
+    ap.add_argument("--multi", nargs="+", help="task lmimport: these packs picked together (report_multi.json)")
     ap.add_argument("packs", nargs="+")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
@@ -70,6 +71,16 @@ def main(argv):
         print("  %s: %d files" % (p, len(ents)))
     with open(os.path.join(a.out, "packs.json"), "w") as fh:
         json.dump(packs, fh, indent=1)
+    mp = os.path.join(a.out, "multi.json")
+    if os.path.isfile(mp):
+        os.remove(mp)
+    if a.multi:                               # task lmimport: several .zip packs picked at once, read as one
+        ents = P.open_packs(a.multi)
+        with open(os.path.join(a.out, "report_multi.json"), "w", encoding="ascii", newline="\n") as fh:
+            fh.write(P.dumps(P.report(ents, game)))
+        with open(mp, "w") as fh:
+            json.dump({"packs": [os.path.abspath(p) for p in a.multi], "name": P.packs_name(a.multi)}, fh, indent=1)
+        print("  %s picked together: %d files" % (P.packs_name(a.multi), len(ents)))
     gdir = os.path.join(a.out, "game")
     small_game(a.game, gdir)
     g = P.GameDir(gdir)

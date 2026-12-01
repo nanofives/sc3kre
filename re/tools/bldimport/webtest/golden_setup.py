@@ -46,7 +46,17 @@ BLD = [  # file, models.json extras
     ("Tutorial House.bld", {"class": 3300, "enabled": True}),             # category 0x217: class set by hand
     ("The Joneses.bld", {}),
 ]
-LANDMARK_DESC = "Typed in the page, Córdoba"   # plop2: case landmarkdesc (cp1252 0xF3 in the game's text record)
+LANDMARK_DESC = "Typed in the page, Córdoba"
+# task lmimport (round 2026-12-01): case lmbulk, a landmark pack made landmarks in one go (bldimport.py landmarks = the
+# page's Make landmarks on the same cards, pagetest.mjs --bulk): every model but house_tex.obj, which keeps its growable
+# entry, plus an entry for a file that is not there (kept as it is)
+LMBULK_DESC = "Pack landmark, Córdoba"
+LMBULK_KEEP = "house_tex.obj"
+LMBULK_MILESTONE = "pop 50000 , YEAR 1960"     # written as typed; the .ini gets the canonical "pop 50000, year 1960"
+# case lmlock: the milestone field per landmark (bldimport_landmarks.ini, lmlock's rule syntax): several rules, never
+# locked, the class default (empty), a refused rule, a .bld with a hex building type
+LMLOCK_RULES = {"obelisk_2x2.obj": "pop 50000, year 1960, Crime 20, landvalue 120, pollution 30", "pavilion_3x3.obj": "none", "civic_1x1.obj": "",
+                "landmark_5x5.obj": "rating 101", "Garvey Plaza.bld": "built 0x3908 1, funds 100000, rating 60"}   # plop2: case landmarkdesc (cp1252 0xF3 in the game's text record)
 KENNEY = [  # kit, file, name, class, lot, scale
     ("suburban", "building-type-a.obj", "Kenney house A", 3300, 1, 9.0),
     ("commercial", "building-a.obj", "Kenney shop A", 5100, 1, 12.0),
@@ -67,7 +77,7 @@ def main():
     ap.add_argument("--game", required=True)
     ap.add_argument("--kits", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--cases", default="testmodels,bld,kenney,styles,ports,landmarks,landmarkdesc,civic,lotshape,lotgrow,sharp")
+    ap.add_argument("--cases", default="testmodels,bld,kenney,styles,ports,landmarks,landmarkdesc,civic,lotshape,lotgrow,sharp,lmbulk,lmlock")
     ap.add_argument("--sc4", help="SC4 plugin folder for case sc4 (task sc4web)")
     ap.add_argument("--bld1999", help="folder of 1999 Building Architect .bld files for case bld1999 (sc3compat-a)")
     ap.add_argument("--bldside", help="folder of .bld files + the bld_frames.ixf render_bld.ps1 wrote, for case bldside")
@@ -126,6 +136,37 @@ def main():
             if c == "landmarkdesc":
                 j["models"].sort(key=lambda e: e["file"].lower())
             json.dump(j, open(os.path.join(d, "models.json"), "w"), indent=1)
+        elif c == "lmlock":
+            # task lmimport: make_testmodels.py --landmarks + a .bld, each landmark with a "milestone" (LMLOCK_RULES)
+            subprocess.run([sys.executable, MAKE, "--landmarks", d], check=True, capture_output=True)
+            j = json.load(open(os.path.join(d, "models.json"), encoding="utf-8"))
+            shutil.copy2(os.path.join(a.game, "Buildings", "Garvey Plaza.bld"), d)
+            j["models"].append({"file": "Garvey Plaza.bld", "name": "Garvey Plaza landmark", "kind": "landmark",
+                                "weight": 1, "enabled": True, "x_bld": {"art": "preview"}})
+            for e in j["models"]:
+                if e["file"] in LMLOCK_RULES:
+                    e["kind"] = "landmark"
+                    e["milestone"] = LMLOCK_RULES[e["file"]]
+            # a size class set by hand (volume=class:N): with a milestone, alone (civic_1x1 has the empty milestone)
+            j["models"][0]["size_class"] = 4
+            next(e for e in j["models"] if e["file"] == "civic_1x1.obj")["size_class"] = 2
+            json.dump(j, open(os.path.join(d, "models.json"), "w"), indent=1)
+        elif c == "lmbulk":
+            # task lmimport: no entry for the pack's models (the page's cards are suggestions until Make landmarks)
+            subprocess.run([sys.executable, MAKE, d], check=True, capture_output=True)
+            tmp = os.path.join(a.out, "tmp_lmbulk")
+            shutil.rmtree(tmp, ignore_errors=True)
+            subprocess.run([sys.executable, MAKE, "--landmarks", tmp], check=True, capture_output=True)
+            for f in os.listdir(tmp):
+                if f != "models.json":
+                    shutil.copy2(os.path.join(tmp, f), d)
+            shutil.rmtree(tmp, ignore_errors=True)
+            shutil.copy2(os.path.join(a.game, "Buildings", "Garvey Plaza.bld"), d)
+            models = [{"file": LMBULK_KEEP, "name": "Kept house", "kind": "growable", "class": 3300, "lot": [1, 1],
+                       "weight": 2, "scale": 1.0, "rotate_deg": 0, "enabled": True},
+                      {"file": "gone.obj", "name": "Not in the folder", "kind": "landmark", "lot": [2, 2]}]
+            json.dump({"sc3models": 1, "generator": "golden_setup lmbulk", "models": models},
+                      open(os.path.join(d, "models.json"), "w"), indent=1)
         elif c == "bld":
             models = []
             for f, extra in BLD:
@@ -273,6 +314,11 @@ def main():
         os.makedirs(dst, exist_ok=True)
         shutil.copytree(os.path.join(src, c), os.path.join(dst, "folder"))
         with open(os.path.join(dst, "log.txt"), "w", encoding="utf-8") as log:
+            if c == "lmbulk":
+                fd = os.path.join(dst, "folder")
+                files = sorted(f for f in os.listdir(fd) if f.lower().endswith((".obj", ".bld")) and f != LMBULK_KEEP)
+                run([TOOL, "landmarks", fd, "--description", LMBULK_DESC, "--milestone", LMBULK_MILESTONE, "--size-class", "3", "--files"] + files, log)
+                shutil.copy2(os.path.join(fd, "models.json"), os.path.join(dst, "models_after.json"))
             run([TOOL, "pack", os.path.join(dst, "folder"), "--game", a.game, "--out", os.path.join(dst, "out")], log)
         print("%s: %s" % (c, open(os.path.join(dst, "log.txt"), encoding="utf-8").read().strip()))
 

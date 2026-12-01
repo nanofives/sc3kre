@@ -223,6 +223,7 @@ footer a { color: var(--ui-info-text); }
       <li><b>Class</b>: residential, commercial or industrial, its density and its wealth (the table above). Airport, seaport and landmark buildings have no class.</li>
       <li><b>Lot</b>: 1x1 to 4x4. Growables also 1x2, 2x3 or 3x4. Airport buildings are 1x1 only, seaport buildings 1x1 or 2x2. Landmarks and rewards 1x1 to 5x5, or a lot that is not square such as 2x3, with 1 to 5 cells on each side (<a href="#nonsquare">Lots that are not square</a>).</li>
       <li><b>Description</b>, for a landmark, civic look or reward: the line under its name in the landmark menu or the Rewards list.</li>
+      <li><b>Milestone</b>, for a landmark: when it unlocks with the landmark locks of the mods on (<a href="#lmmilestone">Milestones</a>).</li>
       <li><b>Base</b>, for a civic look only: the civic button it belongs to. It also sets the lot to the stock building's, which you can change.</li>
       <li><b>Population</b> and <b>Year</b>, for a reward only: when it joins the Rewards list.</li>
       <li><b>Weight</b>: how often it is picked against the other members of its family. Most stock buildings have weight 1, a few have 2 or 3. The sample pack uses 2. For an airport building the weight works differently, see <a href="#ports">Airports and seaports</a>.</li>
@@ -305,9 +306,39 @@ footer a { color: var(--ui-info-text); }
 <tr><td>Class and weight</td><td>not used</td></tr>
 <tr><td>Name</td><td>the first line in the landmark menu and what the query box shows</td></tr>
 <tr><td>Description</td><td>the second line in the landmark menu, where the stock landmarks name the city they stand in. Left empty, the name shows there again</td></tr>
+<tr><td>Height</td><td>the model's own, in cells of 16 m (a 28 m obelisk is 2, a 251 m tower 16). A <code>.bld</code> keeps the height of the stock landmark it takes its stats from. A landmark installed with an older importer had that stock landmark's height: install it again to give it its own</td></tr>
+<tr><td>Size class</td><td>its class in the landmark menu with the mods, 1 (smallest) to 5 (largest). Left at Measured, the mods work it out from the building's pictures. Set it by hand for a building the pictures misjudge</td></tr>
+<tr><td>Milestone</td><td>when the landmark unlocks, with the landmark locks of the mods on (off unless you turn them on). Left empty, the default for its size applies (<a href="#lmmilestone">Milestones</a>)</td></tr>
 <tr><td>Ids</td><td>from the same range as your other buildings, 38000 to 38999, kept in <code>sc3build\ids.json</code></td></tr>
 </tbody></table></div>
-<p><b>Suggest for all</b> picks <code>landmark</code> when the model's name has landmark, monument, statue, obelisk, memorial, museum, cathedral, basilica, palace, castle, pavilion or temple in it. The Description box shows in the panel when the selected cards are all landmarks.</p>
+<p><b>Suggest for all</b> picks <code>landmark</code> when the model's name has landmark, monument, statue, obelisk, memorial, museum, cathedral, basilica, palace, castle, pavilion or temple in it. The Description, Milestone and Size class boxes show in the panel when the selected cards are all landmarks.</p>
+<h3 id="lmpack">A pack of landmarks at once</h3>
+<p>A download of many landmarks does not need one card at a time.</p>
+<ol>
+  <li>Open the pack: <b>Open folder</b> for OBJ, glTF, GLB or FBX models or <code>.bld</code> files, <b>Open SC3 pack</b> for <code>.zip</code> files (you can pick several, they are read as one) and then <b>Show its buildings here</b>.</li>
+  <li>Select the cards you want as landmarks, or none for all of them, and select <b>Make landmarks</b>. Each card becomes a landmark with its lot from the model's footprint, 1 to 5 cells on each side (a <code>.bld</code> keeps its own lot). Names stay as they were.</li>
+  <li>The cards stay selected: type one <b>Description</b> and, if you want, one <b>Milestone</b> and <b>Size class</b> in the panel for all of them. Then <b>Install</b>.</li>
+</ol>
+<p>SimCity 4 downloads need none of this: their landmark lots come in as landmarks by themselves (<a href="#sc4">SimCity 4 buildings</a>), and Open SC4 .zip takes several downloads at once. Maxis' own packs are landmarks as they are (<a href="#maxispacks">Maxis landmark packs</a>).</p>
+<p>With the Python tool: <code>bldimport.py landmarks &lt;folder&gt; --description "..." --milestone "..."</code> writes the same <code>models.json</code> as the page, for OBJ models and <code>.bld</code> files (<code>--files</code> for only some of them).</p>
+<h3 id="lmmilestone">Milestones</h3>
+<p>With the landmark locks of the mods on, a landmark stays greyed out in the landmark menu, with its condition under it, until the city reaches it. The locks are off unless you turn them on. A landmark's <b>Milestone</b> sets its own condition. Left empty, the landmark follows the default for its size.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Milestone</th><th>Unlocks when</th></tr></thead>
+<tbody>
+<tr><td><code>pop 50000</code></td><td>the city has 50,000 people</td></tr>
+<tr><td><code>year 1960</code></td><td>the calendar reaches 1960</td></tr>
+<tr><td><code>funds 100000</code></td><td>the treasury holds $100,000</td></tr>
+<tr><td><code>rating 60</code></td><td>the mayor rating reaches 60 (0 to 100)</td></tr>
+<tr><td><code>eq 100</code>, <code>le 70</code></td><td>the education quotient or the life expectancy reach that figure</td></tr>
+<tr><td><code>rewards 3</code>, <code>landmarks 2</code></td><td>the city has built that many rewards, or that many other landmarks</td></tr>
+<tr><td><code>landvalue 120</code></td><td>the land value graph reaches 120 (0 to 255)</td></tr>
+<tr><td><code>crime 20</code>, <code>pollution 30</code></td><td>crime (0 to 255) or pollution (0 to 100) is down to that figure or lower, as the game's graphs show them</td></tr>
+<tr><td><code>built 14600 1</code></td><td>the city has that many buildings of a type (the game's type id, here a stadium)</td></tr>
+<tr><td><code>pop 50000, year 1960</code></td><td>all of them hold</td></tr>
+<tr><td><code>none</code></td><td>never locked</td></tr>
+</tbody></table></div>
+<p>A milestone the importer cannot read, such as <code>rating 101</code> or an unknown word, leaves that landmark out of the install, and the panel says why. The milestones go into <code>Apps\PlugIn\bldimport\bldimport_landmarks.ini</code>, one section per landmark. The game itself never reads that file, so without the mods your landmarks are not locked.</p>
 <h3 id="nonsquare">Lots that are not square</h3>
 <p>A landmark, a reward or a civic look can stand on a lot that is not square. Set its <b>Lot</b> to 2x3, 1x4, 5x4 or any other size with 1 to 5 cells on each side: the panel lists them when the selected cards are all landmarks, rewards or civic looks. The first number is the lot along the model's X axis, the second along its Z axis, the axis its front faces.</p>
 <p class="note"><b>Needs the row Non-square buildings on.</b> The game places, moves, saves and bulldozes such a building as it is, but draws it whole only with the mods: the row <b>Non-square buildings</b> on the <b>Turn mods on or off</b> page has to be on. It is on unless you turned it off. With it off the game draws the building as one square over bare ground.</p>
@@ -480,7 +511,7 @@ footer a { color: var(--ui-info-text); }
 <p>The importer installs your own copy of a pack with its pictures converted. We do not ship the packs: they are Maxis' work.</p>
 <ol>
   <li>Open the importer in Chrome or Edge and select <b>Game folder</b> first.</li>
-  <li>Select <b>Open SC3 pack</b> and pick the pack's <code>.zip</code>, or <b>Open a pack folder</b> for a pack you already unpacked.</li>
+  <li>Select <b>Open SC3 pack</b> and pick the pack's <code>.zip</code> (or several packs' <code>.zip</code> files at once), or <b>Open a pack folder</b> for a pack you already unpacked.</li>
   <li>The pack panel shows one Plugin line per <code>.pin</code>: how many buildings it holds, the folder in <code>Apps\PlugIn</code> it goes to, and how many pictures it converts.</li>
   <li>Close the game and select <b>Install N plugins into Apps\PlugIn</b> (in a pack that also brings Building Architect parts, the same button installs both).</li>
   <li>Start the game. The pack's landmarks are at the end of the landmark menu.</li>

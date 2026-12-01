@@ -474,13 +474,13 @@ pre#log{max-height:calc(192 * var(--u));overflow:auto;font:var(--ui-type-row);li
   <button id="btnSc4" title="A SimCity 4 download as you got it: the .zip, or the .jar installer inside it (LEX), or its .dat files. Pick the BSC Common Dependencies Pack .zip and your SimCity 4 game's .dat files with it for the lot props and lot textures (driveways, paths)">Open SC4 .zip</button>
   <button id="btnSc4Game" title="Your own SimCity 4 installation (the folder holding SimCity_1.dat, or its .dat files picked with Open SC4 .zip): its civic buildings, parks, rewards and landmarks, and its own props (shrubs, trees, cars) and lot textures (driveways, paths) for the SC4 downloads you open next. The game files are read on this PC, nothing is written into them">Open SC4 game</button>
   <label class="hint" title="Also convert SimCity 4's own shops, offices, industry and farms (310 buildings, all off: switch on the ones you want). Takes longer and needs more memory (on our PC 354 s and 1,558 MB instead of 145 s and 698 MB)"><input type="checkbox" id="sc4Grow"> with shops, offices, industry and farms</label>
-  <button id="btnPack" title="A SimCity 3000 building pack as you downloaded it (.zip): what is in it, which Building Architect parts each .bld needs, and those parts installed into Apps\BACustom">Open SC3 pack</button>
+  <button id="btnPack" title="A SimCity 3000 building pack as you downloaded it (.zip; pick several to read them as one): what is in it, which Building Architect parts each .bld needs, and those parts installed into Apps\BACustom">Open SC3 pack</button>
   <button id="btnSave" disabled>Save models.json</button>
   <span id="status">Open a folder with OBJ, glTF, GLB or FBX models or Building Architect .bld files. An existing models.json is read back.</span>
 </header>
 <input type="file" id="fileFallback" webkitdirectory multiple hidden>
 <input type="file" id="gameFallback" webkitdirectory multiple hidden>
-<input type="file" id="packZip" accept=".zip" hidden>
+<input type="file" id="packZip" accept=".zip" multiple hidden>
 <input type="file" id="packDir" webkitdirectory multiple hidden>
 <input type="file" id="packGame" webkitdirectory multiple hidden>
 <input type="file" id="sc4Files" accept=".zip,.jar,.dat,.sc4desc,.sc4lot,.sc4model,.json" multiple hidden>
@@ -521,6 +521,7 @@ pre#log{max-height:calc(192 * var(--u));overflow:auto;font:var(--ui-type-row);li
       <button id="btnAll">Select all</button>
       <button id="btnNone">Clear selection</button>
       <button id="btnSuggestAll" title="Overwrite kind, class, lot and height of every model with the current rules">Suggest for all</button>
+      <button id="btnLandmarkAll" title="Make the selected cards (no selection: every card) landmarks for the game's landmark menu: kind landmark, lot from each model's footprint (1 to 5 cells on each side; a .bld keeps its own lot), name kept. Then type one Description for all of them in the panel">Make landmarks</button>
       <span class="hint">Click selects, Ctrl-click toggles, Shift-click selects a range.</span>
     </div>
     <div id="grid"><div class="empty">No models yet. Use <b>Open folder</b>.</div></div>
@@ -889,6 +890,8 @@ async function makeRecord(file, entry) {
     lot: Array.isArray(e.lot) ? e.lot.slice() : null, weight: e.weight ?? 1, height_m: e.height_m ?? null,
     scale: e.scale ?? 1, rotate_deg: e.rotate_deg ?? 0, style: e.style ?? 'any', enabled: e.enabled ?? true, notes: e.notes ?? '',
     description: typeof e.description === 'string' ? e.description : '',   // plop2: a landmark's line under the name
+    milestone: typeof e.milestone === 'string' ? e.milestone : '',         // lmimport: when a landmark unlocks (LMLOCK)
+    size_class: Number.isInteger(e.size_class) && e.size_class >= 1 && e.size_class <= 5 ? e.size_class : 0,   // lmimport: LMSEL class by hand
     base: typeof e.base === 'string' ? e.base : null,                       // civmod: a civic look's button
     population: Number.isInteger(e.population) ? e.population : REWARD_KIND.population,   // civmod: a reward's unlock
     year: Number.isInteger(e.year) ? e.year : REWARD_KIND.year
@@ -913,6 +916,8 @@ async function makeBldRecord(rec, file, entry) {
     lot: Array.isArray(e.lot) ? e.lot.slice() : [n, n], weight: e.weight ?? 1, height_m: e.height_m ?? null,
     scale: e.scale ?? 1, rotate_deg: e.rotate_deg ?? 0, style: e.style ?? 'any', enabled: e.enabled ?? true, notes: e.notes ?? '',
     description: typeof e.description === 'string' ? e.description : '',   // plop2: a landmark's line under the name
+    milestone: typeof e.milestone === 'string' ? e.milestone : '',         // lmimport: when a landmark unlocks (LMLOCK)
+    size_class: Number.isInteger(e.size_class) && e.size_class >= 1 && e.size_class <= 5 ? e.size_class : 0,   // lmimport: LMSEL class by hand
     base: typeof e.base === 'string' ? e.base : null,                       // civmod: a civic look's button
     population: Number.isInteger(e.population) ? e.population : REWARD_KIND.population,   // civmod: a reward's unlock
     year: Number.isInteger(e.year) ? e.year : REWARD_KIND.year
@@ -1014,8 +1019,7 @@ function suggest(rec) {
     return { set, why: why.join('. ') };
   }
   if (kind === 'landmark') {   // task lotshape: each side from the footprint, 1 to 5 cells (not square when the model is not)
-    const side = f => Math.max(1, Math.min(RECT_MAX, Math.ceil(f / cell - 0.15)));
-    const lw = side(m.fx), ld = side(m.fz);
+    const [lw, ld] = landmarkLot(m, cell);
     set.class = null; set.lot = [lw, ld];
     why.push(`lot ${lw}x${ld} from footprint ${m.fx.toFixed(1)} x ${m.fz.toFixed(1)} m at ${cell} m per cell`);
     if (lw !== ld) why.push(NONSQUARE_NOTE);
@@ -1093,6 +1097,8 @@ function warnings(rec) {
   const rectBad = l => !(Array.isArray(l) && l.every(x => Number.isInteger(x) && x >= 1 && x <= RECT_MAX));
   if (RECT_KINDS.includes(m.kind) && !rec.bld && m.lot && !rectBad(m.lot) && m.lot[0] !== m.lot[1]) w.push(NONSQUARE_NOTE);
   if (m.kind === 'landmark') {
+    { const ms = m.milestone ? BW.milestoneRule(m.milestone)[1] : null;   // lmimport
+      if (ms) w.push('milestone: ' + ms + ': bldimport skips this one'); }
     if (rec.bld ? !LANDMARK_KIND.sizes.includes(rec.bld.lot) : (m.lot && rectBad(m.lot))) w.push(`landmarks are 1 to ${RECT_MAX} cells on each side (1x1 to 5x5, or a lot that is not square such as 2x3): bldimport skips this one`);
     if (m.description && BW.cp1252Encode(m.description.trim()) === null) w.push("the description has characters the game's text files cannot hold (Windows-1252): bldimport skips this one");
   }
@@ -1139,7 +1145,9 @@ function entryOf(rec) {
   delete o.description;
   if (m.description) o.description = m.description;
   // civmod: "base" for a civic look, "population" / "year" for a reward, only on those kinds (other entries keep their shape)
-  delete o.base; delete o.population; delete o.year;
+  delete o.base; delete o.population; delete o.year; delete o.milestone; delete o.size_class;
+  if (m.kind === 'landmark' && m.milestone) o.milestone = m.milestone;   // lmimport: only when set (other entries keep their shape)
+  if (m.kind === 'landmark' && m.size_class) o.size_class = m.size_class;
   if (m.kind === 'civic' && m.base) o.base = m.base;
   if (m.kind === 'reward') { o.population = m.population; o.year = m.year; }
   return o;
@@ -1333,7 +1341,8 @@ $('packGame').onchange = ev => runBusy(async () => {
 });
 const packOpen = async (fn, name) => { try { await openPack(await fn(), name); } catch (e) { console.error(e); setStatus('Could not read the pack: ' + (e.message || e)); } };
 $('btnPack').onclick = () => $('packZip').click();
-$('packZip').onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) packOpen(() => PK.openFiles([f]), f.name); };
+// task lmimport: several packs picked at once are read as one (each under its own name; sc3pack.py open_packs)
+$('packZip').onchange = ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) packOpen(() => PK.openFiles(fs), fs.map(f => f.name).join(', ')); };
 $('btnPackDir').onclick = async () => {
   if (window.showDirectoryPicker) {
     try { const d = await window.showDirectoryPicker({ id: 'sc3pack' }); return packOpen(() => PK.openHandle(d), d.name); }
@@ -1523,6 +1532,16 @@ function buildForm() {
   el.description = Object.assign(document.createElement('input'), { type: 'text', maxLength: 120, placeholder: 'line under the name in the landmark menu' });
   el.descRow = row('Description', el.description); el.descRow.hidden = true;
   el.description.title = "The line under the landmark's name in the game's landmark menu (stock landmarks show the city they stand in). Empty: the name again.";
+  // task lmimport: when the landmark unlocks with the mods page's landmark locks on (sc3resize LMLOCK; off by default)
+  el.milestone = Object.assign(document.createElement('input'), { type: 'text', maxLength: 200, placeholder: 'empty: the default for its size' });
+  el.milestoneRow = row('Milestone', el.milestone); el.milestoneRow.hidden = true;
+  // task lmimport: the landmark menu's size class (sc3resize LMSEL). Measured = the mod measures the pictures itself
+  el.size_class = document.createElement('select');
+  for (const [v, t] of [['0', 'Measured from the pictures'], ['1', '1 (smallest)'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5 (largest)'], ['__mixed__', '(mixed)']]) el.size_class.add(new Option(t, v));
+  el.sizeRow = row('Size class', el.size_class); el.sizeRow.hidden = true;
+  el.size_class.title = "The landmark's size class in the landmark menu with the mods (classes 1 to 5, smallest to largest). Measured: the mods work it out from the building's pictures.";
+  el.milestone.title = "When the landmark unlocks, with the mods page's landmark locks on (off by default). Conditions that must all hold, separated by commas, each one a measure and the number it must reach: " +
+    "pop 50000, year 1960, funds 100000, rating 60 (0 to 100), eq 100, le 70, rewards 3, landmarks 2, landvalue 120 (0 to 255), built 14600 1 (a building type and how many), and crime 20 (0 to 255) or pollution 30 (0 to 100), which hold at or below the number. none: never locked. Empty: the default for the landmark's size.";
   // civmod: shown for civic looks only (the button; its stock lot is the default lot) and rewards only (population, year)
   el.base = document.createElement('select');
   CIVIC_BASES.forEach(b => el.base.add(new Option(`${b[1]} (${b[2]}x${b[2]})`, b[0])));
@@ -1559,6 +1578,8 @@ function buildForm() {
   el.props.onchange = edit('props', (r, t) => { r.raw = r.raw || {}; if (t.checked) delete r.raw.x_props; else r.raw.x_props = { on: false }; });
   el.notes.onchange = edit('notes', (r, t) => { r.meta.notes = t.value; });
   el.description.onchange = edit('description', (r, t) => { r.meta.description = t.value.trim(); });
+  el.milestone.onchange = edit('milestone', (r, t) => { r.meta.milestone = t.value.trim(); });
+  el.size_class.onchange = edit('size_class', (r, t) => { if (t.value !== '__mixed__') r.meta.size_class = +t.value; });
 }
 // task lotshape: the Lot choices. Squares 1x1 to 4x4 for every kind; landmarks, rewards and civic looks (civlot) also 5x5
 // and every w x d with w and d from 1 to 5 (bldimport RECT_KINDS)
@@ -1608,8 +1629,12 @@ function refreshPanel(skip) {
   Object.values(el).forEach(e => e.disabled = dis);
   refreshMeasure();
   const sg = $('sugg');
-  if (dis) { sg.hidden = true; el.propsRow.hidden = true; el.descRow.hidden = true; el.baseRow.hidden = true; el.popRow.hidden = true; el.yearRow.hidden = true; ['name','style','notes','weight','height_m','scale','rotate_deg','description','population','year'].forEach(k => { el[k].value = ''; }); return; }
+  if (dis) { sg.hidden = true; el.propsRow.hidden = true; el.descRow.hidden = true; el.milestoneRow.hidden = true; el.sizeRow.hidden = true; el.baseRow.hidden = true; el.popRow.hidden = true; el.yearRow.hidden = true; ['name','style','notes','weight','height_m','scale','rotate_deg','description','milestone','population','year'].forEach(k => { el[k].value = ''; }); return; }
   el.descRow.hidden = !recs.every(r => ['landmark', 'civic', 'reward'].includes(r.meta.kind));
+  el.milestoneRow.hidden = !recs.every(r => r.meta.kind === 'landmark');
+  el.sizeRow.hidden = el.milestoneRow.hidden;
+  if (skip !== 'size_class') { const c = common(recs, r => r.meta.size_class); el.size_class.value = c.one ? String(c.v) : '__mixed__'; }
+  if (skip !== 'milestone') { const c = common(recs, r => r.meta.milestone); el.milestone.value = c.one ? c.v : ''; el.milestone.placeholder = c.one ? 'empty: the default for its size' : '(mixed)'; }
   el.baseRow.hidden = !recs.every(r => r.meta.kind === 'civic');
   el.popRow.hidden = el.yearRow.hidden = !recs.every(r => r.meta.kind === 'reward');
   if (!el.baseRow.hidden && skip !== 'base') { const cb = common(recs, r => r.meta.base); [...el.base.options].filter(o => o.value === '__mixed__').forEach(o => o.remove()); if (cb.one && CIVIC_BY.has(cb.v)) el.base.value = cb.v; else { el.base.add(new Option('(mixed)', '__mixed__'), 0); el.base.value = '__mixed__'; } }
@@ -1647,6 +1672,40 @@ function suggestInto(recs) {
   S.dirty = true; renderGrid(); refreshPanel(); rebuildGround();
 }
 $('btnSuggestAll').onclick = () => { if (S.recs.length) suggestInto(S.recs); };
+// task lmimport (round 2026-12-01): a landmark's lot, each side from the footprint, 1 to 5 cells (bldimport.py landmark_lot)
+function landmarkLot(m, cell) {
+  const side = f => Math.max(1, Math.min(RECT_MAX, Math.ceil(f / cell - 0.15)));
+  return [side(m.fx), side(m.fz)];
+}
+// task lmimport: bulk import of a landmark pack (bldimport.py `landmarks`, the same models.json): every card given
+// becomes a landmark: kind landmark, no class, lot from the model's footprint (a .bld: its own lot), height from the
+// model, on when the lot is one the landmark menu takes. Name, description, scale and rotation stay as they are.
+// SimCity 4 cards keep the converter's kinds (its landmark lots are landmarks already). -> [changed, skipped SC4]
+function landmarkInto(recs) {
+  const cell = rules.cell_m || 16, done = [], sc4 = [];
+  for (const r of recs) {
+    if (r.raw && r.raw.x_sc4) { sc4.push(r); continue; }
+    const m = r.meta;
+    if (r.bld) { m.lot = [r.bld.lot, r.bld.lot]; m.enabled = LANDMARK_KIND.sizes.includes(r.bld.lot); }
+    else {
+      const ms = measure(r); m.lot = landmarkLot(ms, cell); m.height_m = round(ms.h, 10); m.enabled = true;
+    }
+    m.kind = 'landmark'; m.class = null;
+    r.why = `made a landmark: lot ${m.lot[0]}x${m.lot[1]}` + (r.bld ? ' from the file' : ' from the footprint') + (m.enabled ? '' : ' (off: landmarks are 1x1 to 5x5)');
+    r.fresh = false; done.push(r);
+  }
+  if (done.length) S.dirty = true;
+  return [done, sc4];
+}
+$('btnLandmarkAll').onclick = () => {
+  const recs = S.sel.size ? S.recs.filter(r => S.sel.has(r)) : S.recs;
+  if (!recs.length) return;
+  const [done, sc4] = landmarkInto(recs);
+  select(done);                            // the panel's Description box then sets one line for all of them
+  rebuildGround();
+  setStatus(`${done.length} card${done.length === 1 ? ' is a landmark' : 's are landmarks'} now (${done.filter(r => r.meta.enabled).length} on), all selected: type one Description in the panel for all of them, or edit each card.` +
+    (sc4.length ? ` ${sc4.length} SimCity 4 card${sc4.length === 1 ? '' : 's'} kept the converter's kind (its landmark lots are landmarks already).` : ''));
+};
 
 // ---------------------------------------------------------------- rules editor
 function showRules() { $('rules').value = JSON.stringify(rules, null, 2); }
@@ -1881,7 +1940,7 @@ async function roundTrip() {
   res.savedText = saved;
   return res;
 }
-window.bc = { S, openPack, PK, suggest, warnings, toJSONText, applyJSON, loadDemo, roundTrip, rules: () => rules, CLASSES, installWith, BW, openSc4, modelsFolder, openFiles, rememberSc4Game };
+window.bc = { S, openPack, PK, suggest, warnings, toJSONText, applyJSON, landmarkInto, select, loadDemo, roundTrip, rules: () => rules, CLASSES, installWith, BW, openSc4, modelsFolder, openFiles, rememberSc4Game };
 
 // ---------------------------------------------------------------- start
 buildForm(); showRules(); sizeView(); applySceneColours(); refreshPanel(); loop();

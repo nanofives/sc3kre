@@ -181,14 +181,17 @@ def steps_for(a, py, node):
     S = []
     add = lambda *x, **k: S.append(Step(*x, **k))
     PG = ["bld", "page"]
-    add("golden_setup (bldimport.py pack, 10 cases)", "sc3", ["bld"], [py + [h("golden_setup.py"), "--game", game, "--kits", kits, "--out", work]], setup=True)
-    add("golden.mjs (bldweb.js vs pack, every file + frame)", "sc3", ["bld"], [node + [h("golden.mjs"), "--golden", work, "--game", game, "--cases", "testmodels,bld,kenney,styles,ports,landmarks,civic,lotshape,lotgrow,sharp", "--frames"]])
+    add("golden_setup (bldimport.py pack, 13 cases)", "sc3", ["bld"], [py + [h("golden_setup.py"), "--game", game, "--kits", kits, "--out", work]], setup=True)
+    add("golden.mjs (bldweb.js vs pack, every file + frame)", "sc3", ["bld"], [node + [h("golden.mjs"), "--golden", work, "--game", game, "--cases", "testmodels,bld,kenney,styles,ports,landmarks,civic,lotshape,lotgrow,sharp,lmlock", "--frames"]])
     add("install_golden.mjs (install, re-install, restore)", "sc3", ["bld"], [node + [h("install_golden.mjs"), "--golden", work, "--game", game, "--case", "kenney"]])
     add("zip_golden.mjs (.zip route)", "sc3", ["bld"], [node + [h("zip_golden.mjs"), "--golden", work, "--game", game, "--case", "kenney"]])
     for c in ["kenney", "bld", "styles", "ports", "landmarks", "civic", "lotshape", "lotgrow"]:
         add("pagetest.mjs %s (the page in headless Chrome)" % c, "sc3page", PG, [node + [h("pagetest.mjs"), "--golden", work, "--game", game, "--case", c]])
     add("pagetest.mjs landmarkdesc (the Description box typed in the page, installed = bldimport.py)", "sc3page", PG,
         [node + [h("pagetest.mjs"), "--golden", work, "--game", game, "--case", "landmarkdesc", "--edit-desc", "obelisk_2x2.obj=Typed in the page, Córdoba"]])
+    add("pagetest.mjs lmbulk (Make landmarks on a pack's cards, one description = bldimport.py landmarks, installed)", "sc3page", PG,
+        [node + [h("pagetest.mjs"), "--golden", work, "--game", game, "--case", "lmbulk", "--bulk", "Pack landmark, Córdoba", "--bulk-keep", "house_tex.obj",
+                      "--bulk-milestone", "pop 50000 , YEAR 1960", "--bulk-size-class", "3"]])
     blds = sorted(glob.glob(os.path.join(game, "Buildings", "*.bld")))
     add("bld_js_check.mjs (.bld reader, game's Buildings)", "bldread", ["bld"],
         [{"quiet": True, "cmd": py + [os.path.join(BLD, "bldfile.py"), "js-expect", "--out", w("bldexp.json"), os.path.join(game, "Buildings")]},
@@ -215,6 +218,7 @@ def steps_for(a, py, node):
     add("sc3pack_testpacks.py (3 local test packs)", "pack", ["pack"], [py + [h("sc3pack_testpacks.py"), "--game", game, "--batpatch", os.path.join(packs, "maxis_batpatch_1999"), "--addons", os.path.join(packs, "maxis_addons_2000"), "--out", tp]], setup=True)
     add("sc3pack_golden.py (sc3pack.py reports, install, remove)", "pack", ["pack", "bld"],
         [py + [h("sc3pack_golden.py"), "--game", game, "--out", w("sc3pack"), "--install-pack", os.path.join(tp, "bld_parts.zip"), "--plugin-pack", os.path.join(packs, "maxis_addons_2000"),
+               "--multi", os.path.join(tp, "plain_bld.zip"), os.path.join(tp, "nested.zip"), os.path.join(tp, "bld_parts.zip"), "--",
                os.path.join(tp, "plain_bld.zip"), os.path.join(tp, "bld_parts.zip"), os.path.join(tp, "nested.zip"), os.path.join(packs, "maxis_addons_2000"), os.path.join(packs, "maxis_batpatch_1999"), os.path.join(game, "Buildings")]], setup=True)
     add("sc3pack_golden.mjs (sc3pack.js vs sc3pack.py: reports, install on a file list + a real folder)", "pack", ["pack", "bld"], [node + [h("sc3pack_golden.mjs"), "--golden", w("sc3pack"), "--game", game]])
     add("sc3pack_pagetest.mjs (the pack reader in headless Chrome)", "pack", ["pack", "page"], [node + [h("sc3pack_pagetest.mjs"), "--golden", w("sc3pack"), "--game", game]])

@@ -35,7 +35,8 @@ const lazyFile = (root, rel, top) => {
 };
 const packs = JSON.parse(fs.readFileSync(path.join(golden, 'packs.json'), 'utf8'));
 const inst = JSON.parse(fs.readFileSync(path.join(golden, 'install.json'), 'utf8'));
-const total = packs.length * 2 + inst.snapshots.length * 2 + 1 + (inst.plugin_snapshots ? inst.plugin_snapshots.length * 2 : 0);
+const multi = fs.existsSync(path.join(golden, 'multi.json')) ? JSON.parse(fs.readFileSync(path.join(golden, 'multi.json'), 'utf8')) : null;
+const total = packs.length * 2 + inst.snapshots.length * 2 + 1 + (inst.plugin_snapshots ? inst.plugin_snapshots.length * 2 : 0) + (multi ? 1 : 0);
 let k = 0, bad = 0;
 const line = (what, ok, extra = '') => { k++; bad += !ok; console.log(`[${k}/${total}] ${what} ${ok ? 'PASS' : 'FAIL'}${extra ? ' ' + extra : ''}`); };
 function firstDiff(a, b) {
@@ -58,6 +59,11 @@ for (let n = 0; n < packs.length; n++) {
     const got = P.dumps(await P.report(ents, g));
     line(`${path.basename(packs[n])} ${name === 'report' ? 'with the game' : 'no game'}: report = sc3pack.py`, got === want, got === want ? `(${ents.length} files, ${((Date.now() - t0) / 1000).toFixed(1)} s)` : firstDiff(got, want));
   }
+}
+if (multi) {                            // task lmimport: several .zip packs picked together (Open SC3 pack, multiple)
+  const ents = await P.openFiles(multi.packs.map(p => lazyFile(path.dirname(p), path.basename(p), '')));
+  const got = P.dumps(await P.report(ents, game)), want = fs.readFileSync(path.join(golden, 'report_multi.json'), 'utf8');
+  line(`${multi.name} picked together: report = sc3pack.py open_packs`, got === want, got === want ? `(${ents.length} files)` : firstDiff(got, want));
 }
 async function snapshot(g, res) {
   const files = {};
