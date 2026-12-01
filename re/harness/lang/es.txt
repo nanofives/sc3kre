@@ -418,6 +418,47 @@ restore.restored_for=Restaurado por $%s
 restore.restored_for_2=%d restaurado(s) por $%s
 restore.this_building_does_not=Este edificio no envejece
 
+# ---- rewlock
+rewlock.airports_gt=más de %s edificios de aeropuerto
+rewlock.built=%.80s en la ciudad
+rewlock.castle=Secreto: rechaza el trato de la petición "%.60s" y escribe la palabra clave que te dan.
+rewlock.country=No está disponible en esta versión del juego.
+rewlock.deal=Oferta de negocio: llega con el tesoro por debajo de $%s durante 3 meses
+rewlock.deal_any=Oferta de negocio: llega como petición y se desbloquea al aceptarla.
+rewlock.deal_end=%.400s. Se desbloquea al aceptarla.
+rewlock.deal_now=Oferta de negocio: llega con el tesoro por debajo de $%s (hoy $%s) durante 3 meses
+rewlock.deal_ord=, con la ordenanza %.80s
+rewlock.deal_year=, desde %lu
+rewlock.deal_year_now=, desde %lu (hoy %ld)
+rewlock.eq_gt=educación por encima de %s
+rewlock.funds_gt=más de $%s en el tesoro
+rewlock.holidays=las festividades activadas
+rewlock.le_gt=esperanza de vida por encima de %s
+rewlock.lead=Se desbloquea con
+rewlock.locked=Todavía no está disponible.
+rewlock.m1=enero
+rewlock.m10=octubre
+rewlock.m11=noviembre
+rewlock.m12=diciembre
+rewlock.m2=febrero
+rewlock.m3=marzo
+rewlock.m4=abril
+rewlock.m5=mayo
+rewlock.m6=junio
+rewlock.m7=julio
+rewlock.m8=agosto
+rewlock.m9=septiembre
+rewlock.months=fecha entre %s y %s
+rewlock.never=No se desbloquea en este juego (tipo %lu).
+rewlock.now=%.180s (hoy %.40s)
+rewlock.ordinance=la ordenanza %.80s
+rewlock.parks_gt=más de %s parques
+rewlock.pet=%s %.420s y aceptando la petición que llega entonces.
+rewlock.pet_due=Llegó o llega una petición: acéptala para desbloquearlo.
+rewlock.pop=%s habitantes
+rewlock.soon=Se desbloquea en el próximo control del Planificador.
+rewlock.year=año %s
+
 # ---- stationwarn
 stationwarn.bus_no_street=sin calle al lado
 stationwarn.connected=correcta

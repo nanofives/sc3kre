@@ -872,3 +872,83 @@ resize.lml_unlocked_n=%d nya landmärken, bland dem %.80s
 resize.lml_year=år %ld
 # en: Landmarks: by milestones
 resize.mt_lmlock=Landmärken: efter mål
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: more than %s airport buildings
+rewlock.airports_gt=fler än %s flygplatsbyggnader
+# en: %.80s built
+rewlock.built=%.80s i staden
+# en: Secret: reject the deal in the "%.60s" petition and type the codeword you are given.
+rewlock.castle=Hemligt: avböj affären i petitionen "%.60s" och skriv kodordet du får.
+# en: Not available in this version of the game.
+rewlock.country=Inte tillgänglig i den här versionen av spelet.
+# en: Business deal: offered when the treasury stays under $%s for 3 months
+rewlock.deal=Affärsavtal: erbjuds när kassan ligger under $%s i 3 månader
+# en: Business deal: it comes as a petition and unlocks when you accept it.
+rewlock.deal_any=Affärsavtal: kommer som en petition och låses upp när du accepterar.
+# en: %.400s. It unlocks when you accept it.
+rewlock.deal_end=%.400s. Låses upp när du accepterar.
+# en: Business deal: offered when the treasury stays under $%s (now $%s) for 3 months
+rewlock.deal_now=Affärsavtal: erbjuds när kassan ligger under $%s (nu $%s) i 3 månader
+# en: , with the %.80s ordinance
+rewlock.deal_ord=, med förordningen %.80s
+# en: , from %lu
+rewlock.deal_year=, från %lu
+# en: , from %lu (now %ld)
+rewlock.deal_year_now=, från %lu (nu %ld)
+# en: education above %s
+rewlock.eq_gt=utbildning över %s
+# en: more than $%s in the treasury
+rewlock.funds_gt=mer än $%s i kassan
+# en: holiday features on
+rewlock.holidays=helgdagar på
+# en: life expectancy above %s
+rewlock.le_gt=medellivslängd över %s
+# en: Unlocks at
+rewlock.lead=Låses upp vid
+# en: Not available yet.
+rewlock.locked=Inte tillgänglig än.
+# en: January
+rewlock.m1=januari
+# en: October
+rewlock.m10=oktober
+# en: November
+rewlock.m11=november
+# en: December
+rewlock.m12=december
+# en: February
+rewlock.m2=februari
+# en: March
+rewlock.m3=mars
+# en: April
+rewlock.m4=april
+# en: May
+rewlock.m5=maj
+# en: June
+rewlock.m6=juni
+# en: July
+rewlock.m7=juli
+# en: August
+rewlock.m8=augusti
+# en: September
+rewlock.m9=september
+# en: between %s and %s
+rewlock.months=ett datum mellan %s och %s
+# en: Does not unlock in this game (type %lu).
+rewlock.never=Låses inte upp i det här spelet (typ %lu).
+# en: %.180s (now %.40s)
+rewlock.now=%.180s (nu %.40s)
+# en: the %.80s ordinance
+rewlock.ordinance=förordningen %.80s
+# en: more than %s parks
+rewlock.parks_gt=fler än %s parker
+# en: %s %.420s and accepting the petition that comes then.
+rewlock.pet=%s %.420s och att acceptera petitionen som kommer då.
+# en: A petition comes (or came): accept it to unlock this.
+rewlock.pet_due=En petition kommer (eller kom): acceptera den för att låsa upp detta.
+# en: population %s
+rewlock.pop=%s invånare
+# en: Unlocks at the City Planner's next check.
+rewlock.soon=Låses upp vid stadsplanerarens nästa kontroll.
+# en: year %s
+rewlock.year=år %s

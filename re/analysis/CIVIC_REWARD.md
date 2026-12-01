@@ -657,3 +657,78 @@ GetSelected through this slot; the return-address test passes it through.
 
 The Frida DefOnHotKey job for 0x3b never returned while its Rewards list ran, and stopping the helper while attached
 took the game down (no VEH line). Use the real button (civic flyout, "Premios y oportunidades").
+
+## 10. Built: locked rewards in the Rewards list (rewlock, round 2026-12-01)
+
+Owner 2026-12-01: the Rewards list also shows the rewards that are still locked, greyed, with their condition as text,
+the way LMLOCK rows read; OK cannot place a locked one. Code: `re/harness/src/sc3resize_rewlock.c` (sc3resize REWLOCK, on
+by default). Measurements: `verify/rewlock/RESULTS.md`. Every claim below carries an address, a game measurement or
+`[UNCERTAIN]`; it extends 2.2 (which listed the extra conditions) with what each field is and the deal and Castle paths.
+
+### 10.1 The real condition of every reward
+
+Offsets on the City Planner base (the `this` of `0x1000a324`). The snapshot `0x100094e7` runs on base+4, so its +X is
+base+4+X. Thresholds as the loader `0x10007989` stores them from `[REWARD_BUILDINGS_2]`. "direct" = the 7-id chain at
+`0x1000a7fa` sets unlocked at `0x1000a83a`. "petition N" = the test only raises petition N (`FUN_1001dcbd`); the reward
+unlocks when N is answered yes (`0x1002096a` -> `0x1000abb2`).
+
+| type | reward | ini a;b;c;d | what `0x1000a324` tests | unlock |
+|---|---|---|---|---|
+| 10110 | Mayor's House | 5000;0;1;0 | population (+0x1f8) >= 5,000 | direct |
+| 10120 | City Hall | 20000;0;4;0 | population >= 20,000 | direct |
+| 13005 | County Courthouse | 25000;0;138;0 | population >= 25,000 | direct |
+| 14150 | Historic Statue | 35000;0;7;0 | population >= 35,000 | direct |
+| 14170 | Performing Arts | 100000;0;144;0 | population >= 100,000 | direct |
+| 13871 | University | 0;0;151;1 | EQ (+0x1fc) > +0xd6 (105) and Pro-Reading `0xe0d07233` on (+0x1ac = snapshot +0x1a8, ordinance object vt+0xc) | direct |
+| 1002 | Stock Exchange | 200000;0;10;1 | population >= 200,000 and funds (i64 +0x1f0) > i64 +0xe0 (50,000) | direct |
+| 14370 | Golf Course | 125000;0;140;0 | population >= 125,000 | petition 140 |
+| 11002 | Military Base | 75000;0;205;0 | population >= 75,000 | petition 205 |
+| 14600 | Stadium | 150000;0;148;0 | population >= 150,000 | petition 148 |
+| 14003 | National Park | 0;0;136;1 | parks (+0x230 = building layer vt+0x60(14310 Park)) > +0xcc (35); its a = 0 is compared with +0x1bc (always true) | petition 136 |
+| 14550 | Lighthouse | 15000;0;139;1 | a compared with **+0x1bc**, not the population: snapshot +0x1b8 = valve 8000 (industrial) vt+0x28, last month's industrial supply (PLACEHINTS.md A); and b with the year | petition 139 |
+| 13872 | Medical Research | 80000;1975;142;1 | population >= 80,000, year (+0x204) >= 1975, LE (+0x1fd) > +0xd4 (70) | petition 142 |
+| 13874 | Research and Development | 0;1999;132;1 | year >= 1999, EQ > +0xd5 (135) | petition 132 |
+| 14325 | Theme Park | 80000;0;141;1 | population >= 80,000, airports (+0x21c = vt+0x60(12310)) > 5, Tourist Promotion `0x62f6e7cf` on (+0x1aa) | petition 141 |
+| 11001 | Defense Contractor | 0;0;143;1 | the 11002 item placed (+0x4d), a and b | petition 143 |
+| 12350 | Spaceport | 350000;2050;150;1 | population >= 350,000, year >= 2050, airports > +0xd0 (50) | petition 150 |
+| 20001 | Haunted House | 5000;0;300;1 | `cISC3City::AreHolidayFeaturesEnabled` (city vt+0x40) == 1, `cISC3AppPreferences::GetCountry` (prefs vt+0x7c) not 30 / 31 / 32 / 34 / 49, population >= 5,000, month 7..9; no year test | petition 300 |
+| 20002 | Skating Rink | 15000;0;303;1 | holiday features on, population >= 15,000, month 9..11, parks > 29; no country test | petition 303 |
+
+Month: `cRZDate(+0x200, +0x204)` and `cRZDate::Month` (SC3U `0x00475d78`, `0x00476133`; Mdy `0x00476051` returns 1..12).
+Measured: the HUD date 4/3/2032 read as April, 5/3/2032 as May (the HUD is month/day/year). Country 30 / 31 / 32 / 34 / 49
+are the dialling codes of Greece, the Netherlands, Belgium, Spain and Germany `[UNCERTAIN: the meaning of GetCountry's
+value is read from the numbers, not from code]`. On the dev PC (Spanish install) the Haunted House is not excluded, so
+GetCountry is not 34 there.
+
+Business deals (`[BUSINESS_DEAL_BUILDINGS]`, item +0x4f = 1, skipped by `0x1000a324`): unlocked only by City Planner
+vtable `0x1003056c` + 0x14 = `0x1000ad4d`. The Budget advisor's answer `0x10005f27` calls it (+0x150 vt+0x14(type)) when
+the offer petition is accepted (16 Toxic, 206 MegaMall, 149 Casino, 210 Prison). The offer: Budget tick `0x1000548d`,
+treasury below `TREASURY_LOW` (1,500, budget +0x110) for `MONTHS_TILL_BUSINESS_DEAL` (3) months (counter +0xfc), budget
++0xf8 > 1000 `[UNCERTAIN: +0xf8 not identified]`, no deal petition pending, then a random deal whose `[BUSINESS_DEALS2]`
+year <= the year (Casino 1915, Prison 1900, Toxic 1950, MegaMall 1970) and enabled (+0x30); the Casino also needs
+Legalized Gambling `0xa0d07129` (budget +0x144 vt+0xc).
+
+Castle 19999 (a deal row with no offer row): `0x1000aebe` adds it (vt+0x14(19999)) on message `0x234da4d2` when base+0x30e
+== 1. +0x30e is written only at `0x10020f05`, the petition handler's case for petition 215 ("Local Fundraising Event",
+Vinnie) when answered **no** (byte table `0x10021051`[214] = 37). Its reaction text gives the codeword ZYXWVU; Init
+`0x10006c7f:187` registers `0x234da4d2` with the cheat manager (app vt+0x2c, vt+0xc), and SIMADV holds "zyxwvu" at
+`0x10037fdc` `[UNCERTAIN: the static initializer that fills 0x100387b8 not read]`.
+
+Imported rewards (bldimport, 38000..38999): population a and year b, unlocked by NEWREWARD `rw_stub` at `0x1000a7fa`.
+
+### 10.2 The view
+
+| site | patch | effect |
+|---|---|---|
+| SIMADV `0x1000b0a8` call `0x1000b1dd` | rel32 -> `rwk_fill` | after the stock fill, one item per reward with placed 0 and unlocked 0, built as `0x1000b1dd` builds its items, plus uint `0xc2ebe7d0` = 2, after the stock rows. The Castle only with `rewlock_secrets=1` |
+| SIMUI `0x10068abd` `cmp [edi+0x24], 0x22e92581` | 7-byte jmp | Rewards mode also takes the row builder's landmark path: a row with `0xc2ebe7d0` != 0 is drawn "#7D81B5" grey. Stock reward items have no such property: measured, the open row stays black |
+| SIMUI `0x10069281` `cmp [esi+0x24], 0x22e92581` | 7-byte jmp | Rewards mode with one of our rows in the list: a locked row gets the condition in the description block +0x54 (the label +0x58 holds 4 lines: a deal row was cut there), OK (obj+0x64 vt+0x1c) vt+0xf4(2, 0), grey texts, obj+0x29 = 0; an open row gets OK (2, 1), default colours (SIMUI `0x10085065` vt+0x14(0) vt+0x2c), obj+0x29 = 1. Both exit at `0x100694d3`, the stock exit of the other modes. No row of ours: the stock instructions |
+
+Text from the game where a string exists: ordinance names from SC3StringsSim group `0xc29a6083` (121 Legalized
+Gambling, 122 Pro-Reading, 148 Tourist Promotion: the third column of `Ordinances.ini`), "Industria" / "Industry" from
+SC3StringsWindow `0x029541f4` 356, the Castle petition heading from Sc3StringsPetitionerHeading `0xc26dd29b` 215, all read
+through SIMUI's resource key (`0x1008ebbd`, `0x1008ebf9`, `0x1008ebea`). Month names are ours (SC3StringsUnits exists
+only in English-UK). The rest is sc3lang text (`rewlock.*`, 39 keys, 7 tables).
+
+Nothing is unlocked, saved or placed differently: the view only adds catalog items for the window's lifetime. With
+REWLOCK off no byte is patched.

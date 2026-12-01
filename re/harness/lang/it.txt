@@ -872,3 +872,83 @@ resize.lml_unlocked_n=%d nuovi monumenti, tra cui %.80s
 resize.lml_year=anno %ld
 # en: Landmarks: by milestones
 resize.mt_lmlock=Monumenti: per traguardi
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: more than %s airport buildings
+rewlock.airports_gt=più di %s edifici aeroportuali
+# en: %.80s built
+rewlock.built=%.80s in città
+# en: Secret: reject the deal in the "%.60s" petition and type the codeword you are given.
+rewlock.castle=Segreto: rifiuta l'accordo della petizione "%.60s" e scrivi la parola chiave che ti danno.
+# en: Not available in this version of the game.
+rewlock.country=Non disponibile in questa versione del gioco.
+# en: Business deal: offered when the treasury stays under $%s for 3 months
+rewlock.deal=Accordo d'affari: offerto quando il tesoro resta sotto $%s per 3 mesi
+# en: Business deal: it comes as a petition and unlocks when you accept it.
+rewlock.deal_any=Accordo d'affari: arriva come petizione e si sblocca quando lo accetti.
+# en: %.400s. It unlocks when you accept it.
+rewlock.deal_end=%.400s. Si sblocca quando lo accetti.
+# en: Business deal: offered when the treasury stays under $%s (now $%s) for 3 months
+rewlock.deal_now=Accordo d'affari: offerto quando il tesoro resta sotto $%s (ora $%s) per 3 mesi
+# en: , with the %.80s ordinance
+rewlock.deal_ord=, con l'ordinanza %.80s
+# en: , from %lu
+rewlock.deal_year=, dal %lu
+# en: , from %lu (now %ld)
+rewlock.deal_year_now=, dal %lu (ora %ld)
+# en: education above %s
+rewlock.eq_gt=istruzione sopra %s
+# en: more than $%s in the treasury
+rewlock.funds_gt=più di $%s nel tesoro
+# en: holiday features on
+rewlock.holidays=festività attivate
+# en: life expectancy above %s
+rewlock.le_gt=speranza di vita sopra %s
+# en: Unlocks at
+rewlock.lead=Si sblocca con
+# en: Not available yet.
+rewlock.locked=Non ancora disponibile.
+# en: January
+rewlock.m1=gennaio
+# en: October
+rewlock.m10=ottobre
+# en: November
+rewlock.m11=novembre
+# en: December
+rewlock.m12=dicembre
+# en: February
+rewlock.m2=febbraio
+# en: March
+rewlock.m3=marzo
+# en: April
+rewlock.m4=aprile
+# en: May
+rewlock.m5=maggio
+# en: June
+rewlock.m6=giugno
+# en: July
+rewlock.m7=luglio
+# en: August
+rewlock.m8=agosto
+# en: September
+rewlock.m9=settembre
+# en: between %s and %s
+rewlock.months=una data tra %s e %s
+# en: Does not unlock in this game (type %lu).
+rewlock.never=Non si sblocca in questo gioco (tipo %lu).
+# en: %.180s (now %.40s)
+rewlock.now=%.180s (ora %.40s)
+# en: the %.80s ordinance
+rewlock.ordinance=l'ordinanza %.80s
+# en: more than %s parks
+rewlock.parks_gt=più di %s parchi
+# en: %s %.420s and accepting the petition that comes then.
+rewlock.pet=%s %.420s e accettando la petizione che arriva allora.
+# en: A petition comes (or came): accept it to unlock this.
+rewlock.pet_due=Arriva (o è arrivata) una petizione: accettala per sbloccarlo.
+# en: population %s
+rewlock.pop=%s abitanti
+# en: Unlocks at the City Planner's next check.
+rewlock.soon=Si sblocca al prossimo controllo dell'urbanista.
+# en: year %s
+rewlock.year=anno %s

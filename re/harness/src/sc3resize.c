@@ -10407,6 +10407,7 @@ static void gx_install(HMODULE sui) {
 #define SC3_LMSEL 1   /* lmlock keys its class lookup on this */
 #include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
 #include "sc3resize_lmlock.c"   /* LMLOCK: landmarks locked until city milestones, off by default (SC3RESIZE_LMLOCK=1); after sc3resize_lmsel.c */
+#include "sc3resize_rewlock.c"  /* REWLOCK: locked rewards listed greyed with their condition, on by default (SC3RESIZE_REWLOCK=0); after sc3resize_lmlock.c */
 
 /* ================= RELOCATE + PLOPOVER (task relocate 2026-10-28, re/analysis/RELOCATE.md)
  * Owner A: "podemos agregar un boton en el '?' de un edificio especial de premios o remarcables para recolocarlo? al
@@ -19066,6 +19067,14 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_lmlock = GetPrivateProfileIntA("lmlock", "on", 0, lp) ? 1 : 0;
               if (GetEnvironmentVariableA("SC3RESIZE_LMLOCK", v, sizeof(v))) g_lmlock = atoi(v) ? 1 : 0;
               if (g_lmlock && (t = CreateThread(NULL, 0, lml_thread, NULL, 0, NULL))) CloseHandle(t); else lml_install(); }
+          {   char lp[MAX_PATH]; HANDLE t;   /* REWLOCK (rewlock 2026-12-01): on by default, sc3resize.ini [buildings] rewlock=0, env wins */
+              ho_ini_path(lp, sizeof(lp));
+              g_rewlock = GetPrivateProfileIntA("buildings", "rewlock", 1, lp) ? 1 : 0;
+              g_rwk_secrets = GetPrivateProfileIntA("buildings", "rewlock_secrets", 0, lp) ? 1 : 0;
+              if (GetEnvironmentVariableA("SC3RESIZE_REWLOCK", v, sizeof(v))) g_rewlock = atoi(v) ? 1 : 0;
+              if (GetEnvironmentVariableA("SC3RESIZE_REWLOCK_SECRETS", v, sizeof(v))) g_rwk_secrets = atoi(v) ? 1 : 0;
+              if (GetEnvironmentVariableA("SC3RESIZE_REWLOCK_LOG", v, sizeof(v))) g_rwk_log = atoi(v);
+              if (g_rewlock && (t = CreateThread(NULL, 0, rwk_thread, NULL, 0, NULL))) CloseHandle(t); else rwk_install(); }
           if (g_hudopt) ho_load_ini();   /* HUDOPT: the Preferences choice, env vars below still override */
           if (GetEnvironmentVariableA("SC3RESIZE_HUDSCALE", v, sizeof(v))) { g_hudscale = atoi(v); g_ho_env |= 1; }
           if (GetEnvironmentVariableA("SC3RESIZE_HUDSCALE_FILTER", v, sizeof(v))) { g_hs_filter = atoi(v); g_ho_env |= 2; }

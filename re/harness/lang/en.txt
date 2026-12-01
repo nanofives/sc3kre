@@ -808,6 +808,86 @@ restore.restored_for_2=%d restored for $%s
 # sc3restore.c
 restore.this_building_does_not=This building does not age
 
+# ---- rewlock
+# sc3resize_rewlock.c
+rewlock.airports_gt=more than %s airport buildings
+# sc3resize_rewlock.c
+rewlock.built=%.80s in the city
+# sc3resize_rewlock.c
+rewlock.castle=Secret: reject the deal in the "%.60s" petition and type the codeword you are given.
+# sc3resize_rewlock.c
+rewlock.country=Not available in this version of the game.
+# sc3resize_rewlock.c
+rewlock.deal=Business deal: offered when the treasury stays under $%s for 3 months
+# sc3resize_rewlock.c
+rewlock.deal_any=Business deal: it comes as a petition and unlocks when you accept it.
+# sc3resize_rewlock.c
+rewlock.deal_end=%.400s. It unlocks when you accept it.
+# sc3resize_rewlock.c
+rewlock.deal_now=Business deal: offered when the treasury stays under $%s (now $%s) for 3 months
+# sc3resize_rewlock.c
+rewlock.deal_ord=, with the %.80s ordinance
+# sc3resize_rewlock.c
+rewlock.deal_year=, from %lu
+# sc3resize_rewlock.c
+rewlock.deal_year_now=, from %lu (now %ld)
+# sc3resize_rewlock.c
+rewlock.eq_gt=education above %s
+# sc3resize_rewlock.c
+rewlock.funds_gt=more than $%s in the treasury
+# sc3resize_rewlock.c
+rewlock.holidays=holiday features on
+# sc3resize_rewlock.c
+rewlock.le_gt=life expectancy above %s
+# sc3resize_rewlock.c
+rewlock.lead=Unlocks at
+# sc3resize_rewlock.c
+rewlock.locked=Not available yet.
+# sc3resize_rewlock.c
+rewlock.m1=January
+# sc3resize_rewlock.c
+rewlock.m10=October
+# sc3resize_rewlock.c
+rewlock.m11=November
+# sc3resize_rewlock.c
+rewlock.m12=December
+# sc3resize_rewlock.c
+rewlock.m2=February
+# sc3resize_rewlock.c
+rewlock.m3=March
+# sc3resize_rewlock.c
+rewlock.m4=April
+# sc3resize_rewlock.c
+rewlock.m5=May
+# sc3resize_rewlock.c
+rewlock.m6=June
+# sc3resize_rewlock.c
+rewlock.m7=July
+# sc3resize_rewlock.c
+rewlock.m8=August
+# sc3resize_rewlock.c
+rewlock.m9=September
+# sc3resize_rewlock.c
+rewlock.months=a date between %s and %s
+# sc3resize_rewlock.c
+rewlock.never=Does not unlock in this game (type %lu).
+# sc3resize_rewlock.c
+rewlock.now=%.180s (now %.40s)
+# sc3resize_rewlock.c
+rewlock.ordinance=the %.80s ordinance
+# sc3resize_rewlock.c
+rewlock.parks_gt=more than %s parks
+# sc3resize_rewlock.c
+rewlock.pet=%s %.420s and accepting the petition that comes then.
+# sc3resize_rewlock.c
+rewlock.pet_due=A petition comes (or came): accept it to unlock this.
+# sc3resize_rewlock.c
+rewlock.pop=population %s
+# sc3resize_rewlock.c
+rewlock.soon=Unlocks at the City Planner's next check.
+# sc3resize_rewlock.c
+rewlock.year=year %s
+
 # ---- stationwarn
 # sc3resize_stationwarn.c
 stationwarn.bus_no_street=no street next to it

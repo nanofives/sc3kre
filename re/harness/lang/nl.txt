@@ -872,3 +872,83 @@ resize.lml_unlocked_n=%d nieuwe bezienswaardigheden, waaronder %.80s
 resize.lml_year=jaar %ld
 # en: Landmarks: by milestones
 resize.mt_lmlock=Bezienswaardigheden: per mijlpaal
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: more than %s airport buildings
+rewlock.airports_gt=meer dan %s luchthavengebouwen
+# en: %.80s built
+rewlock.built=%.80s in de stad
+# en: Secret: reject the deal in the "%.60s" petition and type the codeword you are given.
+rewlock.castle=Geheim: wijs de deal in de petitie "%.60s" af en typ het codewoord dat u krijgt.
+# en: Not available in this version of the game.
+rewlock.country=Niet beschikbaar in deze versie van het spel.
+# en: Business deal: offered when the treasury stays under $%s for 3 months
+rewlock.deal=Zakencontract: aangeboden als de schatkist 3 maanden onder $%s blijft
+# en: Business deal: it comes as a petition and unlocks when you accept it.
+rewlock.deal_any=Zakencontract: komt als petitie en komt vrij als u het aanneemt.
+# en: %.400s. It unlocks when you accept it.
+rewlock.deal_end=%.400s. Komt vrij als u het aanneemt.
+# en: Business deal: offered when the treasury stays under $%s (now $%s) for 3 months
+rewlock.deal_now=Zakencontract: aangeboden als de schatkist onder $%s (nu $%s) 3 maanden blijft
+# en: , with the %.80s ordinance
+rewlock.deal_ord=, met de verordening %.80s
+# en: , from %lu
+rewlock.deal_year=, vanaf %lu
+# en: , from %lu (now %ld)
+rewlock.deal_year_now=, vanaf %lu (nu %ld)
+# en: education above %s
+rewlock.eq_gt=onderwijs boven %s
+# en: more than $%s in the treasury
+rewlock.funds_gt=meer dan $%s in de schatkist
+# en: holiday features on
+rewlock.holidays=feestdagen aan
+# en: life expectancy above %s
+rewlock.le_gt=levensverwachting boven %s
+# en: Unlocks at
+rewlock.lead=Komt vrij bij
+# en: Not available yet.
+rewlock.locked=Nog niet beschikbaar.
+# en: January
+rewlock.m1=januari
+# en: October
+rewlock.m10=oktober
+# en: November
+rewlock.m11=november
+# en: December
+rewlock.m12=december
+# en: February
+rewlock.m2=februari
+# en: March
+rewlock.m3=maart
+# en: April
+rewlock.m4=april
+# en: May
+rewlock.m5=mei
+# en: June
+rewlock.m6=juni
+# en: July
+rewlock.m7=juli
+# en: August
+rewlock.m8=augustus
+# en: September
+rewlock.m9=september
+# en: between %s and %s
+rewlock.months=een datum tussen %s en %s
+# en: Does not unlock in this game (type %lu).
+rewlock.never=Komt in dit spel niet vrij (type %lu).
+# en: %.180s (now %.40s)
+rewlock.now=%.180s (nu %.40s)
+# en: the %.80s ordinance
+rewlock.ordinance=de verordening %.80s
+# en: more than %s parks
+rewlock.parks_gt=meer dan %s parken
+# en: %s %.420s and accepting the petition that comes then.
+rewlock.pet=%s %.420s en het aannemen van de petitie die dan komt.
+# en: A petition comes (or came): accept it to unlock this.
+rewlock.pet_due=Er komt (of kwam) een petitie: neem die aan om dit vrij te geven.
+# en: population %s
+rewlock.pop=%s inwoners
+# en: Unlocks at the City Planner's next check.
+rewlock.soon=Komt vrij bij de volgende controle van de stadsplanner.
+# en: year %s
+rewlock.year=jaar %s
