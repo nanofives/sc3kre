@@ -40,7 +40,7 @@ T = {
         "classes": ["", "Pequeños", "Medianos", "Grandes", "Enormes", "Gigantes"],
         "heading0": "Aprobados nuevos edificios destacados",
         "heading": "Aprobados nuevos edificios destacados: %s",
-        "message": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir "
+        "message": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya puede construir "
                    "%LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos "
                    "edificios ponen a una ciudad en el mapa.",
         "ticker": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
@@ -80,7 +80,7 @@ T = {
         "classes": ["", "Piccoli", "Medi", "Grandi", "Enormi", "Giganti"],
         "heading0": "Approvati nuovi monumenti",
         "heading": "Approvati nuovi monumenti: %s",
-        "message": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può "
+        "message": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora puoi "
                    "costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: "
                    "edifici come questi mettono una città sulla mappa.",
         "ticker": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",

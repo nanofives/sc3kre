@@ -31,7 +31,8 @@ are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names we
 
 **Open:**
 - Owner hand tests: stock game (no mods) on `verify/lmlock/owner_check/lmpet_saved.sc3` and on `verify/lmbig/owner_check/`, real-mouse double click on a locked reward row, the tabs with a real mouse.
-- Spanish petition text slip "Ya se puede construir 16 edificios" (`re/tools/lmpet_pack.py`).
+- Petition text slip fixed on main 2026-12-01 (es "Ya puede construir", it "Ora puoi"), NOT in the released
+  package: the next release reinstalls `landmark_petitions` into `stage/src` (`netpack.py install`, about 4 min).
 - 151 piece names with no Spanish source stay English (avenue_lanes 17, diagonal_boulevard 134).
 - fr / de / it / nl / sv text of this round not reviewed and not run in game.
 - Not run: Mover on a lot above 5x5 and on a placed-but-locked landmark, effects on a big lot, lot_big off then built over then on.
