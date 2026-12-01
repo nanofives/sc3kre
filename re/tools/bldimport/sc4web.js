@@ -2074,16 +2074,21 @@ function SC4WEB_LIB(B) {
   // sc4conv.landmark_entry and helpers: an SC4 landmark / ploppable lot of a converted building becomes an SC3 landmark
   // entry (kind landmark) whose OBJ is a byte copy of the building's own <stem>.obj.
   const LANDMARK_LOTS = [1, 2, 3, 4, 5], LANDMARK_DESC = 'From SimCity 4', RECT_MAX = 5;   // task lotshape: 5x5
+  const BIG_MAX = 12;                       // task lmbig: sc4conv.BIG_MAX
   const lotWd = n => (Array.isArray(n) ? [n[0], n[1]] : [n, n]);
-  function realLot(b, lots) {               // sc4conv.real_lot (task lotshape): the SC4 lot in the model frame, or null
+  function realLot(b, lots, mx) {           // sc4conv.real_lot (task lotshape): the SC4 lot in the model frame, or null
     const got = lots ? chooseLot(b, lots) : null;
     if (!got) return null;
     const [lot, hrow] = got;
     const [w, d] = (hrow.rot & 3) % 2 === 0 ? [lot.size[0], lot.size[1]] : [lot.size[1], lot.size[0]];
-    if (!(1 <= w && w <= RECT_MAX && 1 <= d && d <= RECT_MAX)) return null;
+    mx = mx || RECT_MAX;                    // task lmbig: BIG_MAX for a landmark or reward that does not fit 5x5
+    if (!(1 <= w && w <= mx && 1 <= d && d <= mx)) return null;
     if (b.size_m[0] > w * CELL_M + 1e-6 || b.size_m[2] > d * CELL_M + 1e-6) return null;
     return w === d ? w : [w, d];
   }
+  const bigLot = n => RECT_MAX < Math.max(...lotWd(n)) && Math.max(...lotWd(n)) <= BIG_MAX;   // sc4conv.big_lot (task lmbig)
+  const bigNote = n => ' Off by default: its lot is ' + lotWd(n).join('x') + ', above 5x5. Turn it on to import it on that lot: in the game it needs the mods' +
+    ' page row Non-square buildings (without it, it sits on its 5x5 core).';   // sc4conv.big_note
   function lotNote(n, sq) {                 // sc4conv.lot_note
     if (!Array.isArray(n) && n === sq) return '';
     const [w, d] = lotWd(n);
@@ -2606,7 +2611,10 @@ function SC4WEB_LIB(B) {
       return { kind: 'civic', base, lot: n, ok, why, note, x };
     }
     const sq = n;
-    if ((sk === 'reward' || sk === 'landmark') && !why0) n = realLot(b, lots) || n;   // task lotshape: SC4's own lot
+    if ((sk === 'reward' || sk === 'landmark') && !why0) {
+      n = realLot(b, lots) || n;   // task lotshape: SC4's own lot
+      if (Math.max(...lotWd(n)) > RECT_MAX) n = realLot(b, lots, BIG_MAX) || n;   // task lmbig: up to BIG_MAX when it does not fit 5x5
+    }
     const fits = lotWd(n).every(v => LANDMARK_LOTS.includes(v));
     if (sk === 'reward') {
       const pop = r && r.population !== null ? r.population : null;
@@ -2617,14 +2625,16 @@ function SC4WEB_LIB(B) {
         : 'SC3 population ' + REWARD_POP + ', the default: ' + (r ? 'no SC4 condition counts the whole city' : 'no SC4 reward condition found');
       let note = why + '. ' + (rwn || 'No SC4 reward record') + '. ' + popw + ', year 0 (no SC4 reward condition reads the year).';
       if (svc.length && svc[0] in CIVIC_LOT) note += ' As a look of the SC3 ' + CIVIC_LABEL[svc[0]] + ' button instead: kind civic, base ' + svc[0] + '.';
-      if (!ok) note += ' Off: its ' + size + ' needs ' + n + 'x' + n + ' and SC3 rewards are 1x1 to 5x5.';
+      if (!ok && bigLot(n)) note += bigNote(n);
+      else if (!ok) note += ' Off: its ' + size + ' needs ' + lotWd(n).join('x') + ' and SC3 rewards are 1x1 to 12x12.';
       note += lotNote(n, sq);
       return { kind: 'reward', lot: n, ok, why, note, x, population: pop !== null ? pop : REWARD_POP, year: 0, description: SC4_DESC };
     }
     const why = why0 || 'SC4 landmark (group 150A)', ok = fits && !why0;
     let note = why + ': an SC3 landmark (the landmark menu, one per city).';
     if (why0) note += ' Off: SC3 has no button for it.';
-    else if (!ok) note += ' Off: its ' + size + ' needs ' + n + 'x' + n + ' and SC3 landmarks are 1x1 to 5x5.';
+    else if (!ok && bigLot(n)) note += bigNote(n);
+    else if (!ok) note += ' Off: its ' + size + ' needs ' + lotWd(n).join('x') + ' and SC3 landmarks are 1x1 to 12x12.';
     note += lotNote(n, sq);
     return { kind: 'landmark', lot: n, ok, why, note, x, description: SC4_DESC };
   }

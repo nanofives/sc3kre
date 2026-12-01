@@ -591,6 +591,12 @@ const PORT_KINDS = {
 const LANDMARK_KIND = { sizes: [1, 2, 3, 4, 5], what: "the game's landmark menu (placed by the player, one per city; stats of a stock landmark of that lot: Big Ben, Coit Tower, Arc de Triomphe, Palace of Fine Arts, San Francisco City Hall)" };
 // task civlot (2026-11-23): civic looks too (their own lot, the stock building's type, coverage and price)
 const RECT_KINDS = ['landmark', 'reward', 'civic'], RECT_MAX = 5;
+// task lmbig (2026-12-01): landmarks and rewards up to 12 cells a side (bldimport BIG_KINDS / BIG_MAX). Needs sc3perf LOTBIG
+// in the game (mods page row Non-square buildings); without it the building sits on its 5x5 core.
+const BIG_KINDS = ['landmark', 'reward'], BIG_MAX = 12;
+const BIG_NOTE = 'A landmark or reward on a lot above 5x5 needs the mods page row Non-square buildings on in the game; off, or in a game without the mods, it sits on its 5x5 core (the rest of the lot bare) and its picture is cut';
+const BIG_SKEW_NOTE = "lot sides differ by 2 or more: next to the far end or the near end of the lot, a small neighbour can draw on the wrong side of the building (the game orders the art exactly only when the sides differ by 0 or 1)";
+const renderNote = (a, b) => a * b > 64 ? ' (about ' + (BW.renderMB([a, b]) / 1000).toFixed(1) + ' GB more memory to render)' : '';
 // task lotgrowb: growables on 1x2, 2x3 or 3x4 (bldimport GROW_RECT: short side first, the long side runs along z)
 const GROW_RECT = [[1, 2], [2, 3], [3, 4]];
 const inGrowRect = l => Array.isArray(l) && GROW_RECT.some(g => g[0] === l[0] && g[1] === l[1]);
@@ -1095,11 +1101,18 @@ function warnings(rec) {
     if (m.kind === 'airport' && m.weight > pk.maxWeight) w.push(`an airport's weight is the number of copies in the airpark's list, at most ${pk.maxWeight}: bldimport skips this one`);
   }
   const rectBad = l => !(Array.isArray(l) && l.every(x => Number.isInteger(x) && x >= 1 && x <= RECT_MAX));
+  const bigBad = l => !(Array.isArray(l) && l.every(x => Number.isInteger(x) && x >= 1 && x <= BIG_MAX));   // lmbig
+  const isBig = l => Array.isArray(l) && !bigBad(l) && Math.max(...l) > RECT_MAX;
   if (RECT_KINDS.includes(m.kind) && !rec.bld && m.lot && !rectBad(m.lot) && m.lot[0] !== m.lot[1]) w.push(NONSQUARE_NOTE);
+  if (BIG_KINDS.includes(m.kind) && !rec.bld && isBig(m.lot)) {
+    w.push(BIG_NOTE);
+    if (Math.abs(m.lot[0] - m.lot[1]) >= 2) w.push(BIG_SKEW_NOTE);
+    if (m.lot[0] * m.lot[1] > 64) w.push('lot ' + m.lot[0] + 'x' + m.lot[1] + ' needs about ' + (BW.renderMB(m.lot) / 1000).toFixed(1) + ' GB more memory to render in this tab; with less free memory the render stops with a message and the building is skipped');
+  }
   if (m.kind === 'landmark') {
     { const ms = m.milestone ? BW.milestoneRule(m.milestone)[1] : null;   // lmimport
       if (ms) w.push('milestone: ' + ms + ': bldimport skips this one'); }
-    if (rec.bld ? !LANDMARK_KIND.sizes.includes(rec.bld.lot) : (m.lot && rectBad(m.lot))) w.push(`landmarks are 1 to ${RECT_MAX} cells on each side (1x1 to 5x5, or a lot that is not square such as 2x3): bldimport skips this one`);
+    if (rec.bld ? !LANDMARK_KIND.sizes.includes(rec.bld.lot) : (m.lot && bigBad(m.lot))) w.push(`landmarks are 1 to ${BIG_MAX} cells on each side (1x1 to 12x12, or a lot that is not square such as 2x3): bldimport skips this one`);
     if (m.description && BW.cp1252Encode(m.description.trim()) === null) w.push("the description has characters the game's text files cannot hold (Windows-1252): bldimport skips this one");
   }
   if (m.kind === 'civic') {   // civmod: bldimport.py plan
@@ -1115,7 +1128,7 @@ function warnings(rec) {
     if (m.description && BW.cp1252Encode(m.description.trim()) === null) w.push("the description has characters the game's text files cannot hold (Windows-1252): bldimport skips this one");
   }
   if (m.kind === 'reward') {
-    if (rec.bld ? !REWARD_KIND.sizes.includes(rec.bld.lot) : (m.lot && rectBad(m.lot))) w.push(`rewards are 1 to ${RECT_MAX} cells on each side (1x1 to 5x5, or a lot that is not square such as 2x3): bldimport skips this one`);
+    if (rec.bld ? !REWARD_KIND.sizes.includes(rec.bld.lot) : (m.lot && bigBad(m.lot))) w.push(`rewards are 1 to ${BIG_MAX} cells on each side (1x1 to 12x12, or a lot that is not square such as 2x3): bldimport skips this one`);
     if (!(Number.isInteger(m.population) && m.population >= 0 && m.population <= 100000000)) w.push('the population is not a whole number from 0 to 100000000: bldimport skips this one');
     if (!(Number.isInteger(m.year) && m.year >= 0 && m.year <= 9999)) w.push('the year is not a whole number from 0 to 9999 (0 = any year): bldimport skips this one');
     if (/[;=\r\n]/.test(String(m.name).trim())) w.push('a reward name cannot hold ; or =: bldimport skips this one');
@@ -1583,8 +1596,8 @@ function buildForm() {
 }
 // task lotshape: the Lot choices. Squares 1x1 to 4x4 for every kind; landmarks, rewards and civic looks (civlot) also 5x5
 // and every w x d with w and d from 1 to 5 (bldimport RECT_KINDS)
-function fillLots(rect, grow) {
-  const tag = rect + '/' + !!grow;
+function fillLots(rect, grow, big) {
+  const tag = rect + '/' + !!grow + '/' + !!big;
   if (el.lot.dataset.rect === tag) return;
   el.lot.dataset.rect = tag;
   [...el.lot.options].forEach(o => o.remove());
@@ -1600,6 +1613,13 @@ function fillLots(rect, grow) {
   const g = document.createElement('optgroup'); g.label = 'not square (Non-square buildings on)';
   for (let a = 1; a <= RECT_MAX; a++) for (let b = 1; b <= RECT_MAX; b++) if (a !== b) g.appendChild(new Option(a + 'x' + b, a + ',' + b));
   el.lot.appendChild(g);
+  if (!big) return;              // task lmbig: landmarks and rewards 6 to 12 a side (Non-square buildings on)
+  const gb = document.createElement('optgroup'); gb.label = 'larger than 5x5 (Non-square buildings on)';
+  for (let n = RECT_MAX + 1; n <= BIG_MAX; n++) gb.appendChild(new Option(n + 'x' + n + renderNote(n, n), n + ',' + n));
+  el.lot.appendChild(gb);
+  const gr = document.createElement('optgroup'); gr.label = 'larger than 5x5, not square';
+  for (let a = 1; a <= BIG_MAX; a++) for (let b = 1; b <= BIG_MAX; b++) if (a !== b && Math.max(a, b) > RECT_MAX) gr.appendChild(new Option(a + 'x' + b + renderNote(a, b), a + ',' + b));
+  el.lot.appendChild(gr);
 }
 function common(recs, get) {
   const vals = new Set(recs.map(r => JSON.stringify(get(r))));
@@ -1646,7 +1666,7 @@ function refreshPanel(skip) {
   set('population', common(recs, r => r.meta.population)); set('year', common(recs, r => r.meta.year));
   setSel(el.kind, common(recs, r => r.meta.kind), v => v);
   setSel(el.class, common(recs, r => r.meta.class), v => v == null ? '' : String(v));
-  fillLots(recs.every(r => RECT_KINDS.includes(r.meta.kind) && !r.bld), recs.every(r => r.meta.kind === 'growable' && !r.bld));
+  fillLots(recs.every(r => RECT_KINDS.includes(r.meta.kind) && !r.bld), recs.every(r => r.meta.kind === 'growable' && !r.bld), recs.every(r => BIG_KINDS.includes(r.meta.kind) && !r.bld));
   setSel(el.lot, common(recs, r => r.meta.lot), v => v ? v.join(',') : '1,1');
   const ce = common(recs, r => r.meta.enabled);
   el.enabled.indeterminate = !ce.one; el.enabled.checked = ce.one && ce.v;

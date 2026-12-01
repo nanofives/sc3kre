@@ -411,8 +411,11 @@ static LMS_VOL *lms_get(const DWORD key[3]) {
         r = lms_find(LMS_BLD, key[1], key[2]);
         if ((ex = lms_read(r)) != NULL) {
             const DWORD *fp = (const DWORD *)lms_tkb1(ex, r->size, 0x66, &n), *cs;
-            int side = fp && n >= 3 ? (int)(fp[0] > fp[2] ? fp[0] : fp[2]) : 1, nk = 0;
+            int side = fp && n >= 3 ? (int)(fp[0] > fp[2] ? fp[0] : fp[2]) : 1, nk = 0, nb = 0;
+            const DWORD *big = (const DWORD *)lms_tkb1(ex, r->size, 0x5A3C0066, &nb);   /* lmbig: true lot above 5x5 */
             DWORD hy = fp && n >= 3 ? fp[1] : 0;
+            if (big && nb == 2 && big[0] >= 1 && big[1] >= 1 && big[0] <= 16 && big[1] <= 16)
+                side = (int)(big[0] > big[1] ? big[0] : big[1]);   /* sc3perf LOTBIG draws the true lot (LOT_SHAPES 13) */
             cs = (const DWORD *)lms_tkb1(ex, r->size, 0x67, &nk);
             if (cs && nk >= 1) {
                 const LMS_REC *t = lms_find(LMS_CS, cs[1], cs[2]);

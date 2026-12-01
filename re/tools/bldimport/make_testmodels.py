@@ -46,6 +46,7 @@ gold spire, population 1000, so they unlock in any town) and a 3x3 growable plaz
 
 Writes the civic list window test set: three police looks (police_blue, police_green, police_red), one fire look and
 one school look. Every other civic button has none, so it must stay stock.
+    py -3.12 re/tools/bldimport/make_testmodels.py --lmbig <out folder>      (task lmbig, 2026-12-01: lots above 5x5)
     py -3.12 re/tools/bldimport/make_testmodels.py --lotshape <out folder>   (task lotshape, 2026-11-20)
     py -3.12 re/tools/bldimport/make_testmodels.py --lotgrow <out folder>    (task lotgrowb, 2026-11-24: w x d growables)
 
@@ -684,8 +685,8 @@ def lotshape(out):
              notes="12 m wider and deeper than its lot: the overhang note"),
         dict(common, file="grow_2x3.obj", name="Refused: growable 3x2", kind="growable", lot=[3, 2], height_m=35.0,
              notes="a non-square growable lists its short side first (task lotgrowb): skipped", **{"class": 3500}),
-        dict(common, file="landmark_2x6.obj", name="Refused: landmark 2x6", kind="landmark", lot=[2, 6],
-             height_m=35.0, notes="a side longer than 5: skipped"),
+        dict(common, file="landmark_2x6.obj", name="Refused: landmark 2x13", kind="landmark", lot=[2, 13],
+             height_m=35.0, notes="a side longer than 12: skipped (task lmbig: was 2x6, a side longer than 5)"),
         dict(common, file="police_3x2.obj", name="Test police look 3x2", kind="civic", base="police", lot=[3, 2],
              height_m=35.0, notes="task civlot: installed turned a quarter as 2x3 (X <= Z), stats of stock 0xD2"),
         dict(common, file="park_2x3.obj", name="Test park look 2x3", kind="civic", base="small_park", lot=[2, 3],
@@ -695,6 +696,36 @@ def lotshape(out):
     with open(os.path.join(out, "models.json"), "w", newline="\n") as fh:
         json.dump({"sc3models": 1, "generator": "make_testmodels.py --lotshape", "models": models}, fh, indent=2)
     print("wrote lotshape test models to", out, len(models), "models")
+    return 0
+
+
+def lmbig(out):
+    """Task lmbig (round 2026-12-01 round 2): landmarks and rewards on lots above 5x5 (sc3perf LOTBIG in game): prop 0x66
+    holds the 5x5 core, the true lot is prop 0x5A3C0066. A 5x5 beside them (no 0x5A3C0066), refused entries."""
+    os.makedirs(out, exist_ok=True)
+    common = {"scale": 1.0, "rotate_deg": 0, "style": "any", "enabled": True, "weight": 1}
+    hall(out, "hall_8x8", 8, 8)
+    hall(out, "hall_6x9", 6, 9)
+    spire(out, "reward_7x6", 6)
+    hall(out, "court_5x5", 5, 5, tower=False)
+    hall(out, "landmark_13x2", 13, 2)
+    hall(out, "police_6x6", 6, 6)
+    models = [
+        dict(common, file="hall_8x8.obj", name="Test hall 8x8", kind="landmark", lot=[8, 8], height_m=75.0,
+             description="Test hall 8x8, bldimport lmbig", notes="landmark 8x8: 0x66 = 5x5 core, 0x5A3C0066 = (8, 8)"),
+        dict(common, file="hall_6x9.obj", name="Test hall 6x9", kind="landmark", lot=[6, 9], height_m=83.0,
+             notes="landmark 6x9 (sides differ by 3: the draw order note), 0x66 = 5x5 core"),
+        dict(common, file="reward_7x6.obj", name="Test reward 7x6", kind="reward", lot=[7, 6], population=1000, year=0,
+             height_m=70.0, notes="reward 7x6, stats of Country Club 8046, 0x66 = 5x5 core"),
+        dict(common, file="court_5x5.obj", name="Test court 5x5", kind="landmark", lot=[5, 5], height_m=12.0,
+             notes="landmark 5x5: written as before, no 0x5A3C0066"),
+        dict(common, file="landmark_13x2.obj", name="Refused: landmark 13x2", kind="landmark", lot=[13, 2],
+             height_m=35.0, notes="a side longer than 12: skipped"),
+        dict(common, file="police_6x6.obj", name="Refused: police look 6x6", kind="civic", base="police", lot=[6, 6],
+             height_m=35.0, notes="civic looks stay 1 to 5 a side: skipped")]
+    with open(os.path.join(out, "models.json"), "w", newline="\n") as fh:
+        json.dump({"sc3models": 1, "generator": "make_testmodels.py --lmbig", "models": models}, fh, indent=2)
+    print("wrote lmbig test models to", out, len(models), "models")
     return 0
 
 
@@ -741,6 +772,8 @@ def lotgrow(out):
 def main(argv):
     if len(argv) == 2 and argv[0] == "--lotshape":
         return lotshape(argv[1])
+    if len(argv) == 2 and argv[0] == "--lmbig":
+        return lmbig(argv[1])
     if len(argv) == 2 and argv[0] == "--lotgrow":
         return lotgrow(argv[1])
     if len(argv) == 2 and argv[0] == "--civdlg":

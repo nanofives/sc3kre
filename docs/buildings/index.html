@@ -103,7 +103,7 @@ footer a { color: var(--ui-info-text); }
 <h3>What it does not do</h3>
 <ul>
   <li>New civic buttons. A civic model is a second look for a civic button the game already has (<a href="#civic">Civic buildings</a>), and a new reward joins the stock Rewards list (<a href="#rewards">Rewards</a>).</li>
-  <li>Airport and seaport buildings on lots that are not square: they sit on a 1x1 or 2x2 lot, as the stock ones do. Growables can be 1x2, 2x3 or 3x4 with the mods, and landmarks, rewards and civic looks any size up to 5x5 (<a href="#nonsquare">Lots that are not square</a>).</li>
+  <li>Airport and seaport buildings on lots that are not square: they sit on a 1x1 or 2x2 lot, as the stock ones do. Growables can be 1x2, 2x3 or 3x4 with the mods, civic looks any size up to 5x5, and landmarks and rewards any size up to 12x12 (<a href="#nonsquare">Lots that are not square</a>, <a href="#biglots">Lots above 5x5</a>).</li>
   <li>Night lights and animation. The stock houses have none either.</li>
   <li>3D formats other than OBJ, the Building Architect's <code>.bld</code> and SimCity 4 buildings. Convert glTF, FBX or anything else to OBJ first (Blender does it).</li>
 </ul>
@@ -164,7 +164,7 @@ footer a { color: var(--ui-info-text); }
 <tr><td>Up axis</td><td>+Y</td><td>OBJ convention and Blender's default export.</td></tr>
 <tr><td>Front</td><td>+Z</td><td>What faces you in Blender's front view. The front is drawn on the lower-right face in the first view rotation, the side stock shopfronts face.</td></tr>
 <tr><td>Ground</td><td>the lowest vertex</td><td>The model is set down so its lowest point touches the ground, and its footprint is centred on the lot.</td></tr>
-<tr><td>Footprint</td><td>at most 16 / 32 / 48 / 64 m</td><td>For a 1x1 / 2x2 / 3x3 / 4x4 lot, 80 m for a 5x5 landmark or reward, 16 m per cell on each side for a lot that is not square. A larger model overhangs the neighbouring lots, and the page warns about it.</td></tr>
+<tr><td>Footprint</td><td>at most 16 / 32 / 48 / 64 m</td><td>For a 1x1 / 2x2 / 3x3 / 4x4 lot, 80 m for a 5x5 landmark or reward, 16 m per cell on each side for a lot that is not square or above 5x5. A larger model overhangs the neighbouring lots, and the page warns about it.</td></tr>
 <tr><td>Height</td><td>any</td><td>Tall buildings draw taller. The sample skyscraper is 120 m.</td></tr>
 </tbody></table></div>
 <p>You do not have to model at the right size. The page has a <b>Scale</b> field per model, and the Kenney models in the sample pack use scales from 9 to 22 because the kits are not in metres.</p>
@@ -221,7 +221,7 @@ footer a { color: var(--ui-info-text); }
     <ul>
       <li><b>Kind</b>: <code>growable</code> for a building of a residential, commercial or industrial zone, <code>airport</code> or <code>seaport</code> for one that grows in those zones (<a href="#ports">Airports and seaports</a>), <code>landmark</code> for one you place from the landmark menu (<a href="#landmarks">Landmarks</a>), <code>civic</code> for a second look of a civic button (<a href="#civic">Civic buildings</a>), <code>reward</code> for a new entry of the Rewards list (<a href="#rewards">Rewards</a>).</li>
       <li><b>Class</b>: residential, commercial or industrial, its density and its wealth (the table above). Airport, seaport and landmark buildings have no class.</li>
-      <li><b>Lot</b>: 1x1 to 4x4. Growables also 1x2, 2x3 or 3x4. Airport buildings are 1x1 only, seaport buildings 1x1 or 2x2. Landmarks and rewards 1x1 to 5x5, or a lot that is not square such as 2x3, with 1 to 5 cells on each side (<a href="#nonsquare">Lots that are not square</a>).</li>
+      <li><b>Lot</b>: 1x1 to 4x4. Growables also 1x2, 2x3 or 3x4. Airport buildings are 1x1 only, seaport buildings 1x1 or 2x2. Landmarks and rewards 1x1 to 12x12, or a lot that is not square such as 2x3 or 6x9, with 1 to 12 cells on each side (<a href="#nonsquare">Lots that are not square</a>, <a href="#biglots">Lots above 5x5</a>). Civic looks 1 to 5 cells on each side.</li>
       <li><b>Description</b>, for a landmark, civic look or reward: the line under its name in the landmark menu or the Rewards list.</li>
       <li><b>Milestone</b>, for a landmark: when it unlocks with the landmark locks of the mods on (<a href="#lmmilestone">Milestones</a>).</li>
       <li><b>Base</b>, for a civic look only: the civic button it belongs to. It also sets the lot to the stock building's, which you can change.</li>
@@ -301,8 +301,8 @@ footer a { color: var(--ui-info-text); }
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>Landmark</th></tr></thead>
 <tbody>
-<tr><td>Lot</td><td>1x1, 2x2, 3x3, 4x4 or 5x5, or a lot that is not square with 1 to 5 cells on each side (<a href="#nonsquare">Lots that are not square</a>). A larger landmark is left out.</td></tr>
-<tr><td>Stats from</td><td>the first stock landmark with the same lot, for example Coit Tower for 2x2, the Arc de Triomphe for 3x3, the Palace of Fine Arts for 4x4 and San Francisco City Hall for 5x5. A lot that is not square takes the stats of the square of its longer side: a 2x3 landmark has the Arc de Triomphe's</td></tr>
+<tr><td>Lot</td><td>1x1 to 12x12, or a lot that is not square with 1 to 12 cells on each side (<a href="#nonsquare">Lots that are not square</a>, <a href="#biglots">Lots above 5x5</a>). A larger landmark is left out.</td></tr>
+<tr><td>Stats from</td><td>the first stock landmark with the same lot, for example Coit Tower for 2x2, the Arc de Triomphe for 3x3, the Palace of Fine Arts for 4x4 and San Francisco City Hall for 5x5. A lot that is not square takes the stats of the square of its longer side: a 2x3 landmark has the Arc de Triomphe's. A lot above 5x5 takes San Francisco City Hall's</td></tr>
 <tr><td>Class and weight</td><td>not used</td></tr>
 <tr><td>Name</td><td>the first line in the landmark menu and what the query box shows</td></tr>
 <tr><td>Description</td><td>the second line in the landmark menu, where the stock landmarks name the city they stand in. Left empty, the name shows there again</td></tr>
@@ -342,6 +342,15 @@ footer a { color: var(--ui-info-text); }
 <h3 id="nonsquare">Lots that are not square</h3>
 <p>A landmark, a reward or a civic look can stand on a lot that is not square. Set its <b>Lot</b> to 2x3, 1x4, 5x4 or any other size with 1 to 5 cells on each side: the panel lists them when the selected cards are all landmarks, rewards or civic looks. The first number is the lot along the model's X axis, the second along its Z axis, the axis its front faces.</p>
 <p class="note"><b>Needs the row Non-square buildings on.</b> The game places, moves, saves and bulldozes such a building as it is, but draws it whole only with the mods: the row <b>Non-square buildings</b> on the <b>Turn mods on or off</b> page has to be on. It is on unless you turned it off. With it off the game draws the building as one square over bare ground.</p>
+<h3 id="biglots">Lots above 5x5</h3>
+<p>A landmark or a reward can stand on a lot with up to 12 cells on each side, square or not: 8x8, 12x12, 6x9. The panel lists these sizes when the selected cards are all landmarks or rewards. Civic looks stay at 5 cells or less on each side.</p>
+<ul>
+  <li><b>Stats</b> come from the 5x5 stock building: San Francisco City Hall for a landmark, the Country Club for a reward.</li>
+  <li><b>Memory.</b> The page renders the four views in this tab, and the memory grows with the lot. In our test Chrome needed about 0.4 GB more for an 8x8 and 0.9 GB more for a 12x12, and took 20 and 43 seconds. Above 8x8 the panel shows the estimate next to the size. With too little free memory the render stops with a message, the building is skipped and the tab keeps working.</li>
+  <li><b>Sides that differ by 2 or more</b>, such as 6x9: next to the far end or the near end of the lot, a small neighbour can draw on the wrong side of the building. The panel says so.</li>
+</ul>
+<p class="note"><b>Needs the row Non-square buildings on.</b> The same row turns lots above 5x5 on. The game itself keeps one loading picture per lot size up to 5x5 and stops with an error on a larger lot, so the importer writes such a building in two parts: a 5x5 core that a game without the mods places safely, and its real lot, which only the mods read. With the row off, or in a game without the mods, the building sits on its 5x5 core at the first corner of its lot, the rest of the lot stays bare and its picture is cut. A city saved with it opens either way.</p>
+<p><b>Our test.</b> A 12x12 hall, an 8x8 hall and a 6x9 hall as landmarks and a 7x6 reward, imported with the importer. In the landmark window the 12x12 lists under Gigantes, its picture fits the window, and OK arms the placing tool with its 12x12 footprint. Placed, they drew whole in the four view rotations and at every zoom, saved as 12x12, 6x9 and 7x6, loaded again where they were, and bulldozed cleanly. With the row off the same city opened with each one on its 5x5 core.</p>
 <h3 id="nonsquaregrow">Growables on lots that are not square</h3>
 <p>A growable can stand on a 1x2, 2x3 or 3x4 lot: a long factory on 2x3 instead of 3x3, a row of shops on 1x2. The panel lists these three when the selected cards are all growables, and suggests one when a model is clearly longer than it is wide.</p>
 <ul>
@@ -401,8 +410,8 @@ footer a { color: var(--ui-info-text); }
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>Reward</th></tr></thead>
 <tbody>
-<tr><td>Lot</td><td>1x1, 2x2, 3x3, 4x4 or 5x5, or a lot that is not square with 1 to 5 cells on each side (<a href="#nonsquare">Lots that are not square</a>). A larger reward is left out</td></tr>
-<tr><td>Stats from</td><td>the first stock reward with the same lot: the Historic Statue for 1x1, the Mayor's House for 2x2, City Hall for 3x3, the Stock Exchange for 4x4 and the Country Club for 5x5. The first 5x5 reward of the game, the Defense Contractor, is a military building in the game's type list, so it is skipped. A lot that is not square takes the stats of the square of its longer side</td></tr>
+<tr><td>Lot</td><td>1x1 to 12x12, or a lot that is not square with 1 to 12 cells on each side (<a href="#nonsquare">Lots that are not square</a>, <a href="#biglots">Lots above 5x5</a>). A larger reward is left out</td></tr>
+<tr><td>Stats from</td><td>the first stock reward with the same lot: the Historic Statue for 1x1, the Mayor's House for 2x2, City Hall for 3x3, the Stock Exchange for 4x4 and the Country Club for 5x5. The first 5x5 reward of the game, the Defense Contractor, is a military building in the game's type list, so it is skipped. A lot that is not square takes the stats of the square of its longer side, and a lot above 5x5 the Country Club's</td></tr>
 <tr><td>Population</td><td>a whole number up to 100,000,000. Empty: 20,000</td></tr>
 <tr><td>Year</td><td>a whole number up to 9999. 0: any year</td></tr>
 <tr><td>Name</td><td>the line in the Rewards list and what the query box shows. A name with a semicolon or an equals sign in it is left out</td></tr>
@@ -540,7 +549,7 @@ footer a { color: var(--ui-info-text); }
   <li><b>Shops, offices, factories and farms tried in game.</b> SimCity 4's own small shop, retail store, low office and 55 m office tower all grew in Berlin by the first autosave, and its refinery, textile mill, high-tech plant and small farm in Madison within five game-run minutes. Farms on a 2x2 lot do not grow in our cities: SimCity 3000 farms are almost all 1x1 fields (Madison builds no 2x2 farm at all), so only 1x1 farms show up.</li>
   <li><b>Tall towers convert.</b> SimCity 4 cuts the pictures of a tall building into tiles, and the page puts them back together. Our test tower, 251 m tall, became a dense high-wealth office on a 4x4 lot and grew in Berlin by the first autosave, a little taller than the tallest stock tower. As with the sample Skyscraper, that was with Berlin set to rebuild its commercial lots more often (see <a href="#trouble">Troubleshooting</a>).</li>
   <li><b>Lots up to 4x4.</b> SimCity 3000 grows buildings on square lots, 1x1 to 4x4, so the lot of a growable is the smallest square the building fits in, and it can be one row deeper than the SimCity 4 lot. A building that needs more than 4x4 gets no class and stays off.</li>
-  <li><b>Landmarks and rewards keep their SimCity 4 lot.</b> A landmark or reward goes on the lot it has in SimCity 4 when that lot has at most 5 cells on each side and the building fits it, with the props and lot textures of the whole lot. That lot can be one that is not square: the Alamo and the Mayor's House on 2x3, the Sphinx on 4x2. Otherwise it goes on the smallest square it fits in, up to 5x5. A lot that is not square needs the row Non-square buildings on (<a href="#nonsquare">Lots that are not square</a>).</li>
+  <li><b>Landmarks and rewards keep their SimCity 4 lot.</b> A landmark or reward goes on the lot it has in SimCity 4 when that lot has at most 5 cells on each side and the building fits it, with the props and lot textures of the whole lot. That lot can be one that is not square: the Alamo and the Mayor's House on 2x3, the Sphinx on 4x2. Otherwise it goes on the smallest square it fits in, up to 5x5. One that does not fit 5x5 keeps its SimCity 4 lot up to 12x12 and comes in off: turn it on to import it on that lot (<a href="#biglots">Lots above 5x5</a>). A lot that is not square needs the row Non-square buildings on (<a href="#nonsquare">Lots that are not square</a>).</li>
   <li><b>Landmark versions become landmarks.</b> A SimCity 4 download can hold the same building as a growable, a ploppable and a landmark. The page converts the growable, and the landmark version becomes a landmark (<a href="#landmarks">Landmarks</a>) with the same pictures, named as in SimCity 4 and described as <code>From SimCity 4</code>. A ploppable version gets a landmark entry too, switched off, since SimCity 3000 landmarks have no jobs and it is the same building again. The landmark has the building alone, without the props of its SimCity 4 lot. Our test tower's landmark version went into the landmark menu as a 4x4 landmark and was placed in Madison.</li>
   <li><b>Light painted in.</b> Each SimCity 4 picture is lit from the same side of the screen. In two of the four view rotations the converted houses are lit from the other side than their stock neighbours.</li>
   <li><b>Roofs seen from higher up.</b> SimCity 4 looks down at 45 degrees, SimCity 3000 at 30. In each view one wall is stretched sideways and shows less detail.</li>

@@ -755,7 +755,7 @@ def reward_words(r):
     return 'SC4 offers it as a reward when %s%s' % (cmp_, (' (also: %s)' % oth) if oth else '')
 
 
-def real_lot(b, lots):
+def real_lot(b, lots, mx=None):
     """Task lotshape: the building's SC4 lot (props.choose_lot, the lot its props come from) in the model frame: (w, d)
     cells, w along model x, d along z (the lot frame turned by kb - 2 quarter turns, props.plan), as an int when square.
     None when the building has no lot, a side is longer than RECT_MAX, or the footprint does not fit it."""
@@ -765,7 +765,8 @@ def real_lot(b, lots):
     lot, hrow = got
     sx, sz = lot['size']
     w, d = (sx, sz) if (hrow['rot'] & 3) % 2 == 0 else (sz, sx)
-    if not (1 <= w <= RECT_MAX and 1 <= d <= RECT_MAX):
+    mx = mx or RECT_MAX                   # task lmbig: BIG_MAX for a landmark or reward that does not fit 5x5
+    if not (1 <= w <= mx and 1 <= d <= mx):
         return None
     if b['size_m'][0] > w * CELL_M + 1e-6 or b['size_m'][2] > d * CELL_M + 1e-6:
         return None
@@ -774,6 +775,17 @@ def real_lot(b, lots):
 
 def lot_wd(n):
     return (n[0], n[1]) if isinstance(n, (tuple, list)) else (n, n)
+
+
+def big_lot(n):
+    """Task lmbig: a lot with a side above RECT_MAX that bldimport takes for a landmark or reward (up to BIG_MAX)."""
+    return RECT_MAX < max(lot_wd(n)) <= BIG_MAX
+
+
+def big_note(n):
+    """Task lmbig: why a landmark / reward on a lot above 5x5 is off, and how to turn it on."""
+    return (' Off by default: its lot is %dx%d, above 5x5. Turn it on to import it on that lot: in the game it needs the mods'
+            ' page row Non-square buildings (without it, it sits on its 5x5 core).' % lot_wd(n))
 
 
 def lot_note(n, sq):
@@ -843,6 +855,8 @@ def service_for(b, rw, lots=None):
     sq = n
     if sk in ('reward', 'landmark') and not why0:
         n = real_lot(b, lots) or n        # task lotshape: SC4's own lot when it fits 5x5, else the smallest square
+        if max(lot_wd(n)) > RECT_MAX:     # task lmbig: one that does not fit 5x5 keeps its SC4 lot up to BIG_MAX
+            n = real_lot(b, lots, BIG_MAX) or n
     if sk == 'reward':
         pop = r['population'] if r and r['population'] is not None else None
         why = 'SC4 reward (group 150B)'
@@ -858,8 +872,10 @@ def service_for(b, rw, lots=None):
             why, rwn or 'No SC4 reward record', popw)
         if svc and svc[0] in CIVIC_LOT:
             note += ' As a look of the SC3 %s button instead: kind civic, base %s.' % (CIVIC_LABEL[svc[0]], svc[0])
-        if not ok:
-            note += ' Off: its %s needs %dx%d and SC3 rewards are 1x1 to 5x5.' % (size, n, n)
+        if not ok and big_lot(n):
+            note += big_note(n)
+        elif not ok:
+            note += ' Off: its %s needs %dx%d and SC3 rewards are 1x1 to 12x12.' % ((size,) + lot_wd(n))
         note += lot_note(n, sq)
         return {'kind': 'reward', 'lot': n, 'ok': ok, 'why': why, 'note': note, 'x': x,
                 'population': pop if pop is not None else REWARD_POP, 'year': 0, 'description': SC4_DESC}
@@ -868,8 +884,10 @@ def service_for(b, rw, lots=None):
     note = '%s: an SC3 landmark (the landmark menu, one per city).' % why
     if why0:
         note += ' Off: SC3 has no button for it.'
+    elif not ok and big_lot(n):
+        note += big_note(n)
     elif not ok:
-        note += ' Off: its %s needs %dx%d and SC3 landmarks are 1x1 to 5x5.' % (size, n, n)
+        note += ' Off: its %s needs %dx%d and SC3 landmarks are 1x1 to 12x12.' % ((size,) + lot_wd(n))
     note += lot_note(n, sq)
     return {'kind': 'landmark', 'lot': n, 'ok': ok, 'why': why, 'note': note, 'x': x, 'description': SC4_DESC}
 
@@ -925,6 +943,7 @@ def install_growables(bs, services):
 # without the SC4 lot's props. On: the landmark lot; when a building has no landmark lot, its first ploppable lot.
 LANDMARK_LOTS = (1, 2, 3, 4, 5)        # task lotshape: 5x5 (was 1x1 to 4x4)
 RECT_MAX = 5
+BIG_MAX = 12                           # task lmbig: bldimport.BIG_MAX (landmarks and rewards, sc3perf LOTBIG)
 LANDMARK_DESC = 'From SimCity 4'
 LANDMARK_EDITABLE = EDITABLE + ('kind', 'description')
 

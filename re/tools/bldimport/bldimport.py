@@ -285,6 +285,14 @@ def ids_for(folder, models):
 
 RECT_KINDS = ("landmark", "reward", "civic")   # task lotshape: the kinds that may have a w x d lot, and 5x5 (civic: civlot)
 RECT_MAX = 5
+# task lmbig (round 2026-12-01 round 2, re/analysis/LOT_SHAPES.md 13): landmarks and rewards on lots above 5 cells a side,
+# up to BIG_MAX each (w x d, non-square allowed). The stock game has 5 loading placeholders (SIMSPR 0x10005b42) and reads
+# past them for a side above 5, so prop 0x66 keeps an s x s core (s = min(5, w, d)) that a game without sc3perf LOTBIG
+# places safely, and the true lot goes in BIG_PROP = (w, d), before the exemplar's end token {1, uint32, 1} (GZResourceD
+# 0x10004698 stops reading there). A lot up to 5x5 is written exactly as before (no BIG_PROP).
+BIG_KINDS = ("landmark", "reward")
+BIG_MAX = 12
+BIG_PROP = 0x5A3C0066
 # task lotgrowb (round 2026-11-24d, re/analysis/LOT_SHAPES.md 11): growables on a w x d lot. sc3simrun LOTGROW makes the
 # generic zone developer rules place them; the zone developer never turns a growable, so the long side runs along z
 # (w < d), and LOTRECT orders the art against its neighbours only when the sides differ by one (8.3).
@@ -311,13 +319,15 @@ def turned_model(m):
     return dict(m, rotate_deg=m.get("rotate_deg", 0) + 90, _quarter=1)
 
 
-def lot_of(m, rect=False, grow=False):
+def lot_of(m, rect=False, grow=False, big=False):
     """-> (lot, error). lot = n for a square lot, (w, d) for a non-square one (rect: kinds RECT_KINDS; grow: a growable,
-    GROW_RECT only, task lotgrowb)."""
+    GROW_RECT only, task lotgrowb; big: kinds BIG_KINDS, sides up to BIG_MAX, task lmbig)."""
     lot = m.get("lot", [1, 1])
     if not (isinstance(lot, list) and len(lot) == 2 and all(isinstance(x, int) for x in lot)):
         return None, "lot %r is not [n, n]" % (lot,)
-    if rect and not all(1 <= x <= RECT_MAX for x in lot):
+    if rect and big and not all(1 <= x <= BIG_MAX for x in lot):
+        return None, "lot %dx%d: landmarks and rewards are 1 to %d cells on each side" % (lot[0], lot[1], BIG_MAX)
+    if rect and not big and not all(1 <= x <= RECT_MAX for x in lot):
         return None, "lot %dx%d: landmarks, rewards and civic looks are 1 to %d cells on each side" % (lot[0], lot[1], RECT_MAX)
     if lot[0] != lot[1]:
         if rect:
@@ -395,6 +405,11 @@ def lot_base(n):
 
 def lot_str(n):
     return "%dx%d" % lot_wd(n)
+
+
+def lot_big(n):
+    """Task lmbig: a lot with a side above RECT_MAX (written with BIG_PROP)."""
+    return lot_base(n) > RECT_MAX
 
 
 def rule_families(pak, fams):
@@ -601,6 +616,20 @@ def tkb1_set_height(buf, h):
             struct.pack_into("<I", b, off + 4, h)
             return bytes(b)
     raise ImportError_("prop 0x66 not present")
+
+
+def tkb1_set_biglot(buf, wd):
+    """Task lmbig: a lot with a side above RECT_MAX: prop 0x66 -> (s, height, s), s = min(RECT_MAX, w, d) (what a game
+    without sc3perf LOTBIG places), and BIG_PROP = (w, d) inserted before the end token {1, uint32 x 1}."""
+    s = min(RECT_MAX, wd[0], wd[1])
+    b = bytearray(tkb1_set_footprint(buf, (s, s)))
+    if BG.tkb1_get(bytes(b), BIG_PROP) is not None:
+        raise ImportError_("prop 0x%08X already present" % BIG_PROP)
+    term = struct.pack("<IHHI", 1, 3, 1, 0)
+    if bytes(b[-12:]) != term:
+        raise ImportError_("the exemplar does not end with the end token {1, uint32, 1}")
+    b[-12:-12] = struct.pack("<IHH2I", BIG_PROP, 3, 2, wd[0], wd[1])
+    return bytes(b)
 
 
 def tkb1_set_footprint(buf, wd):
@@ -863,7 +892,7 @@ def plan(folder, game, log=print):
         base = m.get("base")
         if kind0 == "civic" and "lot" not in m and civic and isinstance(base, str) and "civic:" + base in civic:
             m = dict(m, lot=[civic["civic:" + base]["lot"]] * 2)   # civic: the base's lot by default
-        n, lot_err = lot_of(m, rect=kind0 in RECT_KINDS, grow=kind0 == "growable")
+        n, lot_err = lot_of(m, rect=kind0 in RECT_KINDS, grow=kind0 == "growable", big=kind0 in BIG_KINDS)
         if not lot_err and civic_turn(kind0, n):          # task civlot: the short side first (X <= Z)
             n, m = (n[1], n[0]), turned_model(m)
         if is_bld(f) and os.path.isfile(os.path.join(folder, f)) and not lot_err:
@@ -907,7 +936,7 @@ def plan(folder, game, log=print):
         elif port is not None and port["copies"] and w > PORT_MAX_COPIES:
             why = ("weight %d: an %s's weight is the number of copies in the airpark's list (the rule ignores Key "
                    "weights), at most %d" % (w, kind, PORT_MAX_COPIES))
-        elif kind in ("landmark", "reward") and any(x not in LANDMARK["sizes"] for x in lot_wd(n)):
+        elif kind in ("landmark", "reward") and any(x not in LANDMARK["sizes"] and not RECT_MAX < x <= BIG_MAX for x in lot_wd(n)):
             why = "%s lot %s: %ss are %s" % (kind, lot_str(n), kind, ", ".join("%dx%d" % (s, s) for s in LANDMARK["sizes"]))
         elif port is not None and n not in port["sizes"]:
             why = "%s lot %dx%d: the %s grows %s" % (kind, n, n, port["label"].lower(), " and ".join(
@@ -1097,7 +1126,7 @@ def build_files(folder, game, src, log=print, force_render=False):
         if nid in bld:
             raise ImportError_("id %d already has a stock building exemplar" % nid)
         frames, info = render_one(folder, e["model"], n, force=force_render, log=log, game=game)
-        base, bfile = tg["bases"][lot_base(n)]
+        base, bfile = tg["bases"][min(lot_base(n), RECT_MAX)]     # task lmbig: a big lot takes the 5x5 base
         ex = BG.base_exemplar(game, base, bfile)
         tab, tmpl = stock_table_and_template(game, ex)
         nm = e["name"].encode("cp1252")
@@ -1112,6 +1141,8 @@ def build_files(folder, game, src, log=print, force_render=False):
             ex = BG.tkb1_set_key(ex, 0x7C, (TEXT_TYPE, LM_DESC_GROUP, nid))
         if isinstance(n, (tuple, list)) or e["kind"] == "civic":   # task lotshape: prop 0x66 = (w, the base's height, d)
             ex = tkb1_set_footprint(ex, lot_wd(n))                   # (civlot: a civic look on any lot)
+        if lot_big(n):                                              # task lmbig: 0x66 core + BIG_PROP
+            ex = tkb1_set_biglot(ex, lot_wd(n))
         if e["kind"] == "landmark" and not info.get("bld"):         # task lmimport: the model's own height
             ex = tkb1_set_height(ex, height_cells(info["size_m"][1]))
         BG.tkb1_props(ex)
@@ -1598,7 +1629,7 @@ def cmd_list(a):
     for r in rep:
         print(r)
     for e in entries:
-        base = table[target_of(e)]["bases"][lot_base(e["lot"])][0]
+        base = table[target_of(e)]["bases"][min(lot_base(e["lot"]), RECT_MAX)][0]
         kd = "class %d" % e["class"] if e["kind"] == "growable" else "%s (LandUse %d)" % (e["kind"], e["class"])
         print("ok    [%d] %s: %s %s weight %d (stats of stock %d)" % (e["id"], e["file"], kd,
                                                                  lot_str(e["lot"]), e["weight"], base))
@@ -1671,7 +1702,7 @@ def cmd_preview(a):
     rows = []
     for e in entries:
         fr, _ = render_one(folder, e["model"], e["lot"], game=game)
-        base = table[target_of(e)]["bases"][lot_base(e["lot"])][0]
+        base = table[target_of(e)]["bases"][min(lot_base(e["lot"]), RECT_MAX)][0]
         st = stock_building_frames(game, base)
         sz = min(z, 3)
         sc = 2 if z == 4 else 1
@@ -1756,7 +1787,12 @@ def cmd_check(a):
         if BG.tkb1_get(ex, 0x65) != (e["class"],):
             errs.append("0x65 = %r" % (BG.tkb1_get(ex, 0x65),))
         fp = BG.tkb1_get(ex, 0x66)
-        if (fp[0], fp[2]) != lot_wd(e["lot"]):
+        big = BG.tkb1_get(ex, BIG_PROP)                              # task lmbig: the true lot of a big one
+        if lot_big(e["lot"]):
+            s = min(RECT_MAX, *lot_wd(e["lot"]))
+            if (fp[0], fp[2]) != (s, s) or big is None or tuple(big) != lot_wd(e["lot"]):
+                errs.append("0x66 = %r, 0x%08X = %r" % (fp, BIG_PROP, big))
+        elif (fp[0], fp[2]) != lot_wd(e["lot"]) or big is not None:
             errs.append("0x66 = %r" % (fp,))
         if BG.tkb1_get(ex, 0x64) != e["name"].encode("cp1252"):
             errs.append("0x64 name")
@@ -1799,7 +1835,7 @@ def cmd_check(a):
             if b"0x%08X,0x%08X,0x%08X=%d " % (BLD_TYPE, LM_GROUP, nid, nid) not in pin:
                 errs.append("no [OccupantKeys] line in %s" % (RW_PIN if e["kind"] == "reward" else LM_PIN))
             if e["kind"] == "civic":
-                base = table[target_of(e)]["bases"][lot_base(e["lot"])][0]
+                base = table[target_of(e)]["bases"][min(lot_base(e["lot"]), RECT_MAX)][0]
                 m = re.search(rb"^0x%08X=([^\r\n]*)" % base, civ, re.M | re.I)
                 if not m or nid not in [int(x, 0) for x in m.group(1).split(b",") if x.strip()]:
                     errs.append("not in %s [Variants] of base 0x%X" % (CIVIC_INI, base))

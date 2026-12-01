@@ -47,6 +47,7 @@ import qfs                    # noqa: E402
 import sprite_render as SR    # noqa: E402
 
 BLD_TYPE, CS_TYPE = 0x207EDC0E, 0x6300
+BIG_PROP = 0x5A3C0066                     # task lmbig: true lot (w, d) of a landmark above 5x5, read by sc3perf LOTBIG
 LM_TYPES = range(18000, 18046)
 ZOOM4 = (12, 13, 14, 15)
 FP_BLUR, FP_TOL, FP_STEP = 2, 12, 8
@@ -206,6 +207,9 @@ def landmarks(db):
         if not lu or lu[0] not in LM_TYPES:
             continue
         fp = BG.tkb1_get(p, 0x66) or (0, 0, 0)
+        big = BG.tkb1_get(p, BIG_PROP)        # task lmbig: a lot above 5x5 (bldimport BIG_PROP), prop 0x66 holds its 5x5 core
+        if big and len(big) == 2:
+            fp = (big[0], fp[1], big[1])
         name = (BG.tkb1_get(p, 0x64) or b"").decode("latin-1")
         r = {"src": src, "group": g, "inst": i, "name": name, "type": lu[0],
              "x": fp[0], "h66": fp[1], "z": fp[2], "lot": fp[0] * fp[2], "m_a": fp[0] * fp[1] * fp[2],
