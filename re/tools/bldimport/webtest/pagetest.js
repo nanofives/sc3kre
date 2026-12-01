@@ -99,7 +99,7 @@
       done({ pass: true, action: 'open', seconds: 0, rep: [], files: {}, models: {}, deleted: [], sc4 });
       return;
     }
-    if ((man.action === 'open' || man.editDesc) && !man.sc4) {   // sc3compat-a: a models folder opened in the grid as Open folder does
+    if ((man.action === 'open' || man.editDesc || man.bulk) && !man.sc4) {   // sc3compat-a: a models folder opened in the grid as Open folder does
       const files = [];
       for (const rel of man.models.files) {
         if (rel.includes('/')) continue;
@@ -133,6 +133,32 @@
       editDesc.saved = saved && saved.description; editDesc.meta = rec.meta.description;
       mfs = window.bc.modelsFolder();
     }
+    let bulk = null;
+    if (man.bulk) {
+      // task lmimport (2026-12-01): a landmark pack made landmarks in one go. The pack's cards are selected, Make
+      // landmarks pressed, one description typed into the panel's Description box (change event) for all of them; the
+      // page's models.json must equal bldimport.py landmarks' (golden case lmbulk) and the install its pack output.
+      const S = window.bc.S, want = new Set(man.bulk.files);
+      window.bc.select(S.recs.filter(r => want.has(r.file)));
+      document.getElementById('btnLandmarkAll').click();
+      await new Promise(r => setTimeout(r, 0));
+      const row = [...document.querySelectorAll('#form .row')].find(r => r.querySelector('label').textContent === 'Description');
+      bulk = { selected: S.sel.size, landmarks: S.recs.filter(r => r.meta.kind === 'landmark').length, shown: !row.hidden,
+        status: document.getElementById('status').textContent };
+      const inp = row.querySelector('input'); inp.value = man.bulk.description; inp.dispatchEvent(new Event('change'));
+      if (man.bulk.milestone !== null) {     // the Milestone box (shown when every selected card is a landmark)
+        const mrow = [...document.querySelectorAll('#form .row')].find(r => r.querySelector('label').textContent === 'Milestone');
+        bulk.milestoneShown = !mrow.hidden;
+        const mi = mrow.querySelector('input'); mi.value = man.bulk.milestone; mi.dispatchEvent(new Event('change'));
+      }
+      if (man.bulk.sizeClass !== null) {     // the Size class choice (same rows)
+        const srow = [...document.querySelectorAll('#form .row')].find(r => r.querySelector('label').textContent === 'Size class');
+        bulk.sizeShown = !srow.hidden;
+        const si = srow.querySelector('select'); si.value = man.bulk.sizeClass; si.dispatchEvent(new Event('change'));
+      }
+      bulk.json = window.bc.toJSONText();
+      mfs = window.bc.modelsFolder();
+    }
     if (man.action === 'open') {           // task sc4web: open only (pictures of the grid and the preview)
       const S = window.bc.S, pick = S.recs.find(r => r.meta.enabled) || S.recs[0];
       document.getElementById('grid').querySelector('.card[data-file="' + pick.file + '"]').click();
@@ -145,7 +171,7 @@
     if ((man.action || 'install') === 'remove') rep = ['restored ' + await B.restore(B.handleFS(game), () => {}) + ' file(s)'];
     else rep = (await window.bc.installWith(mfs || B.handleFS(models), B.handleFS(game), { style: 'stock' })).rep;
     const res = { pass: true, action: man.action || 'install', seconds: (performance.now() - t0) / 1000, rep, files: {}, models: {}, deleted: [],
-      worker: B.lastWorkerMode || null, sc4, editDesc };
+      worker: B.lastWorkerMode || null, sc4, editDesc, bulk };
     const b64 = d => { let s = ''; for (let k = 0; k < d.length; k += 8192) s += String.fromCharCode.apply(null, d.subarray(k, k + 8192)); return btoa(s); };
     for (const [p, d] of written(game)) res.files[p] = { sha: B.sha256(d), size: d.length, b64: man.apply ? b64(d) : undefined };
     for (const [p, d] of written(models)) res.models[p] = { sha: B.sha256(d), size: d.length, b64: man.apply ? b64(d) : undefined };

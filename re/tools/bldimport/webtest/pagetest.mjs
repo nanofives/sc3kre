@@ -40,6 +40,7 @@ const sc4inst = arg('sc4install');         // task sc4civ: the player's SimCity 
 const INSTALL = ['SimCity_1.dat', 'SimCity_2.dat', 'SimCity_3.dat', 'SimCity_4.dat', 'SimCity_5.dat', 'EP1.dat', 'SimCityLocale.DAT'];
 const sc4zip = arg('sc4zip') || (sc4inst ? path.join(sc4inst, INSTALL[0]) : null);
 const editArg = arg('edit-desc');           // plop2: "<file>=<text>"
+const bulkArg = arg('bulk'), bulkKeep = (arg('bulk-keep') || '').split(',').filter(Boolean);   // lmimport: description, cards left out
 const sc4deps = arg('sc4deps');           // task sc4props: a dependency pack picked with the download (the BSC zip)
 const sc4with = arg('sc4with'), sc4remember = arg('sc4remember');   // task sc4baseprops: the SC4 game as a prop source
 const instFiles = d => INSTALL.filter(f => fs.existsSync(path.join(d, f)));
@@ -58,6 +59,7 @@ const man = { models: { base: dirUrl(modelsDir), files: sc4zip ? [] : walk(model
     deps: sc4deps ? [{ base: dirUrl(path.dirname(path.resolve(sc4deps))), file: path.basename(sc4deps) }] : [],
     extra: sc4with ? instFiles(sc4with).map(f => ({ base: dirUrl(sc4with), file: f })) : [],
     remember: sc4remember ? { base: dirUrl(sc4remember), files: instFiles(sc4remember) } : null, grow: sc4grow, only: sc4only } : null,
+  bulk: bulkArg !== null ? { description: bulkArg, milestone: arg('bulk-milestone'), sizeClass: arg('bulk-size-class'), files: walk(modelsDir).filter(f => !f.includes('/') && /\.(obj|bld)$/i.test(f) && !bulkKeep.includes(f)) } : null,
   editDesc: editArg ? { file: editArg.slice(0, editArg.indexOf('=')), text: editArg.slice(editArg.indexOf('=') + 1) } : null };
 const manPath = path.join(golden || os.tmpdir(), `pagetest_${cs}_${action}.json`);
 fs.writeFileSync(manPath, JSON.stringify(man));
@@ -134,7 +136,14 @@ try {
   else {
     const pyOut = path.join(golden, 'py', cs, 'out');
     const want = walk(pyOut);
-    total = want.length + 4 + (res.sc4 ? 3 : 0) + (man.editDesc ? 3 : 0) + (sc4with || sc4remember ? 1 : 0);
+    total = want.length + 4 + (res.sc4 ? 3 : 0) + (man.editDesc ? 3 : 0) + (sc4with || sc4remember ? 1 : 0) + (man.bulk ? 2 : 0);
+    if (man.bulk) {                         // task lmimport
+      const b = res.bulk || {}, exp = fs.readFileSync(path.join(golden, 'py', cs, 'models_after.json'), 'utf8');
+      console.log('  bulk: ' + JSON.stringify({ selected: b.selected, landmarks: b.landmarks, shown: b.shown, status: b.status }));
+      line(`Make landmarks on ${man.bulk.files.length} cards: all selected after, Description${man.bulk.milestone === null ? '' : ' and Milestone'} box shown for them`, b.selected === man.bulk.files.length && b.shown === true && (man.bulk.milestone === null || b.milestoneShown === true) && (man.bulk.sizeClass === null || b.sizeShown === true) && b.landmarks >= man.bulk.files.length, b.status);
+      let d = ''; if (b.json !== exp) { fs.writeFileSync(path.join(golden, 'py', cs, 'models_page.json'), b.json || ''); const x = (b.json || '').split('\n'), y = exp.split('\n'); const i = x.findIndex((l, k) => l !== y[k]); d = `line ${i + 1}: page ${JSON.stringify(x[i])} / py ${JSON.stringify(y[i])}`; }
+      line("page's models.json = bldimport.py landmarks' (byte for byte)", b.json === exp, d);
+    }
     if (man.editDesc) {
       const e = res.editDesc || {}, t = man.editDesc.text;
       console.log('  editDesc: ' + JSON.stringify(e));

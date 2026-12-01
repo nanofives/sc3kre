@@ -11,6 +11,7 @@ One command from a folder of models with a models.json (the classifier page's fo
   py -3.12 re/tools/bldimport/bldimport.py calibrate --game <g>                    ground diamond vs stock frames
   py -3.12 re/tools/bldimport/bldimport.py preview <folder> --game <g> --out x.jpg  models next to stock buildings
   py -3.12 re/tools/bldimport/bldimport.py scan    <folder>                        models.json entries for .bld files
+  py -3.12 re/tools/bldimport/bldimport.py landmarks <folder> [--files F..] [--description T]  all of them landmarks
 
 Building Architect .bld files (task bldfile, 2026-11-18c) go in the same folder as the models. A .bld with no
 models.json entry gets defaults (name, lot and class from the file, bldfile.suggest_class; enabled only when the
@@ -121,6 +122,7 @@ not duplicated. Run it after bat_growables.ps1 when you use both.
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import struct
@@ -179,6 +181,24 @@ RW_PIN, RW_DAT = RW_DIR + RW_PLUGIN_NAME + ".pin", RW_DIR + RW_PLUGIN_NAME + ".d
 REWARD_INI = RW_DIR + "bldimport_rewards.ini"
 TYPES_INI = RW_DIR + "bldimport_types.ini"   # the reward types' [AgentTypes] / [AgentTypeHierarchy] rows
 PLUGIN_KINDS = ("landmark", "civic", "reward")
+# task lmimport (round 2026-12-01): per-landmark data for the mods, read by sc3resize LMLOCK (lock=) and LMSEL (volume=)
+# with GetPrivateProfileString: one section per landmark, [0x<group>,0x<instance>] of its exemplar (type 0x207EDC0E).
+# Written only when a landmark has a milestone, so an install without one writes the same files as before.
+LANDMARK_INI = PLUGIN_DIR + "bldimport_landmarks.ini"
+# models.json "milestone" of a landmark = lmlock's rule syntax (re/sessions/STATUS_lmlock.md "rule syntax"): empty =
+# the class default, "none" = never locked, else "<measure> <number>, ..." (each holds when the measure is >= the
+# number, crime and pollution when <=, all must hold) or "built <type id> <count>". Ranges: rating and pollution 0..100,
+# crime and landvalue 0..255 (the game's graphs, lmlock 2026-12-01)
+MILESTONE_MEASURES = ("pop", "year", "funds", "rating", "eq", "le", "rewards", "landmarks", "crime", "pollution", "landvalue")
+MILESTONE_RANGE = {"rating": 100, "pollution": 100, "crime": 255, "landvalue": 255}
+MILESTONE_MAX = 2147483647
+# models.json "size_class" of a landmark (1..5): lmselect's volume class set by hand, written as volume=class:N. Missing:
+# the mod measures the installed frames itself (re/sessions/STATUS_lmselect.md).
+SIZE_CLASSES = (1, 2, 3, 4, 5)
+# prop 0x66 middle value = cISC3OccupantAttrib::SizeInCellsY, the height in cells of 16 m (lmselect: SIMGEOM 0x1002286f,
+# getter 0x10022863; read for the bounds' y and a marker sprite over the roof only, footprint / placement / picking use
+# X and Z). A landmark gets its model's own: ceil(height / 16 m), 1..255 (a byte getter). A .bld keeps the base's.
+HEIGHT_CELL_M, HEIGHT_MAX = 16.0, 255
 # civic "base" -> the exemplar instance (group 0x57E) the stock button builds: the 17 plain commands of SIMGEOM's command
 # factory 0x1000a896 (CIVIC_REWARD.md 1). Marina, subway and rail-to-subway use other tools: not offered.
 CIVIC = {"police": 0xD2, "jail": 0x1F41, "fire": 0xD3, "hospital": 0xD1, "school": 0x1F94, "college": 0xD6,
@@ -566,6 +586,23 @@ def tkb1_set_u32(buf, prop, v):
     raise ImportError_("prop 0x%x not present" % prop)
 
 
+def height_cells(h_m):
+    """The model's height in prop 0x66 cells (task lmimport)."""
+    return max(1, min(HEIGHT_MAX, math.ceil(h_m / HEIGHT_CELL_M)))
+
+
+def tkb1_set_height(buf, h):
+    """prop 0x66 middle value (SizeInCellsY) -> h (task lmimport)."""
+    b = bytearray(buf)
+    for p, t, n, off, ln in BG.tkb1_props(buf):
+        if p == 0x66:
+            if t != 3 or n != 3:
+                raise ImportError_("prop 0x66 is not three numbers")
+            struct.pack_into("<I", b, off + 4, h)
+            return bytes(b)
+    raise ImportError_("prop 0x66 not present")
+
+
 def tkb1_set_footprint(buf, wd):
     """prop 0x66 (three numbers: SizeInCellsX, height, SizeInCellsZ) -> (w, height, d) (task lotshape)."""
     b = bytearray(buf)
@@ -587,6 +624,58 @@ def plugin_pin(keys, name=PLUGIN_NAME):
            b".dat\r\n\r\n[SpriteSegments]\r\n" + nm + b"=addon-enabled\r\n\r\n[OccupantKeys]\r\n")
     for nid, name in keys:
         out += b"0x%08X,0x%08X,0x%08X=%d %s\r\n" % (BLD_TYPE, LM_GROUP, nid, nid, name)
+    return out
+
+
+def milestone_rule(v):
+    """-> (rule, None) or (None, why). rule: "" (empty: the class default), "none", or the conditions written the
+    canonical way (measures lower case, decimal numbers, ", " between them). bldweb.js milestoneRule."""
+    if not isinstance(v, str):
+        return None, "not text"
+    s = v.strip()
+    if not s:
+        return "", None
+    if s.lower() == "none":
+        return "none", None
+    out = []
+    for part in s.split(","):
+        w = part.split()
+        if not w:
+            return None, "an empty condition (two commas in a row, or one at the end)"
+        m = w[0].lower()
+        if m == "built":
+            if len(w) != 3 or not re.fullmatch(r"[0-9]{1,10}|0[xX][0-9a-fA-F]{1,8}", w[1]) or not re.fullmatch(r"[0-9]{1,10}", w[2]):
+                return None, "built takes a building type id and a count, as in: built 14600 1"
+            t = int(w[1], 16) if w[1][:2].lower() == "0x" else int(w[1])
+            if t > MILESTONE_MAX or int(w[2]) > MILESTONE_MAX:
+                return None, "a number is larger than %d" % MILESTONE_MAX
+            out.append("built %d %d" % (t, int(w[2])))
+        elif m in MILESTONE_MEASURES:
+            if len(w) != 2 or not re.fullmatch(r"[0-9]{1,10}", w[1]):
+                return None, "%s takes one whole number, as in: %s %s" % (m, m, {"rating": "60", "year": "1960"}.get(m, "1000"))
+            n = int(w[1])
+            top = MILESTONE_RANGE.get(m, MILESTONE_MAX)
+            if n > top:
+                return None, "%s is 0 to %d" % (m, top) if m in MILESTONE_RANGE else "a number is larger than %d" % top
+            out.append("%s %d" % (m, n))
+        else:
+            return None, "%s is not a measure (pop, year, funds, rating, eq, le, rewards, landmarks, crime, pollution, landvalue, built <type> <count>)" % w[0]
+    return ", ".join(out), None
+
+
+def landmark_ini(rows):
+    """bldimport_landmarks.ini (task lmimport): rows [(id, name bytes, rule, size class)] in install order; lock= when
+    the rule is set, volume=class:N when the class is."""
+    out = (b"; bldimport landmarks (task lmimport), read by sc3resize LMLOCK (lock=) and LMSEL (volume=) with\r\n"
+           b"; GetPrivateProfileString. One section per landmark: its exemplar's group,instance (type 0x%08X).\r\n"
+           b"; lock= missing: the class default. none: never locked. Else conditions that must all hold.\r\n"
+           b"; volume= missing: measured by the mod from the pictures. class:N: size class N set by hand.\r\n" % BLD_TYPE)
+    for nid, nm, rule, sc in rows:
+        out += b"[0x%08X,0x%08X]\r\n; %s\r\n" % (LM_GROUP, nid, nm)
+        if rule:
+            out += b"lock=%s\r\n" % rule.encode("ascii")
+        if sc:
+            out += b"volume=class:%d\r\n" % sc
     return out
 
 
@@ -847,6 +936,15 @@ def plan(folder, game, log=print):
                 (desc or "").encode("cp1252")
             except UnicodeEncodeError:
                 why = "description %r has characters the game's text files cannot hold (cp1252)" % desc
+        lock = ""
+        if not why and kind == "landmark" and m.get("milestone") is not None:
+            lock, err = milestone_rule(m.get("milestone"))      # task lmimport
+            if err:
+                why = "milestone %r: %s" % (m.get("milestone"), err)
+        size_class = m.get("size_class") if kind == "landmark" else None
+        if not why and size_class not in (None, 0) and (not isinstance(size_class, int) or isinstance(size_class, bool)
+                                                         or size_class not in SIZE_CLASSES):
+            why = "size_class %r is not 1 to 5" % (size_class,)
         if why:
             rep.append("skip  [%s] %s: %s" % (nid, f, why))
             continue
@@ -864,6 +962,10 @@ def plan(folder, game, log=print):
             out[-1]["turned"] = True
         if lm:
             out[-1]["desc"] = desc
+        if lock:
+            out[-1]["lock"] = lock
+        if size_class:
+            out[-1]["size_class"] = size_class
         if kind == "civic":
             out[-1]["base"] = base
         if kind == "reward":
@@ -985,6 +1087,7 @@ def build_files(folder, game, src, log=print, force_render=False):
     lm_recs, lm_keys = [], []
     rw_recs, rw_keys = [], []                       # task civmod: the reward plugin's records and keys
     civ_lines, civ_names, rw_rows = {}, [], []      # task civmod: base -> [id], (id, name), reward rows
+    lm_rows = []                                    # task lmimport: (id, name, milestone rule)
     rw_types, rw_hier = [], []                      # task civmod: the reward types' CitySim.ini-format declarations
     bld = BG.stock_buildings(game)
     copy_used = set()                               # task lotgrowb: source families whose copy an entry joined
@@ -1009,6 +1112,8 @@ def build_files(folder, game, src, log=print, force_render=False):
             ex = BG.tkb1_set_key(ex, 0x7C, (TEXT_TYPE, LM_DESC_GROUP, nid))
         if isinstance(n, (tuple, list)) or e["kind"] == "civic":   # task lotshape: prop 0x66 = (w, the base's height, d)
             ex = tkb1_set_footprint(ex, lot_wd(n))                   # (civlot: a civic look on any lot)
+        if e["kind"] == "landmark" and not info.get("bld"):         # task lmimport: the model's own height
+            ex = tkb1_set_height(ex, height_cells(info["size_m"][1]))
         BG.tkb1_props(ex)
         if lm:
             precs, pkeys = (rw_recs, rw_keys) if e["kind"] == "reward" else (lm_recs, lm_keys)
@@ -1019,6 +1124,8 @@ def build_files(folder, game, src, log=print, force_render=False):
                 precs.append((LM_DESC_GROUP, nid, TEXT_TYPE, struct.pack("<I", len(dsc)) + dsc))
             precs.append((LM_CS_GROUP, nid, CS_TYPE, frame_table(tab, nid)))
             pkeys.append((nid, nm))
+            if e.get("lock") or e.get("size_class"):
+                lm_rows.append((nid, nm, e.get("lock", ""), e.get("size_class", 0)))
             if e["kind"] == "civic":
                 civ_lines.setdefault(base, []).append(nid)
                 civ_names.append((nid, nm))
@@ -1075,6 +1182,8 @@ def build_files(folder, game, src, log=print, force_render=False):
         files[RW_DAT] = BG.new_container(rw_recs)
     if civ_lines:
         files[CIVIC_INI] = civic_ini(civ_lines, civ_names)
+    if lm_rows:
+        files[LANDMARK_INI] = landmark_ini(lm_rows)
     if rw_rows:
         files[REWARD_INI] = (b"; bldimport rewards (task civmod), read by sc3resize NEWREWARD with the game's own ini class.\r\n"
                              b"; <type>=<name> ;<population>;<year>;<petition 0>;<own rule 0>, the stock row format.\r\n"
@@ -1226,6 +1335,249 @@ def cmd_scan(a):
     with open(p, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(j, fh, indent=1)
     print("%s: %d added, %d entries" % (p, len(added), len(j["models"])))
+    return 0
+
+
+# =================================================================== landmarks (bulk import)
+# Task lmimport (round 2026-12-01): a landmark pack in one go. The page's "Make landmarks" button (classifier.html
+# landmarkInto) and this command write the same models.json: every model file named (default: every .obj and .bld of
+# the folder) becomes kind landmark, no class, lot from the model's footprint (each side ceil(f / 16 - 0.15), 1 to 5:
+# the page's landmarkLot) or a .bld's own lot, height from the model, on when the landmark menu takes the lot. Name,
+# description (--description sets one for all of them), scale and rotation are kept; SimCity 4 entries (x_sc4) are left
+# as the converter wrote them. The other entries are written as the page saves them (makeRecord + entryOf: missing keys
+# filled, whole floats as ints, JSON.stringify layout), so the page's Save after the same action gives the same bytes.
+# Parity limits: glTF / GLB / FBX files are measured only by the page (this command refuses them), and a file the page
+# shows that has no entry and is not made a landmark gets a page suggestion this tool does not make (not written here).
+LANDMARK_FILES = re.compile(r"\.(obj|bld)$", re.I)
+PAGE_MODEL = re.compile(r"\.(obj|gltf|glb|fbx|bld)$", re.I)
+
+
+# the page's card order: files.models.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true})), ICU's
+# root collation. This key follows it for file names of letters (accents second, lower case before upper case third),
+# digit runs (by value) and the punctuation below (ICU's order); any other character sorts by code point after them.
+_ICU_PUNCT = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$"
+
+
+def page_sort_key(name):
+    import unicodedata
+    prim, sec, ter = [], [], []
+    for tok in re.findall(r"\d+|\D", name):
+        if tok.isdigit():
+            prim.append((3, int(tok), ""))
+            sec.append(0)
+            ter.append(0)
+            continue
+        d = unicodedata.normalize("NFD", tok)
+        if d[0].isalpha():
+            prim.append((4, 0, d[0].lower()))
+            sec.append(len(d) - 1 and ord(d[1]))
+            ter.append(0 if not tok.isupper() else 1)
+        else:
+            k = _ICU_PUNCT.find(tok)
+            prim.append((1, k, "") if k >= 0 else (2, ord(tok), ""))
+            sec.append(0)
+            ter.append(0)
+    return prim, sec, ter
+
+
+def pretty_name(f):
+    """The page's prettyName: the file name without its extension, _ and - as spaces, first letter upper case."""
+    b = re.sub(r"[_\-]+", " ", re.sub(r"\.[^.]+$", "", f)).strip()
+    return b[:1].upper() + b[1:]
+
+
+def obj_extent(path):
+    """(x, y, z) size of an OBJ in metres as the page measures it (three.js OBJLoader + Box3): the vertices of its
+    faces, stored as float32. None when the file has no face."""
+    V, used = [], set()
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for ln in fh:
+            p = ln.split()
+            if not p:
+                continue
+            if p[0] == "v":
+                V.append(struct.unpack("<3f", struct.pack("<3f", *(float(x) for x in p[1:4]))))
+            elif p[0] == "f":
+                for s in p[1:]:
+                    vi = int(s.split("/")[0])
+                    used.add(vi - 1 if vi > 0 else len(V) + vi)
+    if not used:
+        return None
+    pts = [V[i] for i in used]
+    return tuple(max(q[k] for q in pts) - min(q[k] for q in pts) for k in range(3))
+
+
+def js_round(v, p):
+    """The page's round(v, p) = Math.round(v * p) / p."""
+    return math.floor(v * p + 0.5) / p
+
+
+def page_ints(v):
+    """JSON.stringify writes 2.0 as 2."""
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, list):
+        return [page_ints(x) for x in v]
+    if isinstance(v, dict):
+        return {k: page_ints(x) for k, x in v.items()}
+    return v
+
+
+def landmark_lot(fx, fz, cell=CELL_M):
+    """The page's landmarkLot: each side from the footprint, 1 to RECT_MAX cells."""
+    side = lambda f: max(1, min(RECT_MAX, math.ceil(f / cell - 0.15)))
+    return [side(fx), side(fz)]
+
+
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def page_record(folder, f, e):
+    """-> (meta, raw, base, bld) as the page's makeRecord / makeBldRecord build them for file f with entry e."""
+    raw = dict(e) if e is not None else None
+    e = e or {}
+    g = lambda k, d: e[k] if e.get(k) is not None else d
+    bld = None
+    if is_bld(f):
+        try:
+            bld = BF.read_bld(os.path.join(folder, f))
+        except (BF.BldError, OSError, struct.error):
+            bld = None
+        n = bld["lot"] if bld else 1
+        base = (n * CELL_M, n * CELL_M * 1.45 * 0.92, n * CELL_M)
+        meta = {"name": g("name", bld["name"] if bld else pretty_name(f)),
+                "lot": list(e["lot"]) if isinstance(e.get("lot"), list) else [n, n], "height_m": e.get("height_m")}
+        if raw is None:
+            raw = {}
+        if bld and not raw.get("x_bld"):
+            raw["x_bld"] = {"art": "auto", "architect": bld["architect"],
+                            "category": None if bld["category"] is None else "0x%X" % bld["category"]}
+    else:
+        ext = obj_extent(os.path.join(folder, f)) if f.lower().endswith(".obj") else None
+        base = ext or (0, 0, 0)
+        meta = {"name": g("name", pretty_name(f)), "lot": list(e["lot"]) if isinstance(e.get("lot"), list) else None,
+                "height_m": e.get("height_m")}
+    meta.update({"kind": g("kind", "growable"), "class": e.get("class"), "weight": g("weight", 1), "scale": g("scale", 1),
+                 "rotate_deg": g("rotate_deg", 0), "style": g("style", "any"), "enabled": g("enabled", True),
+                 "notes": g("notes", ""),
+                 "description": e["description"] if isinstance(e.get("description"), str) else "",
+                 "milestone": e["milestone"] if isinstance(e.get("milestone"), str) else "",
+                 "size_class": e["size_class"] if _is_int(e.get("size_class")) and e["size_class"] in SIZE_CLASSES else 0,
+                 "base": e["base"] if isinstance(e.get("base"), str) else None,
+                 "population": e["population"] if _is_int(e.get("population")) else 20000,
+                 "year": e["year"] if _is_int(e.get("year")) else 0})
+    if not bld and base[1] and meta["height_m"] is None:
+        meta["height_m"] = js_round(base[1] * meta["scale"], 10)
+    return meta, raw, base, bld
+
+
+def page_entry(f, meta, raw):
+    """The page's entryOf: the entry's own keys first (unknown keys kept), the known keys after."""
+    o = dict(raw or {})
+    for k in ("file", "name", "kind", "class", "lot", "weight", "height_m", "scale", "rotate_deg", "style", "enabled",
+              "notes"):
+        o[k] = f if k == "file" else meta[k]
+    for k in ("description", "base", "population", "year", "milestone", "size_class"):
+        o.pop(k, None)
+    if meta["description"]:
+        o["description"] = meta["description"]
+    if meta["kind"] == "landmark" and meta["milestone"]:
+        o["milestone"] = meta["milestone"]
+    if meta["kind"] == "landmark" and meta["size_class"]:
+        o["size_class"] = meta["size_class"]
+    if meta["kind"] == "civic" and meta["base"]:
+        o["base"] = meta["base"]
+    if meta["kind"] == "reward":
+        o["population"], o["year"] = meta["population"], meta["year"]
+    return o
+
+
+def cp1252_or_none(s):
+    try:
+        return s.encode("cp1252")
+    except UnicodeEncodeError:
+        return None
+
+
+def landmarks_json(folder, files=None, description=None, log=print, milestone=None, size_class=None):
+    """-> models.json text after the page's "Make landmarks" on `files` (None: every .obj / .bld of the folder)."""
+    p = os.path.join(folder, "models.json")
+    j = json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else {"sc3models": 1, "models": []}
+    if j.get("sc3models", 1) != 1:
+        raise ImportError_("models.json: sc3models is %r, this tool reads version 1" % j.get("sc3models"))
+    if description is not None:
+        description = description.strip()
+        if cp1252_or_none(description) is None:
+            raise ImportError_("--description has characters the game's text files cannot hold (Windows-1252)")
+    if milestone is not None:
+        milestone = milestone.strip()
+        err = milestone_rule(milestone)[1]
+        if err:
+            raise ImportError_("--milestone %r: %s" % (milestone, err))
+    names = sorted((n for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n)) and PAGE_MODEL.search(n)),
+                   key=page_sort_key)
+    have = {n.lower() for n in names}
+    want = {n.lower() for n in (files if files else [n for n in names if LANDMARK_FILES.search(n)])}
+    miss = sorted(w for w in want if w not in have)
+    if miss:
+        raise ImportError_("not in %s: %s" % (folder, ", ".join(miss)))
+    bad = sorted(n for n in names if n.lower() in want and not LANDMARK_FILES.search(n))
+    if bad:
+        raise ImportError_("only .obj and .bld files are measured here (the page measures glTF / GLB / FBX): %s"
+                           % ", ".join(bad))
+    by = {}
+    for m in j.get("models", []):
+        by.setdefault(str(m.get("file")).lower(), m)
+    out, seen, made = [], set(), 0
+    for f in names:
+        e = by.get(f.lower())
+        if e is not None:
+            seen.add(f.lower())
+        if e is not None and e.get("x_sc4"):
+            out.append(e)                     # SimCity 4 cards keep the converter's kind
+            if f.lower() in want:
+                log("keep  %s: a SimCity 4 entry (its landmark lots are landmarks already)" % f)
+            continue
+        lm = f.lower() in want
+        if e is None and not lm:
+            log("skip  %s: no models.json entry and not made a landmark (the page suggests one)" % f)
+            continue
+        meta, raw, base, bld = page_record(folder, f, e)
+        if lm:
+            if is_bld(f):
+                n = bld["lot"] if bld else 1
+                meta["lot"], meta["enabled"] = [n, n], n in LANDMARK["sizes"]
+            else:
+                r = (meta["rotate_deg"] or 0) * math.pi / 180
+                s = meta["scale"] or 1
+                c, sn = abs(math.cos(r)), abs(math.sin(r))
+                fx, fz = (base[0] * c + base[2] * sn) * s, (base[0] * sn + base[2] * c) * s
+                meta["lot"], meta["height_m"], meta["enabled"] = landmark_lot(fx, fz), js_round(base[1] * s, 10), True
+            meta["kind"], meta["class"] = "landmark", None
+            if description is not None:
+                meta["description"] = description
+            if milestone is not None:
+                meta["milestone"] = milestone
+            if size_class is not None:
+                meta["size_class"] = size_class
+            made += 1
+            log("landmark %s: \"%s\" lot %dx%d%s" % (f, meta["name"], meta["lot"][0], meta["lot"][1],
+                                                  "" if meta["enabled"] else " (off: landmarks are 1x1 to 5x5)"))
+        out.append(page_entry(f, meta, raw))
+    out += [m for m in j.get("models", []) if str(m.get("file")).lower() not in seen]
+    top = {k: v for k, v in j.items() if k != "models"}
+    top["sc3models"] = 1
+    top["models"] = out
+    log("%d landmarks, %d entries" % (made, len(out)))
+    return json.dumps(page_ints(top), indent=2, ensure_ascii=False) + "\n"
+
+
+def cmd_landmarks(a):
+    folder = os.path.abspath(a.folder)
+    text = landmarks_json(folder, a.files or None, a.description, milestone=a.milestone, size_class=a.size_class)
+    with open(os.path.join(folder, "models.json"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
     return 0
 
 
@@ -1490,6 +1842,14 @@ def main(argv):
     s.add_argument("--game", help=".bld files: look the building up in this game's BAT.DAT")
     s = sub.add_parser("scan")
     s.add_argument("folder")
+    s = sub.add_parser("landmarks", help="make every model of a folder (or --files) a landmark in models.json (task lmimport)")
+    s.add_argument("folder")
+    s.add_argument("--files", nargs="+", help="only these model files (default: every .obj and .bld of the folder)")
+    s.add_argument("--description", help="the line under the name in the landmark menu, the same for all of them")
+    s.add_argument("--milestone", help="when they unlock (sc3resize LMLOCK), the same for all of them: "
+                                       "'pop 50000, year 1960', 'none', '' = the class default")
+    s.add_argument("--size-class", type=int, choices=(0,) + SIZE_CLASSES,
+                   help="their size class in the landmark menu (sc3resize LMSEL), 1..5; 0 = measured by the mod")
     s = sub.add_parser("restore")
     s.add_argument("--game", required=True)
     s = sub.add_parser("list")
@@ -1512,7 +1872,7 @@ def main(argv):
         if a.cmd == "render":
             return cmd_build(a, render_only=True)
         return {"build": cmd_build, "pack": cmd_build, "restore": cmd_restore, "list": cmd_list, "scan": cmd_scan,
-                "calibrate": cmd_calibrate, "preview": cmd_preview, "check": cmd_check}[a.cmd](a) or 0
+                "calibrate": cmd_calibrate, "landmarks": cmd_landmarks, "preview": cmd_preview, "check": cmd_check}[a.cmd](a) or 0
     except (ImportError_, BG.BatError, R.RenderError, BF.BldError) as e:
         print("bldimport: %s" % e)
         return 1

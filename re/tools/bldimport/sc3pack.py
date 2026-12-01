@@ -130,6 +130,34 @@ def open_pack(src):
     return out
 
 
+def open_packs(srcs):
+    """Task lmimport (2026-12-01): several packs at once, read as one (the page's Open SC3 pack with several .zip files
+    picked). Each pack's files sit under its own name (`<name>.zip/...`, or `<folder>/...` for a folder, Python only),
+    as the page's openFiles lists a multi-file pick. One source = open_pack."""
+    if len(srcs) == 1:
+        return open_pack(srcs[0])
+    out = []
+    for src in srcs:
+        top = os.path.basename(os.path.normpath(src))
+        if os.path.isdir(src):
+            for dp, dn, fn in os.walk(src):
+                dn.sort(key=str.lower)
+                for f in fn:
+                    p = os.path.join(dp, f)
+                    with open(p, "rb") as fh:
+                        _add(top + "/" + os.path.relpath(p, src).replace(os.sep, "/"), fh.read(), 0, out)
+        else:
+            with open(src, "rb") as fh:
+                _add(top, fh.read(), 0, out)
+    out.sort(key=lambda e: lkey(e["path"]))
+    return out
+
+
+def packs_name(srcs):
+    """The name a pack install is kept under in state.json: the picked names joined by ", " (the page's)."""
+    return ", ".join(os.path.basename(os.path.normpath(s)) for s in srcs)
+
+
 # =================================================================== file checks
 
 def u32(b, o):
@@ -773,12 +801,12 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("report")
-    r.add_argument("pack")
+    r.add_argument("pack", nargs="+", help="a pack (.zip or folder), or several read as one (task lmimport)")
     r.add_argument("--game")
     r.add_argument("--json")
     r.add_argument("--kind", action="append")
     i = sub.add_parser("install")
-    i.add_argument("pack")
+    i.add_argument("pack", nargs="+")
     i.add_argument("--game", required=True)
     i.add_argument("--name", help="pack name in state.json (default: the pack's file name)")
     i.add_argument("--overwrite", action="append", default=[])
@@ -788,7 +816,7 @@ def main(argv):
     d.add_argument("--pack")
     a = ap.parse_args(argv)
     if a.cmd == "report":
-        rep = report(open_pack(a.pack), GameDir(a.game) if a.game else None, _kinds(a))
+        rep = report(open_packs(a.pack), GameDir(a.game) if a.game else None, _kinds(a))
         txt = dumps(rep)
         if a.json:
             with open(a.json, "w", encoding="ascii", newline="\n") as fh:
@@ -796,7 +824,7 @@ def main(argv):
         print_report(rep)
         return 0
     if a.cmd == "install":
-        res = install(GameDir(a.game), open_pack(a.pack), a.name or os.path.basename(os.path.normpath(a.pack)),
+        res = install(GameDir(a.game), open_packs(a.pack), a.name or packs_name(a.pack),
                       a.overwrite, _kinds(a))
     else:
         res = remove(GameDir(a.game), a.pack)

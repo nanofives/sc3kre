@@ -2077,6 +2077,58 @@ function BLDWEB_LIB() {
   const RW_PLUGIN_NAME = 'bldimport_rewards', RW_DIR = 'Apps/PlugIn/' + RW_PLUGIN_NAME + '/';
   const RW_PIN = RW_DIR + RW_PLUGIN_NAME + '.pin', RW_DAT = RW_DIR + RW_PLUGIN_NAME + '.dat';
   const REWARD_INI = RW_DIR + 'bldimport_rewards.ini', TYPES_INI = RW_DIR + 'bldimport_types.ini';
+  // task lmimport (round 2026-12-01): bldimport.LANDMARK_INI, milestone_rule, landmark_ini
+  const LANDMARK_INI = PLUGIN_DIR + 'bldimport_landmarks.ini';
+  const MILESTONE_MEASURES = ['pop', 'year', 'funds', 'rating', 'eq', 'le', 'rewards', 'landmarks', 'crime', 'pollution', 'landvalue'], MILESTONE_MAX = 2147483647;
+  const MILESTONE_RANGE = { rating: 100, pollution: 100, crime: 255, landvalue: 255 };
+  function milestoneRule(v) {             // -> [rule, null] or [null, why]
+    if (typeof v !== 'string') return [null, 'not text'];
+    const s = pyStrip(v);
+    if (!s) return ['', null];
+    if (s.toLowerCase() === 'none') return ['none', null];
+    const out = [];
+    for (const part of s.split(',')) {
+      const w = pyStrip(part).split(/\s+/).filter(Boolean);
+      if (!w.length) return [null, 'an empty condition (two commas in a row, or one at the end)'];
+      const m = w[0].toLowerCase();
+      if (m === 'built') {
+        if (w.length !== 3 || !/^([0-9]{1,10}|0[xX][0-9a-fA-F]{1,8})$/.test(w[1]) || !/^[0-9]{1,10}$/.test(w[2])) return [null, 'built takes a building type id and a count, as in: built 14600 1'];
+        const t = /^0x/i.test(w[1]) ? parseInt(w[1].slice(2), 16) : parseInt(w[1], 10), c = parseInt(w[2], 10);
+        if (t > MILESTONE_MAX || c > MILESTONE_MAX) return [null, 'a number is larger than ' + MILESTONE_MAX];
+        out.push('built ' + t + ' ' + c);
+      } else if (MILESTONE_MEASURES.includes(m)) {
+        if (w.length !== 2 || !/^[0-9]{1,10}$/.test(w[1])) return [null, m + ' takes one whole number, as in: ' + m + ' ' + ({ rating: '60', year: '1960' }[m] || '1000')];
+        const n = parseInt(w[1], 10);
+        const top = m in MILESTONE_RANGE ? MILESTONE_RANGE[m] : MILESTONE_MAX;
+        if (n > top) return [null, m in MILESTONE_RANGE ? m + ' is 0 to ' + top : 'a number is larger than ' + top];
+        out.push(m + ' ' + n);
+      } else return [null, w[0] + ' is not a measure (pop, year, funds, rating, eq, le, rewards, landmarks, crime, pollution, landvalue, built <type> <count>)'];
+    }
+    return [out.join(', '), null];
+  }
+  const SIZE_CLASSES = [1, 2, 3, 4, 5], HEIGHT_CELL_M = 16, HEIGHT_MAX = 255;   // bldimport.SIZE_CLASSES, height_cells
+  const heightCells = h => Math.max(1, Math.min(HEIGHT_MAX, Math.ceil(h / HEIGHT_CELL_M)));
+  function tkb1SetHeight(buf, h) {         // bldimport.tkb1_set_height: prop 0x66 middle value
+    const b = new Uint8Array(buf);
+    for (const [p, t, n, off] of tkb1Props(buf)) {
+      if (p !== 0x66) continue;
+      if (t !== 3 || n !== 3) throw new BldError('prop 0x66 is not three numbers');
+      wrU32(b, off + 4, h); return b;
+    }
+    throw new BldError('prop 0x66 not present');
+  }
+  function landmarkIni(rows) {            // rows: [[id, name bytes, rule, size class]]
+    let t = '; bldimport landmarks (task lmimport), read by sc3resize LMLOCK (lock=) and LMSEL (volume=) with\r\n' +
+      "; GetPrivateProfileString. One section per landmark: its exemplar's group,instance (type 0x" + hex8(BLD_TYPE) + ').\r\n' +
+      '; lock= missing: the class default. none: never locked. Else conditions that must all hold.\r\n' +
+      '; volume= missing: measured by the mod from the pictures. class:N: size class N set by hand.\r\n';
+    for (const [nid, nm, rule, sc] of rows) {
+      t += '[0x' + hex8(LM_GROUP) + ',0x' + hex8(nid) + ']\r\n; ' + latin1(nm) + '\r\n';
+      if (rule) t += 'lock=' + rule + '\r\n';
+      if (sc) t += 'volume=class:' + sc + '\r\n';
+    }
+    return ascii(t);
+  }
   const pyInt0 = s => (/^\s*0x/i.test(s) ? parseInt(s, 16) : parseInt(s, 10));
   async function civicTable(game) {      // bldimport.civic_table
     if (game._civic) return game._civic;
@@ -2614,6 +2666,14 @@ function BLDWEB_LIB() {
         desc = (typeof desc === 'string' && pyStrip(desc)) ? pyStrip(desc) : (kind === 'civic' ? null : name);
         if (cp1252Encode(desc || '') === null) why = 'description ' + JSON.stringify(desc) + " has characters the game's text files cannot hold (cp1252)";
       }
+      let lock = '';
+      if (!why && kind === 'landmark' && m.milestone !== undefined && m.milestone !== null) {   // task lmimport
+        let err; [lock, err] = milestoneRule(m.milestone);
+        if (err) why = 'milestone ' + JSON.stringify(m.milestone) + ': ' + err;
+      }
+      const sizeClass = kind === 'landmark' ? m.size_class : undefined;
+      if (!why && sizeClass !== undefined && sizeClass !== null && sizeClass !== 0 && !(Number.isInteger(sizeClass) && SIZE_CLASSES.includes(sizeClass)))
+        why = 'size_class ' + JSON.stringify(sizeClass) + ' is not 1 to 5';
       if (why) { rep.push('skip  [' + nid + '] ' + f + ': ' + why); continue; }
       if (port !== null) cls = port.landuse;          // the base's LandUse; models.json "class" is not used
       if (kind === 'landmark') cls = LANDMARK.landuse;
@@ -2622,6 +2682,8 @@ function BLDWEB_LIB() {
       out.push({ id: nid, file: f, name, lot: n, class: cls, weight: w, model: m, kind: (port !== null || lm) ? kind : 'growable' });
       const e0 = out[out.length - 1];
       if (lm) e0.desc = desc;
+      if (lock) e0.lock = lock;
+      if (sizeClass) e0.size_class = sizeClass;
       if (m._quarter) e0.turned = true;
       if (kind === 'civic') e0.base = base;
       if (kind === 'reward') { e0.population = +pop; e0.year = +year; }
@@ -2778,6 +2840,7 @@ function BLDWEB_LIB() {
     const occ = [], cs = [], pix = [], names = [], lines = new Map();
     const lmRecs = [], lmKeys = [];
     const rwRecs = [], rwKeys = [], civLines = new Map(), civNames = [], rwRows = [], rwTypes = [], rwHier = [];   // task civmod
+    const lmRows = [];                      // task lmimport: [id, name, milestone rule]
     const bld = await stockBuildings(game);
     const copyUsed = new Set();                     // task lotgrowb: source families whose copy an entry joined
     let k0 = 0;
@@ -2799,6 +2862,7 @@ function BLDWEB_LIB() {
       if (e.kind === 'landmark' || e.kind === 'reward') ex = tkb1SetU32(ex, 0x65, lu);   // a civic look keeps the base's type
       if (lm && e.desc !== null) ex = tkb1SetKey(ex, 0x7C, [TEXT_TYPE, LM_DESC_GROUP, nid]);
       if (Array.isArray(n) || e.kind === 'civic') ex = tkb1SetFootprint(ex, lotWd(n));   // task lotshape: prop 0x66 = (w, the base's height, d) (civlot: civic, any lot)
+      if (e.kind === 'landmark' && !info.bld) ex = tkb1SetHeight(ex, heightCells(info.size_m[1]));   // task lmimport: the model's own height
       tkb1Props(ex);
       const precs = e.kind === 'reward' ? rwRecs : lmRecs, pkeys = e.kind === 'reward' ? rwKeys : lmKeys;
       if (lm) {
@@ -2807,6 +2871,7 @@ function BLDWEB_LIB() {
         if (e.desc !== null) { const dsc = cp1252Encode(e.desc); precs.push([LM_DESC_GROUP, nid, TEXT_TYPE, u8cat([packU32s(dsc.length), dsc])]); }
         precs.push([LM_CS_GROUP, nid, CS_TYPE, frameTable(tab, nid)]);
         pkeys.push([nid, nm]);
+        if (e.lock || e.size_class) lmRows.push([nid, nm, e.lock || '', e.size_class || 0]);
         if (e.kind === 'civic') { if (!civLines.has(base)) civLines.set(base, []); civLines.get(base).push(nid); civNames.push([nid, nm]); }
         else if (e.kind === 'reward') {
           rwRows.push(nid + '=' + latin1(nm) + ' ;' + e.population + ';' + e.year + ';0;0\r\n');
@@ -2861,6 +2926,7 @@ function BLDWEB_LIB() {
       files.set(RW_DAT, newContainer(rwRecs));
     }
     if (civLines.size) files.set(CIVIC_INI, civicIni(civLines, civNames));
+    if (lmRows.length) files.set(LANDMARK_INI, landmarkIni(lmRows));
     if (rwRows.length) {
       files.set(REWARD_INI, ascii("; bldimport rewards (task civmod), read by sc3resize NEWREWARD with the game's own ini class.\r\n" +
         '; <type>=<name> ;<population>;<year>;<petition 0>;<own rule 0>, the stock row format.\r\n[REWARD_BUILDINGS]\r\n' + rwRows.join('')));
@@ -3149,7 +3215,7 @@ function BLDWEB_LIB() {
     fma, sha256, pyJson, pyJsonStr, cp1252Encode, rint, decodePNG, slotMesh, powf, encodePNG, decodeImage, pilMedianCut, paletteCut, pilResize, qfsCompress, qfsDecompress,
     loadObj, place, renderModel, propSet, addProps, decodeBMP, decodeTGA, joinRel, dirOf, renderFrame, grassNorm, readBld, previewFrames, batFrames, sideMatch, ixfBuildings, bldFrames, recordFromImage, spanToImage,
     records, slots, classTable, portTable, ruleFamilies, stockBuildings, styleOf, STYLES, PORTS, PORT_MAX_COPIES,
-    landmarkTable, LANDMARK, LM_PIN, LM_DAT, PLUGIN_DIR, newContainer,
+    landmarkTable, LANDMARK, LM_PIN, LM_DAT, PLUGIN_DIR, newContainer, milestoneRule, LANDMARK_INI,
     // the tool
     readModels, idsFor, plan, renderOne, renderJob, buildFiles, sources, applyFiles, install, restore, describe,
     handleFS, filesFS, listFS, zipOf, makeWorkerRenderer, suggestClass, CLASS_LABEL, DEFAULT_CLASS, OVL, STATE_DIR, PIX_DAT, BUILD_DIR, GROUP,
