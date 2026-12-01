@@ -15,7 +15,29 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
-## Current state, 2026-11-24 (read this first)
+## Current state, 2026-12-01 (read this first)
+
+**Latest published release: `sc3mods-2026-12-01`** (GitHub + LAN, target `76f752c8`, 3,715 files,
+`verify/mods_release_1201/RESULTS.md`). Round brief with every stream: `re/sessions/ROUND_2026-12-01_landmarks.md`.
+
+| area | what | record |
+|---|---|---|
+| landmark window | five volume classes (rise + footprint), tabs, sc3resize LMSEL (on) | `verify/lmselect/RESULTS.md`, `re/analysis/LANDMARK_SELECTOR.md` |
+| milestone locks | sc3resize LMLOCK (OFF by default), rules as data, City Planner petition (netpack `landmark_petitions`) | `verify/lmlock/RESULTS.md`, `re/analysis/LANDMARK_LOCKS.md` |
+| Rewards list | locked rewards greyed with their real condition, REWLOCK (on) | `verify/rewlock/RESULTS.md`, `CIVIC_REWARD.md` 10 |
+| lots above 5x5 | landmarks and rewards to 12x12, sc3perf LOTBIG, true lot in prop 0x5A3C0066 | `verify/lmbig/RESULTS.md`, `LOT_SHAPES.md` 13 |
+| importer | Make landmarks, several packs at once, own height, size class, milestone per landmark | `verify/lmimport/RESULTS.md` |
+| package text | follows the game's language on 22 packages (netpack `lang_twin`, sc3netmod LANGTWIN) | `verify/lmlang/RESULTS.md` |
+
+**Open:**
+- Owner hand tests: stock game (no mods) on `verify/lmlock/owner_check/lmpet_saved.sc3` and on `verify/lmbig/owner_check/`, real-mouse double click on a locked reward row, the tabs with a real mouse.
+- Spanish petition text slip "Ya se puede construir 16 edificios" (`re/tools/lmpet_pack.py`).
+- 151 piece names with no Spanish source stay English (avenue_lanes 17, diagonal_boulevard 134).
+- fr / de / it / nl / sv text of this round not reviewed and not run in game.
+- Not run: Mover on a lot above 5x5 and on a placed-but-locked landmark, effects on a big lot, lot_big off then built over then on.
+- Orchestrator calls not confirmed by the owner: the Castle hidden while locked, lot_big on by default, The Alamo in class 1.
+
+## (historical) State 2026-11-24
 
 **Latest published release: `sc3mods-2026-11-24`** (GitHub + LAN, target `f31ea5da`, 3,681 files,
 `verify/mods_release_1124/RESULTS.md`): sc3bigcity GRIDCAP (power / water across 1024 maps), sc3simrun LOTGROW

@@ -172,3 +172,11 @@ gh release edit sc3mods-2026-11-27b --repo nanofives/sc3kre --notes-file "$TEMP/
 Repo README.md already has the round's text (lmdocs). After publishing: `pwsh re/scripts/sc3dev.ps1 remove rel1201`
 (branch child/rel1201 has no commits, its tree's Cities hold only test copies: rel_madison_a/b.sc3, rel_showcase.sc3).
 Keep `stage/src_netmod_backup_20261201` until the LAN build has been played.
+
+## Published 2026-12-01
+Owner choice "Push and release" (after the language fix, the docs and the combined smoke test). main pushed
+(061bf69e..76f752c8). stage/release swapped (old: stage/release_1127b_old), LAN deploy incremental (45 of 3,715 files,
+2.9 MB, nginx check OK). GitHub `sc3mods-2026-12-01`, target 76f752c8, asset downloaded back, SHA-256
+16ADC9A8C6F96A2DB6BB18CF49CC063E38DC6644057C66A5D489D67E3AD48AC5 matches. The 2026-11-27b notes start with a
+"superseded" line. Known text slip shipped: the Spanish petition says "Ya se puede construir 16 edificios" (should be
+"se pueden"), source `re/tools/lmpet_pack.py`.
