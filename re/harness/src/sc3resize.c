@@ -19066,6 +19066,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               ho_ini_path(lp, sizeof(lp));
               g_lmlock = GetPrivateProfileIntA("lmlock", "on", 0, lp) ? 1 : 0;
               if (GetEnvironmentVariableA("SC3RESIZE_LMLOCK", v, sizeof(v))) g_lmlock = atoi(v) ? 1 : 0;
+              g_lmpet = GetPrivateProfileIntA("lmlock", "petition", 1, lp) ? 1 : 0;   /* PETITION (lmpet 2026-12-01): on by default, acts with LMLOCK */
+              if (GetEnvironmentVariableA("SC3RESIZE_LMPET", v, sizeof(v))) g_lmpet = atoi(v) ? 1 : 0;
               if (g_lmlock && (t = CreateThread(NULL, 0, lml_thread, NULL, 0, NULL))) CloseHandle(t); else lml_install(); }
           {   char lp[MAX_PATH]; HANDLE t;   /* REWLOCK (rewlock 2026-12-01): on by default, sc3resize.ini [buildings] rewlock=0, env wins */
               ho_ini_path(lp, sizeof(lp));

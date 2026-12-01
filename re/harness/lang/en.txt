@@ -586,7 +586,7 @@ resize.lml_built=%ld buildings of type %lu
 # sc3resize_lmlock.c
 resize.lml_crime=crime %ld or less
 # sc3resize_lmlock.c
-resize.lml_eq=education %ld
+resize.lml_eq=workforce education %ld
 # sc3resize_lmlock.c
 resize.lml_funds=$%s in the treasury
 # sc3resize_lmlock.c
@@ -596,7 +596,7 @@ resize.lml_landmarks=%ld landmarks built
 # sc3resize_lmlock.c
 resize.lml_landvalue=land value %ld
 # sc3resize_lmlock.c
-resize.lml_le=life expectancy %ld
+resize.lml_le=workforce life expectancy %ld
 # sc3resize_lmlock.c
 resize.lml_now=%s%s (now %s)
 # sc3resize_lmlock.c
@@ -617,6 +617,8 @@ resize.lml_unlocked_cls=%d new landmarks (%.30s), among them %.80s
 resize.lml_unlocked_n=%d new landmarks, among them %.80s
 # sc3resize_lmlock.c
 resize.lml_year=year %ld
+# sc3resize_lmlock.c
+resize.lmp_many=%d landmarks, among them %.80s
 # sc3resize_lmsel.c
 resize.lms_all=All
 # sc3resize_lmsel.c

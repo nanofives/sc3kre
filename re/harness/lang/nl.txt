@@ -838,8 +838,8 @@ resize.lml_badrule=een onbegrepen regel (%.80s)
 resize.lml_built=%ld gebouwen van type %lu
 # en: crime %ld or less
 resize.lml_crime=criminaliteit %ld of minder
-# en: education %ld
-resize.lml_eq=onderwijs %ld
+# en: workforce education %ld
+resize.lml_eq=onderwijs beroepsbevolking %ld
 # en: $%s in the treasury
 resize.lml_funds=$%s in kas
 # en: Unlocks at %.400s.
@@ -848,8 +848,8 @@ resize.lml_label=Komt vrij bij %.400s.
 resize.lml_landmarks=%ld bezienswaardigheden gebouwd
 # en: land value %ld
 resize.lml_landvalue=grondwaarde %ld
-# en: life expectancy %ld
-resize.lml_le=levensverwachting %ld
+# en: workforce life expectancy %ld
+resize.lml_le=levensverwachting beroepsbevolking %ld
 # en: %s%s (now %s)
 resize.lml_now=%s%s (nu %s)
 # en: pollution %ld or less
@@ -952,3 +952,7 @@ rewlock.pop=%s inwoners
 rewlock.soon=Komt vrij bij de volgende controle van de stadsplanner.
 # en: year %s
 rewlock.year=jaar %s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %d landmarks, among them %.80s
+resize.lmp_many=%d bezienswaardigheden, waaronder %.80s

@@ -1,0 +1,365 @@
+{
+  "netpack": 1,
+  "name": "landmark_petitions",
+  "version": "1.0.0",
+  "author": "sc3kre",
+  "description": "lmpet (round 2026-12-01): the texts of the petition sc3resize LMLOCK raises when landmarks unlock (PETITION block, sc3resize.ini [lmlock] petition=1). Ids 0x4C4D5000 + lmselect class (0 = none or mixed), four records each in the stock petitioner groups, like the stock reward petitions; %LANDMARK% is filled in by the mod. Without this package the mod shows its in-frame box instead. Written by re/tools/lmpet_pack.py; analysis re/analysis/LANDMARK_LOCKS.md 8.",
+  "texts": [
+    {
+      "group": "0x826DD2D0",
+      "id": "0x4C4D5000",
+      "text": {
+        "ENGLISH": "Comisión de Patrimonio Urbano",
+        "English-UK": "City Heritage Commission",
+        "FRENCH": "Commission du patrimoine urbain",
+        "GERMAN": "Städtische Denkmalkommission",
+        "ITALIAN": "Commissione per il patrimonio urbano",
+        "DUTCH": "Stedelijke Monumentencommissie",
+        "SWEDISH": "Stadens kulturarvskommission"
+      }
+    },
+    {
+      "group": "0xC26DD29B",
+      "id": "0x4C4D5000",
+      "text": {
+        "ENGLISH": "Aprobados nuevos edificios destacados",
+        "English-UK": "New Landmarks Approved",
+        "FRENCH": "Nouveaux monuments approuvés",
+        "GERMAN": "Neue Wahrzeichen genehmigt",
+        "ITALIAN": "Approvati nuovi monumenti",
+        "DUTCH": "Nieuwe bezienswaardigheden goedgekeurd",
+        "SWEDISH": "Nya landmärken godkända"
+      }
+    },
+    {
+      "group": "0xC26DD2AB",
+      "id": "0x4C4D5000",
+      "text": {
+        "ENGLISH": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir %LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos edificios ponen a una ciudad en el mapa.",
+        "English-UK": "Mayor %YOURNAME%, %YOURCITY% has come a long way, and the commission has noticed. You may now build %LANDMARK%.\n\nThe plans are waiting in the Landmarks menu. Choose the site well: buildings like these put a city on the map.",
+        "FRENCH": "Maire %YOURNAME%, %YOURCITY% a fait du chemin, et la commission l'a remarqué. Vous pouvez désormais construire %LANDMARK%.\n\nLes plans vous attendent dans le menu des monuments. Choisissez bien l'emplacement : ces bâtiments font connaître une ville.",
+        "GERMAN": "Bürgermeister %YOURNAME%, %YOURCITY% hat es weit gebracht, und die Kommission hat es bemerkt. Sie können jetzt %LANDMARK% bauen.\n\nDie Pläne liegen im Menü der Wahrzeichen bereit. Wählen Sie den Standort gut: Solche Bauten machen eine Stadt bekannt.",
+        "ITALIAN": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: edifici come questi mettono una città sulla mappa.",
+        "DUTCH": "Burgemeester %YOURNAME%, %YOURCITY% heeft een lange weg afgelegd, en de commissie heeft dat gezien. U kunt nu %LANDMARK% bouwen.\n\nDe plannen liggen klaar in het menu met bezienswaardigheden. Kies de plek goed: zulke gebouwen zetten een stad op de kaart.",
+        "SWEDISH": "Borgmästare %YOURNAME%, %YOURCITY% har kommit långt, och kommissionen har märkt det. Nu kan du bygga %LANDMARK%.\n\nRitningarna väntar i menyn för landmärken. Välj platsen väl: sådana byggnader sätter en stad på kartan."
+      }
+    },
+    {
+      "group": "0x026DD322",
+      "id": "0x4C4D5000",
+      "text": {
+        "ENGLISH": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
+        "English-UK": "Heritage Commission Approves New Landmarks For %YOURCITY%",
+        "FRENCH": "La commission du patrimoine approuve de nouveaux monuments pour %YOURCITY%",
+        "GERMAN": "Denkmalkommission genehmigt neue Wahrzeichen für %YOURCITY%",
+        "ITALIAN": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",
+        "DUTCH": "Monumentencommissie keurt nieuwe bezienswaardigheden goed voor %YOURCITY%",
+        "SWEDISH": "Kulturarvskommissionen godkänner nya landmärken för %YOURCITY%"
+      }
+    },
+    {
+      "group": "0x826DD2D0",
+      "id": "0x4C4D5001",
+      "text": {
+        "ENGLISH": "Comisión de Patrimonio Urbano",
+        "English-UK": "City Heritage Commission",
+        "FRENCH": "Commission du patrimoine urbain",
+        "GERMAN": "Städtische Denkmalkommission",
+        "ITALIAN": "Commissione per il patrimonio urbano",
+        "DUTCH": "Stedelijke Monumentencommissie",
+        "SWEDISH": "Stadens kulturarvskommission"
+      }
+    },
+    {
+      "group": "0xC26DD29B",
+      "id": "0x4C4D5001",
+      "text": {
+        "ENGLISH": "Aprobados nuevos edificios destacados: Pequeños",
+        "English-UK": "New Landmarks Approved: Small",
+        "FRENCH": "Nouveaux monuments approuvés : Petits",
+        "GERMAN": "Neue Wahrzeichen genehmigt: Klein",
+        "ITALIAN": "Approvati nuovi monumenti: Piccoli",
+        "DUTCH": "Nieuwe bezienswaardigheden goedgekeurd: Klein",
+        "SWEDISH": "Nya landmärken godkända: Små"
+      }
+    },
+    {
+      "group": "0xC26DD2AB",
+      "id": "0x4C4D5001",
+      "text": {
+        "ENGLISH": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir %LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos edificios ponen a una ciudad en el mapa.",
+        "English-UK": "Mayor %YOURNAME%, %YOURCITY% has come a long way, and the commission has noticed. You may now build %LANDMARK%.\n\nThe plans are waiting in the Landmarks menu. Choose the site well: buildings like these put a city on the map.",
+        "FRENCH": "Maire %YOURNAME%, %YOURCITY% a fait du chemin, et la commission l'a remarqué. Vous pouvez désormais construire %LANDMARK%.\n\nLes plans vous attendent dans le menu des monuments. Choisissez bien l'emplacement : ces bâtiments font connaître une ville.",
+        "GERMAN": "Bürgermeister %YOURNAME%, %YOURCITY% hat es weit gebracht, und die Kommission hat es bemerkt. Sie können jetzt %LANDMARK% bauen.\n\nDie Pläne liegen im Menü der Wahrzeichen bereit. Wählen Sie den Standort gut: Solche Bauten machen eine Stadt bekannt.",
+        "ITALIAN": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: edifici come questi mettono una città sulla mappa.",
+        "DUTCH": "Burgemeester %YOURNAME%, %YOURCITY% heeft een lange weg afgelegd, en de commissie heeft dat gezien. U kunt nu %LANDMARK% bouwen.\n\nDe plannen liggen klaar in het menu met bezienswaardigheden. Kies de plek goed: zulke gebouwen zetten een stad op de kaart.",
+        "SWEDISH": "Borgmästare %YOURNAME%, %YOURCITY% har kommit långt, och kommissionen har märkt det. Nu kan du bygga %LANDMARK%.\n\nRitningarna väntar i menyn för landmärken. Välj platsen väl: sådana byggnader sätter en stad på kartan."
+      }
+    },
+    {
+      "group": "0x026DD322",
+      "id": "0x4C4D5001",
+      "text": {
+        "ENGLISH": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
+        "English-UK": "Heritage Commission Approves New Landmarks For %YOURCITY%",
+        "FRENCH": "La commission du patrimoine approuve de nouveaux monuments pour %YOURCITY%",
+        "GERMAN": "Denkmalkommission genehmigt neue Wahrzeichen für %YOURCITY%",
+        "ITALIAN": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",
+        "DUTCH": "Monumentencommissie keurt nieuwe bezienswaardigheden goed voor %YOURCITY%",
+        "SWEDISH": "Kulturarvskommissionen godkänner nya landmärken för %YOURCITY%"
+      }
+    },
+    {
+      "group": "0x826DD2D0",
+      "id": "0x4C4D5002",
+      "text": {
+        "ENGLISH": "Comisión de Patrimonio Urbano",
+        "English-UK": "City Heritage Commission",
+        "FRENCH": "Commission du patrimoine urbain",
+        "GERMAN": "Städtische Denkmalkommission",
+        "ITALIAN": "Commissione per il patrimonio urbano",
+        "DUTCH": "Stedelijke Monumentencommissie",
+        "SWEDISH": "Stadens kulturarvskommission"
+      }
+    },
+    {
+      "group": "0xC26DD29B",
+      "id": "0x4C4D5002",
+      "text": {
+        "ENGLISH": "Aprobados nuevos edificios destacados: Medianos",
+        "English-UK": "New Landmarks Approved: Medium",
+        "FRENCH": "Nouveaux monuments approuvés : Moyens",
+        "GERMAN": "Neue Wahrzeichen genehmigt: Mittel",
+        "ITALIAN": "Approvati nuovi monumenti: Medi",
+        "DUTCH": "Nieuwe bezienswaardigheden goedgekeurd: Middel",
+        "SWEDISH": "Nya landmärken godkända: Mellan"
+      }
+    },
+    {
+      "group": "0xC26DD2AB",
+      "id": "0x4C4D5002",
+      "text": {
+        "ENGLISH": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir %LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos edificios ponen a una ciudad en el mapa.",
+        "English-UK": "Mayor %YOURNAME%, %YOURCITY% has come a long way, and the commission has noticed. You may now build %LANDMARK%.\n\nThe plans are waiting in the Landmarks menu. Choose the site well: buildings like these put a city on the map.",
+        "FRENCH": "Maire %YOURNAME%, %YOURCITY% a fait du chemin, et la commission l'a remarqué. Vous pouvez désormais construire %LANDMARK%.\n\nLes plans vous attendent dans le menu des monuments. Choisissez bien l'emplacement : ces bâtiments font connaître une ville.",
+        "GERMAN": "Bürgermeister %YOURNAME%, %YOURCITY% hat es weit gebracht, und die Kommission hat es bemerkt. Sie können jetzt %LANDMARK% bauen.\n\nDie Pläne liegen im Menü der Wahrzeichen bereit. Wählen Sie den Standort gut: Solche Bauten machen eine Stadt bekannt.",
+        "ITALIAN": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: edifici come questi mettono una città sulla mappa.",
+        "DUTCH": "Burgemeester %YOURNAME%, %YOURCITY% heeft een lange weg afgelegd, en de commissie heeft dat gezien. U kunt nu %LANDMARK% bouwen.\n\nDe plannen liggen klaar in het menu met bezienswaardigheden. Kies de plek goed: zulke gebouwen zetten een stad op de kaart.",
+        "SWEDISH": "Borgmästare %YOURNAME%, %YOURCITY% har kommit långt, och kommissionen har märkt det. Nu kan du bygga %LANDMARK%.\n\nRitningarna väntar i menyn för landmärken. Välj platsen väl: sådana byggnader sätter en stad på kartan."
+      }
+    },
+    {
+      "group": "0x026DD322",
+      "id": "0x4C4D5002",
+      "text": {
+        "ENGLISH": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
+        "English-UK": "Heritage Commission Approves New Landmarks For %YOURCITY%",
+        "FRENCH": "La commission du patrimoine approuve de nouveaux monuments pour %YOURCITY%",
+        "GERMAN": "Denkmalkommission genehmigt neue Wahrzeichen für %YOURCITY%",
+        "ITALIAN": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",
+        "DUTCH": "Monumentencommissie keurt nieuwe bezienswaardigheden goed voor %YOURCITY%",
+        "SWEDISH": "Kulturarvskommissionen godkänner nya landmärken för %YOURCITY%"
+      }
+    },
+    {
+      "group": "0x826DD2D0",
+      "id": "0x4C4D5003",
+      "text": {
+        "ENGLISH": "Comisión de Patrimonio Urbano",
+        "English-UK": "City Heritage Commission",
+        "FRENCH": "Commission du patrimoine urbain",
+        "GERMAN": "Städtische Denkmalkommission",
+        "ITALIAN": "Commissione per il patrimonio urbano",
+        "DUTCH": "Stedelijke Monumentencommissie",
+        "SWEDISH": "Stadens kulturarvskommission"
+      }
+    },
+    {
+      "group": "0xC26DD29B",
+      "id": "0x4C4D5003",
+      "text": {
+        "ENGLISH": "Aprobados nuevos edificios destacados: Grandes",
+        "English-UK": "New Landmarks Approved: Large",
+        "FRENCH": "Nouveaux monuments approuvés : Grands",
+        "GERMAN": "Neue Wahrzeichen genehmigt: Groß",
+        "ITALIAN": "Approvati nuovi monumenti: Grandi",
+        "DUTCH": "Nieuwe bezienswaardigheden goedgekeurd: Groot",
+        "SWEDISH": "Nya landmärken godkända: Stora"
+      }
+    },
+    {
+      "group": "0xC26DD2AB",
+      "id": "0x4C4D5003",
+      "text": {
+        "ENGLISH": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir %LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos edificios ponen a una ciudad en el mapa.",
+        "English-UK": "Mayor %YOURNAME%, %YOURCITY% has come a long way, and the commission has noticed. You may now build %LANDMARK%.\n\nThe plans are waiting in the Landmarks menu. Choose the site well: buildings like these put a city on the map.",
+        "FRENCH": "Maire %YOURNAME%, %YOURCITY% a fait du chemin, et la commission l'a remarqué. Vous pouvez désormais construire %LANDMARK%.\n\nLes plans vous attendent dans le menu des monuments. Choisissez bien l'emplacement : ces bâtiments font connaître une ville.",
+        "GERMAN": "Bürgermeister %YOURNAME%, %YOURCITY% hat es weit gebracht, und die Kommission hat es bemerkt. Sie können jetzt %LANDMARK% bauen.\n\nDie Pläne liegen im Menü der Wahrzeichen bereit. Wählen Sie den Standort gut: Solche Bauten machen eine Stadt bekannt.",
+        "ITALIAN": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: edifici come questi mettono una città sulla mappa.",
+        "DUTCH": "Burgemeester %YOURNAME%, %YOURCITY% heeft een lange weg afgelegd, en de commissie heeft dat gezien. U kunt nu %LANDMARK% bouwen.\n\nDe plannen liggen klaar in het menu met bezienswaardigheden. Kies de plek goed: zulke gebouwen zetten een stad op de kaart.",
+        "SWEDISH": "Borgmästare %YOURNAME%, %YOURCITY% har kommit långt, och kommissionen har märkt det. Nu kan du bygga %LANDMARK%.\n\nRitningarna väntar i menyn för landmärken. Välj platsen väl: sådana byggnader sätter en stad på kartan."
+      }
+    },
+    {
+      "group": "0x026DD322",
+      "id": "0x4C4D5003",
+      "text": {
+        "ENGLISH": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
+        "English-UK": "Heritage Commission Approves New Landmarks For %YOURCITY%",
+        "FRENCH": "La commission du patrimoine approuve de nouveaux monuments pour %YOURCITY%",
+        "GERMAN": "Denkmalkommission genehmigt neue Wahrzeichen für %YOURCITY%",
+        "ITALIAN": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",
+        "DUTCH": "Monumentencommissie keurt nieuwe bezienswaardigheden goed voor %YOURCITY%",
+        "SWEDISH": "Kulturarvskommissionen godkänner nya landmärken för %YOURCITY%"
+      }
+    },
+    {
+      "group": "0x826DD2D0",
+      "id": "0x4C4D5004",
+      "text": {
+        "ENGLISH": "Comisión de Patrimonio Urbano",
+        "English-UK": "City Heritage Commission",
+        "FRENCH": "Commission du patrimoine urbain",
+        "GERMAN": "Städtische Denkmalkommission",
+        "ITALIAN": "Commissione per il patrimonio urbano",
+        "DUTCH": "Stedelijke Monumentencommissie",
+        "SWEDISH": "Stadens kulturarvskommission"
+      }
+    },
+    {
+      "group": "0xC26DD29B",
+      "id": "0x4C4D5004",
+      "text": {
+        "ENGLISH": "Aprobados nuevos edificios destacados: Enormes",
+        "English-UK": "New Landmarks Approved: Huge",
+        "FRENCH": "Nouveaux monuments approuvés : Énormes",
+        "GERMAN": "Neue Wahrzeichen genehmigt: Riesig",
+        "ITALIAN": "Approvati nuovi monumenti: Enormi",
+        "DUTCH": "Nieuwe bezienswaardigheden goedgekeurd: Enorm",
+        "SWEDISH": "Nya landmärken godkända: Enorma"
+      }
+    },
+    {
+      "group": "0xC26DD2AB",
+      "id": "0x4C4D5004",
+      "text": {
+        "ENGLISH": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir %LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos edificios ponen a una ciudad en el mapa.",
+        "English-UK": "Mayor %YOURNAME%, %YOURCITY% has come a long way, and the commission has noticed. You may now build %LANDMARK%.\n\nThe plans are waiting in the Landmarks menu. Choose the site well: buildings like these put a city on the map.",
+        "FRENCH": "Maire %YOURNAME%, %YOURCITY% a fait du chemin, et la commission l'a remarqué. Vous pouvez désormais construire %LANDMARK%.\n\nLes plans vous attendent dans le menu des monuments. Choisissez bien l'emplacement : ces bâtiments font connaître une ville.",
+        "GERMAN": "Bürgermeister %YOURNAME%, %YOURCITY% hat es weit gebracht, und die Kommission hat es bemerkt. Sie können jetzt %LANDMARK% bauen.\n\nDie Pläne liegen im Menü der Wahrzeichen bereit. Wählen Sie den Standort gut: Solche Bauten machen eine Stadt bekannt.",
+        "ITALIAN": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: edifici come questi mettono una città sulla mappa.",
+        "DUTCH": "Burgemeester %YOURNAME%, %YOURCITY% heeft een lange weg afgelegd, en de commissie heeft dat gezien. U kunt nu %LANDMARK% bouwen.\n\nDe plannen liggen klaar in het menu met bezienswaardigheden. Kies de plek goed: zulke gebouwen zetten een stad op de kaart.",
+        "SWEDISH": "Borgmästare %YOURNAME%, %YOURCITY% har kommit långt, och kommissionen har märkt det. Nu kan du bygga %LANDMARK%.\n\nRitningarna väntar i menyn för landmärken. Välj platsen väl: sådana byggnader sätter en stad på kartan."
+      }
+    },
+    {
+      "group": "0x026DD322",
+      "id": "0x4C4D5004",
+      "text": {
+        "ENGLISH": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
+        "English-UK": "Heritage Commission Approves New Landmarks For %YOURCITY%",
+        "FRENCH": "La commission du patrimoine approuve de nouveaux monuments pour %YOURCITY%",
+        "GERMAN": "Denkmalkommission genehmigt neue Wahrzeichen für %YOURCITY%",
+        "ITALIAN": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",
+        "DUTCH": "Monumentencommissie keurt nieuwe bezienswaardigheden goed voor %YOURCITY%",
+        "SWEDISH": "Kulturarvskommissionen godkänner nya landmärken för %YOURCITY%"
+      }
+    },
+    {
+      "group": "0x826DD2D0",
+      "id": "0x4C4D5005",
+      "text": {
+        "ENGLISH": "Comisión de Patrimonio Urbano",
+        "English-UK": "City Heritage Commission",
+        "FRENCH": "Commission du patrimoine urbain",
+        "GERMAN": "Städtische Denkmalkommission",
+        "ITALIAN": "Commissione per il patrimonio urbano",
+        "DUTCH": "Stedelijke Monumentencommissie",
+        "SWEDISH": "Stadens kulturarvskommission"
+      }
+    },
+    {
+      "group": "0xC26DD29B",
+      "id": "0x4C4D5005",
+      "text": {
+        "ENGLISH": "Aprobados nuevos edificios destacados: Gigantes",
+        "English-UK": "New Landmarks Approved: Giant",
+        "FRENCH": "Nouveaux monuments approuvés : Géants",
+        "GERMAN": "Neue Wahrzeichen genehmigt: Gigantisch",
+        "ITALIAN": "Approvati nuovi monumenti: Giganti",
+        "DUTCH": "Nieuwe bezienswaardigheden goedgekeurd: Reusachtig",
+        "SWEDISH": "Nya landmärken godkända: Jättar"
+      }
+    },
+    {
+      "group": "0xC26DD2AB",
+      "id": "0x4C4D5005",
+      "text": {
+        "ENGLISH": "Alcalde %YOURNAME%, %YOURCITY% ha llegado lejos, y la comisión lo reconoce. Ya se puede construir %LANDMARK%.\n\nLos planos esperan en el menú de edificios destacados. Elija un buen lugar: estos edificios ponen a una ciudad en el mapa.",
+        "English-UK": "Mayor %YOURNAME%, %YOURCITY% has come a long way, and the commission has noticed. You may now build %LANDMARK%.\n\nThe plans are waiting in the Landmarks menu. Choose the site well: buildings like these put a city on the map.",
+        "FRENCH": "Maire %YOURNAME%, %YOURCITY% a fait du chemin, et la commission l'a remarqué. Vous pouvez désormais construire %LANDMARK%.\n\nLes plans vous attendent dans le menu des monuments. Choisissez bien l'emplacement : ces bâtiments font connaître une ville.",
+        "GERMAN": "Bürgermeister %YOURNAME%, %YOURCITY% hat es weit gebracht, und die Kommission hat es bemerkt. Sie können jetzt %LANDMARK% bauen.\n\nDie Pläne liegen im Menü der Wahrzeichen bereit. Wählen Sie den Standort gut: Solche Bauten machen eine Stadt bekannt.",
+        "ITALIAN": "Sindaco %YOURNAME%, %YOURCITY% ha fatto molta strada, e la commissione se n'è accorta. Ora si può costruire %LANDMARK%.\n\nI progetti sono pronti nel menù dei monumenti. Scegli bene il luogo: edifici come questi mettono una città sulla mappa.",
+        "DUTCH": "Burgemeester %YOURNAME%, %YOURCITY% heeft een lange weg afgelegd, en de commissie heeft dat gezien. U kunt nu %LANDMARK% bouwen.\n\nDe plannen liggen klaar in het menu met bezienswaardigheden. Kies de plek goed: zulke gebouwen zetten een stad op de kaart.",
+        "SWEDISH": "Borgmästare %YOURNAME%, %YOURCITY% har kommit långt, och kommissionen har märkt det. Nu kan du bygga %LANDMARK%.\n\nRitningarna väntar i menyn för landmärken. Välj platsen väl: sådana byggnader sätter en stad på kartan."
+      }
+    },
+    {
+      "group": "0x026DD322",
+      "id": "0x4C4D5005",
+      "text": {
+        "ENGLISH": "La comisión de patrimonio aprueba nuevos edificios destacados para %YOURCITY%",
+        "English-UK": "Heritage Commission Approves New Landmarks For %YOURCITY%",
+        "FRENCH": "La commission du patrimoine approuve de nouveaux monuments pour %YOURCITY%",
+        "GERMAN": "Denkmalkommission genehmigt neue Wahrzeichen für %YOURCITY%",
+        "ITALIAN": "La commissione per il patrimonio approva nuovi monumenti per %YOURCITY%",
+        "DUTCH": "Monumentencommissie keurt nieuwe bezienswaardigheden goed voor %YOURCITY%",
+        "SWEDISH": "Kulturarvskommissionen godkänner nya landmärken för %YOURCITY%"
+      }
+    }
+  ],
+  "ini": [
+    {
+      "file": "PetitionerExtraInfo.ini",
+      "section": "PetitionerExtraInfo",
+      "key": "0x4C4D5000",
+      "op": "add",
+      "value": "2,0"
+    },
+    {
+      "file": "PetitionerExtraInfo.ini",
+      "section": "PetitionerExtraInfo",
+      "key": "0x4C4D5001",
+      "op": "add",
+      "value": "2,0"
+    },
+    {
+      "file": "PetitionerExtraInfo.ini",
+      "section": "PetitionerExtraInfo",
+      "key": "0x4C4D5002",
+      "op": "add",
+      "value": "2,0"
+    },
+    {
+      "file": "PetitionerExtraInfo.ini",
+      "section": "PetitionerExtraInfo",
+      "key": "0x4C4D5003",
+      "op": "add",
+      "value": "2,0"
+    },
+    {
+      "file": "PetitionerExtraInfo.ini",
+      "section": "PetitionerExtraInfo",
+      "key": "0x4C4D5004",
+      "op": "add",
+      "value": "2,0"
+    },
+    {
+      "file": "PetitionerExtraInfo.ini",
+      "section": "PetitionerExtraInfo",
+      "key": "0x4C4D5005",
+      "op": "add",
+      "value": "2,0"
+    }
+  ]
+}

@@ -838,8 +838,8 @@ resize.lml_badrule=en regel som inte förstods (%.80s)
 resize.lml_built=%ld byggnader av typ %lu
 # en: crime %ld or less
 resize.lml_crime=brottslighet %ld eller mindre
-# en: education %ld
-resize.lml_eq=utbildning %ld
+# en: workforce education %ld
+resize.lml_eq=arbetskraftens utbildning %ld
 # en: $%s in the treasury
 resize.lml_funds=$%s i kassan
 # en: Unlocks at %.400s.
@@ -848,8 +848,8 @@ resize.lml_label=Låses upp vid %.400s.
 resize.lml_landmarks=%ld landmärken byggda
 # en: land value %ld
 resize.lml_landvalue=markvärde %ld
-# en: life expectancy %ld
-resize.lml_le=förväntad livslängd %ld
+# en: workforce life expectancy %ld
+resize.lml_le=arbetskraftens förväntade livslängd %ld
 # en: %s%s (now %s)
 resize.lml_now=%s%s (nu %s)
 # en: pollution %ld or less
@@ -952,3 +952,7 @@ rewlock.pop=%s invånare
 rewlock.soon=Låses upp vid stadsplanerarens nästa kontroll.
 # en: year %s
 rewlock.year=år %s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %d landmarks, among them %.80s
+resize.lmp_many=%d landmärken, bland dem %.80s
