@@ -99,6 +99,19 @@ French, German, Italian, Dutch, Swedish) and follows the game's language.
   Exchange and GigaMall (European and Asian), Mayor's House, Historic Statue and Performing Arts Center (Asian). The
   look is the same reward (same price, counts as built, TAB, Move and undo work). Mods page row "Civic + rewards:
   game styles".
+- Landmarks by size: the landmark window sorts every landmark into five classes by how big it looks (Small, Medium,
+  Large, Huge, Giant), measured from its own pictures, with a tab per class under the list. Stock landmarks, Maxis'
+  packs and imported ones alike (`sc3resize.ini [buildings] lmsel=0` = the stock list).
+- Landmark milestone locks (off by default, mods page row "Landmarks: by milestones", or `sc3resize.ini [lmlock]
+  on=1`): a landmark stays greyed in the landmark window, with what is missing ("Unlocks at year 2033 (now 2032)."),
+  until the city reaches its class's milestone, then the City Planner brings a petition in the game's language. Defaults from 2,000 people
+  for Small to 150,000 people, $100,000 and 4 rewards for Giant. Rules can use population, year, treasury, mayor
+  rating, workforce education and life expectancy, rewards and landmarks built, land value, crime, pollution and
+  buildings of a type, per class or per landmark. The city saves what it opened, and a city saved with the locks on
+  opens with them off. Guide: [milestone locks](https://nanofives.github.io/sc3kre/buildings/#lmmilestone).
+- Locked rewards in Rewards and Opportunities: the rewards and business deals you cannot build yet are listed
+  greyed, each with its condition and today's figures (population, year, education, treasury, an ordinance, a
+  petition or a deal). The rules do not change (`sc3resize.ini [buildings] rewlock=0` = the stock list).
 - Buildings placed from a menu, and road, rail, highway and power line drags, can go over zoned buildings,
   which are demolished first (bulldozing added to the cost, undo puts them back).
 - Zoning over buildings of another zone type, and de-zoning, demolish them (same type left alone).
@@ -164,6 +177,9 @@ French, German, Italian, Dutch, Swedish) and follows the game's language.
   twice, and the demand valve layer's shutdown is protected.
 - Buildings on lots that are not square (landmarks and rewards such as a 2x3 or 3x4 lot from the building importer)
   draw whole in every view, and saves keep their real size. The stock game always drew them as squares.
+- Landmarks and rewards on lots up to 12x12 from the building importer, square or not (8x8, 12x12, 6x9). The stock
+  game stops with an error on a lot above 5x5, so such a building also carries a 5x5 core: with the mods page row
+  "Non-square buildings" off, the building stands on that core and the rest of its lot stays bare.
 - Zoned buildings on lots that are not square: imported growables on 1x2, 2x3 or 3x4 lots grow by themselves in the
   zones (mods page row "Non-square zoned buildings"). The stock zone growth laid out square lots only. Square
   buildings grow exactly as before.

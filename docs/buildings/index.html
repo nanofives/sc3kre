@@ -298,6 +298,7 @@ footer a { color: var(--ui-info-text); }
 <section class="fam" id="landmarks">
 <h2>Landmarks</h2>
 <p>A model can also be a landmark: a building you place yourself from the game's landmark menu, like the stock Coit Tower or the Empire State Building. Set its kind to <code>landmark</code> and install as usual. It shows at the end of the landmark menu with its own picture, and you place it where you like. As with the stock landmarks, each one stands once per city: once it is built, the menu shows it greyed out.</p>
+<p>With the mods, the landmark window sorts every landmark into five size classes (<a href="#lmclasses">Size classes</a>), and it can keep landmarks locked until the city reaches a milestone (<a href="#lmmilestone">Milestone locks</a>, off unless you turn them on). A landmark or a reward can also stand on a lot of up to 12x12 (<a href="#biglots">Lots above 5x5</a>).</p>
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>Landmark</th></tr></thead>
 <tbody>
@@ -307,8 +308,8 @@ footer a { color: var(--ui-info-text); }
 <tr><td>Name</td><td>the first line in the landmark menu and what the query box shows</td></tr>
 <tr><td>Description</td><td>the second line in the landmark menu, where the stock landmarks name the city they stand in. Left empty, the name shows there again</td></tr>
 <tr><td>Height</td><td>the model's own, in cells of 16 m (a 28 m obelisk is 2, a 251 m tower 16). A <code>.bld</code> keeps the height of the stock landmark it takes its stats from. A landmark installed with an older importer had that stock landmark's height: install it again to give it its own</td></tr>
-<tr><td>Size class</td><td>its class in the landmark menu with the mods, 1 (smallest) to 5 (largest). Left at Measured, the mods work it out from the building's pictures. Set it by hand for a building the pictures misjudge</td></tr>
-<tr><td>Milestone</td><td>when the landmark unlocks, with the landmark locks of the mods on (off unless you turn them on). Left empty, the default for its size applies (<a href="#lmmilestone">Milestones</a>)</td></tr>
+<tr><td>Size class</td><td>its class in the landmark menu with the mods, 1 (Small) to 5 (Giant) (<a href="#lmclasses">Size classes</a>). Left at Measured, the mods work it out from the building's pictures. Set it by hand for a building the pictures misjudge</td></tr>
+<tr><td>Milestone</td><td>when the landmark unlocks, with the landmark locks of the mods on (off unless you turn them on). Left empty, the default for its size applies (<a href="#lmmilestone">Milestone locks</a>)</td></tr>
 <tr><td>Ids</td><td>from the same range as your other buildings, 38000 to 38999, kept in <code>sc3build\ids.json</code></td></tr>
 </tbody></table></div>
 <p><b>Suggest for all</b> picks <code>landmark</code> when the model's name has landmark, monument, statue, obelisk, memorial, museum, cathedral, basilica, palace, castle, pavilion or temple in it. The Description, Milestone and Size class boxes show in the panel when the selected cards are all landmarks.</p>
@@ -321,16 +322,47 @@ footer a { color: var(--ui-info-text); }
 </ol>
 <p>SimCity 4 downloads need none of this: their landmark lots come in as landmarks by themselves (<a href="#sc4">SimCity 4 buildings</a>), and Open SC4 .zip takes several downloads at once. Maxis' own packs are landmarks as they are (<a href="#maxispacks">Maxis landmark packs</a>).</p>
 <p>With the Python tool: <code>bldimport.py landmarks &lt;folder&gt; --description "..." --milestone "..."</code> writes the same <code>models.json</code> as the page, for OBJ models and <code>.bld</code> files (<code>--files</code> for only some of them).</p>
-<h3 id="lmmilestone">Milestones</h3>
-<p>With the landmark locks of the mods on, a landmark stays greyed out in the landmark menu, with its condition under it, until the city reaches it. The locks are off unless you turn them on. A landmark's <b>Milestone</b> sets its own condition. Left empty, the landmark follows the default for its size.</p>
+<h3 id="lmclasses">Size classes in the landmark window</h3>
+<p>With the mods, the landmark window sorts the landmarks by how big they look, not by their lot. The lot alone cannot do it: 78 of the 103 stock landmarks stand on 5x5, a plaza as much as a stadium. Tabs under the list show one class at a time: <b>All</b>, <b>Small</b>, <b>Medium</b>, <b>Large</b>, <b>Huge</b> and <b>Giant</b>. Inside a class the smallest comes first.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Class</th><th>Landmarks</th><th>For example</th></tr></thead>
+<tbody>
+<tr><td>Small</td><td class="n">5</td><td>Place de la Concorde, Washington Monument, The Alamo</td></tr>
+<tr><td>Medium</td><td class="n">17</td><td>Smithsonian Castle, Big Ben, Jefferson Memorial</td></tr>
+<tr><td>Large</td><td class="n">34</td><td>Melbourne Cricket Ground, Shedd Aquarium, MOMA</td></tr>
+<tr><td>Huge</td><td class="n">32</td><td>Sydney Opera House, CN Tower, Tokyo Tower</td></tr>
+<tr><td>Giant</td><td class="n">20</td><td>Eiffel Tower, Grand Central, Transamerica</td></tr>
+</tbody></table></div>
+<p>The counts are the 103 stock landmarks and the 5 of Maxis' two landmark packs. The mods measure every landmark from its own pictures: how far the building rises above its lot, plus how much of the lot it covers. That works the same for the stock landmarks, Maxis' packs and the ones you import, with no extra file. They measure once per game, the first time the window opens: 0.35 to 0.43 seconds in our test.</p>
+<ul>
+  <li>Picking from a tab and OK places the landmark as usual. A landmark already built stays greyed out in every tab, as in the stock window.</li>
+  <li>The window keeps the last tab while the game runs. A class with no landmarks has no tab.</li>
+  <li>The window and its tabs grow with the interface scale (tried at 200%).</li>
+  <li><b>Switching it off:</b> <code>lmsel=0</code> under <code>[buildings]</code> in <code>Apps\sc3resize.ini</code>, or the environment variable <code>SC3RESIZE_LMSEL=0</code>. The window is then the stock list.</li>
+</ul>
+<p><b>Limits of the measure.</b> A flat roof of one colour counts as ground (the back half of Grand Central), trees count as building (Schloss Neuschwanstein's forest), and long thin wings cover little of their lot (Schloss Schoenbrunn, Smithsonian Castle). For one of your own landmarks that lands in the wrong class, set its <b>Size class</b> in the importer.</p>
+<h3 id="lmmilestone">Milestone locks</h3>
+<p>The milestone locks give the landmarks a purpose: a landmark stays greyed out in the landmark window until the city reaches its milestone, and then the City Planner tells you it is open (<a href="#lmpetition">The petition</a>). Under a locked landmark the window says what is missing, with today's figure, for example "Unlocks at year 2033 (now 2032)." Only the conditions not met yet are listed. OK and a double click do nothing on a locked landmark.</p>
+<p class="note"><b>Off unless you turn them on.</b> Preferences &gt; Mod options &gt; Turn mods on/off, row <b>Landmarks: by milestones</b>, from the next start. Or set <code>on=1</code> under <code>[lmlock]</code> in <code>Apps\sc3resize.ini</code>. The environment variable <code>SC3RESIZE_LMLOCK=1</code> (or <code>0</code>) wins over both.</p>
+<p>Each size class has a default milestone. The locks apply to every landmark: the stock ones, Maxis' packs and yours.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Class</th><th>Default milestone</th><th>Unlocks when the city has</th></tr></thead>
+<tbody>
+<tr><td>Small</td><td><code>pop 2000</code></td><td>2,000 people</td></tr>
+<tr><td>Medium</td><td><code>pop 10000</code></td><td>10,000 people</td></tr>
+<tr><td>Large</td><td><code>pop 30000, rating 55</code></td><td>30,000 people and a mayor rating of 55</td></tr>
+<tr><td>Huge</td><td><code>pop 75000, eq 100, rewards 2</code></td><td>75,000 people, a workforce education of 100 and 2 rewards built</td></tr>
+<tr><td>Giant</td><td><code>pop 150000, funds 100000, rewards 4</code></td><td>150,000 people, $100,000 in the treasury and 4 rewards built</td></tr>
+</tbody></table></div>
+<p>A milestone is a list of conditions, separated by commas. The landmark opens when all of them hold.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Milestone</th><th>Unlocks when</th></tr></thead>
 <tbody>
 <tr><td><code>pop 50000</code></td><td>the city has 50,000 people</td></tr>
 <tr><td><code>year 1960</code></td><td>the calendar reaches 1960</td></tr>
 <tr><td><code>funds 100000</code></td><td>the treasury holds $100,000</td></tr>
-<tr><td><code>rating 60</code></td><td>the mayor rating reaches 60 (0 to 100)</td></tr>
-<tr><td><code>eq 100</code>, <code>le 70</code></td><td>the education quotient or the life expectancy reach that figure</td></tr>
+<tr><td><code>rating 60</code></td><td>the mayor rating reaches 60, on a scale of 0 to 100 over the range of the game's approval graph (55 is the graph at 140 of 254)</td></tr>
+<tr><td><code>eq 100</code>, <code>le 70</code></td><td>the education or the life expectancy of the working age population (20 to 65) reaches that figure. These are the figures the game's own rewards test, such as the university. The Education and Health graphs average every age, so they show a different number</td></tr>
 <tr><td><code>rewards 3</code>, <code>landmarks 2</code></td><td>the city has built that many rewards, or that many other landmarks</td></tr>
 <tr><td><code>landvalue 120</code></td><td>the land value graph reaches 120 (0 to 255)</td></tr>
 <tr><td><code>crime 20</code>, <code>pollution 30</code></td><td>crime (0 to 255) or pollution (0 to 100) is down to that figure or lower, as the game's graphs show them</td></tr>
@@ -338,7 +370,30 @@ footer a { color: var(--ui-info-text); }
 <tr><td><code>pop 50000, year 1960</code></td><td>all of them hold</td></tr>
 <tr><td><code>none</code></td><td>never locked</td></tr>
 </tbody></table></div>
-<p>A milestone the importer cannot read, such as <code>rating 101</code> or an unknown word, leaves that landmark out of the install, and the panel says why. The milestones go into <code>Apps\PlugIn\bldimport\bldimport_landmarks.ini</code>, one section per landmark. The game itself never reads that file, so without the mods your landmarks are not locked.</p>
+<p>Where the milestones come from, the first one found wins:</p>
+<ol>
+  <li>Your own line for one landmark: <code>[lmlock_landmarks]</code> in <code>Apps\sc3resize.ini</code>, one line <code>&lt;group&gt;,&lt;instance&gt;=&lt;milestone&gt;</code> per landmark, the landmark's ids in hex as in <code>bldimport_landmarks.ini</code>.</li>
+  <li>The <b>Milestone</b> you gave a landmark in the importer. It goes into <code>Apps\PlugIn\bldimport\bldimport_landmarks.ini</code>, one section per landmark.</li>
+  <li>The default of the landmark's size class. To change one, set <code>class1</code> to <code>class5</code> (Small to Giant) under <code>[lmlock]</code> in <code>Apps\sc3resize.ini</code>, for example <code>class3=pop 50000</code>.</li>
+</ol>
+<p>A milestone the importer cannot read, such as <code>rating 101</code> or an unknown word, leaves that landmark out of the install, and the panel says why. One the mods cannot read, in <code>sc3resize.ini</code>, keeps the landmark locked and the window says "a rule not understood".</p>
+<ul>
+  <li><b>Open stays open.</b> The city remembers which landmarks it opened, in its save. A landmark does not lock again when the population falls.</li>
+  <li><b>Opening a city.</b> Milestones a city already meets when you open it open at once, without a petition.</li>
+  <li><b>Built stays built.</b> A landmark that already stands in the city stays, even if its milestone would lock it.</li>
+  <li><b>Locks off.</b> A city saved with the locks on opens with them off, and the window lists every landmark as the stock game does.</li>
+</ul>
+<p><b>Our test.</b> Madison, with the locks on: a landmark locked until 2033 showed greyed with its condition in 2032 and opened on 1 July 2033. A rule of three conditions listed only the two not met. The city saved 3 opened landmarks and had them open again after it was loaded, and a landmark built from the window stood and showed greyed out as built. With the size classes on, the Huge and Giant tabs showed their landmarks locked, and when the Giant class opened 19 landmarks opened at once. The game without the mods read a save made with the locks on and kept running, but its picture stayed black while the window was in the background, so nobody has looked at that city in the stock game yet.</p>
+<h3 id="lmpetition">The petition</h3>
+<p>When a landmark opens, or a whole class at once, the City Planner brings a petition from the City Heritage Commission, the way the game announces a new reward. It shows in the Meet list as "New Landmarks Approved" with the class, for example "New Landmarks Approved: Giant", and its window names the landmark, or says how many opened, "19 landmarks, among them" one of them. It has one button, to dismiss it.</p>
+<ul>
+  <li>Until you answer it, the petition stays in the Meet list, month after month.</li>
+  <li>Once answered it does not come back, also after the city is loaded again.</li>
+  <li>A city saved with a petition still waiting keeps it out of the game's own petition list in the save, so the game without the mods reads that save as its own. With the mods the petition comes back when the city is loaded.</li>
+  <li>The petition's text comes with the road mod's files in <code>mods\netmod</code>. Without that text the mods show a box in the window instead, for 9 seconds: "New landmark available:" and its name, or for example "51 new landmarks, among them" and one name.</li>
+  <li><b>Switching it off:</b> <code>petition=0</code> under <code>[lmlock]</code> in <code>Apps\sc3resize.ini</code>: the box instead of the petition. With the locks off there is neither.</li>
+</ul>
+<p id="lmpetlang"><b>Language.</b> The petition follows the game's own text language, the way the mods' own text does: on a Spanish game it reads "Aprobados nuevos edificios destacados" from the "Comisi&oacute;n de Patrimonio Urbano", on an English game "New Landmarks Approved" from the "City Heritage Commission". <code>SC3MODS_LANG</code> or <code>lang</code> under <code>[hud]</code> in <code>Apps\sc3resize.ini</code> override it, and <code>SC3NETMOD_LANGTWIN=0</code> brings back the English petition on every game. The road mod's own questions and piece names stay in English on every game. The petition's French, German, Italian, Dutch and Swedish texts are in the package but were not tried in the game, and the English case was tried with an English-UK copy of the game's text, not on a US install.</p>
 <h3 id="nonsquare">Lots that are not square</h3>
 <p>A landmark, a reward or a civic look can stand on a lot that is not square. Set its <b>Lot</b> to 2x3, 1x4, 5x4 or any other size with 1 to 5 cells on each side: the panel lists them when the selected cards are all landmarks, rewards or civic looks. The first number is the lot along the model's X axis, the second along its Z axis, the axis its front faces.</p>
 <p class="note"><b>Needs the row Non-square buildings on.</b> The game places, moves, saves and bulldozes such a building as it is, but draws it whole only with the mods: the row <b>Non-square buildings</b> on the <b>Turn mods on or off</b> page has to be on. It is on unless you turned it off. With it off the game draws the building as one square over bare ground.</p>
@@ -346,11 +401,21 @@ footer a { color: var(--ui-info-text); }
 <p>A landmark or a reward can stand on a lot with up to 12 cells on each side, square or not: 8x8, 12x12, 6x9. The panel lists these sizes when the selected cards are all landmarks or rewards. Civic looks stay at 5 cells or less on each side.</p>
 <ul>
   <li><b>Stats</b> come from the 5x5 stock building: San Francisco City Hall for a landmark, the Country Club for a reward.</li>
-  <li><b>Memory.</b> The page renders the four views in this tab, and the memory grows with the lot. In our test Chrome needed about 0.4 GB more for an 8x8 and 0.9 GB more for a 12x12, and took 20 and 43 seconds. Above 8x8 the panel shows the estimate next to the size. With too little free memory the render stops with a message, the building is skipped and the tab keeps working.</li>
+  <li><b>Memory and time.</b> The page renders the views in this tab, and the memory grows with the lot (table below). Above 8x8 the panel shows the estimate next to the size. With too little free memory the render stops with a message, the building is skipped and the tab keeps working.</li>
   <li><b>Sides that differ by 2 or more</b>, such as 6x9: next to the far end or the near end of the lot, a small neighbour can draw on the wrong side of the building. The panel says so.</li>
+  <li><b>Size class.</b> The <a href="#lmclasses">size classes</a> measure the whole lot: in our test the 12x12 and the 6x9 hall went to Giant, the 8x8 hall to Huge.</li>
 </ul>
-<p class="note"><b>Needs the row Non-square buildings on.</b> The same row turns lots above 5x5 on. The game itself keeps one loading picture per lot size up to 5x5 and stops with an error on a larger lot, so the importer writes such a building in two parts: a 5x5 core that a game without the mods places safely, and its real lot, which only the mods read. With the row off, or in a game without the mods, the building sits on its 5x5 core at the first corner of its lot, the rest of the lot stays bare and its picture is cut. A city saved with it opens either way.</p>
-<p><b>Our test.</b> A 12x12 hall, an 8x8 hall and a 6x9 hall as landmarks and a 7x6 reward, imported with the importer. In the landmark window the 12x12 lists under Gigantes, its picture fits the window, and OK arms the placing tool with its 12x12 footprint. Placed, they drew whole in the four view rotations and at every zoom, saved as 12x12, 6x9 and 7x6, loaded again where they were, and bulldozed cleanly. With the row off the same city opened with each one on its 5x5 core.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Lot</th><th>Page: Chrome memory</th><th>Page: time</th><th>Python tool: memory</th><th>Python tool: time</th></tr></thead>
+<tbody>
+<tr><td>2x2</td><td class="n">0.71 GB</td><td class="n">2.6 s</td><td></td><td></td></tr>
+<tr><td>5x5</td><td class="n">0.90 GB</td><td class="n">9.5 s</td><td class="n">238 MB</td><td class="n">8.5 s</td></tr>
+<tr><td>8x8</td><td class="n">1.14 GB</td><td class="n">20.3 s</td><td class="n">604 MB</td><td class="n">24 s</td></tr>
+<tr><td>12x12</td><td class="n">1.59 GB</td><td class="n">43.1 s</td><td class="n">1357 MB</td><td class="n">47 s</td></tr>
+</tbody></table></div>
+<p>One building, measured in our test. The Chrome figure is the whole tab with the page itself (0.71 GB with a 2x2), so a 12x12 needs about 0.9 GB more than a small building.</p>
+<p class="note"><b>Needs the row Non-square buildings on.</b> The same row turns lots above 5x5 on. The game itself keeps one loading picture per lot size up to 5x5 and stops with an error on a larger lot, so the importer writes such a building in two parts: a 5x5 core that a game without the mods places safely, and its real lot, which only the mods read. With the row off, or in a game without the mods, the building sits on its 5x5 core at the first corner of its lot, the rest of the lot stays bare and its picture is cut. A city saved with it opened with the row off in our test. The game without the mods has not been tried on such a city yet.</p>
+<p><b>Our test.</b> A 12x12 hall, an 8x8 hall and a 6x9 hall as landmarks and a 7x6 reward, imported with the importer. In the landmark window the 12x12 lists under Giant, its picture fits the window, and OK arms the placing tool with its 12x12 footprint. Placed, they drew whole in the four view rotations and at every zoom, saved as 12x12, 6x9 and 7x6, loaded again where they were, and bulldozed cleanly. With the row off the same city opened with each one on its 5x5 core.</p>
 <h3 id="nonsquaregrow">Growables on lots that are not square</h3>
 <p>A growable can stand on a 1x2, 2x3 or 3x4 lot: a long factory on 2x3 instead of 3x3, a row of shops on 1x2. The panel lists these three when the selected cards are all growables, and suggests one when a model is clearly longer than it is wide.</p>
 <ul>
@@ -422,6 +487,19 @@ footer a { color: var(--ui-info-text); }
 <p>Rewards get a plugin of their own, <code>Apps\PlugIn\bldimport_rewards</code>. The mods' loader, <code>sc3mods.dll</code>, tells the game about their building types every time it starts, also with every mod turned off on the <b>Turn mods on or off</b> page. The row "New rewards" there switches the list and the unlock.</p>
 <p>The stock game, without the loader, cannot open a city that holds one of your rewards. So <code>sc3mods_patch -Restore</code> (and <code>sc3mods_patch.sh --restore</code>) moves <code>Apps\PlugIn\bldimport_rewards</code> to <code>Apps\sc3mods_off\PlugIn</code>, and patching again moves it back. With the rewards moved out, a city that holds one opens with orange-brown ground on the reward's lot, as a removed landmark's lot shows.</p>
 <p>With the mods, the query box of a placed reward has <b>Move</b>, as the stock rewards have. Your landmarks have it too.</p>
+<h3 id="rewlocked">Locked rewards in the list</h3>
+<p>The stock Rewards and Opportunities list shows only the rewards you can build now. With the mods it also lists the ones still locked, greyed out after the open ones, and a locked one says what it is waiting for, with today's figure for every number not met yet. OK does nothing on a locked reward. This is a view only: every reward unlocks exactly as in the stock game.</p>
+<ul>
+  <li><b>Population, year, education, treasury, airports, parks</b>: for example "Unlocks at population 350,000 (now 151,294), year 2050 (now 2032) and accepting the petition that comes then." Education and life expectancy here are the working age figures, as in the <a href="#lmmilestone">milestone locks</a>.</li>
+  <li><b>A petition</b>: a reward that comes with a petition says so, and one whose petition is due says "A petition comes (or came): accept it to unlock this."</li>
+  <li><b>Business deals</b> say when the offer comes: how low the treasury must stay and for how long, from which year and with which ordinance, then "It unlocks when you accept it."</li>
+  <li><b>Ordinances and holiday rewards</b> name the ordinance in the game's own words, or the months, such as "a date between July and September", with today's month.</li>
+  <li><b>Your imported rewards</b> show their population and year.</li>
+  <li>The Castle stays hidden, as a secret. <code>rewlock_secrets=1</code> under <code>[buildings]</code> in <code>Apps\sc3resize.ini</code> lists it with its secret too.</li>
+  <li><b>Switching it off:</b> it is on unless you turn it off with <code>rewlock=0</code> under <code>[buildings]</code> in <code>Apps\sc3resize.ini</code>, or the environment variable <code>SC3RESIZE_REWLOCK=0</code>. The list is then the stock one.</li>
+</ul>
+<p>It writes nothing into the city, so a save is the same as without it.</p>
+<p><b>Our test.</b> Madison, about 150,000 people in 2032 with 13 rewards built: the list showed 1 open reward (our test reward at 1,000 people) and 11 locked ones under it, among them our test reward at 100,000,000 people. OK placed the open one and did nothing on a locked one. Craterville in 1933 showed the Spaceport with three numbers missing. Rewards that were open or built in both cities, such as the University, the Stock Exchange or the Stadium, were not seen locked. The double click was tried only with clicks sent by a test tool, which do nothing in this list on any row. The French, German, Italian, Dutch and Swedish texts of this list are new and still wait for a reader of each language.</p>
 <h3>Our test</h3>
 <p>Two 2x2 rewards in Madison, a city of about 150,000 people: one at population 1,000 and one at 100,000,000. The first showed in Rewards and Opportunities, the second never did. The first was placed for $21, the price of clearing its lot, and then left the list. It stood where it was after the city was saved and loaded again, and Move took it to another spot for $32. The same city loaded with every mod turned off and without the main mod. With the rewards plugin moved out and nothing telling the game about the types, which is what the stock game sees, it loaded with an orange-brown lot where the reward stood.</p>
 <h3>Removing rewards</h3>
