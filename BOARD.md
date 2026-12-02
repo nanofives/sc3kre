@@ -29,11 +29,17 @@ are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names we
 | importer | Make landmarks, several packs at once, own height, size class, milestone per landmark | `verify/lmimport/RESULTS.md` |
 | package text | follows the game's language on 22 packages (netpack `lang_twin`, sc3netmod LANGTWIN) | `verify/lmlang/RESULTS.md` |
 
+**On main since the release, not released:** landmark effects (sc3resize LMBUFF, on by default, 45 declared types,
+netpack `landmark_buffs`, `verify/lmbuff/RESULTS.md`, `re/analysis/LANDMARK_BUFFS.md`) and the petition text fix. Next
+release: install `landmark_buffs` and `landmark_petitions` into `stage/src`, ship the new sc3mods.dll with sc3resize.dll.
+
 **Open:**
+- Owner hand test (lmbuff): the real unpatched exe on `verify/lmbuff/runs/P_place/lmbuff_place_saved.sc3`, bulldoze a landmark.
 - Owner hand tests: stock game (no mods) on `verify/lmlock/owner_check/lmpet_saved.sc3` and on `verify/lmbig/owner_check/`, real-mouse double click on a locked reward row, the tabs with a real mouse.
 - Petition text slip fixed on main 2026-12-01 (es "Ya puede construir", it "Ora puoi"), NOT in the released
   package: the next release reinstalls `landmark_petitions` into `stage/src` (`netpack.py install`, about 4 min).
-- fr / de / it / nl / sv text of this round not reviewed and not run in game.
+- fr / de / it / nl / sv text of this round not reviewed and not run in game. English LMLOCK numbers print
+  "900.000" (Spanish separator) in the English table.
 - Not run: Mover on a lot above 5x5 and on a placed-but-locked landmark, effects on a big lot, lot_big off then built over then on.
 - Owner confirmed 2026-12-01: the Castle stays hidden while locked, lot_big on by default, The Alamo in class 1, the
   petition text fix ships with the next release (no 12-01b), the 151 piece names without a Spanish source stay English.
