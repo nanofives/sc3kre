@@ -1007,3 +1007,15 @@ resize.lmb_n_venue=Evenementenlocatie
 resize.lmb_n_worship=Gebedshuis
 # en: Effect (%d %%): %.40s.
 resize.lmb_short=Effect (%d %%): %.40s.
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Hide
+resize.exb_hide=Verbergen
+# en: Globe button (Exchange):
+resize.exb_label=Globeknop (Exchange):
+# en: "Simtropolis "
+resize.exb_site="Simtropolis "
+# en: Stock
+resize.exb_stock=Origineel
+# en: Visit the SimCity 3000 Exchange on Simtropolis
+resize.exb_tip=Bezoek de SimCity 3000 Exchange op Simtropolis
