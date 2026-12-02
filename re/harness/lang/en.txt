@@ -569,6 +569,16 @@ resize.edge_scroll=Edge scroll
 resize.empty=Empty
 # sc3resize.c
 resize.every=Every:
+# sc3resize_exchbtn.c
+resize.exb_hide=Hide
+# sc3resize_exchbtn.c
+resize.exb_label=Globe button (Exchange):
+# sc3resize_exchbtn.c
+resize.exb_site="Simtropolis "
+# sc3resize_exchbtn.c
+resize.exb_stock=Stock
+# sc3resize_exchbtn.c
+resize.exb_tip=Visit the SimCity 3000 Exchange on Simtropolis
 # sc3resize.c
 resize.extra_zoom=Extra zoom
 # sc3resize.c
