@@ -777,7 +777,11 @@ perf.ovwarn_hint=Il gioco non vede questa modifica. Dettagli in sc3netmod.log
 # en: Style: new buildings only
 resize.mt_stylepick=Stile: solo edifici nuovi
 # en: Mix all three styles
-resize.sp_mix=Mescola i tre stili
+resize.sp_one=Scelto
+resize.sp_all=Tutti 3
+resize.sp_ne=NA+EU
+resize.sp_na=NA+Asia
+resize.sp_ea=EU+Asia
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Asian

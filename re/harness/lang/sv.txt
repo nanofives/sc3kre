@@ -777,7 +777,11 @@ perf.ovwarn_hint=Spelet ser inte den ändringen. Detaljer i sc3netmod.log
 # en: Style: new buildings only
 resize.mt_stylepick=Stil: bara nya byggnader
 # en: Mix all three styles
-resize.sp_mix=Blanda alla tre stilarna
+resize.sp_one=Vald
+resize.sp_all=Alla 3
+resize.sp_ne=NA+EU
+resize.sp_na=NA+Asia
+resize.sp_ea=EU+Asia
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Asian
