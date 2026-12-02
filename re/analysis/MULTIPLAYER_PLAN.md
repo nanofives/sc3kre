@@ -447,3 +447,12 @@ Only worth it if the owner wants a chat lobby.
 - Initial per-thread CRT `rand` state (CRT source says 1).
 - x87 results across CPU vendors for any sim code that uses transcendental instructions.
 - `SC3MODS_MULTI` under `-Stock`.
+
+## Correction after experiment A1 (2026-12-02, verify/mpa1/RESULTS.md)
+
+Section 1.6 / 6 said the neighbour records have no writer other than init and load. Wrong: SIMMISC `0x10018f14`
+(store at `0x10018f58`), called from the monthly callback `0x100190a1` when the month is 1, rewrites all four
+populations every January (12 random draws each, a 15-in-1000 halving, a floor of 1,000, and a cap at record +0x7c
+= 4,000,000). A region feature must re-apply the players' populations after it, or skip it, and raise the cap.
+No deal offer happened in any A1 run (test or control): offers need the city's supply / use gap to pass the advisor
+threshold in SIMADV `0x1001a85f`, so a region feature has to raise the meeting itself.
