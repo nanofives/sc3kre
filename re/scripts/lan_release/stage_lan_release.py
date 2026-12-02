@@ -13,7 +13,9 @@ The folder is a complete, playable SimCity 3000 Unlimited install plus the mods,
   sc3_update.ps1, update.bat the updater (copies of the files beside this script)
   sc3mods_patch.ps1          adds the sc3mods.dll import to this PC's SC3U.exe; the updater runs it, -Restore undoes it
   sc3mods_patch.sh           the same for Linux / macOS (Wine), run by hand: sh sc3mods_patch.sh [--restore]
-  manifest.json              {path, size, sha256, seed}: seed files are downloaded only when missing (per-PC prefs)
+  manifest.json              {path, size, sha256, seed, own}: seed files are downloaded only when missing (per-PC
+                             prefs); own = our file (mods, loader, scripts, packages, community bundle), which the
+                             updater never leaves alone for a third-party mod (agrilan 2026-12-02)
 
 Files are hard-linked from the sources when they share a volume (no extra disk), copied otherwise.
 Never stage into a git checkout or the game folders (they are game files; the LAN server is private).
@@ -110,24 +112,35 @@ def main():
         place(os.path.join(a.game, f), os.path.join(out, f))
     for f in APPS_STOCK_FROM_ORIGINAL:
         place(os.path.join(a.stock_modules, f), os.path.join(out, "Apps", f), copy=True)
+    own = set()   # agrilan 2026-12-02: manifest "own" = shipped by us; the updater never keeps a player's copy of these
+
+    def mark_own(dst):
+        own.add(os.path.relpath(dst, out).replace("\\", "/").lower())
+
     for f in MOD_BINS:
         place(os.path.join(a.bins, f), os.path.join(out, "Apps", f))
+        mark_own(os.path.join(out, "Apps", f))
     for f in OPTIONAL_BINS:   # 2026-11-06: data files the mods read beside their DLL
         if os.path.exists(os.path.join(a.bins, f)):
             place(os.path.join(a.bins, f), os.path.join(out, "Apps", f), copy=True)
+            mark_own(os.path.join(out, "Apps", f))
     # modlang 2026-11-02: the mods' string tables, Apps\sc3lang\<code>.txt (read by sc3mods.dll), from the repo
     lang = os.path.normpath(os.path.join(HERE, "..", "..", "harness", "lang"))
     for f in sorted(os.listdir(lang)) if os.path.isdir(lang) else []:
         if f.lower().endswith(".txt"):
             place(os.path.join(lang, f), os.path.join(out, "Apps", "sc3lang", f), copy=True)
+            mark_own(os.path.join(out, "Apps", "sc3lang", f))
     place(a.menu_bg, os.path.join(out, "Apps", "menu_bg.bmp"))
     place(a.perf_ini, os.path.join(out, "Apps", "perf.ini"))
+    mark_own(os.path.join(out, "Apps", "menu_bg.bmp"))
+    mark_own(os.path.join(out, "Apps", "perf.ini"))
     for part in NETMOD_PARTS:
         base = os.path.join(a.game, "mods", "netmod", part)
         for r, _ds, fs in os.walk(base):
             for f in fs:
                 rel = os.path.relpath(os.path.join(r, f), a.game)
                 place(os.path.join(r, f), os.path.join(out, rel))
+                mark_own(os.path.join(out, rel))
     # overlaymerge 2026-11-21: the stock hashes sc3netmod OVMERGE merges other mods' edits with (netpack install writes
     # it beside overlay\). A source tree from before then has none: build it here from the source's stock Apps.
     ob = os.path.join(a.game, "mods", "netmod", "overlay_base.txt")
@@ -137,26 +150,40 @@ def main():
         print(overlay_base.write_auto(a.game))
     if os.path.isfile(ob):
         place(ob, os.path.join(out, "mods", "netmod", "overlay_base.txt"))
+        mark_own(os.path.join(out, "mods", "netmod", "overlay_base.txt"))
     for f in ("sc3_update.ps1", "update.bat"):
         shutil.copy2(os.path.join(HERE, f), os.path.join(out, f))
+        mark_own(os.path.join(out, f))
     # sc3mods_patch.ps1 (one level up, re/scripts) adds the sc3mods.dll import to this PC's SC3U.exe. sc3_update runs
     # it after downloading; it also ships so a player can -Restore to stock by hand.
     shutil.copy2(os.path.join(HERE, "..", "sc3mods_patch.ps1"), os.path.join(out, "sc3mods_patch.ps1"))
+    mark_own(os.path.join(out, "sc3mods_patch.ps1"))
     # 2026-11-14 lxpatch: the same patch for Linux / macOS (Wine, Lutris, CrossOver), POSIX sh. LF line endings are
     # required, so it is copied as bytes with CRLF turned back into LF if a checkout changed them.
     with open(os.path.join(HERE, "..", "sc3mods_patch.sh"), "rb") as _f:
         _sh = _f.read().replace(bytes([13, 10]), bytes([10]))
     with open(os.path.join(out, "sc3mods_patch.sh"), "wb") as _f:
         _f.write(_sh)
+    mark_own(os.path.join(out, "sc3mods_patch.sh"))
     # 2026-11-10d: the Building Architect converter (re/scripts/bat_growables.ps1, verify/batconvert). It runs on the
     # player's PC against their own Apps\BARender\BAT.DAT, so it ships unrun: the staged overlay holds no converted
     # buildings.
     os.makedirs(os.path.join(out, "tools"), exist_ok=True)
     shutil.copy2(os.path.join(HERE, "..", "bat_growables.ps1"), os.path.join(out, "tools", "bat_growables.ps1"))
+    mark_own(os.path.join(out, "tools", "bat_growables.ps1"))
     if a.community:
         # 2026-11-06: the community mods (Apache Flyover, Civic Deals, Extra Cheats) installed into the served tree the
         # way a player installs them, then their backups dropped (a LAN client gets a fresh tree from the manifest).
         cdir = os.path.join(out, "community")
+
+        def snapshot():   # rel -> (size, mtime_ns): what community_patch.ps1 adds or rewrites counts as ours
+            snap = {}
+            for rr, _ds, fs in os.walk(out):
+                for f in fs:
+                    st = os.stat(os.path.join(rr, f))
+                    snap[os.path.relpath(os.path.join(rr, f), out).replace("\\", "/").lower()] = (st.st_size, st.st_mtime_ns)
+            return snap
+        before = snapshot()
         shutil.copytree(a.community, cdir)
         shutil.copy2(os.path.join(HERE, "..", "community_patch.ps1"), os.path.join(cdir, "community_patch.ps1"))
         r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
@@ -168,6 +195,7 @@ def main():
             for f in fs:
                 if f.endswith(".community-orig"):
                     os.remove(os.path.join(rr, f))
+        own.update(k for k, v in snapshot().items() if before.get(k) != v or k.startswith("community/"))
     # No launcher file since 2026-10-26: the mods load on a normal start once SC3U.exe is patched, and sc3_update.ps1
     # creates a "SimCity 3000 (mods)" shortcut to this PC's Apps\SC3U.exe (a .lnk holds absolute paths, so it cannot ship).
 
@@ -179,13 +207,14 @@ def main():
             if rel == "manifest.json":
                 continue
             files.append({"path": rel, "size": os.path.getsize(p), "sha256": sha256(p),
-                          "seed": rel.lower() in SEED})
+                          "seed": rel.lower() in SEED, "own": rel.lower() in own})
     files.sort(key=lambda e: e["path"].lower())
     man = {"generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "label": a.label,
            "count": len(files), "bytes": sum(e["size"] for e in files), "files": files}
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(man, fh, indent=1)
-    print("staged %s: %d files, %.1f MB (%d seed)" % (out, len(files), man["bytes"] / 1e6, sum(e["seed"] for e in files)))
+    print("staged %s: %d files, %.1f MB (%d seed, %d own)" % (out, len(files), man["bytes"] / 1e6,
+                                                          sum(e["seed"] for e in files), sum(e["own"] for e in files)))
 
 
 if __name__ == "__main__":
