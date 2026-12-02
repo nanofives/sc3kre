@@ -10968,7 +10968,27 @@ static void *ro_budget(void) {
     return bu && *(DWORD *)bu == (DWORD)misc + 0x3c550 ? bu : NULL;
 }
 
-/* a zoned building PLOPOVER would demolish: GeomFlag 0x100, CanUserRemove, zone byte 1..11 under its first cell */
+/* ZONE12 (task compat3 2026-12-02, verify/compat3/RESULTS.md). Zone type 12 = the community Agricultural Zone mod
+ * (Simtropolis, v1.0: SIMRCI/SIMUTIL/SIMECO byte patches + SYS.PAK lines, zone 12 developed by the industrial developer
+ * 0xe1a53b30). Stock SC3U has no zone 12 (SC3ZoneLayer.ini [ZoneDeveloperDescriptions] = 1-3, 5-7, 9-11, 14, 15, 17), so
+ * no stock city holds one and this changes nothing without that mod. With it:
+ *   - ro_zoned takes zone 12: PLOPOVER and ZONEDEMO treat a farm on an Agricultural cell as a zoned building (as they
+ *     already treat a farm on Light Industry, zone 9);
+ *   - ZONEDEMO gives zone 12 its own class 4, so the Agricultural tool zones over R/C/I buildings and R/C/I tools zone
+ *     over Agricultural farms, like any two different classes; DeZone takes them;
+ *   - its unit price is CanZone category 0 (the mod's cave at SIMRCI 0x1004a3e0 jumps zone 12 to 0x10035907, the
+ *     1/5/9 case) and its 6 x 6 minimum is kept: a zone-12 drag under 6 cells on either axis takes no building, so the
+ *     mod's own refusal (cave 0x1004a4b0 from 0x10035666 -> 0x10035916) stands.
+ * Off: SC3RESIZE_ZONE12=0 (zone 12 is ignored as before: Agricultural farms are never taken, the tool is stock). */
+static int g_zone12 = -1;
+static int zone12_on(void) {
+    char v[8];
+    if (g_zone12 < 0) g_zone12 = !(GetEnvironmentVariableA("SC3RESIZE_ZONE12", v, sizeof(v)) && v[0] == '0');
+    return g_zone12;
+}
+
+/* a zoned building PLOPOVER would demolish: GeomFlag 0x100, CanUserRemove, zone byte 1..11 under its first cell
+   (12 too with ZONE12, above) */
 static int ro_zoned(void *occ, LONG *r) {
     int z;
     __try {
@@ -10977,7 +10997,7 @@ static int ro_zoned(void *occ, LONG *r) {
         memset(r, 0, 4 * sizeof(LONG));
         ho_v(occ, 0xd0, 1, (DWORD)r, 0, 0, 0, 0);
         z = rl_zone(r[0], r[1]);
-        return z >= 1 && z <= 11;
+        return z >= 1 && (z <= 11 || (z == 12 && zone12_on()));
     } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
 }
 
@@ -11176,14 +11196,18 @@ static DWORD g_zd_can_orig, g_zd_put_orig;
 static HMODULE g_zd_rci;
 typedef struct { int n, cells; LONG bull; void *occ[ZD_MAX]; LONG rect[ZD_MAX][4]; } ZDSet;
 
-static int zd_class(int z) { return z >= 1 && z <= 3 ? 1 : z >= 5 && z <= 7 ? 2 : z >= 9 && z <= 11 ? 3 : 0; }
+static int zd_class(int z) {
+    return z >= 1 && z <= 3 ? 1 : z >= 5 && z <= 7 ? 2 : z >= 9 && z <= 11 ? 3 : z == 12 && zone12_on() ? 4 : 0;
+}
 static int zd_from_tool(DWORD ra) { DWORD o = ra - (DWORD)g_zd_rci; return o >= 0xb7d0 && o < 0xb9d2; }
 
 /* the tool's unit price: CanZone's category map {0:6, 1/5/9:0, 2/6/10:1, 3/7/11:2, 17:3, 14:4, 15:5}, budget vt+0x58 */
 static LONG zd_unit(void *bu, DWORD zt) {
     static const signed char cat[18] = { 6, 0, 1, 2, -1, 0, 1, 2, -1, 0, 1, 2, -1, -1, 4, 5, -1, 3 };
-    if (zt > 17 || cat[zt] < 0) return 0;
-    return (LONG)ho_v(bu, 0x58, 1, (DWORD)cat[zt], 0, 0, 0, 0);
+    int c = zt <= 17 ? cat[zt] : -1;
+    if (zt == 12 && zone12_on()) c = 0;                       /* ZONE12: the Agricultural mod prices zone 12 as 1/5/9 */
+    if (c < 0) return 0;
+    return (LONG)ho_v(bu, 0x58, 1, (DWORD)c, 0, 0, 0, 0);
 }
 
 /* the zoned buildings this zone drag takes, on the cells of rect (8.8 coords, [0],[1] and [3],[4], inclusive) */
@@ -11200,6 +11224,7 @@ static void zd_collect(void *iface, DWORD zt, const LONG *rc, void *bu, ZDSet *s
     pertile = (LONG)ho_v(bu, 0x58, 1, 7, 0, 0, 0, 0);
     x0 = min(rc[0], rc[3]) >> 8; x1 = max(rc[0], rc[3]) >> 8;
     z0 = min(rc[1], rc[4]) >> 8; z1 = max(rc[1], rc[4]) >> 8;
+    if (zt == 12 && zone12_on() && (x1 - x0 < 5 || z1 - z0 < 5)) return;   /* ZONE12: keep the mod's 6 x 6 minimum */
     for (x = x0; x <= x1; x++)
         for (z = z0; z <= z1; z++) {
             b = 0xff;
