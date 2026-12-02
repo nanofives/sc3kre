@@ -16,6 +16,18 @@ of Europolis). Strings are u32 length + bytes.
 
 Deals are checked against the connection counts and edge cells (validator SIMMISC 0x10018cd5): a deal whose side
 has no connection of its kind is cancelled with a penalty.
+
+In memory (mpa1 2026-12-02), neighbour record i is at mgr + i*0x54 + 0x50, mgr = the SIMMISC neighbour-deals
+manager (citySim+0xf4): name cRZString +0x50 (passed to the deal's city-name setter, make_offer 0x100170e6 and
+compute_offer 0x1001761c, `side*0x54 + 0x50`), mayor +0x64, population u32 +0x78, the second u32 +0x7c (init
+writes 4000000, 0x10016678), land_neighbor u8 +0x80, then the 6 counts and 6 u8. Population readers: the getter
+FUN_100169bf (side < 4 -> +0x78, else 0) and the odd deal types (1/3/5, city sells to the neighbour) in
+compute_offer 0x1001761c lines 186/212/233 and make_offer 0x100170e6 lines 185/224/246:
+quantity = max(1, pop * PercentPopForSell (DAT_10049740) / 100000) * <kind>UnitsPer1K. Even types use the city's
+own population (`citySim+0x20` vt+0x78) times PercentPopForBuy (DAT_10049744).
+
+set_neighbor(section_bytes, side, name=, mayor=, population=) rewrites the head (strings change length, so it
+re-emits the 4 records) and keeps deals and edge lists verbatim. Strings are cp1252, no terminator.
 """
 import struct
 
@@ -43,11 +55,13 @@ def parse(b):
     r = _R(b)
     out = {"neighbors": []}
     for _ in range(4):
-        n = {"name": r.st(), "mayor": r.st()}
-        r.p += 4 + 4 + 1
+        n = {"at": r.p, "name": r.st(), "mayor": r.st()}
+        n["population"], n["pop_cap"] = r.u32(), r.u32()
+        n["land"] = r.u8()
         n["counts_at"] = r.p
         n["counts"] = dict(zip(COUNT_ORDER, (r.u32() for _ in range(6))))
         r.p += 6
+        n["end"] = r.p
         out["neighbors"].append(n)
     deals_from = r.p
     out["deals"] = []
@@ -95,3 +109,89 @@ def build(parsed, edges, w, h):
         cells = edges.get(name, [])
         out += struct.pack("<I", len(cells)) + b"".join(struct.pack("<I", (x << 16) | y) for x, y in cells)
     return out
+
+
+def _st(v):
+    if isinstance(v, str):
+        v = v.encode("cp1252")
+    return struct.pack("<I", len(v)) + v
+
+
+def set_neighbor(b, side, name=None, mayor=None, population=None):
+    """Section bytes with neighbour `side` (0..3) renamed / re-mayored / re-populated. Everything else verbatim."""
+    if not 0 <= side < 4:
+        raise ValueError("side %d outside 0..3" % side)
+    if population is not None and not 0 <= population <= 0xFFFFFFFF:
+        raise ValueError("population %r is not a u32" % population)
+    p = parse(b)
+    n = p["neighbors"][side]
+    rec = _st(n["name"] if name is None else name) + _st(n["mayor"] if mayor is None else mayor)
+    rec += struct.pack("<I", n["population"] if population is None else population)
+    after_pop = n["at"] + 8 + len(n["name"]) + len(n["mayor"]) + 4
+    rec += bytes(b[after_pop:n["end"]])
+    out = bytes(b[:n["at"]]) + rec + bytes(b[n["end"]:])
+    parse(out)                                   # must still consume every byte
+    return out
+
+
+def summary(b):
+    p = parse(b)
+    return [(i, n["name"].decode("cp1252"), n["mayor"].decode("cp1252"), n["population"], n["pop_cap"], n["land"])
+            for i, n in enumerate(p["neighbors"])]
+
+
+def _main(argv):
+    import argparse, os, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import city_write
+    ap = argparse.ArgumentParser(description="read / rewrite the 4 neighbour records of a .sc3")
+    ap.add_argument("city")
+    ap.add_argument("--set", action="append", default=[], metavar="SIDE:NAME:MAYOR:POP",
+                    help="empty field = keep; e.g. 0:Ciudad Test 0:Perez:1000")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--selftest", action="store_true", help="round-trip every .sc3 under the given dir")
+    a = ap.parse_args(argv)
+    if a.selftest:
+        import glob
+        files = [a.city] if os.path.isfile(a.city) else sorted(
+            glob.glob(os.path.join(a.city, "**", "*.sc3"), recursive=True) + glob.glob(os.path.join(a.city, "**", "*.SC3"), recursive=True))
+        files = sorted(set(os.path.normcase(f) for f in files))
+        ok = bad = none = 0
+        for f in files:
+            try:
+                s = city_write.City.load(f).section(GROUP, 0, TYPE)
+            except Exception as e:                       # noqa: BLE001
+                print("SKIP %s: %s" % (f, e)); continue
+            if s is None:
+                none += 1; continue
+            b = bytes(s.data)
+            same = all(set_neighbor(b, i) == b for i in range(4))
+            t = set_neighbor(b, 2, name="X" * 37, mayor="", population=123456)
+            back = parse(t)["neighbors"][2]
+            same = same and back["name"] == b"X" * 37 and back["mayor"] == b"" and back["population"] == 123456                 and t[parse(t)["deals_from"]:] == b[parse(b)["deals_from"]:]
+            ok += same; bad += not same
+            print("%s %s" % ("OK " if same else "BAD", f))
+        print("selftest: %d ok, %d bad, %d without the section" % (ok, bad, none))
+        return 1 if bad else 0
+    c = city_write.City.load(a.city)
+    s = c.section(GROUP, 0, TYPE)
+    if s is None:
+        print("no neighbour section"); return 1
+    b = bytes(s.data)
+    for spec in a.set:
+        side, name, mayor, pop = spec.split(":", 3)
+        b = set_neighbor(b, int(side), name=name or None, mayor=mayor or None,
+                         population=int(pop) if pop else None)
+    for row in summary(b):
+        print("side %d  name=%-24r mayor=%-20r pop=%-9d cap=%d land=%d" % row)
+    if a.set:
+        if not a.out:
+            print("(dry run: pass -o to write)"); return 0
+        s.data = bytearray(b)
+        print("wrote %d bytes -> %s" % (c.save(a.out), a.out))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(_main(sys.argv[1:]))
