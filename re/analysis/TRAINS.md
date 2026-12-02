@@ -83,9 +83,12 @@ month first).
 1. Built: sc3simrun MODTRAIN, from a city year (default 1960) the producer gets a modern table for the call: two EMU
    types (89 + 92 units) and two freight types led by 89, freight cars as stock, no tender, no caboose, no 1930s coaches.
    Off switch `SC3SIMRUN_MODTRAIN=0`, mods page row "Modern trains (1960+)".
-2. Not built: give the lead unit the train sound. If the sound id lives in the shared vehicle 89 attrib (section 4,
-   `[UNCERTAIN]`), changing it in memory also changes the subway's units. Clean version: a new VATTRIB record (copy of 89 with sound 150) through an overlay,
-   needs the overlay merge path (OVMERGE) for `VATTRIB.IXF`. About half a day.
+2. Built (task trainsound, 2026-12-02, `verify/trainsound/RESULTS.md`): the lead unit of a modern train is vehicle 8900, a
+   new VATTRIB record (copy of 89 with the sound id of 59, 150 `VehicleTrain`) appended to an overlay copy of
+   `VATTRIB.IXF` by `re/tools/netmod/trainsound.py`. Vehicle 89 and the subway producer are untouched. sc3simrun uses 8900
+   only when that record is in the overlay file (else 89, silent). Switch `[modtrain] sound=1`, env
+   `SC3SIMRUN_MODTRAIN_SOUND=0`. The sound id is read per vehicle at `[this+0xe0]+0x30` in `0x100172fe`, so it is the
+   descriptor of each record, not shared with 89 `[CONFIRMED live: vehicle 8900 -> 150, vehicle 89 -> 169, same game]`.
 3. Not built: a real diesel or electric locomotive. 144 frames (4 zooms x 36 directions) of own or CC0 art through the
    importer pipeline, plus a VATTRIB and an ANSPRATT record. Several days and an art source.
 4. Not built: recolour of sprite 11994 (`sprite_patch.py --import-png`, same size). Keeps the steam shape.

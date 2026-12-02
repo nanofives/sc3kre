@@ -24,22 +24,28 @@
  *   freight  89 + 1..4 of 68/91/58 + 1..5 of 63/64          (tanker, lumber, pipe; boxcar, gondola)
  *   freight  89 + 1..4 of 68/58/91
  * No coal tender, no caboose, no 1930s coaches. Stock: two of four types carry passenger cars, so the share is kept.
- * Vehicle 89's sound id is 169, whose line is commented out in Res/Sound/AUDIO.INI, so the modern lead unit has no
- * train sound defined (not listened to; stock subway units are placed with the same id).
+ * Vehicle 89's sound id is 169, whose line is commented out in Res/Sound/AUDIO.INI, so the stock subway unit has no
+ * train sound defined. TRAINSOUND (task trainsound 2026-12-02, verify/trainsound/RESULTS.md): the lead unit of a modern
+ * train is vehicle MT_LEAD_ID (8900) instead of 89 when the netmod overlay holds a VATTRIB.IXF with that record
+ * (re/tools/netmod/trainsound.py: a copy of record 89 with the sound id of record 59, 150 `VehicleTrain`). The subway
+ * producer (TRNPROD instance 2) still builds 89, untouched. The sound id the game reads for the placed unit is
+ * descriptor +0x30 `[CONFIRMED @ STRTSIM 0x100172fe]`. No overlay record = 89 as before (silent, as on 2026-12-02).
  *
- * Switch: simrun.ini [modtrain] enabled=1 year=1960. Env SC3SIMRUN_MODTRAIN=0 = stock (call site untouched),
- *   SC3SIMRUN_MODTRAIN_YEAR=<n>. Mods page row "Modern trains after 1960" (sc3resize MODTOGGLE) writes
+ * Switch: simrun.ini [modtrain] enabled=1 year=1960 sound=1. Env SC3SIMRUN_MODTRAIN=0 = stock (call site untouched),
+ *   SC3SIMRUN_MODTRAIN_YEAR=<n>, SC3SIMRUN_MODTRAIN_SOUND=0 = lead unit 89 (silent). Mods page row "Modern trains after 1960" (sc3resize MODTOGGLE) writes
  *   [env] SC3SIMRUN_MODTRAIN=0 when unchecked.
  * Exports: sc3simrun_modtrain(DWORD out[6]) = calls, modern, stock, faults, last year read, cut-off;
  *   sc3simrun_modtrain_year(y) sets the cut-off at run time (y < 0 only reads), returns the old one (A/B in one game). */
 
 #define MT_CALL_RVA  0x17a4c
 #define MT_FUNC_RVA  0x175c9
+#define MT_LEAD_ID   8900            /* VATTRIB record trainsound.py appends: 89 with the stock train's sound id */
 
 typedef struct { DWORD *first, *last, *end; } MT_VEC;
 typedef struct { DWORD loco; MT_VEC a, b, c, d; } MT_TTYPE;   /* cSSTrainProducerAttrib::tTrainType, 0x34 bytes */
 
-static int g_mtr_on = 1, g_mtr_armed;
+static int g_mtr_on = 1, g_mtr_armed, g_mtr_sound = 1;
+static volatile LONG g_mtr_lead = 89;
 static volatile LONG g_mtr_year = 1960;
 static volatile LONG g_mtr_calls, g_mtr_modern, g_mtr_stock, g_mtr_fault, g_mtr_lastyear;
 static BYTE *g_mtr_strt, *g_mtr_simcity;
@@ -64,9 +70,47 @@ static void modtrain_ini(const char *path) {
     if (path[0]) {
         g_mtr_on = GetPrivateProfileIntA("modtrain", "enabled", 1, path) ? 1 : 0;
         g_mtr_year = (LONG)GetPrivateProfileIntA("modtrain", "year", 1960, path);
+        g_mtr_sound = GetPrivateProfileIntA("modtrain", "sound", 1, path) ? 1 : 0;
     }
+    if (GetEnvironmentVariableA("SC3SIMRUN_MODTRAIN_SOUND", env, sizeof(env))) g_mtr_sound = env[0] == '1';
     if (GetEnvironmentVariableA("SC3SIMRUN_MODTRAIN", env, sizeof(env))) g_mtr_on = env[0] == '1';
     if (GetEnvironmentVariableA("SC3SIMRUN_MODTRAIN_YEAR", env, sizeof(env))) g_mtr_year = atoi(env);
+}
+
+/* TRAINSOUND: 1 when the overlay file <root>/mods/netmod/overlay/Apps/Res/SSimData/VATTRIB.IXF holds record
+ * {type 0xc25c2bf7, group 0x025c2c45, instance MT_LEAD_ID} and sc3netmod is loaded with the overlay on (the game only
+ * reads that file through the overlay). Index slots: 5 u32 {group, instance, type, offset, size} after the magic, read
+ * until the all-zero slot [CONFIRMED @ GZResourceD 0x1000ca78]. */
+static int mtr_lead_record(void) {
+    char path[MAX_PATH], env[8];
+    HANDLE f;
+    DWORD got, i, slots = 0, buf[5 * 256];
+    int found = 0, n;
+    char *p;
+    if (!GetModuleHandleA("sc3netmod.dll")) return 0;
+    if (GetEnvironmentVariableA("SC3NETMOD_OVERLAY", env, sizeof(env)) && env[0] == '0') return 0;
+    if (!GetModuleFileNameA(NULL, path, sizeof(path))) return 0;
+    p = strrchr(path, '\\');                         /* ...\Apps\SC3U.exe -> root */
+    if (!p) return 0;
+    *p = 0;
+    p = strrchr(path, '\\');
+    if (!p) return 0;
+    *p = 0;
+    lstrcatA(path, "\\mods\\netmod\\overlay\\Apps\\Res\\SSimData\\VATTRIB.IXF");
+    f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    SetFilePointer(f, 4, NULL, FILE_BEGIN);
+    for (n = 0; n < 8 && !found; n++) {                /* up to 2048 slots */
+        if (!ReadFile(f, buf, sizeof(buf), &got, NULL) || got < 20) break;
+        for (i = 0; i < got / 20; i++, slots++) {
+            DWORD *s = buf + i * 5;
+            if (!s[0] && !s[1] && !s[2]) { n = 99; break; }
+            if (s[0] == 0x025c2c45 && s[1] == MT_LEAD_ID && s[2] == 0xc25c2bf7) { found = 1; n = 99; break; }
+        }
+    }
+    CloseHandle(f);
+    logf("MODTRAIN> TRAINSOUND: overlay VATTRIB.IXF %s record %d (%lu slots read)", found ? "holds" : "has no", MT_LEAD_ID, slots);
+    return found;
 }
 
 /* city year, or -1 (no city, unknown vtable, fault). Game thread (the street sim tick). */
@@ -130,6 +174,13 @@ static int modtrain_arm(HMODULE strt, HMODULE simcity) {
         return 0;
     }
     g_mtr_strt = S; g_mtr_simcity = (BYTE *)simcity; g_mtr_orig = fn;
+    if (g_mtr_sound && mtr_lead_record()) g_mtr_lead = MT_LEAD_ID;
+    {
+        int k;
+        for (k = 0; k < MTR_NT; k++) k_mtr_types[k].loco = (DWORD)g_mtr_lead;
+    }
+    logf("MODTRAIN> lead unit vehicle %ld (%s)", g_mtr_lead,
+         g_mtr_lead == 89 ? "subway record 89, sound 169 has no AUDIO.INI line" : "own record, the train's sound id from record 59");
     if (!VirtualProtect(site, 5, PAGE_EXECUTE_READWRITE, &old)) return 0;
     *(LONG *)(site + 1) = (LONG)((BYTE *)mtr_create - (site + 5));
     /* no restore (task onramp): a restore can land mid-write in another mod on the same page */
