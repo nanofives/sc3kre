@@ -208,3 +208,9 @@ After publishing: `pwsh re/scripts/sc3dev.ps1 remove rel1202` (branch child/rel1
 hold only test copies rel_madison_a/b.sc3, rel_berlin.sc3). Its tree is hard-linked to `stage/release_1202_a` (the
 first-pass stage, superseded): remove the tree first, then `stage/release_1202_a`. Keep
 `stage/src_netmod_backup_20261202` until the LAN build has been played. The repo README.md already has lmbuff's text.
+
+## Published 2026-12-02
+Owner "do it". main pushed (target f9a6ba09). stage/release swapped (old: stage/release_1201_old), LAN deploy
+incremental (12 of 3,715 files, 1.5 MB, nginx check OK). GitHub `sc3mods-2026-12-02`, asset downloaded back, SHA-256
+BCF3FDEBAD8828C9618C3DF023DD8F2B50E5EDCD54C8C2AF60E1543A74D1CF94 matches. The 2026-12-01 notes start with a
+"superseded" line.

@@ -17,7 +17,7 @@ are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names we
 
 ## Current state, 2026-12-01 (read this first)
 
-**Latest published release: `sc3mods-2026-12-01`** (GitHub + LAN, target `76f752c8`, 3,715 files,
+**Latest published release: `sc3mods-2026-12-02`** (below). Before it: `sc3mods-2026-12-01` (GitHub + LAN, target `76f752c8`, 3,715 files,
 `verify/mods_release_1201/RESULTS.md`). Round brief with every stream: `re/sessions/ROUND_2026-12-01_landmarks.md`.
 
 | area | what | record |
@@ -29,15 +29,20 @@ are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names we
 | importer | Make landmarks, several packs at once, own height, size class, milestone per landmark | `verify/lmimport/RESULTS.md` |
 | package text | follows the game's language on 22 packages (netpack `lang_twin`, sc3netmod LANGTWIN) | `verify/lmlang/RESULTS.md` |
 
-**On main since the release, not released:** landmark effects (sc3resize LMBUFF, on by default, 45 declared types,
-netpack `landmark_buffs`, `verify/lmbuff/RESULTS.md`, `re/analysis/LANDMARK_BUFFS.md`) and the petition text fix. Next
-release: install `landmark_buffs` and `landmark_petitions` into `stage/src`, ship the new sc3mods.dll with sc3resize.dll.
+**Released 2026-12-02: `sc3mods-2026-12-02`** (GitHub + LAN, target `f9a6ba09`, `verify/mods_release_1202/RESULTS.md`):
+landmark effects (sc3resize LMBUFF, on by default, 45 declared types, netpack `landmark_buffs`, `verify/lmbuff/RESULTS.md`,
+`re/analysis/LANDMARK_BUFFS.md`) and the petition text fix. LMBUFF detects its package by the rows in the overlay SYS.PAK:
+a release ships no `ledger.json` (6f71549e).
 
 **Open:**
 - Owner hand test (lmbuff): the real unpatched exe on `verify/lmbuff/runs/P_place/lmbuff_place_saved.sc3`, bulldoze a landmark.
 - Owner hand tests: stock game (no mods) on `verify/lmlock/owner_check/lmpet_saved.sc3` and on `verify/lmbig/owner_check/`, real-mouse double click on a locked reward row, the tabs with a real mouse.
-- Petition text slip fixed on main 2026-12-01 (es "Ya puede construir", it "Ora puoi"), NOT in the released
-  package: the next release reinstalls `landmark_petitions` into `stage/src` (`netpack.py install`, about 4 min).
+- LMBUFF start-up: 8 or 9 first-chance faults at `SC3U.exe+0x6334` and 4 at `KERNEL32+0x1CA9E` during the retype, caught
+  by its own `__try` (every run, game carries on). Worth removing: read the getter before calling it.
+- One silent game exit in the 12-02 smoke test at the second a Frida probe detached, not reproduced in 6 tries
+  (`verify/mods_release_1202/RESULTS.md` 3.1).
+- `sc3netmod_bridge.c:186` reads `mods
+etmod\cross\*.txt`, which `stage_lan_release.py` does not ship (no package uses it today).
 - fr / de / it / nl / sv text of this round not reviewed and not run in game. English LMLOCK numbers print
   "900.000" (Spanish separator) in the English table.
 - Not run: Mover on a lot above 5x5 and on a placed-but-locked landmark, effects on a big lot, lot_big off then built over then on.
