@@ -313,22 +313,30 @@ static int lmb_nop4(const char *mod, DWORD rva, BYTE disp) {
     return 1;
 }
 
-/* the package's rows are in the overlay: sc3netmod loaded and its ledger lists landmark_buffs */
+/* the package's rows are in the overlay: sc3netmod loaded and its overlay SYS.PAK holds a row of our first type.
+   SYS.PAK stores its ini members as plain text (measured on the staged release: "18111=" 4 times with the package, 0
+   without). Not ledger.json: the release does not ship it (stage_lan_release.py NETMOD_PARTS), so a check on it turned
+   LMBUFF off for every player (relprep1202, 2026-12-02). */
 static int lmb_package(void) {
-    char p[MAX_PATH], *s, *buf;
+    static const char key[] = "18111=";
+    const DWORD kl = sizeof(key) - 1;
+    char p[MAX_PATH], *s;
+    BYTE *buf;
     HANDLE f;
-    DWORD sz, got = 0;
+    DWORD sz, got = 0, i;
     int ok = 0;
     if (!GetModuleHandleA("sc3netmod.dll")) return 0;
     if (!GetModuleFileNameA(NULL, p, sizeof(p)) || !(s = strrchr(p, '\\'))) return 0;
     *s = 0;
     if (!(s = strrchr(p, '\\'))) return 0;   /* <root>\Apps -> <root> */
-    lstrcpyA(s, "\\mods\\netmod\\ledger.json");
+    lstrcpyA(s, "\\mods\\netmod\\overlay\\Apps\\Sys\\SYS.PAK");
     f = CreateFileA(p, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return 0;
     sz = GetFileSize(f, NULL);
-    if (sz != INVALID_FILE_SIZE && sz < 64u << 20 && (buf = (char *)HeapAlloc(GetProcessHeap(), 0, sz + 1)) != NULL) {
-        if (ReadFile(f, buf, sz, &got, NULL)) { buf[got] = 0; ok = strstr(buf, "\"landmark_buffs\"") != NULL; }
+    if (sz != INVALID_FILE_SIZE && sz > kl && sz < 64u << 20 && (buf = (BYTE *)HeapAlloc(GetProcessHeap(), 0, sz)) != NULL) {
+        if (ReadFile(f, buf, sz, &got, NULL) && got > kl)
+            for (i = 1; i + kl <= got && !ok; i++)   /* a row is a string with a 4-byte length before it: high byte 0 */
+                if (buf[i - 1] == 0 && !memcmp(buf + i, key, kl)) ok = 1;
         HeapFree(GetProcessHeap(), 0, buf);
     }
     CloseHandle(f);
@@ -345,7 +353,7 @@ static void lmb_install(void) {
     while (st++ < 300 && (!(G = (BYTE *)GetModuleHandleA("SIMGEOM.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL")) ||
                           !GetModuleHandleA("SIMADV.DLL"))) Sleep(100);
     if (!G || !S) { logf("LMBUFF> SIMGEOM / SIMUI not loaded: off"); return; }
-    if (!lmb_package()) { logf("LMBUFF> off: the netpack package landmark_buffs is not installed (mods\\netmod\\ledger.json) or sc3netmod is off"); return; }
+    if (!lmb_package()) { logf("LMBUFF> off: the netpack package landmark_buffs is not installed (no landmark rows in mods\\netmod\\overlay\\Apps\\Sys\\SYS.PAK) or sc3netmod is off"); return; }
     v = (DWORD *)(G + 0x29278);
     if (v[7] != (DWORD)G + 0x2cc2 || v[9] != (DWORD)G + 0x23e8 || *(DWORD *)(G + 0x1b405) != 0xc308418b) {
         logf("LMBUFF> SIMGEOM differs from shipped: off"); return; }
