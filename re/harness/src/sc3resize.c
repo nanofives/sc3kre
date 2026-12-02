@@ -11963,7 +11963,18 @@ static void rz_patch_ddblt_surf(DWORD surf) {
     ddsize = *(DWORD *)(ddbase + e + 0x50);
     svt = *(DWORD **)surf;
     if (!svt || IsBadReadPtr(svt, 0x84)) return;
-    if (svt[0x14 / 4] < ddbase || svt[0x14 / 4] >= ddbase + ddsize) return;
+    if (svt[0x14 / 4] < ddbase || svt[0x14 / 4] >= ddbase + ddsize) {
+        /* GAMEWIN (steamfix 2026-12-02): this refusal was silent, and without the hook there is no menu scaling, no HUD
+           scale and the stock Blt stretches the frame. Say once where the slot points (another wrapper or overlay). */
+        static int said;
+        if (!said++) {
+            char who[160];
+            rz_modstr(svt[0x14 / 4], who, sizeof(who));
+            logf("BLT> NOT hooked (menu): Blt slot points to %s, outside ddraw.dll 0x%08lX..0x%08lX - another DirectDraw "
+                 "wrapper or overlay owns it; menu scaling and HUD scale stay off", who, ddbase, ddbase + ddsize);
+        }
+        return;
+    }
     if (!VirtualProtect(&svt[0x14 / 4], 4, PAGE_EXECUTE_READWRITE, &old)) return;
     g_orig_blt = (RZ_BLT)svt[0x14 / 4];
     svt[0x14 / 4] = (DWORD)rz_blt_hook;
@@ -16420,6 +16431,19 @@ static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     return CallWindowProcA(g_oldproc, h, m, wp, lp);
 }
 
+/* GAMEWIN (child steamfix 2026-12-02, Simtropolis: Steam player, "stretched window does a low quality scale and does not
+ * scale the button coordinates", HUD scale options do nothing). This used to take the FIRST visible top-level window of
+ * the process, of any class. With DDrawCompat in Apps (the GOG build ships v0.5.3, `project-gog-2-0-949-build`) the
+ * process owns a second visible top-level window, class DDrawCompatPresentationWindow, OWNED by Gonzo and ABOVE it in
+ * z-order (measured from outside, verify/steamfix: EnumWindows lists it first, same window rect). Had the game's own
+ * EnumWindows returned it, the mod would have subclassed it and Gonzo's WM_SIZE and mouse messages would never reach
+ * rz_wndproc. NOT reproduced with v0.5.3: a subclass forced 10 s late (SC3RESIZE_SUBCLASS_DELAY_MS) still took Gonzo, so
+ * 0.5.3 keeps that window out of the game's own enumeration. Other wrapper versions are untested, so only the game's
+ * own window class "Gonzo" (GZGraphicD's, as sc3perf / sc3undo / sc3autosave / sc3dataview already match) is taken now
+ * (hardening, not a proven fix). SC3RESIZE_GAMEWIN=0: the old any-class pick. SC3RESIZE_SUBCLASS_DELAY_MS=<n> (test
+ * only): no subclass before n ms after load. */
+static int   g_gamewin = 1;
+static DWORD g_subclass_delay;   /* test only */
 static BOOL CALLBACK rz_enum(HWND h, LPARAM p) {
     DWORD pid = 0;
     char cls[64];
@@ -16427,19 +16451,30 @@ static BOOL CALLBACK rz_enum(HWND h, LPARAM p) {
     if (pid != GetCurrentProcessId()) return TRUE;
     if (!GetClassNameA(h, cls, sizeof(cls))) return TRUE;
     if (!IsWindowVisible(h)) return TRUE;
+    if (g_gamewin && lstrcmpA(cls, "Gonzo")) return TRUE;   /* GAMEWIN: not the game's window (DDrawCompat's, ...) */
     *(HWND *)p = h;
     return FALSE;
 }
 
 static void rz_subclass(void) {
     HWND h = NULL;
+    char cls[64] = "?";
+    if (g_subclass_delay) {   /* GAMEWIN test switch */
+        LARGE_INTEGER now;
+        QueryPerformanceCounter(&now);
+        if ((now.QuadPart - g_t0.QuadPart) * 1000 / g_freq.QuadPart < (LONGLONG)g_subclass_delay) return;
+    }
     EnumWindows(rz_enum, (LPARAM)&h);
     if (!h) return;
     g_hwnd = h;
     g_oldproc = (WNDPROC)SetWindowLongA(h, GWL_WNDPROC, (LONG)rz_wndproc);
     g_wm_fixed = 1;
+    GetClassNameA(h, cls, sizeof(cls));
     logf("### RESIZE: window 0x%08lX subclassed (old proc 0x%08lX) - WM_SIZE observed, "
          "resize performed on the render thread", (DWORD)h, (DWORD)g_oldproc);
+    logf("GAMEWIN> subclassed window class \"%s\" (%s)%s", cls,
+         g_gamewin ? "class Gonzo only" : "SC3RESIZE_GAMEWIN=0: first visible window of any class",
+         lstrcmpA(cls, "Gonzo") ? " - NOT the game's window: resize, menu scaling and HUD scale will not work" : "");
     /* WINDOWED-EARLY block: if the style bytes could not be patched, the frame is still fixed here and the
        resize step that would add it never runs (no resize is possible). Add it now. */
     if (g_thickframe) rz_make_resizable();
@@ -16534,6 +16569,15 @@ static void __stdcall fnlog_enter(int idx, DWORD *f) {
         if (g_hudlab) {
             DWORD me = GetCurrentThreadId();
             if (g_game_tid != me) g_game_tid = me;
+        }
+        {   /* GAMEWIN (steamfix 2026-12-02): proof in the log that this per-frame hook runs at all */
+            static DWORD hb_n, hb_t0;
+            if (!hb_n++) { hb_t0 = GetTickCount(); logf("POLL> first per-frame heartbeat (GZGraphicD blit wrapper)"); }
+            else if (hb_t0 && GetTickCount() - hb_t0 >= 10000) {
+                logf("POLL> %lu heartbeats in the first 10 s, window %s, Blt hook %s", hb_n, g_wm_fixed ? "subclassed" : "NOT found",
+                     g_blt_slot && g_blt_slot != (DWORD *)-1 ? "on" : "OFF");
+                hb_t0 = 0;
+            }
         }
         if (!g_wm_fixed) rz_subclass();
         if (g_menubg && !g_blt_slot && f[7] && !IsBadReadPtr((void *)(f[7] + 4), 4))
@@ -19200,6 +19244,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_RESROW", v, sizeof(v))) g_resrow = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_STARTRES", v, sizeof(v))) g_startres = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_EARLY", v, sizeof(v))) g_early = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_GAMEWIN", v, sizeof(v))) g_gamewin = atoi(v);                  /* GAMEWIN */
+          if (GetEnvironmentVariableA("SC3RESIZE_SUBCLASS_DELAY_MS", v, sizeof(v))) g_subclass_delay = (DWORD)atoi(v);
           if (!GetEnvironmentVariableA("SC3RESIZE_DUMPDIR", g_dumpdir, sizeof(g_dumpdir)))
               lstrcpynA(g_dumpdir, ".", sizeof(g_dumpdir));
           g_noparentfix = GetEnvironmentVariableA("SC3RESIZE_NOPARENTFIX", v, sizeof(v)) && atoi(v);

@@ -947,7 +947,9 @@ static BYTE *pool_alloc(DWORD n) {
 }
 
 static void __stdcall heartbeat(int idx, DWORD *f) {
+    static int first = 1;
     (void)idx; (void)f;
+    if (first) { first = 0; logf("### UI: first heartbeat tick (New City option polled from here)"); }   /* steamfix 2026-12-02 */
     if (g_ui_on) ui_tick();
 }
 

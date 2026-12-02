@@ -31,6 +31,7 @@
 param(
     [string]$Apps,
     [switch]$Restore,
+    [switch]$Check,
     [string]$DllName = 'sc3mods.dll'
 )
 
@@ -102,6 +103,136 @@ function Sha256Hex([string]$path) {
     (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
 }
 
+# --- install check (child steamfix 2026-12-02) ----------------------------------------------------------------
+# A Steam player reported the mods page showing while the window scaling, HUD scale and big city sizes did nothing,
+# after unzipping three releases (sc3mods-2026-11-27b, the old standalone sc3bigcity-2026-10-06, sc3mods-2026-12-01).
+# The script used to check SC3U.exe only. Every mod also patches game DLLs at fixed offsets, so a changed game DLL, a
+# mod DLL from an old release, an old launcher or another DirectDraw wrapper can each switch part of the mods off
+# without a crash. Run after every patch, on an already patched exe, and alone with -Check (which also prints the log
+# lines that tell these apart; post its output in a bug report).
+# Game DLLs: SHA-256 of 2.0.0.3 = GOG 2.0.949 (byte-identical, original\modules\ANCHORS.txt). A signed copy (Steam)
+# is compared by its normalised bytes, like the exe.
+$GAMEDLLS = @{
+    'AUDIO.DLL' = '5165DD5137807863147DF5F07B9152C9A7E9E3E485CD056A1B62CADE29884714'
+    'GIMEX.DLL' = 'B8604F721AF28EC03223E1B0D893F8C858B32921795DA9400FFAB3512569B292'
+    'GZGRAPHICD.DLL' = '48201F476121ADEEA2957B8CC9B3063326AEE28B86B026ACAB7179C878AD454D'
+    'GZRESOURCED.DLL' = '92E59F0F972FCB9EB6A9BD07DF9EE8A9CF5A8EF2ABCB6A4EEA133FEE691E1C20'
+    'GZSERVICED.DLL' = '751DD05520E9CBFEB8B65ADBC706D54BB77ACC1428CCF8B5D7C5014A15BB92E9'
+    'GZSOUNDD.DLL' = '06D44D013B91C0CB4C6E762D31038B449D9B1EF87398641413880EB5B612980B'
+    'GZTOOLSD.DLL' = 'B611FF2C959EC0D896426514C9221DA5C1A41937ECC9418A6284AE7823521424'
+    'GZWIND.DLL' = '40255EBB0F4242DB10AB39537AE785DFD3110D4C57CCCAD6A37E1E6C15087823'
+    'GZWWWD.DLL' = 'FA229E7C27CFE4232719505BFEBD407929EBE3DD1C9CD7B072F35594FA21D071'
+    'MAXISADDON.DLL' = '1F5C73B4E22FCC9D0C2D72334AB44C39162280440B21B88204C4EFC3A4C82A69'
+    'SCENARIO.DLL' = '77A111CB04B817DDD3453A559E841C9E661D92FFF4B282D30DCCEB298B0FB801'
+    'SIMADV.DLL' = 'C1183AE8E9A011110CD4C971F40932CC02B40D2019C19A34E6CBD5A4A3DC3004'
+    'SIMBABLD.DLL' = 'C2C6EA4F968BF2DB3A5670726757F388DFDC71D9DCB8993F62822CFE82EBEBBA'
+    'SIMCITY.DLL' = '5654604896340EA2212EEFFA3097B2FEB30AA16E302564FC5DE2CF350372A8C1'
+    'SIMDIRT.DLL' = 'F1708FC1C2AB9700021DE7B88DCFE131B8B6AC67D6C831502F295E0E8BC9B070'
+    'SIMDSTR.DLL' = 'EA34242AD1BF284FB3713FFF46179CDBC0AD0F5531C35746E3AC9DB11A6C2D50'
+    'SIMECO.DLL' = '577DDF14C1C7D523DBB2C10798D8DC34DF64007C0032866BB6A8951FF98BC113'
+    'SIMGEOM.DLL' = '17A76E833412108298E0F88E6AF49C56280837584D74CE0B1B93DA03BDCDFABA'
+    'SIMINIT.DLL' = '4472EAAC040F78C15C46FDC1A543A1B7B2322D49F050BE8BA278A6D7A4F67D6C'
+    'SIMMISC.DLL' = 'A5EF33030065B430F94CECF8956400262EC655E3BA32E82149745C56EF0D47C4'
+    'SIMNTWRK.DLL' = '693F65724A08F1BBC920C4EDE1B6C1D5C78C8B95FCE0164DA10B03FBFE526F61'
+    'SIMRCI.DLL' = '41378D72F09F89980B19E210787225950E7F6F477928F62D960CE1F811395F53'
+    'SIMSERV.DLL' = '865F66BB4CA2E7B122E0241C256E7F50329485291102C6674839D7677B83A940'
+    'SIMSPR.DLL' = 'EEC715009152EEC0CE756F74DB5BB6F9718469562C7B9AC64D25F94509E9291D'
+    'SIMTRANSIT.DLL' = 'B478DED4A2F3B5B1C46BCFB6F901A9A3FED1DD70571C9707B418EC919A6D3094'
+    'SIMUI.DLL' = '2EFDF265D3CE3EEC85920EAD44E8BB9B7C0D08A1994FD29A3674817C692103FD'
+    'SIMUTIL.DLL' = 'AB99CC46A8038E3F0B7504E0D2565EB6D3545A6783CE2E22EFBBCF45456DFC56'
+    'SIMVARIABLES.DLL' = '24C6F6B56B8AF2B39A93CAE1F48D829E262556D9469C4A6C23B0C6CF26D4E7AD'
+    'STRTSIM.DLL' = 'C02CE38F8AC7D361E02ECCE90CB3CF0D8DF19661125DBBFB8768104C91AC91E2'
+    'UV.DLL' = 'E81ADE5B27C8D3947D3343EF9C46DF0C26B3A5CF1CED00E9462653D795C1BEF4'
+}
+$MODDLLS = 'sc3resize.dll', 'sc3bigcity.dll', 'sc3overscroll.dll', 'sc3simrun.dll', 'sc3perf.dll', 'sc3netmod.dll',
+           'sc3undo.dll', 'sc3autosave.dll', 'sc3landfill.dll', 'sc3dataview.dll', 'sc3restore.dll'   # sc3mods.c k_default_list
+function Check-Install([string]$dir, [bool]$withLogs) {
+    $script:ciWarn = 0
+    function W([string]$t) { Write-Host "  WARNING: $t" -ForegroundColor Red; $script:ciWarn++ }
+    function N([string]$t) { Write-Host "  note: $t" -ForegroundColor DarkYellow }
+    Write-Host ""
+    Write-Host "Install check ($dir):" -ForegroundColor Cyan
+    # 1. the game DLLs the mods patch
+    $bad = @()
+    foreach ($k in $GAMEDLLS.Keys) {
+        $p = Join-Path $dir $k
+        if (-not (Test-Path -LiteralPath $p)) { $bad += "$k (missing)"; continue }
+        $raw = [System.IO.File]::ReadAllBytes($p)
+        if ((Bytes-Sha256 $raw) -eq $GAMEDLLS[$k]) { continue }
+        if ((Bytes-Sha256 (Strip-Signature $raw)) -eq $GAMEDLLS[$k]) { continue }
+        $bad += "$k ($((Bytes-Sha256 $raw).Substring(0, 16))...)"
+    }
+    if ($bad.Count) { W ("game DLL(s) differ from the known 2.0.949 / 2.0.0.3 files, mods that patch them turn parts off: " + ($bad -join ', ')) }
+    else { Write-Host "  game DLLs: all $($GAMEDLLS.Count) match the known build" }
+    # 2. the mod DLLs: present, and not from a release before 2026-10-27 (no loader guard string in them)
+    $missing = @(); $old = @()
+    foreach ($m in $MODDLLS + 'sc3mods.dll') {
+        $p = Join-Path $dir $m
+        if (-not (Test-Path -LiteralPath $p)) { $missing += $m; continue }
+        $txt = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($p))
+        if ($m -ne 'sc3mods.dll' -and -not $txt.Contains('not loaded by sc3mods, inert')) { $old += $m }
+    }
+    if ($missing.Count) { W ("mod file(s) missing from Apps: " + ($missing -join ', ')) }
+    if ($old.Count) { W ("mod DLL(s) from a release older than 2026-10-27 (for example the standalone sc3bigcity or sc3resize of 2026-10-06): " + ($old -join ', ') + ". Unzip the latest sc3mods release again and replace every file.") }
+    if (-not $missing.Count -and -not $old.Count) { Write-Host "  mod DLLs: all $($MODDLLS.Count + 1) present, none from before 2026-10-27" }
+    # 3. leftovers from older releases
+    foreach ($f in 'bigcity_launch.exe', 'resize_launch.exe', 'mods_launch.exe') {
+        if (Test-Path -LiteralPath (Join-Path $dir $f)) { W "$f is an old launcher from 2026-10. Delete it and start the game with SC3U.exe or Steam." }
+    }
+    $known = $MODDLLS + 'sc3mods.dll'
+    foreach ($e in (Get-ChildItem -LiteralPath $dir -Filter 'sc3*.dll' -File)) {
+        if ($known -notcontains $e.Name.ToLower()) { N "$($e.Name) is not part of the current release (the game maps every DLL in Apps)." }
+    }
+    # 4. DirectDraw wrappers and other DLLs that change the display or input path
+    foreach ($f in 'ddraw.dll', 'dxgi.dll', 'd3d8.dll', 'd3d9.dll', 'dinput.dll', 'dinput8.dll', 'winmm.dll', 'dsound.dll', 'version.dll') {
+        $p = Join-Path $dir $f
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        $vi = (Get-Item -LiteralPath $p).VersionInfo
+        $what = (@($vi.ProductName, $vi.FileVersion, $vi.FileDescription) | Where-Object { $_ }) -join ' '
+        if (-not $what) { $what = 'no version info' }
+        if ($f -eq 'ddraw.dll' -and $vi.ProductName -eq 'DDrawCompat') { N "Apps\ddraw.dll = $what (the GOG build ships DDrawCompat v0.5.3, the mods are tested with it)" }
+        else { N "Apps\$f = $what (not a game file: a wrapper here changes how the game draws or reads input)" }
+    }
+    # 5. Windows compatibility layers on this exe (Properties > Compatibility, or set by Windows itself)
+    $full = (Resolve-Path -LiteralPath (Join-Path $dir 'SC3U.exe')).Path
+    foreach ($hive in 'HKCU:', 'HKLM:') {
+        $key = "$hive\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"
+        $v = $null
+        try { $v = (Get-ItemProperty -LiteralPath $key -ErrorAction Stop).$full } catch { }
+        if ($v) { N "compatibility layers on SC3U.exe ($hive): $v" }
+    }
+    # 6. mods or features turned off on the "Activar mods" page
+    $ini = Join-Path $dir 'sc3mods.ini'
+    if (Test-Path -LiteralPath $ini) {
+        $off = @(Select-String -LiteralPath $ini -Pattern '^\s*[^;\[\s][^=]*=\s*0\s*$' | ForEach-Object { $_.Line.Trim() })
+        if ($off.Count) { N ("sc3mods.ini turns off: " + ($off -join ', ')) }
+    }
+    # 7. the log lines that tell the causes apart (last game start)
+    if ($withLogs) {
+        Write-Host "  log lines (last start):"
+        $pat = @{
+            'sc3mods.log'    = '\[!\]|mod\(s\) loaded|turned off|not patched'
+            'sc3resize.log'  = 'GAMEWIN>|POLL>|BLT>|FAILED|mismatch|never loaded|DPI>|DISPLAY>|MENUSCALE> (client|first)|STOREDRECT rect AFTER|inert'
+            'sc3bigcity.log' = 'UI: (heartbeat|NOT|add radio|first)|READY|unexpected|differs|inert|SIZE:'
+        }
+        foreach ($lf in 'sc3mods.log', 'sc3resize.log', 'sc3bigcity.log') {
+            $p = Join-Path $dir $lf
+            if (-not (Test-Path -LiteralPath $p)) { Write-Host "    ${lf}: not found"; continue }
+            $lines = @(Get-Content -LiteralPath $p)
+            if ($lf -eq 'sc3mods.log' -and $lines.Count) {   # appended across starts: keep the last start only
+                $s = 0
+                for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match 'mod-load start') { $s = $i } }
+                $lines = $lines[$s..($lines.Count - 1)]
+            }
+            Write-Host "    ${lf}:"
+            foreach ($l in ($lines | Where-Object { $_ -match $pat[$lf] } | Select-Object -First 25)) {
+                Write-Host ("      " + $l.Substring(0, [Math]::Min(200, $l.Length)))
+            }
+        }
+    }
+    if ($script:ciWarn) { Write-Host "  $($script:ciWarn) warning(s) above." -ForegroundColor Red } else { Write-Host "  no warnings." -ForegroundColor Green }
+}
+
 # --- locate the exe ---------------------------------------------------------------------------------------------
 if (-not $Apps) {
     if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'SC3U.exe')) { $Apps = $PSScriptRoot }
@@ -111,6 +242,17 @@ if (-not $Apps) {
 $exe = Join-Path $Apps 'SC3U.exe'
 $bak = Join-Path $Apps 'SC3U.exe.orig'
 if (-not (Test-Path -LiteralPath $exe)) { throw "SC3U.exe not found in $Apps. Pass -Apps <folder>." }
+
+# -Check (steamfix 2026-12-02): report only, nothing changes, works while the game runs
+if ($Check) {
+    $b0 = Get-Build $exe
+    if ($b0) { Write-Host "SC3U.exe: stock build $b0, NOT patched: the mods do not load. Run this script without -Check." -ForegroundColor Red }
+    elseif ([System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($exe), 0, 4096).Contains($SECNAME)) { Write-Host "SC3U.exe: patched (imports $DllName)." -ForegroundColor Green }
+    else { Write-Host "SC3U.exe: unknown build $(Sha256Hex $exe)." -ForegroundColor Red }
+    if (Test-Path -LiteralPath $bak) { Write-Host "SC3U.exe.orig: build $(Get-Build $bak)" }
+    Check-Install $Apps $true
+    exit 0
+}
 
 # only a game started from THIS folder holds this exe (dev trees run several installs side by side)
 $full = (Resolve-Path -LiteralPath $exe).Path
@@ -241,6 +383,7 @@ if (Has-Section $pe0 $SECNAME) {
     if (-not (Test-Path -LiteralPath (Join-Path $Apps $DllName))) {
         Write-Host "  WARNING: $DllName is missing from $Apps. The game will fail to start until it is there." -ForegroundColor Red
     }
+    Check-Install $Apps $false
     exit 0
 }
 
@@ -402,6 +545,7 @@ if (Test-Path -LiteralPath $oldLoader) {
 if (-not (Test-Path -LiteralPath (Join-Path $Apps $DllName))) {
     Write-Host "  WARNING: $DllName is not in $Apps yet. Copy it there before starting the game." -ForegroundColor Red
 }
+Check-Install $Apps $false
 Write-Host ""
 Write-Host "Start the game normally (SC3U.exe or your shortcut). To go back to stock: run this with -Restore." -ForegroundColor Cyan
 exit 0
