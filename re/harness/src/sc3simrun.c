@@ -83,6 +83,8 @@
  *                                     X x Z growables; env SC3SIMRUN_LOTGROW=0 = stock, _VERIFY=1 lockstep check vs stock)
  *                                     [sim] run_under_windows=0 (NOPAUSE block: 1 = Budget, Preferencias and the
  *                                     landmark / Rewards lists do not pause the sim; env SC3SIMRUN_NOPAUSE=1/0)
+ *                                     [modtrain] enabled=1 year=1960 (MODTRAIN block: from that city year trains are
+ *                                     the subway's electric unit + freight cars; env SC3SIMRUN_MODTRAIN=0 = stock)
  * Exports (measurement): sc3simrun_animate(on) switches the scroll-frame rate at run time (returns the old state),
  *         sc3simrun_sirens(DWORD out[4]) = siren states recorded, cooldown blocks, siren-actor updates, removals.
  *         sc3simrun_lvwrap(DWORD out[4]) = average stores, stores over 255, last true average, last cell count.
@@ -428,6 +430,7 @@ static void abandon_ini(const char *path);
 static void hwyspeed_ini(const char *path);
 static void nopause_ini(const char *path);
 static void lotgrow_ini(const char *path);
+static void modtrain_ini(const char *path);
 
 static void ini_read(void) {
     char path[MAX_PATH];
@@ -449,6 +452,7 @@ static void ini_read(void) {
     hwyspeed_ini(path);
     nopause_ini(path);
     lotgrow_ini(path);
+    modtrain_ini(path);
 }
 
 /* ============================================================ FREEZE */
@@ -1526,6 +1530,7 @@ __declspec(dllexport) int __cdecl sc3simrun_hwyspeed(int pct) {
 }
 
 #include "sc3simrun_lotgrow.c"   /* LOTGROW: non-square zoned buildings (SC3SIMRUN_LOTGROW=0 = stock) */
+#include "sc3simrun_modtrain.c"  /* MODTRAIN: modern trains from a city year (SC3SIMRUN_MODTRAIN=0 = stock) */
 
 /* ============================================================ sampler */
 
@@ -1589,6 +1594,12 @@ static DWORD WINAPI sampler(LPVOID param) {
     } else logf("### LOTGROW: off (stock zone developer rules, square lots only)");
     while (!(simcity = GetModuleHandleA("SIMCITY.DLL"))) Sleep(5);
     g_co_trace = trace;
+    if (g_mtr_on) {
+        HMODULE strt;
+        while (!(strt = GetModuleHandleA("STRTSIM.DLL"))) Sleep(5);
+        logf("### MODTRAIN: on, from year %ld trains are the electric unit (vehicles 89/92) + freight cars, armed=%d",
+             g_mtr_year, modtrain_arm(strt, simcity));
+    } else logf("### MODTRAIN: off (stock trains: steam locomotive 59 at every date)");
     if (g_np_on) {
         int n = nopause_arm(simcity);
         logf("### NOPAUSE: on, %d of %d window sites armed, city view hold %s", n, NP_N, g_np_spr_hold ? "armed" : "stock");

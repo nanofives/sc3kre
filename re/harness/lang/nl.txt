@@ -737,6 +737,7 @@ resize.mt_sandbox=Sandbox: geen verval
 resize.mt_stylemix=Mix van bouwstijlen
 resize.mt_lotrect=Niet-vierkante gebouwen
 resize.mt_hwyspeed=Snellere auto's op snelweg
+resize.mt_modtrain=Moderne treinen (vanaf 1960)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Look %d of %d: %s

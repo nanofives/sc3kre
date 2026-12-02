@@ -737,6 +737,7 @@ resize.mt_sandbox=Sandbox: kein Verfall
 resize.mt_stylemix=Baustil-Mischung
 resize.mt_lotrect=Nicht quadratische Gebäude
 resize.mt_hwyspeed=Schnellere Autobahn-Autos
+resize.mt_modtrain=Moderne Züge (ab 1960)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Look %d of %d: %s

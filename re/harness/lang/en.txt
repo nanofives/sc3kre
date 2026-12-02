@@ -703,6 +703,7 @@ resize.mt_gentle=Gentler abandonment
 resize.mt_graphs=Improved graphs
 # sc3resize.c
 resize.mt_hwyspeed=Faster highway cars
+resize.mt_modtrain=Modern trains (1960+)
 # sc3resize.c
 resize.mt_keys=P and 1-4 keys
 # sc3resize.c

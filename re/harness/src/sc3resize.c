@@ -9200,6 +9200,7 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_stylepick"), "Estilo: solo edificios nuevos", "Style: new buildings only" }, NULL, "SC3NETMOD_STYLEPICK" },   /* task stylepick */
     { { SC3KEY("resize.mt_lotrect"),   "Edificios no cuadrados",  "Non-square buildings" },   NULL, "SC3PERF_LOT_RECT;SC3PERF_LOT_BIG" },   /* lotdraw: sc3perf LOTRECT; lmbig: also LOTBIG (lots above 5x5) */
     { { SC3KEY("resize.mt_hwyspeed"),  "Autos rápidos en autopista", "Faster highway cars" }, NULL, "SC3SIMRUN_HWYSPEED" },
+    { { SC3KEY("resize.mt_modtrain"),  "Trenes modernos (1960+)", "Modern trains (1960+)" }, NULL, "SC3SIMRUN_MODTRAIN" },   /* moderntrain 2026-12-02: sc3simrun MODTRAIN */
     { { SC3KEY("resize.mt_sandbox"),   "Sandbox: sin abandono",   "Sandbox: no abandonment" }, NULL, "+SC3SIMRUN_SANDBOX" },
     { { SC3KEY("resize.mt_gentle"),    "Abandono más suave",   "Gentler abandonment" },    NULL, "+SC3SIMRUN_GENTLE" },
     { { SC3KEY("resize.mt_nopause"),   "Sin pausa en ventanas",   "No pause in pop-ups" },    NULL, "+SC3SIMRUN_NOPAUSE" },   /* nopause 2026-11-21: sc3simrun NOPAUSE */
@@ -9265,8 +9266,9 @@ static void mt_vis_all(void *win, int on) {
    pushed the SALTFIX city checkbox to local y 435, onto Volver at 436; 17 px since hwyspeed 2026-11-18: 16 rows at
    18 would put it at 438; at 17 with a 4 px gap under the rows it is at 418; 16 since lotdraw 2026-11-20: 17 feature
    rows at 16 end where 16 at 17 did, city checkbox still at 418; 15 since stylepick 2026-11-21: its 18th row at 16 put
-   the city checkbox at 434, under Volver; 18 rows at 15 end at 354, city checkbox at 417) */
-#define MT_FEAT_DY 15
+   the city checkbox at 434, under Volver; 18 rows at 15 end at 354, city checkbox at 417; 14 since moderntrain
+   2026-12-02: its 19th row at 15 would end at 369, past the left column's 364, 19 at 14 end at 350) */
+#define MT_FEAT_DY 14
 /* left column rows under "Simulacion y edificios": 19 px until nopause 2026-11-21, 17 since its fifth row (5 x 19 would
    end at 365, past the features column's 356, and push the city checkbox onto Volver; 5 x 17 ends at 355); 15 since
    civicstyle 2026-11-21: its sixth row at 17 ends at 362 (city checkbox 425, under Volver), 6 x 15 at 350, inside the
