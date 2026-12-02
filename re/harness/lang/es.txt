@@ -369,6 +369,7 @@ resize.mt_features=Funciones
 resize.mt_gentle=Abandono más suave
 resize.mt_graphs=Gráficas mejoradas
 resize.mt_hwyspeed=Autos rápidos en autopista
+resize.mt_modtrain=Trenes modernos (1960+)
 resize.mt_keys=Teclas P y 1-4
 resize.mt_landfill=Vertederos
 resize.mt_lmbuff=Destacados: efectos

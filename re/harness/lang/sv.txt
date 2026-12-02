@@ -737,6 +737,7 @@ resize.mt_sandbox=Sandlåda: inget förfall
 resize.mt_stylemix=Blandade byggstilar
 resize.mt_lotrect=Icke-kvadratiska byggnader
 resize.mt_hwyspeed=Snabbare bilar på motorväg
+resize.mt_modtrain=Moderna tåg (från 1960)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Look %d of %d: %s
