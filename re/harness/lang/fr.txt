@@ -956,3 +956,49 @@ rewlock.year=année %s
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: %d landmarks, among them %.80s
 resize.lmp_many=%d monuments, dont %.80s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: shops and industry nearby gain value, much more room for shops and some commercial demand
+resize.lmb_business=les commerces et l'industrie proches prennent de la valeur, beaucoup plus de place pour les commerces et un peu de demande commerciale
+# en: homes and shops nearby gain value, better approval and more room for homes
+resize.lmb_culture=les logements et commerces proches prennent de la valeur, meilleure approbation et plus de place pour les logements
+# en: shops nearby gain value, better approval and much less crime
+resize.lmb_government=les commerces proches prennent de la valeur, meilleure approbation et beaucoup moins de criminalité
+# en: Effect, size %d (%d %%): %.200s.
+resize.lmb_line=Effet, taille %d (%d %%) : %.200s.
+# en: homes nearby gain value, better approval and much more room for homes
+resize.lmb_monument=les logements proches prennent de la valeur, meilleure approbation et beaucoup plus de place pour les logements
+# en: homes nearby gain a lot of value, better approval, less crime and more room for homes
+resize.lmb_palace=les logements proches prennent beaucoup de valeur, meilleure approbation, moins de criminalité et plus de place pour les logements
+# en: homes and shops nearby gain value, cleaner air and some commercial demand
+resize.lmb_square=les logements et commerces proches prennent de la valeur, un air plus pur et un peu de demande commerciale
+# en: shops nearby gain value, more commercial demand and more room for shops
+resize.lmb_tower=les commerces proches prennent de la valeur, plus de demande commerciale et plus de place pour les commerces
+# en: shops nearby gain value, much more commercial demand, more room for homes and a little more crime
+resize.lmb_venue=les commerces proches prennent de la valeur, beaucoup plus de demande commerciale, plus de place pour les logements et un peu plus de criminalité
+# en: homes nearby gain value, better approval, less crime and more room for homes
+resize.lmb_worship=les logements proches prennent de la valeur, meilleure approbation, moins de criminalité et plus de place pour les logements
+# en: Landmarks: effects
+resize.mt_lmbuff=Monuments : effets
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Business
+resize.lmb_n_business=Affaires
+# en: Culture
+resize.lmb_n_culture=Culture
+# en: Government
+resize.lmb_n_government=Gouvernement
+# en: Monument
+resize.lmb_n_monument=Monument
+# en: Palace
+resize.lmb_n_palace=Palais
+# en: Square
+resize.lmb_n_square=Place
+# en: Tower
+resize.lmb_n_tower=Tour
+# en: Venue
+resize.lmb_n_venue=Lieu de spectacle
+# en: Worship
+resize.lmb_n_worship=Culte
+# en: Effect (%d %%): %.40s.
+resize.lmb_short=Effet (%d %%) : %.40s.

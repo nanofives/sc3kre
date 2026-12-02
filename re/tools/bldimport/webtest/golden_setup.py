@@ -57,6 +57,9 @@ LMBULK_MILESTONE = "pop 50000 , YEAR 1960"     # written as typed; the .ini gets
 # locked, the class default (empty), a refused rule, a .bld with a hex building type
 LMLOCK_RULES = {"obelisk_2x2.obj": "pop 50000, year 1960, Crime 20, landvalue 120, pollution 30", "pavilion_3x3.obj": "none", "civic_1x1.obj": "",
                 "landmark_5x5.obj": "rating 101", "Garvey Plaza.bld": "built 0x3908 1, funds 100000, rating 60"}   # plop2: case landmarkdesc (cp1252 0xF3 in the game's text record)
+# case lmbuff (task lmbuff 2026-12-01b): the purpose per landmark (buff=, sc3resize LMBUFF): two categories, none, one
+# left to the default (no line), a refused value; one with a milestone too (lock= and buff= in one section)
+LMBUFF_SET = {"obelisk_2x2.obj": "worship", "pavilion_3x3.obj": "none", "landmark_5x5.obj": "venue", "civic_1x1.obj": "castle"}
 KENNEY = [  # kit, file, name, class, lot, scale
     ("suburban", "building-type-a.obj", "Kenney house A", 3300, 1, 9.0),
     ("commercial", "building-a.obj", "Kenney shop A", 5100, 1, 12.0),
@@ -77,7 +80,7 @@ def main():
     ap.add_argument("--game", required=True)
     ap.add_argument("--kits", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--cases", default="testmodels,bld,kenney,styles,ports,landmarks,landmarkdesc,civic,lotshape,lotgrow,sharp,lmbulk,lmlock,lmbig")
+    ap.add_argument("--cases", default="testmodels,bld,kenney,styles,ports,landmarks,landmarkdesc,civic,lotshape,lotgrow,sharp,lmbulk,lmlock,lmbig,lmbuff")
     ap.add_argument("--sc4", help="SC4 plugin folder for case sc4 (task sc4web)")
     ap.add_argument("--bld1999", help="folder of 1999 Building Architect .bld files for case bld1999 (sc3compat-a)")
     ap.add_argument("--bldside", help="folder of .bld files + the bld_frames.ixf render_bld.ps1 wrote, for case bldside")
@@ -154,6 +157,16 @@ def main():
             # a size class set by hand (volume=class:N): with a milestone, alone (civic_1x1 has the empty milestone)
             j["models"][0]["size_class"] = 4
             next(e for e in j["models"] if e["file"] == "civic_1x1.obj")["size_class"] = 2
+            json.dump(j, open(os.path.join(d, "models.json"), "w"), indent=1)
+        elif c == "lmbuff":
+            # task lmbuff: make_testmodels.py --landmarks, buff= per landmark (LMBUFF_SET), one milestone beside it
+            subprocess.run([sys.executable, MAKE, "--landmarks", d], check=True, capture_output=True)
+            j = json.load(open(os.path.join(d, "models.json"), encoding="utf-8"))
+            for e in j["models"]:
+                if e["file"] in LMBUFF_SET:
+                    e["kind"] = "landmark"
+                    e["buff"] = LMBUFF_SET[e["file"]]
+            next(e for e in j["models"] if e["file"] == "obelisk_2x2.obj")["milestone"] = "pop 20000"
             json.dump(j, open(os.path.join(d, "models.json"), "w"), indent=1)
         elif c == "lmbulk":
             # task lmimport: no entry for the pack's models (the page's cards are suggestions until Make landmarks)

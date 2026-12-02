@@ -9208,7 +9208,8 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_newreward"), "Premios nuevos",          "New rewards" },            NULL, "-SC3RESIZE_NEWREWARD" },
     { { SC3KEY("resize.mt_lotgrow"),   "Zonas: edificios no cuadrados", "Non-square zoned buildings" }, NULL, "-SC3SIMRUN_LOTGROW" },   /* lotgrowb 2026-11-24: sc3simrun LOTGROW */
     { { SC3KEY("resize.mt_rotplace"),  "Girar con TAB al colocar", "TAB rotates when placing" }, NULL, "-SC3RESIZE_ROTPLACE" },   /* rotrow 2026-11-25: sc3resize ROTPLACE */
-    { { SC3KEY("resize.mt_lmlock"),   "Destacados: por hitos",   "Landmarks: by milestones" }, NULL, "+SC3RESIZE_LMLOCK" } };   /* lmlock 2026-12-01: sc3resize LMLOCK, off by default */
+    { { SC3KEY("resize.mt_lmlock"),   "Destacados: por hitos",   "Landmarks: by milestones" }, NULL, "+SC3RESIZE_LMLOCK" },   /* lmlock 2026-12-01: sc3resize LMLOCK, off by default */
+    { { SC3KEY("resize.mt_lmbuff"),   "Destacados: efectos",     "Landmarks: effects" },       NULL, "-SC3RESIZE_LMBUFF" } };   /* lmbuff 2026-12-01: sc3resize LMBUFF, on by default */   /* lmlock 2026-12-01: sc3resize LMLOCK, off by default */
 #define MT_N ((int)(sizeof(k_mt_rows) / sizeof(k_mt_rows[0])))
 static int g_mt_on0[MT_N];   /* state shown when the page was built */
 
@@ -9277,7 +9278,7 @@ static void mt_vis_all(void *win, int on) {
 #define MT_LEFT_DY 13   /* 13 since lmlock 2026-12-01: its ninth row; with the mods rows at 14 (MT_MODS_DY) the left
                             column ends at 84 + 10 x 14 + 4 + 16 + 9 x 13 = 361, inside 366, so the notes and the city
                             checkbox do not move down */
-#define MT_MODS_DY 14
+#define MT_MODS_DY 13   /* 13 since lmbuff 2026-12-01: its tenth left row; 84 + 10 x 13 + 4 + 16 + 10 x 13 = 364, inside 366 */
 static int mt_build(void *fac, void *win, int es, DWORD col) {
     int n = 0, i, ym = 84, yf = 84;
     n += ho_add_label(fac, win, MT_TITLE, SC3TR(es, "resize.mt_title", "Activar mods y funciones", "Turn mods and features on or off"), 18, 40, 440);
@@ -10406,6 +10407,7 @@ static void gx_install(HMODULE sui) {
 #include "sc3resize_civic.c"    /* CIVVAR + NEWREWARD + CIVSTYLE + REWARDLOOK: civic and reward looks, new rewards (SC3RESIZE_CIVVAR=0, SC3RESIZE_NEWREWARD=0, SC3RESIZE_REWARDLOOK=0) */
 #define SC3_LMSEL 1   /* lmlock keys its class lookup on this */
 #include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
+#include "sc3resize_lmbuff.c"   /* LMBUFF: landmark buffs by purpose and size, on by default (SC3RESIZE_LMBUFF=0); after lmsel, before lmlock */
 #include "sc3resize_lmlock.c"   /* LMLOCK: landmarks locked until city milestones, off by default (SC3RESIZE_LMLOCK=1); after sc3resize_lmsel.c */
 #include "sc3resize_rewlock.c"  /* REWLOCK: locked rewards listed greyed with their condition, on by default (SC3RESIZE_REWLOCK=0); after sc3resize_lmlock.c */
 
@@ -19069,6 +19071,13 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_lmpet = GetPrivateProfileIntA("lmlock", "petition", 1, lp) ? 1 : 0;   /* PETITION (lmpet 2026-12-01): on by default, acts with LMLOCK */
               if (GetEnvironmentVariableA("SC3RESIZE_LMPET", v, sizeof(v))) g_lmpet = atoi(v) ? 1 : 0;
               if (g_lmlock && (t = CreateThread(NULL, 0, lml_thread, NULL, 0, NULL))) CloseHandle(t); else lml_install(); }
+          {   char lp[MAX_PATH]; HANDLE t;   /* LMBUFF (lmbuff 2026-12-01): on by default, sc3resize.ini [buildings] lmbuff=0, env wins */
+              ho_ini_path(lp, sizeof(lp));
+              g_lmbuff = GetPrivateProfileIntA("buildings", "lmbuff", 1, lp) ? 1 : 0;
+              g_lmb_log = GetPrivateProfileIntA("buildings", "lmbuff_log", 1, lp);
+              if (GetEnvironmentVariableA("SC3RESIZE_LMBUFF", v, sizeof(v))) g_lmbuff = atoi(v) ? 1 : 0;
+              if (GetEnvironmentVariableA("SC3RESIZE_LMBUFF_LOG", v, sizeof(v))) g_lmb_log = atoi(v);
+              if (g_lmbuff && (t = CreateThread(NULL, 0, lmb_thread, NULL, 0, NULL))) CloseHandle(t); else lmb_install(); }
           {   char lp[MAX_PATH]; HANDLE t;   /* REWLOCK (rewlock 2026-12-01): on by default, sc3resize.ini [buildings] rewlock=0, env wins */
               ho_ini_path(lp, sizeof(lp));
               g_rewlock = GetPrivateProfileIntA("buildings", "rewlock", 1, lp) ? 1 : 0;

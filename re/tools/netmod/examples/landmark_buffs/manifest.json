@@ -1,0 +1,1059 @@
+{
+  "netpack": 1,
+  "name": "landmark_buffs",
+  "version": "1.0.0",
+  "author": "sc3kre",
+  "description": "lmbuff (round 2026-12-01b): what a landmark does for its city, by purpose and size. Rows for the 45 landmark buff types 18111..18195 (18100 + 10 x category + size class) that sc3resize LMBUFF sets on landmark exemplars in memory (sc3resize.ini [buildings] lmbuff=1, the default). Without LMBUFF no building has these types and the rows change nothing. Written by re/tools/lmbuff_pack.py; analysis re/analysis/LANDMARK_BUFFS.md.",
+  "ini": [
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18111",
+      "op": "add",
+      "value": "10:R,3:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18111",
+      "op": "add",
+      "value": "15,2"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18111",
+      "op": "add",
+      "value": "10,-5"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18111",
+      "op": "add",
+      "value": "3001:250:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18112",
+      "op": "add",
+      "value": "15:R,4:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18112",
+      "op": "add",
+      "value": "15,2"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18112",
+      "op": "add",
+      "value": "10,-8"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18112",
+      "op": "add",
+      "value": "3001:375:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18113",
+      "op": "add",
+      "value": "20:R,5:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18113",
+      "op": "add",
+      "value": "15,3"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18113",
+      "op": "add",
+      "value": "10,-10"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18113",
+      "op": "add",
+      "value": "3001:500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18114",
+      "op": "add",
+      "value": "25:R,6:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18114",
+      "op": "add",
+      "value": "15,4"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18114",
+      "op": "add",
+      "value": "10,-13"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18114",
+      "op": "add",
+      "value": "3001:625:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18115",
+      "op": "add",
+      "value": "30:R,8:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18115",
+      "op": "add",
+      "value": "15,5"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18115",
+      "op": "add",
+      "value": "10,-15"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18115",
+      "op": "add",
+      "value": "3001:750:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18121",
+      "op": "add",
+      "value": "5:R,13:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18121",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18121",
+      "op": "add",
+      "value": "25,-13"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18122",
+      "op": "add",
+      "value": "8:R,19:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18122",
+      "op": "add",
+      "value": "20,3"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18122",
+      "op": "add",
+      "value": "25,-19"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18123",
+      "op": "add",
+      "value": "10:R,25:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18123",
+      "op": "add",
+      "value": "20,4"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18123",
+      "op": "add",
+      "value": "25,-25"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18124",
+      "op": "add",
+      "value": "13:R,31:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18124",
+      "op": "add",
+      "value": "20,5"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18124",
+      "op": "add",
+      "value": "25,-31"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18125",
+      "op": "add",
+      "value": "15:R,38:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18125",
+      "op": "add",
+      "value": "20,6"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18125",
+      "op": "add",
+      "value": "25,-38"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18131",
+      "op": "add",
+      "value": "8:R,8:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18131",
+      "op": "add",
+      "value": "20,1"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18131",
+      "op": "add",
+      "value": "3001:750:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18132",
+      "op": "add",
+      "value": "11:R,11:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18132",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18132",
+      "op": "add",
+      "value": "3001:1125:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18133",
+      "op": "add",
+      "value": "15:R,15:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18133",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18133",
+      "op": "add",
+      "value": "3001:1500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18134",
+      "op": "add",
+      "value": "19:R,19:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18134",
+      "op": "add",
+      "value": "20,3"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18134",
+      "op": "add",
+      "value": "3001:1875:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18135",
+      "op": "add",
+      "value": "23:R,23:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18135",
+      "op": "add",
+      "value": "20,3"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18135",
+      "op": "add",
+      "value": "3001:2250:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18141",
+      "op": "add",
+      "value": "3:R,10:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18141",
+      "op": "add",
+      "value": "20,1"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18141",
+      "op": "add",
+      "value": "5001:250:0+5000:0:4"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18142",
+      "op": "add",
+      "value": "4:R,15:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18142",
+      "op": "add",
+      "value": "20,1"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18142",
+      "op": "add",
+      "value": "5001:375:0+5000:0:6"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18143",
+      "op": "add",
+      "value": "5:R,20:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18143",
+      "op": "add",
+      "value": "20,1"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18143",
+      "op": "add",
+      "value": "5001:500:0+5000:0:8"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18144",
+      "op": "add",
+      "value": "6:R,25:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18144",
+      "op": "add",
+      "value": "20,1"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18144",
+      "op": "add",
+      "value": "5001:625:0+5000:0:10"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18145",
+      "op": "add",
+      "value": "8:R,30:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18145",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18145",
+      "op": "add",
+      "value": "5001:750:0+5000:0:12"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18151",
+      "op": "add",
+      "value": "13:C,3:I"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18151",
+      "op": "add",
+      "value": "5001:500:0+5000:0:2"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18152",
+      "op": "add",
+      "value": "19:C,4:I"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18152",
+      "op": "add",
+      "value": "5001:750:0+5000:0:3"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18153",
+      "op": "add",
+      "value": "25:C,5:I"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18153",
+      "op": "add",
+      "value": "5001:1000:0+5000:0:4"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18154",
+      "op": "add",
+      "value": "31:C,6:I"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18154",
+      "op": "add",
+      "value": "5001:1250:0+5000:0:5"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18155",
+      "op": "add",
+      "value": "38:C,8:I"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18155",
+      "op": "add",
+      "value": "5001:1500:0+5000:0:6"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18161",
+      "op": "add",
+      "value": "15:R,5:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18161",
+      "op": "add",
+      "value": "25,2"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18161",
+      "op": "add",
+      "value": "20,-8"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18161",
+      "op": "add",
+      "value": "3001:500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18162",
+      "op": "add",
+      "value": "23:R,8:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18162",
+      "op": "add",
+      "value": "25,3"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18162",
+      "op": "add",
+      "value": "20,-11"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18162",
+      "op": "add",
+      "value": "3001:750:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18163",
+      "op": "add",
+      "value": "30:R,10:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18163",
+      "op": "add",
+      "value": "25,4"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18163",
+      "op": "add",
+      "value": "20,-15"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18163",
+      "op": "add",
+      "value": "3001:1000:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18164",
+      "op": "add",
+      "value": "38:R,13:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18164",
+      "op": "add",
+      "value": "25,5"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18164",
+      "op": "add",
+      "value": "20,-19"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18164",
+      "op": "add",
+      "value": "3001:1250:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18165",
+      "op": "add",
+      "value": "45:R,15:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18165",
+      "op": "add",
+      "value": "25,6"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18165",
+      "op": "add",
+      "value": "20,-23"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18165",
+      "op": "add",
+      "value": "3001:1500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18171",
+      "op": "add",
+      "value": "8:R,5:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18171",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18171",
+      "op": "add",
+      "value": "3001:1000:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18172",
+      "op": "add",
+      "value": "11:R,8:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18172",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18172",
+      "op": "add",
+      "value": "3001:1500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18173",
+      "op": "add",
+      "value": "15:R,10:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18173",
+      "op": "add",
+      "value": "20,3"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18173",
+      "op": "add",
+      "value": "3001:2000:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18174",
+      "op": "add",
+      "value": "19:R,13:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18174",
+      "op": "add",
+      "value": "20,4"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18174",
+      "op": "add",
+      "value": "3001:2500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18175",
+      "op": "add",
+      "value": "23:R,15:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18175",
+      "op": "add",
+      "value": "20,5"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18175",
+      "op": "add",
+      "value": "3001:3000:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18181",
+      "op": "add",
+      "value": "15:R,10:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18181",
+      "op": "add",
+      "value": "10,1"
+    },
+    {
+      "file": "SC3Pollution.ini",
+      "section": "AgentIDModifiers",
+      "key": "18181",
+      "op": "add",
+      "value": "-10:10,0:0,0"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18181",
+      "op": "add",
+      "value": "5000:0:2"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18182",
+      "op": "add",
+      "value": "23:R,15:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18182",
+      "op": "add",
+      "value": "10,2"
+    },
+    {
+      "file": "SC3Pollution.ini",
+      "section": "AgentIDModifiers",
+      "key": "18182",
+      "op": "add",
+      "value": "-15:10,0:0,0"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18182",
+      "op": "add",
+      "value": "5000:0:3"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18183",
+      "op": "add",
+      "value": "30:R,20:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18183",
+      "op": "add",
+      "value": "10,2"
+    },
+    {
+      "file": "SC3Pollution.ini",
+      "section": "AgentIDModifiers",
+      "key": "18183",
+      "op": "add",
+      "value": "-20:10,0:0,0"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18183",
+      "op": "add",
+      "value": "5000:0:4"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18184",
+      "op": "add",
+      "value": "38:R,25:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18184",
+      "op": "add",
+      "value": "10,3"
+    },
+    {
+      "file": "SC3Pollution.ini",
+      "section": "AgentIDModifiers",
+      "key": "18184",
+      "op": "add",
+      "value": "-25:10,0:0,0"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18184",
+      "op": "add",
+      "value": "5000:0:5"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18185",
+      "op": "add",
+      "value": "45:R,30:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18185",
+      "op": "add",
+      "value": "10,3"
+    },
+    {
+      "file": "SC3Pollution.ini",
+      "section": "AgentIDModifiers",
+      "key": "18185",
+      "op": "add",
+      "value": "-30:10,0:0,0"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18185",
+      "op": "add",
+      "value": "5000:0:6"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18191",
+      "op": "add",
+      "value": "8:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18191",
+      "op": "add",
+      "value": "20,1"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18191",
+      "op": "add",
+      "value": "16,5"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18191",
+      "op": "add",
+      "value": "5000:0:6+3001:500:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18192",
+      "op": "add",
+      "value": "11:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18192",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18192",
+      "op": "add",
+      "value": "16,8"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18192",
+      "op": "add",
+      "value": "5000:0:9+3001:750:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18193",
+      "op": "add",
+      "value": "15:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18193",
+      "op": "add",
+      "value": "20,2"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18193",
+      "op": "add",
+      "value": "16,10"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18193",
+      "op": "add",
+      "value": "5000:0:12+3001:1000:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18194",
+      "op": "add",
+      "value": "19:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18194",
+      "op": "add",
+      "value": "20,3"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18194",
+      "op": "add",
+      "value": "16,13"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18194",
+      "op": "add",
+      "value": "5000:0:15+3001:1250:0"
+    },
+    {
+      "file": "SC3LandValue.ini",
+      "section": "AgentIDModifiers",
+      "key": "18195",
+      "op": "add",
+      "value": "23:C"
+    },
+    {
+      "file": "SC3Aura.ini",
+      "section": "AgentIDModifiers",
+      "key": "18195",
+      "op": "add",
+      "value": "20,3"
+    },
+    {
+      "file": "SC3Crime.ini",
+      "section": "AgentIDModifiers",
+      "key": "18195",
+      "op": "add",
+      "value": "16,15"
+    },
+    {
+      "file": "SC3ValveLayer.ini",
+      "section": "AgentValveEffects",
+      "key": "18195",
+      "op": "add",
+      "value": "5000:0:18+3001:1500:0"
+    }
+  ]
+}

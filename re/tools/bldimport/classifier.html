@@ -615,6 +615,7 @@ const CIVIC_BASES = [
   ['pond', 'Pond', 2, ['pond']], ['fountain', 'Fountain', 1, ['fountain']], ['bus_stop', 'Bus Stop', 1, ['bus']],
   ['train_station', 'Train Station', 2, ['train', 'railway']]];
 const CIVIC_BY = new Map(CIVIC_BASES.map(b => [b[0], b]));
+const BUFF_CHOICES = ['worship', 'government', 'culture', 'tower', 'business', 'palace', 'monument', 'square', 'venue', 'none'];   // lmbuff: bldimport.BUFF_CATEGORIES
 const REWARD_KIND = { sizes: [1, 2, 3, 4, 5], population: 20000, year: 0, what: "Rewards and Opportunities (placed by the player once the city has that many people; stats of a stock reward of that lot: Historic Statue, Mayor's House, City Hall, Stock Exchange, Country Club)" };
 
 const DEFAULT_RULES = {
@@ -898,6 +899,7 @@ async function makeRecord(file, entry) {
     description: typeof e.description === 'string' ? e.description : '',   // plop2: a landmark's line under the name
     milestone: typeof e.milestone === 'string' ? e.milestone : '',         // lmimport: when a landmark unlocks (LMLOCK)
     size_class: Number.isInteger(e.size_class) && e.size_class >= 1 && e.size_class <= 5 ? e.size_class : 0,   // lmimport: LMSEL class by hand
+    buff: typeof e.buff === 'string' && BUFF_CHOICES.includes(e.buff) ? e.buff : '',   // lmbuff: the landmark's purpose (LMBUFF)
     base: typeof e.base === 'string' ? e.base : null,                       // civmod: a civic look's button
     population: Number.isInteger(e.population) ? e.population : REWARD_KIND.population,   // civmod: a reward's unlock
     year: Number.isInteger(e.year) ? e.year : REWARD_KIND.year
@@ -924,6 +926,7 @@ async function makeBldRecord(rec, file, entry) {
     description: typeof e.description === 'string' ? e.description : '',   // plop2: a landmark's line under the name
     milestone: typeof e.milestone === 'string' ? e.milestone : '',         // lmimport: when a landmark unlocks (LMLOCK)
     size_class: Number.isInteger(e.size_class) && e.size_class >= 1 && e.size_class <= 5 ? e.size_class : 0,   // lmimport: LMSEL class by hand
+    buff: typeof e.buff === 'string' && BUFF_CHOICES.includes(e.buff) ? e.buff : '',   // lmbuff: the landmark's purpose (LMBUFF)
     base: typeof e.base === 'string' ? e.base : null,                       // civmod: a civic look's button
     population: Number.isInteger(e.population) ? e.population : REWARD_KIND.population,   // civmod: a reward's unlock
     year: Number.isInteger(e.year) ? e.year : REWARD_KIND.year
@@ -1158,9 +1161,10 @@ function entryOf(rec) {
   delete o.description;
   if (m.description) o.description = m.description;
   // civmod: "base" for a civic look, "population" / "year" for a reward, only on those kinds (other entries keep their shape)
-  delete o.base; delete o.population; delete o.year; delete o.milestone; delete o.size_class;
+  delete o.base; delete o.population; delete o.year; delete o.milestone; delete o.size_class; delete o.buff;
   if (m.kind === 'landmark' && m.milestone) o.milestone = m.milestone;   // lmimport: only when set (other entries keep their shape)
   if (m.kind === 'landmark' && m.size_class) o.size_class = m.size_class;
+  if (m.kind === 'landmark' && m.buff) o.buff = m.buff;                 // lmbuff: only when set
   if (m.kind === 'civic' && m.base) o.base = m.base;
   if (m.kind === 'reward') { o.population = m.population; o.year = m.year; }
   return o;
@@ -1552,6 +1556,11 @@ function buildForm() {
   el.size_class = document.createElement('select');
   for (const [v, t] of [['0', 'Measured from the pictures'], ['1', '1 (smallest)'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5 (largest)'], ['__mixed__', '(mixed)']]) el.size_class.add(new Option(t, v));
   el.sizeRow = row('Size class', el.size_class); el.sizeRow.hidden = true;
+  // task lmbuff: the landmark's purpose for the landmark effects (sc3resize LMBUFF, on by default)
+  el.buff = document.createElement('select');
+  for (const [v, t] of [['', 'Default (monument)'], ['worship', 'Worship'], ['government', 'Government'], ['culture', 'Culture'], ['tower', 'Tower'], ['business', 'Business'], ['palace', 'Palace'], ['monument', 'Monument'], ['square', 'Square'], ['venue', 'Venue'], ['none', 'None (no effect)'], ['__mixed__', '(mixed)']]) el.buff.add(new Option(t, v));
+  el.buffRow = row('Purpose', el.buff); el.buffRow.hidden = true;
+  el.buff.title = "What the landmark does for the city with the mods' landmark effects on (the default): worship and palace raise nearby home values, government cuts crime, culture and monuments add room for homes, towers, business and venues bring commerce, squares clean the air. Its size class sets the strength.";
   el.size_class.title = "The landmark's size class in the landmark menu with the mods (classes 1 to 5, smallest to largest). Measured: the mods work it out from the building's pictures.";
   el.milestone.title = "When the landmark unlocks, with the mods page's landmark locks on (off by default). Conditions that must all hold, separated by commas, each one a measure and the number it must reach: " +
     "pop 50000, year 1960, funds 100000, rating 60 (0 to 100), eq 100, le 70, rewards 3, landmarks 2, landvalue 120 (0 to 255), built 14600 1 (a building type and how many), and crime 20 (0 to 255) or pollution 30 (0 to 100), which hold at or below the number. none: never locked. Empty: the default for the landmark's size.";
@@ -1593,6 +1602,7 @@ function buildForm() {
   el.description.onchange = edit('description', (r, t) => { r.meta.description = t.value.trim(); });
   el.milestone.onchange = edit('milestone', (r, t) => { r.meta.milestone = t.value.trim(); });
   el.size_class.onchange = edit('size_class', (r, t) => { if (t.value !== '__mixed__') r.meta.size_class = +t.value; });
+  el.buff.onchange = edit('buff', (r, t) => { if (t.value !== '__mixed__') r.meta.buff = t.value; });
 }
 // task lotshape: the Lot choices. Squares 1x1 to 4x4 for every kind; landmarks, rewards and civic looks (civlot) also 5x5
 // and every w x d with w and d from 1 to 5 (bldimport RECT_KINDS)
@@ -1649,10 +1659,12 @@ function refreshPanel(skip) {
   Object.values(el).forEach(e => e.disabled = dis);
   refreshMeasure();
   const sg = $('sugg');
-  if (dis) { sg.hidden = true; el.propsRow.hidden = true; el.descRow.hidden = true; el.milestoneRow.hidden = true; el.sizeRow.hidden = true; el.baseRow.hidden = true; el.popRow.hidden = true; el.yearRow.hidden = true; ['name','style','notes','weight','height_m','scale','rotate_deg','description','milestone','population','year'].forEach(k => { el[k].value = ''; }); return; }
+  if (dis) { sg.hidden = true; el.propsRow.hidden = true; el.descRow.hidden = true; el.milestoneRow.hidden = true; el.sizeRow.hidden = true; el.buffRow.hidden = true; el.baseRow.hidden = true; el.popRow.hidden = true; el.yearRow.hidden = true; ['name','style','notes','weight','height_m','scale','rotate_deg','description','milestone','population','year'].forEach(k => { el[k].value = ''; }); return; }
   el.descRow.hidden = !recs.every(r => ['landmark', 'civic', 'reward'].includes(r.meta.kind));
   el.milestoneRow.hidden = !recs.every(r => r.meta.kind === 'landmark');
   el.sizeRow.hidden = el.milestoneRow.hidden;
+  el.buffRow.hidden = el.milestoneRow.hidden;
+  if (skip !== 'buff') { const c = common(recs, r => r.meta.buff); el.buff.value = c.one ? c.v : '__mixed__'; }
   if (skip !== 'size_class') { const c = common(recs, r => r.meta.size_class); el.size_class.value = c.one ? String(c.v) : '__mixed__'; }
   if (skip !== 'milestone') { const c = common(recs, r => r.meta.milestone); el.milestone.value = c.one ? c.v : ''; el.milestone.placeholder = c.one ? 'empty: the default for its size' : '(mixed)'; }
   el.baseRow.hidden = !recs.every(r => r.meta.kind === 'civic');

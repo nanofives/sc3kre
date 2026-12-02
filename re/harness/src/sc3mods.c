@@ -234,12 +234,43 @@ static DWORD at_call(void *self, DWORD fn, DWORD a0, DWORD a1, DWORD a2, int n) 
 }
 
 typedef void (__cdecl *AT_CB)(void *key, void *value, void *ctx);
+/* LANDMARK BUFF TYPES (child lmbuff 2026-12-01, owner pick "approach a"; re/analysis/LANDMARK_BUFFS.md 2): 45 types
+ * 18111..18195 = 18100 + 10 x category (1..9) + volume class (1..5), parent 18000 (Landmarks), declared on every run of
+ * the loader like the reward types. sc3resize LMBUFF sets them on landmark exemplars in memory only (the attrib's type
+ * dword), so no file and no save ever needs them: with LMBUFF off they are declared and unused. */
+static int g_lb_n;
+static int at_lmbuff_cat(int t) { return t >= 18111 && t <= 18195 && (t - 18100) / 10 >= 1 && (t - 18100) / 10 <= 9 &&
+                                         (t % 10) >= 1 && (t % 10) <= 5; }
+static void at_one(AT_CB cb, void *ctx, const char *k, const char *v) {
+    DWORD exe = (DWORD)GetModuleHandleA(NULL);
+    unsigned char ks[0x20], vs[0x20];
+    memset(ks, 0, sizeof(ks)); memset(vs, 0, sizeof(vs));
+    at_call(ks, exe + 0x2a40, (DWORD)k, 0, 0, 1);          /* cRZString(char const *) */
+    at_call(vs, exe + 0x2a40, (DWORD)v, 0, 0, 1);
+    cb(ks, vs, ctx);
+    at_call(ks, exe + 0x2a96, 0, 0, 0, 0);                 /* ~cRZString */
+    at_call(vs, exe + 0x2a96, 0, 0, 0, 0);
+}
+static void at_feed_lmbuff(int rel, AT_CB cb, void *ctx) {
+    char k[16], v[80];
+    int t, n = 0;
+    for (t = 18111; t <= 18195; t++) {
+        if (!at_lmbuff_cat(t)) continue;
+        _snprintf(k, sizeof(k), "%d", t); k[sizeof(k) - 1] = 0;
+        /* the text key of 18000 "Landmarks" in CitySim.ini [AgentTypes] */
+        if (rel) lstrcpyA(v, "18000"); else { _snprintf(v, sizeof(v), "lmbuff%d:0x2026960B,0x41F56C4C,0x41F8379B", t); v[sizeof(v) - 1] = 0; }
+        at_one(cb, ctx, k, v);
+        n++;
+    }
+    if (!rel) g_lb_n = n;
+    logf("[+] landmark buff types: %d declared [%s] 18111..18195", n, rel ? "AgentTypeHierarchy" : "AgentTypes");
+}
 static void at_feed(const char *sec, AT_CB cb, void *ctx) {
     DWORD exe = (DWORD)GetModuleHandleA(NULL);
     unsigned char ks[0x20], vs[0x20];
     char buf[8192], k[16], *e, *eq;
     int rel = !lstrcmpA(sec, "AgentTypeHierarchy"), i;
-    if (!GetPrivateProfileSectionA(sec, buf, sizeof(buf), g_at_path)) return;
+    if (!g_at_path[0] || !GetPrivateProfileSectionA(sec, buf, sizeof(buf), g_at_path)) return;
     for (e = buf; *e; e += lstrlenA(e) + 1) {
         DWORD t = strtoul(e, NULL, 0);
         eq = strchr(e, '=');
@@ -262,12 +293,14 @@ static unsigned char __fastcall at_types(void *ini, void *edx, void *sec, AT_CB 
     unsigned char r = (unsigned char)at_call(ini, g_at_enum, (DWORD)sec, (DWORD)cb, (DWORD)ctx, 3);
     (void)edx;
     at_feed("AgentTypes", cb, ctx);
+    at_feed_lmbuff(0, cb, ctx);
     return r;
 }
 static unsigned char __fastcall at_hier(void *ini, void *edx, void *sec, AT_CB cb, void *ctx) {
     unsigned char r = (unsigned char)at_call(ini, g_at_enum, (DWORD)sec, (DWORD)cb, (DWORD)ctx, 3);
     (void)edx;
     at_feed("AgentTypeHierarchy", cb, ctx);
+    at_feed_lmbuff(1, cb, ctx);
     return r;
 }
 /* the types declared (the game's registry has them before the agent type tree is built) */
@@ -276,6 +309,9 @@ int __stdcall sc3mods_reward_types(DWORD *out, int cap) {
     for (i = 0; out && i < g_at_n && i < cap; i++) out[i] = g_at_type[i];
     return g_at_n;
 }
+
+/* the landmark buff types declared (45 when the loader patched LoadRegistry, 0 otherwise) */
+int __stdcall sc3mods_lmbuff_types(void) { return g_lb_n; }
 
 /* <PlugIn root>\PlugIn\bldimport_rewards\bldimport_types.ini; root = Apps\SC3U.ini [Directories] PlugIn=, else Apps\
    (cGZFileSystem::PlugInDirectory, SC3U 0x00482532) */
@@ -292,7 +328,8 @@ static void at_install(void) {
     else if (root[lstrlenA(root) - 1] != '\\') lstrcatA(root, "\\");
     _snprintf(g_at_path, sizeof(g_at_path), "%sPlugIn\\bldimport_rewards\\bldimport_types.ini", root);
     g_at_path[sizeof(g_at_path) - 1] = 0;
-    if (GetFileAttributesA(g_at_path) == INVALID_FILE_ATTRIBUTES) return;   /* no reward types: CitySim.ini alone */
+    if (GetFileAttributesA(g_at_path) == INVALID_FILE_ATTRIBUTES) g_at_path[0] = 0;   /* no reward types; the landmark
+                                                                                          buff types still go in */
     if (c1[-6] != 0x68 || *(DWORD *)(c1 - 5) != (DWORD)exe + 0xcb70 || c1[0] != 0xe8 ||
         c2[-6] != 0x68 || *(DWORD *)(c2 - 5) != (DWORD)exe + 0xcc08 || c2[0] != 0xe8 ||
         (DWORD)(c1 + 5 + *(LONG *)(c1 + 1)) != (DWORD)exe + 0x86f55 || (DWORD)(c2 + 5 + *(LONG *)(c2 + 1)) != (DWORD)exe + 0x86f55) {
@@ -303,7 +340,8 @@ static void at_install(void) {
     *(LONG *)(c2 + 1) = (LONG)((DWORD)at_hier - (DWORD)(c2 + 5));
     /* protection left writable on purpose: a restore can land mid-write in a mod patching the same page (task onramp) */
     FlushInstructionCache(GetCurrentProcess(), c1, 0x50);
-    logf("[+] reward types of %s go after CitySim.ini's (SC3U 0x0040bc80 / 0x0040bccb)", g_at_path);
+    logf("[+] reward types of %s and the landmark buff types go after CitySim.ini's (SC3U 0x0040bc80 / 0x0040bccb)",
+         g_at_path[0] ? g_at_path : "(no reward file)");
 }
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID res) {
