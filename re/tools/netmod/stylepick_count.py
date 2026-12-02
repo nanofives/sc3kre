@@ -20,6 +20,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import occupant_layer  # noqa: E402
 
+MODES = {0: "picked style only", 1: "all three", 2: "NA+EU", 3: "NA+Asia", 4: "EU+Asia"}
 SETS = {0: "North American", 0xE523F3FB: "European", 0x6523F3D5: "Asian"}
 
 
@@ -77,8 +78,8 @@ def main(argv):
     if sch:
         print("  scheme record: building set %08x (%s), flora %08x, landscape %08x"
               % (sch[0], SETS.get(sch[0], "?"), sch[1], sch[2]))
-    print("  stylepick record: %s" % ("none" if not sp else "magic %08x, style %08x (%s), mix %d"
-                                      % (sp[0], sp[1], SETS.get(sp[1], "?"), sp[2]) if len(sp) == 3 else sp[0]))
+    print("  stylepick record: %s" % ("none" if not sp else "magic %08x, style %08x (%s), mode %d (%s)"
+                                      % (sp[0], sp[1], SETS.get(sp[1], "?"), sp[2], MODES.get(sp[2], "?")) if len(sp) == 3 else sp[0]))
     b = buildings(after)
     ids = {r["key"][2] for r in b}
     reskinnable = collections.defaultdict(set)    # base id -> the sets that re-skin it

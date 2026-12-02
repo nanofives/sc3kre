@@ -10,7 +10,9 @@
  * No box when sc3netmod is not loaded or STYLEPICK is off. SC3RESIZE_SPMIX=0: no detour, no box. */
 static int   g_spmix = 1;
 static void *g_orig_bb2e;
-#define SPX_BOX 0x5C3D5350
+#define SPX_BOX 0x5C3D5350   /* the style-mode radio group (STYLEPAIRS); its buttons SPX_R0 + mode */
+#define SPX_R0  0x5C3D5360
+#define SPX_LBL 0x5C3D5358
 #define SPX_OK  0x2552483d
 typedef int  (*SPX_STATE)(DWORD *, int *);
 typedef void (*SPX_PEND)(int);
@@ -42,10 +44,20 @@ static void spx_add(void *win) {
     if (!dumped++) qi_dump_children(win);
     col = ho_v(fac, 0x80, 1, 0x62e56a2e, 0, 0, 0, 0);
     l = (LONG *)((BYTE *)win + 0x80);
-    ok = mp_checkbox(fac, win, SPX_BOX, SC3TR(es, "resize.sp_mix", "Mezclar los tres estilos", "Mix all three styles"),
-                     mix, SPX_X, SPX_Y, 200, col);
-    logf("SPMIX> City Properties %ldx%ld: box %s at (%d, %d), mix %d, style %08lX", l[2] - l[0], l[3] - l[1],
-         ok ? "added" : "FAILED", SPX_X, SPX_Y, mix, set);
+    {   /* STYLEPAIRS (2026-12-02): one row, the picked style / all three / the three pairs. Mode = 0..4 as sc3netmod's */
+        DWORD ids[5];
+        const char *tx[5];
+        int i;
+        for (i = 0; i < 5; i++) ids[i] = SPX_R0 + i;
+        tx[0] = SC3TR(es, "resize.sp_one", "Elegido", "Picked");
+        tx[1] = SC3TR(es, "resize.sp_all", "Los 3", "All 3");
+        tx[2] = SC3TR(es, "resize.sp_ne", "NA+EU", "NA+EU");
+        tx[3] = SC3TR(es, "resize.sp_na", "NA+Asia", "NA+Asia");
+        tx[4] = SC3TR(es, "resize.sp_ea", "EU+Asia", "EU+Asia");
+        ok = mp_group(fac, win, SPX_BOX, ids, tx, 5, SPX_R0 + (mix >= 0 && mix <= 4 ? mix : 1), SPX_X1, SPX_Y, 390, col);
+    }
+    logf("SPMIX> City Properties %ldx%ld: style row %s at (%d, %d), mode %d, style %08lX", l[2] - l[0], l[3] - l[1],
+         ok ? "added" : "FAILED", SPX_X1, SPX_Y, mix, set);
 }
 
 static DWORD __fastcall spx_msg(void *self, void *edx, DWORD win, DWORD msg, DWORD p3, DWORD p4, DWORD p5) {
@@ -53,8 +65,14 @@ static DWORD __fastcall spx_msg(void *self, void *edx, DWORD win, DWORD msg, DWO
     (void)edx;
     if (msg == 3 && p3 == 1 && p4 == SPX_OK && win) {
         SPX_STATE st; SPX_PEND pd;
-        int v = pp_read_box((void *)win, SPX_BOX);
-        if (v >= 0 && spx_api(&st, &pd)) { pd(v); logf("SPMIX> OK: mix %d", v); }
+        void *o = NULL;
+        int v = -1;
+        if ((ho_v((void *)win, 0x80, 3, SPX_BOX, 0xa1336cc0, (DWORD)&o, 0, 0) & 0xff) && o) {
+            DWORD sel = ho_v(o, 0x30, 0, 0, 0, 0, 0, 0);
+            ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
+            if (sel >= SPX_R0 && sel < SPX_R0 + 5) v = (int)(sel - SPX_R0);
+        }
+        if (v >= 0 && spx_api(&st, &pd)) { pd(v); logf("SPMIX> OK: style mode %d", v); }
     }
     a[0] = win; a[1] = msg; a[2] = p3; a[3] = p4; a[4] = p5;
     r = rz_thiscall_ret(self, g_orig_bb2e, a, 5);

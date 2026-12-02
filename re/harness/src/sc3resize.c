@@ -10145,7 +10145,7 @@ static void qi_install(HMODULE sui) {
 
 /* SPMIX (task stylepick 2026-11-21): the box sits under the Buildings icons of City Properties (639x368; the icons
    end at local y 249, the "user-made buildings" label starts at 292, measured from the dialog children) */
-#define SPX_X 249
+#define SPX_X1 245
 #define SPX_Y 256
 #include "sc3resize_stylepick.c"   /* SPMIX: "Mix all three styles" box in City Properties (SC3RESIZE_SPMIX=0) */
 

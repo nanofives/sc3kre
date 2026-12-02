@@ -52,7 +52,9 @@ static int  g_sp_on = 0;               /* SC4-like mode (SC3NETMOD_STYLEPICK, de
 static int  g_sp_newskin = 1;          /* SPNEWSKIN: a New City takes the picked set as its skin (SC3NETMOD_SPNEWSKIN=0: 0) */
 static int  g_sp_filter = 0;           /* the family filter is in */
 static volatile LONG g_sp_set = 0;     /* P: the style the player picked (building set id, 0 = North American) */
-static volatile LONG g_sp_mix = 1;     /* M: grow all three styles */
+static volatile LONG g_sp_mix = 1;     /* M: the style mode. 0 = only P, 1 = all three, 2 = NA + EU, 3 = NA + Asia, 4 = EU + Asia
+                                        * (STYLEPAIRS 2026-12-02; saved in the record's third value, which old builds read as "mix on") */
+#define SP_MODE_MAX 4
 static volatile LONG g_sp_pend = -1;   /* the dialog's Mix box on OK (sc3resize), -1 = none */
 static volatile LONG g_sp_parsed = -1; /* sp_key() the last filtered family used */
 static volatile LONG g_sp_nfilt, g_sp_ndrop, g_sp_nkeep_all;
@@ -79,9 +81,10 @@ static LONG sp_key(void) {             /* what the filter depends on, packed */
     DWORD sk = sp_skin(), p = (DWORD)g_sp_set;
     LONG k = (sk == SP_EURO ? 1 : sk == SP_ASIA ? 2 : sk ? 3 : 0);
     k |= (p == SP_EURO ? 1 : p == SP_ASIA ? 2 : p ? 3 : 0) << 2;
-    return k | (g_sp_mix ? 16 : 0) | (g_sp_on ? 32 : 0);
+    return k | ((g_sp_mix & 7) << 4) | (g_sp_on ? 128 : 0);
 }
 static const char *sp_name(DWORD s) { return s == SP_EURO ? "European" : s == SP_ASIA ? "Asian" : s ? "other" : "North American"; }
+static const char *sp_mode(LONG m) { static const char *t[] = { "", " + mix (all three)", " + pair NA+EU", " + pair NA+Asia", " + pair EU+Asia" }; return t[(m >= 0 && m <= SP_MODE_MAX) ? m : 1]; }
 
 /* ---- the family filter (after SIMGEOM 0x10001250) ---- */
 typedef struct { void *a; LONG w; } SP_PAIR;
@@ -103,13 +106,17 @@ static void sp_filter(BYTE *fam) {
     SP_PAIR *v, *e;
     DWORD ids[SP_MAXF], base[SP_MAXF], sk, p;
     BYTE cls[SP_MAXF], keep[SP_MAXF];
-    int n, i, j, k = 0, mix;
+    int n, i, j, k = 0, mode, sN, sE, sA;
     if (!fam || IsBadReadPtr(fam, 0x2c)) return;
     v = *(SP_PAIR **)(fam + 0x20); e = *(SP_PAIR **)(fam + 0x24);
     if (!v || e < v) return;
     n = (int)(e - v);
     if (n <= 0 || n > SP_MAXF || (DWORD)n != *(DWORD *)(fam + 0x1c) || IsBadWritePtr(v, n * sizeof(SP_PAIR))) return;
-    sk = sp_skin(); p = (DWORD)g_sp_set; mix = g_sp_mix != 0;
+    sk = sp_skin(); p = (DWORD)g_sp_set; mode = (int)g_sp_mix;
+    /* the styles that grow: S = {N, E, A}; mode 0 = the picked one only, 1 = all, 2..4 = a pair (STYLEPAIRS) */
+    sN = mode == 1 || mode == 2 || mode == 3 || (mode == 0 && p != SP_EURO && p != SP_ASIA);
+    sE = mode == 1 || mode == 2 || mode == 4 || (mode == 0 && p == SP_EURO);
+    sA = mode == 1 || mode == 3 || mode == 4 || (mode == 0 && p == SP_ASIA);
     for (i = 0; i < n; i++) { ids[i] = sp_id(v[i].a); cls[i] = (BYTE)sp_cls(ids[i], &base[i]); }
     for (i = 0; i < n; i++) {
         int hasE = 0, hasA = 0, hasN = 0, wantN, wantE, wantA, skinned;
@@ -118,9 +125,9 @@ static void sp_filter(BYTE *fam) {
         for (j = 0; j < n; j++) if (ids[j] && base[j] == b) { hasE |= cls[j] == 1; hasA |= cls[j] == 2; hasN |= cls[j] == 3; }
         skinned = (sk == SP_EURO && hasE) || (sk == SP_ASIA && hasA);
         if (!g_sp_on) { keep[i] = cls[i] != 3; continue; }           /* stock: only the North American copies go */
-        wantE = mix || (p == SP_EURO && hasE);
-        wantA = mix || (p == SP_ASIA && hasA);
-        wantN = mix || !((p == SP_EURO && hasE) || (p == SP_ASIA && hasA));
+        wantE = sE && hasE;
+        wantA = sA && hasA;
+        wantN = sN || !((sE && hasE) || (sA && hasA));    /* the North American look, or the fallback when no wanted style has this building */
         switch (cls[i]) {
         case 1: keep[i] = (BYTE)wantE; break;
         case 2: keep[i] = (BYTE)wantA; break;
@@ -164,16 +171,16 @@ static char __fastcall sp_scs(BYTE *self, void *edx, DWORD land, DWORD flora, DW
         if (g_sp_loading) {                                       /* a city load: the saved skin, stock */
             who = "load";
             g_sp_set = (LONG)(g_sp_lhave ? g_sp_lset : set);
-            g_sp_mix = (LONG)(g_sp_lhave ? (g_sp_lmix != 0) : 1);
+            g_sp_mix = (LONG)(g_sp_lhave ? (g_sp_lmix <= SP_MODE_MAX ? g_sp_lmix : 1) : 1);   /* old saves: 0 / 1 */
         } else if (g_sp_ui && ra >= (DWORD)g_sp_ui && ra < (DWORD)g_sp_ui + g_sp_uisize) {   /* Execute 0x10011bc5 */
             pend = InterlockedExchange(&g_sp_pend, -1);
             g_sp_set = (LONG)set;
-            if (pend >= 0) g_sp_mix = pend != 0;
+            if (pend >= 0) g_sp_mix = pend;
             if (prog & 0xff) { who = "City Properties"; pass = skin; }   /* in game: keep the skin, no re-skin */
             else { who = "New City"; pass = g_sp_newskin ? set : 0; } /* SPNEWSKIN: the picked set (stock); old rule 0 */
         }
         logf("stylepick: SetCityScheme from %s (ret 0x%08lX): asked set %08lX, skin %08lX -> %08lX, style %s%s",
-             who, ra, set, skin, pass, sp_name((DWORD)g_sp_set), g_sp_mix ? " + mix" : "");
+             who, ra, set, skin, pass, sp_name((DWORD)g_sp_set), sp_mode(g_sp_mix));
     }
     r = ((char (__fastcall *)(void *, void *, DWORD, DWORD, DWORD, DWORD))g_sp_o_scs)(self, edx, land, flora, pass, prog);
     if (g_sp_on) sp_refresh(self, who);
@@ -227,7 +234,7 @@ static char __fastcall sp_save(void *city, void *edx, void *seg) {       /* repl
     if (g_sp_on) {
         int ok = sp_rec_write(seg);
         logf("stylepick: save: style %s%s %s (skin %08lX in the stock record)", sp_name((DWORD)g_sp_set),
-             g_sp_mix ? " + mix" : "", ok ? "written" : "### NOT written", sp_skin());
+             sp_mode(g_sp_mix), ok ? "written" : "### NOT written", sp_skin());
     }
     return r;
 }
@@ -246,10 +253,10 @@ static char __fastcall sp_load(void *cmd, void *edx, void *seg) {        /* repl
 /* ---- exports for sc3resize (City Properties "Mix" box) ---- */
 __declspec(dllexport) int sc3netmod_stylepick_state(DWORD *set, int *mix) {
     if (set) *set = (DWORD)g_sp_set;
-    if (mix) *mix = g_sp_mix != 0;
+    if (mix) *mix = (int)g_sp_mix;   /* the mode, 0..4 */
     return g_sp_on;
 }
-__declspec(dllexport) void sc3netmod_stylepick_pending_mix(int mix) { g_sp_pend = mix ? 1 : 0; }
+__declspec(dllexport) void sc3netmod_stylepick_pending_mix(int mode) { g_sp_pend = (mode >= 0 && mode <= SP_MODE_MAX) ? mode : 1; }
 
 /* ---- arming ---- */
 static int sp_vt_swap(DWORD *slot, void *to, DWORD want, DWORD *orig) {
@@ -305,6 +312,6 @@ static DWORD WINAPI stylepick_thread(LPVOID param) {
         Sleep(30000);
         if (g_sp_nfilt != n0)
             logf("stylepick: stats: %ld family parse(s), %ld member(s) left out, %ld family(ies) kept whole; style %s%s, skin %08lX",
-                 g_sp_nfilt, g_sp_ndrop, g_sp_nkeep_all, sp_name((DWORD)g_sp_set), g_sp_mix ? " + mix" : "", sp_skin());
+                 g_sp_nfilt, g_sp_ndrop, g_sp_nkeep_all, sp_name((DWORD)g_sp_set), sp_mode(g_sp_mix), sp_skin());
     }
 }

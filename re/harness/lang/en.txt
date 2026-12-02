@@ -824,7 +824,11 @@ resize.show_profiler=Show profiler
 # sc3resize.c
 resize.smooth=Smooth
 # sc3resize_stylepick.c
-resize.sp_mix=Mix all three styles
+resize.sp_one=Picked
+resize.sp_all=All 3
+resize.sp_ne=NA+EU
+resize.sp_na=NA+Asia
+resize.sp_ea=EU+Asia
 # sc3resize_terrpanel.c
 resize.tp_forest=Dense forest
 # sc3resize_terrpanel.c
