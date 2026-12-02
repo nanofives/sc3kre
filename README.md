@@ -109,6 +109,12 @@ French, German, Italian, Dutch, Swedish) and follows the game's language.
   rating, workforce education and life expectancy, rewards and landmarks built, land value, crime, pollution and
   buildings of a type, per class or per landmark. The city saves what it opened, and a city saved with the locks on
   opens with them off. Guide: [milestone locks](https://nanofives.github.io/sc3kre/buildings/#lmmilestone).
+- Landmark effects (on by default, mods page row "Landmarks: effects", or `sc3resize.ini [buildings] lmbuff=0`):
+  every landmark does something for its city by purpose (worship, government, culture, tower, business, palace,
+  monument, square, venue) and size class (50 % for Small to 150 % for Giant): nearby land value, approval, less
+  crime, cleaner air, room for more homes or shops, commercial demand. The landmark window says what each one does.
+  Needs the road mod's files (`mods\netmod`, package `landmark_buffs`). A city saved with the effects opens as stock
+  with them off. Guide: [landmark effects](https://nanofives.github.io/sc3kre/buildings/#lmbuff).
 - Locked rewards in Rewards and Opportunities: the rewards and business deals you cannot build yet are listed
   greyed, each with its condition and today's figures (population, year, education, treasury, an ordinance, a
   petition or a deal). The rules do not change (`sc3resize.ini [buildings] rewlock=0` = the stock list).

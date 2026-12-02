@@ -2107,6 +2107,8 @@ function BLDWEB_LIB() {
     return [out.join(', '), null];
   }
   const SIZE_CLASSES = [1, 2, 3, 4, 5], HEIGHT_CELL_M = 16, HEIGHT_MAX = 255;   // bldimport.SIZE_CLASSES, height_cells
+  // task lmbuff: bldimport.BUFF_CATEGORIES, a landmark's purpose for sc3resize LMBUFF
+  const BUFF_CATEGORIES = ['worship', 'government', 'culture', 'tower', 'business', 'palace', 'monument', 'square', 'venue', 'none'];
   const heightCells = h => Math.max(1, Math.min(HEIGHT_MAX, Math.ceil(h / HEIGHT_CELL_M)));
   function tkb1SetHeight(buf, h) {         // bldimport.tkb1_set_height: prop 0x66 middle value
     const b = new Uint8Array(buf);
@@ -2117,15 +2119,17 @@ function BLDWEB_LIB() {
     }
     throw new BldError('prop 0x66 not present');
   }
-  function landmarkIni(rows) {            // rows: [[id, name bytes, rule, size class]]
+  function landmarkIni(rows) {            // rows: [[id, name bytes, rule, size class, buff]]
     let t = '; bldimport landmarks (task lmimport), read by sc3resize LMLOCK (lock=) and LMSEL (volume=) with\r\n' +
       "; GetPrivateProfileString. One section per landmark: its exemplar's group,instance (type 0x" + hex8(BLD_TYPE) + ').\r\n' +
       '; lock= missing: the class default. none: never locked. Else conditions that must all hold.\r\n' +
       '; volume= missing: measured by the mod from the pictures. class:N: size class N set by hand.\r\n';
-    for (const [nid, nm, rule, sc] of rows) {
+    if (rows.some(r => r[4])) t += "; buff= (sc3resize LMBUFF) missing: monument. none: no effect. Else the landmark's purpose.\r\n";
+    for (const [nid, nm, rule, sc, buff] of rows) {
       t += '[0x' + hex8(LM_GROUP) + ',0x' + hex8(nid) + ']\r\n; ' + latin1(nm) + '\r\n';
       if (rule) t += 'lock=' + rule + '\r\n';
       if (sc) t += 'volume=class:' + sc + '\r\n';
+      if (buff) t += 'buff=' + buff + '\r\n';
     }
     return ascii(t);
   }
@@ -2688,6 +2692,9 @@ function BLDWEB_LIB() {
       const sizeClass = kind === 'landmark' ? m.size_class : undefined;
       if (!why && sizeClass !== undefined && sizeClass !== null && sizeClass !== 0 && !(Number.isInteger(sizeClass) && SIZE_CLASSES.includes(sizeClass)))
         why = 'size_class ' + JSON.stringify(sizeClass) + ' is not 1 to 5';
+      const buff = kind === 'landmark' ? m.buff : undefined;      // task lmbuff
+      if (!why && buff !== undefined && buff !== null && buff !== '' && !BUFF_CATEGORIES.includes(buff))
+        why = 'buff ' + JSON.stringify(buff) + ' is not one of ' + BUFF_CATEGORIES.join(', ');
       if (why) { rep.push('skip  [' + nid + '] ' + f + ': ' + why); continue; }
       if (port !== null) cls = port.landuse;          // the base's LandUse; models.json "class" is not used
       if (kind === 'landmark') cls = LANDMARK.landuse;
@@ -2698,6 +2705,7 @@ function BLDWEB_LIB() {
       if (lm) e0.desc = desc;
       if (lock) e0.lock = lock;
       if (sizeClass) e0.size_class = sizeClass;
+      if (buff) e0.buff = buff;
       if (m._quarter) e0.turned = true;
       if (kind === 'civic') e0.base = base;
       if (kind === 'reward') { e0.population = +pop; e0.year = +year; }
@@ -2895,7 +2903,7 @@ function BLDWEB_LIB() {
         if (e.desc !== null) { const dsc = cp1252Encode(e.desc); precs.push([LM_DESC_GROUP, nid, TEXT_TYPE, u8cat([packU32s(dsc.length), dsc])]); }
         precs.push([LM_CS_GROUP, nid, CS_TYPE, frameTable(tab, nid)]);
         pkeys.push([nid, nm]);
-        if (e.lock || e.size_class) lmRows.push([nid, nm, e.lock || '', e.size_class || 0]);
+        if (e.lock || e.size_class || e.buff) lmRows.push([nid, nm, e.lock || '', e.size_class || 0, e.buff || '']);
         if (e.kind === 'civic') { if (!civLines.has(base)) civLines.set(base, []); civLines.get(base).push(nid); civNames.push([nid, nm]); }
         else if (e.kind === 'reward') {
           rwRows.push(nid + '=' + latin1(nm) + ' ;' + e.population + ';' + e.year + ';0;0\r\n');
@@ -3242,7 +3250,7 @@ function BLDWEB_LIB() {
     fma, sha256, pyJson, pyJsonStr, cp1252Encode, rint, decodePNG, slotMesh, powf, encodePNG, decodeImage, pilMedianCut, paletteCut, pilResize, qfsCompress, qfsDecompress,
     loadObj, place, renderModel, renderErr, renderMB, BIG_MAX, BIG_KINDS, RECT_MAX, propSet, addProps, decodeBMP, decodeTGA, joinRel, dirOf, renderFrame, grassNorm, readBld, previewFrames, batFrames, sideMatch, ixfBuildings, bldFrames, recordFromImage, spanToImage,
     records, slots, classTable, portTable, ruleFamilies, stockBuildings, styleOf, STYLES, PORTS, PORT_MAX_COPIES,
-    landmarkTable, LANDMARK, LM_PIN, LM_DAT, PLUGIN_DIR, newContainer, milestoneRule, LANDMARK_INI,
+    landmarkTable, LANDMARK, LM_PIN, LM_DAT, PLUGIN_DIR, newContainer, milestoneRule, LANDMARK_INI, BUFF_CATEGORIES,
     // the tool
     readModels, idsFor, plan, renderOne, renderJob, buildFiles, sources, applyFiles, install, restore, describe,
     handleFS, filesFS, listFS, zipOf, makeWorkerRenderer, suggestClass, CLASS_LABEL, DEFAULT_CLASS, OVL, STATE_DIR, PIX_DAT, BUILD_DIR, GROUP,

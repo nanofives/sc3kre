@@ -956,3 +956,49 @@ rewlock.year=år %s
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: %d landmarks, among them %.80s
 resize.lmp_many=%d landmärken, bland dem %.80s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: shops and industry nearby gain value, much more room for shops and some commercial demand
+resize.lmb_business=butiker och industri i närheten ökar i värde, mycket mer plats för butiker och lite efterfrågan på handel
+# en: homes and shops nearby gain value, better approval and more room for homes
+resize.lmb_culture=bostäder och butiker i närheten ökar i värde, bättre stöd och mer plats för bostäder
+# en: shops nearby gain value, better approval and much less crime
+resize.lmb_government=butiker i närheten ökar i värde, bättre stöd och mycket mindre brott
+# en: Effect, size %d (%d %%): %.200s.
+resize.lmb_line=Effekt, storlek %d (%d %%): %.200s.
+# en: homes nearby gain value, better approval and much more room for homes
+resize.lmb_monument=bostäder i närheten ökar i värde, bättre stöd och mycket mer plats för bostäder
+# en: homes nearby gain a lot of value, better approval, less crime and more room for homes
+resize.lmb_palace=bostäder i närheten ökar mycket i värde, bättre stöd, mindre brott och mer plats för bostäder
+# en: homes and shops nearby gain value, cleaner air and some commercial demand
+resize.lmb_square=bostäder och butiker i närheten ökar i värde, renare luft och lite efterfrågan på handel
+# en: shops nearby gain value, more commercial demand and more room for shops
+resize.lmb_tower=butiker i närheten ökar i värde, mer efterfrågan på handel och mer plats för butiker
+# en: shops nearby gain value, much more commercial demand, more room for homes and a little more crime
+resize.lmb_venue=butiker i närheten ökar i värde, mycket mer efterfrågan på handel, mer plats för bostäder och lite mer brott
+# en: homes nearby gain value, better approval, less crime and more room for homes
+resize.lmb_worship=bostäder i närheten ökar i värde, bättre stöd, mindre brott och mer plats för bostäder
+# en: Landmarks: effects
+resize.mt_lmbuff=Landmärken: effekter
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Business
+resize.lmb_n_business=Affärer
+# en: Culture
+resize.lmb_n_culture=Kultur
+# en: Government
+resize.lmb_n_government=Styre
+# en: Monument
+resize.lmb_n_monument=Monument
+# en: Palace
+resize.lmb_n_palace=Palats
+# en: Square
+resize.lmb_n_square=Torg
+# en: Tower
+resize.lmb_n_tower=Torn
+# en: Venue
+resize.lmb_n_venue=Arena
+# en: Worship
+resize.lmb_n_worship=Gudstjänst
+# en: Effect (%d %%): %.40s.
+resize.lmb_short=Effekt (%d %%): %.40s.

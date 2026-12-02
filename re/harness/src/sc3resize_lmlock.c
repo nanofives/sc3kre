@@ -51,7 +51,7 @@
 #define LML_RULE      120
 #define LML_MAGIC     0x4C         /* 'L': the second byte of our save entries (stock writes 0 or 1) */
 
-static int g_lmlock;               /* sc3resize.ini [lmlock] on=1, SC3RESIZE_LMLOCK */
+static int g_lmlock;               /* sc3resize.ini [lmlock] on=1, SC3RESIZE_LMLOCK (also declared in sc3resize_lmbuff.c) */
 static int g_lml_log = 1;
 
 typedef struct { DWORD grp, inst; char rule[LML_RULE]; } LML_OVR;
@@ -549,6 +549,9 @@ static void lml_after_select(BYTE *obj) {
         lml_cond_list(key, &ct, lst, sizeof(lst));     /* the unmet conditions, each with today's value */
         if (!lst[0]) lstrcpyA(lst, SC3TR(ho_spanish(), "resize.lml_soon", "el pr\xf3" "ximo mes", "next month"));
         wsprintfA(lbl, SC3TR(ho_spanish(), "resize.lml_label", "Se desbloquea con %.400s.", "Unlocks at %.400s."), lst);
+        {   char eff[120];   /* LMBUFF: what it will do, after the condition (short: the label holds 4 lines) */
+            lmb_effect_short(key, eff, sizeof(eff));
+            if (eff[0] && lstrlenA(lbl) + 1 + lstrlenA(eff) < (int)sizeof(lbl)) { lstrcatA(lbl, " "); lstrcatA(lbl, eff); } }
         lml_settext(obj, 0x58, lbl);   /* where stock writes "Ya existente"; it wraps. +0x54 overlaps it (measured): not used */
         if (g_lml_log > 1) logf("LMLOCK> row %lu locked: %s", idx, lbl);
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("LMLOCK> fault 0x%08lX on the landmark selection", GetExceptionCode()); }
@@ -561,6 +564,7 @@ static DWORD __fastcall lml_select(BYTE *obj, void *edx, DWORD row) {
     a[0] = row;
     r = rz_thiscall_ret(obj, (void *)g_lml_sel, a, 1);
     lml_after_select(obj);
+    lmb_after_select(obj);   /* LMBUFF: the Effect line of an open row */
     return r;
 }
 
@@ -742,7 +746,7 @@ static void lml_install(void) {
     lml_rel32(A + 0x9495, (DWORD)A + 0xa324, (void *)lml_tick);
     lml_rel32(S + 0x6759f, (DWORD)S + 0x69029, (void *)lml_select);   /* no restore (task onramp) */
 #ifdef SC3_LMSEL
-    g_lms_after_select = lml_after_select;   /* lmselect's own direct selection call (lms_select_first) */
+    g_lms_after_select = lmb_after_all;      /* lmselect's own direct selection call (lms_select_first): this and LMBUFF */
 #endif
     lmp_install(A);                            /* PETITION */
     logf("LMLOCK> on: landmark list SIMADV+0xb0c9, selection SIMUI+0x6759f, tick SIMADV+0x9495, save +0x747f, load +0x72cd / +0x30474%s",

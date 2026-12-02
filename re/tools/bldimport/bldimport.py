@@ -195,6 +195,9 @@ MILESTONE_MAX = 2147483647
 # models.json "size_class" of a landmark (1..5): lmselect's volume class set by hand, written as volume=class:N. Missing:
 # the mod measures the installed frames itself (re/sessions/STATUS_lmselect.md).
 SIZE_CLASSES = (1, 2, 3, 4, 5)
+# task lmbuff (round 2026-12-01b): models.json "buff" of a landmark = its purpose for sc3resize LMBUFF, written as
+# buff=<category>. Missing: the mod's table for stock and Maxis-pack keys, else monument. none: no effect.
+BUFF_CATEGORIES = ("worship", "government", "culture", "tower", "business", "palace", "monument", "square", "venue", "none")
 # prop 0x66 middle value = cISC3OccupantAttrib::SizeInCellsY, the height in cells of 16 m (lmselect: SIMGEOM 0x1002286f,
 # getter 0x10022863; read for the bounds' y and a marker sprite over the roof only, footprint / placement / picking use
 # X and Z). A landmark gets its model's own: ceil(height / 16 m), 1..255 (a byte getter). A .bld keeps the base's.
@@ -693,18 +696,23 @@ def milestone_rule(v):
 
 
 def landmark_ini(rows):
-    """bldimport_landmarks.ini (task lmimport): rows [(id, name bytes, rule, size class)] in install order; lock= when
-    the rule is set, volume=class:N when the class is."""
+    """bldimport_landmarks.ini (task lmimport): rows [(id, name bytes, rule, size class, buff)] in install order; lock=
+    when the rule is set, volume=class:N when the class is, buff= when the purpose is (task lmbuff; its header line only
+    then, so an install without one writes the same file as before)."""
     out = (b"; bldimport landmarks (task lmimport), read by sc3resize LMLOCK (lock=) and LMSEL (volume=) with\r\n"
            b"; GetPrivateProfileString. One section per landmark: its exemplar's group,instance (type 0x%08X).\r\n"
            b"; lock= missing: the class default. none: never locked. Else conditions that must all hold.\r\n"
            b"; volume= missing: measured by the mod from the pictures. class:N: size class N set by hand.\r\n" % BLD_TYPE)
-    for nid, nm, rule, sc in rows:
+    if any(r[4] for r in rows):
+        out += b"; buff= (sc3resize LMBUFF) missing: monument. none: no effect. Else the landmark's purpose.\r\n"
+    for nid, nm, rule, sc, buff in rows:
         out += b"[0x%08X,0x%08X]\r\n; %s\r\n" % (LM_GROUP, nid, nm)
         if rule:
             out += b"lock=%s\r\n" % rule.encode("ascii")
         if sc:
             out += b"volume=class:%d\r\n" % sc
+        if buff:
+            out += b"buff=%s\r\n" % buff.encode("ascii")
     return out
 
 
@@ -974,6 +982,9 @@ def plan(folder, game, log=print):
         if not why and size_class not in (None, 0) and (not isinstance(size_class, int) or isinstance(size_class, bool)
                                                          or size_class not in SIZE_CLASSES):
             why = "size_class %r is not 1 to 5" % (size_class,)
+        buff = m.get("buff") if kind == "landmark" else None      # task lmbuff
+        if not why and buff not in (None, "") and buff not in BUFF_CATEGORIES:
+            why = "buff %r is not one of %s" % (buff, ", ".join(BUFF_CATEGORIES))
         if why:
             rep.append("skip  [%s] %s: %s" % (nid, f, why))
             continue
@@ -995,6 +1006,8 @@ def plan(folder, game, log=print):
             out[-1]["lock"] = lock
         if size_class:
             out[-1]["size_class"] = size_class
+        if buff:
+            out[-1]["buff"] = buff
         if kind == "civic":
             out[-1]["base"] = base
         if kind == "reward":
@@ -1155,8 +1168,8 @@ def build_files(folder, game, src, log=print, force_render=False):
                 precs.append((LM_DESC_GROUP, nid, TEXT_TYPE, struct.pack("<I", len(dsc)) + dsc))
             precs.append((LM_CS_GROUP, nid, CS_TYPE, frame_table(tab, nid)))
             pkeys.append((nid, nm))
-            if e.get("lock") or e.get("size_class"):
-                lm_rows.append((nid, nm, e.get("lock", ""), e.get("size_class", 0)))
+            if e.get("lock") or e.get("size_class") or e.get("buff"):
+                lm_rows.append((nid, nm, e.get("lock", ""), e.get("size_class", 0), e.get("buff", "")))
             if e["kind"] == "civic":
                 civ_lines.setdefault(base, []).append(nid)
                 civ_names.append((nid, nm))
@@ -1495,6 +1508,7 @@ def page_record(folder, f, e):
                  "description": e["description"] if isinstance(e.get("description"), str) else "",
                  "milestone": e["milestone"] if isinstance(e.get("milestone"), str) else "",
                  "size_class": e["size_class"] if _is_int(e.get("size_class")) and e["size_class"] in SIZE_CLASSES else 0,
+                 "buff": e["buff"] if isinstance(e.get("buff"), str) and e["buff"] in BUFF_CATEGORIES else "",
                  "base": e["base"] if isinstance(e.get("base"), str) else None,
                  "population": e["population"] if _is_int(e.get("population")) else 20000,
                  "year": e["year"] if _is_int(e.get("year")) else 0})
@@ -1509,7 +1523,7 @@ def page_entry(f, meta, raw):
     for k in ("file", "name", "kind", "class", "lot", "weight", "height_m", "scale", "rotate_deg", "style", "enabled",
               "notes"):
         o[k] = f if k == "file" else meta[k]
-    for k in ("description", "base", "population", "year", "milestone", "size_class"):
+    for k in ("description", "base", "population", "year", "milestone", "size_class", "buff"):
         o.pop(k, None)
     if meta["description"]:
         o["description"] = meta["description"]
@@ -1517,6 +1531,8 @@ def page_entry(f, meta, raw):
         o["milestone"] = meta["milestone"]
     if meta["kind"] == "landmark" and meta["size_class"]:
         o["size_class"] = meta["size_class"]
+    if meta["kind"] == "landmark" and meta["buff"]:
+        o["buff"] = meta["buff"]
     if meta["kind"] == "civic" and meta["base"]:
         o["base"] = meta["base"]
     if meta["kind"] == "reward":
@@ -1531,7 +1547,7 @@ def cp1252_or_none(s):
         return None
 
 
-def landmarks_json(folder, files=None, description=None, log=print, milestone=None, size_class=None):
+def landmarks_json(folder, files=None, description=None, log=print, milestone=None, size_class=None, buff=None):
     """-> models.json text after the page's "Make landmarks" on `files` (None: every .obj / .bld of the folder)."""
     p = os.path.join(folder, "models.json")
     j = json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else {"sc3models": 1, "models": []}
@@ -1592,6 +1608,8 @@ def landmarks_json(folder, files=None, description=None, log=print, milestone=No
                 meta["milestone"] = milestone
             if size_class is not None:
                 meta["size_class"] = size_class
+            if buff is not None:
+                meta["buff"] = "" if buff == "default" else buff
             made += 1
             log("landmark %s: \"%s\" lot %dx%d%s" % (f, meta["name"], meta["lot"][0], meta["lot"][1],
                                                   "" if meta["enabled"] else " (off: landmarks are 1x1 to 5x5)"))
@@ -1606,7 +1624,8 @@ def landmarks_json(folder, files=None, description=None, log=print, milestone=No
 
 def cmd_landmarks(a):
     folder = os.path.abspath(a.folder)
-    text = landmarks_json(folder, a.files or None, a.description, milestone=a.milestone, size_class=a.size_class)
+    text = landmarks_json(folder, a.files or None, a.description, milestone=a.milestone, size_class=a.size_class,
+                          buff=a.buff)
     with open(os.path.join(folder, "models.json"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     return 0
@@ -1886,6 +1905,8 @@ def main(argv):
                                        "'pop 50000, year 1960', 'none', '' = the class default")
     s.add_argument("--size-class", type=int, choices=(0,) + SIZE_CLASSES,
                    help="their size class in the landmark menu (sc3resize LMSEL), 1..5; 0 = measured by the mod")
+    s.add_argument("--buff", choices=("default",) + BUFF_CATEGORIES,
+                   help="their purpose for the landmark effects (sc3resize LMBUFF); default = the mod's choice")
     s = sub.add_parser("restore")
     s.add_argument("--game", required=True)
     s = sub.add_parser("list")

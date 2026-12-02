@@ -956,3 +956,49 @@ rewlock.year=jaar %s
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: %d landmarks, among them %.80s
 resize.lmp_many=%d bezienswaardigheden, waaronder %.80s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: shops and industry nearby gain value, much more room for shops and some commercial demand
+resize.lmb_business=winkels en industrie in de buurt stijgen in waarde, veel meer ruimte voor winkels en wat commerciële vraag
+# en: homes and shops nearby gain value, better approval and more room for homes
+resize.lmb_culture=woningen en winkels in de buurt stijgen in waarde, betere goedkeuring en meer ruimte voor woningen
+# en: shops nearby gain value, better approval and much less crime
+resize.lmb_government=winkels in de buurt stijgen in waarde, betere goedkeuring en veel minder misdaad
+# en: Effect, size %d (%d %%): %.200s.
+resize.lmb_line=Effect, grootte %d (%d %%): %.200s.
+# en: homes nearby gain value, better approval and much more room for homes
+resize.lmb_monument=woningen in de buurt stijgen in waarde, betere goedkeuring en veel meer ruimte voor woningen
+# en: homes nearby gain a lot of value, better approval, less crime and more room for homes
+resize.lmb_palace=woningen in de buurt stijgen veel in waarde, betere goedkeuring, minder misdaad en meer ruimte voor woningen
+# en: homes and shops nearby gain value, cleaner air and some commercial demand
+resize.lmb_square=woningen en winkels in de buurt stijgen in waarde, schonere lucht en wat commerciële vraag
+# en: shops nearby gain value, more commercial demand and more room for shops
+resize.lmb_tower=winkels in de buurt stijgen in waarde, meer commerciële vraag en meer ruimte voor winkels
+# en: shops nearby gain value, much more commercial demand, more room for homes and a little more crime
+resize.lmb_venue=winkels in de buurt stijgen in waarde, veel meer commerciële vraag, meer ruimte voor woningen en iets meer misdaad
+# en: homes nearby gain value, better approval, less crime and more room for homes
+resize.lmb_worship=woningen in de buurt stijgen in waarde, betere goedkeuring, minder misdaad en meer ruimte voor woningen
+# en: Landmarks: effects
+resize.mt_lmbuff=Bezienswaardigheden: effecten
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Business
+resize.lmb_n_business=Zaken
+# en: Culture
+resize.lmb_n_culture=Cultuur
+# en: Government
+resize.lmb_n_government=Bestuur
+# en: Monument
+resize.lmb_n_monument=Monument
+# en: Palace
+resize.lmb_n_palace=Paleis
+# en: Square
+resize.lmb_n_square=Plein
+# en: Tower
+resize.lmb_n_tower=Toren
+# en: Venue
+resize.lmb_n_venue=Evenementenlocatie
+# en: Worship
+resize.lmb_n_worship=Gebedshuis
+# en: Effect (%d %%): %.40s.
+resize.lmb_short=Effect (%d %%): %.40s.

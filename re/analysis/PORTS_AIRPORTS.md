@@ -78,8 +78,12 @@ cap% = 0                          if connection demand == 0
 - Valves 5000/5001 are created in `0x1000e842`: 5000 range [-2000, 2000], 5001 unbounded with initial supply
   `DAT_100574f8` = `InitialConnectionSupply=25000` `[CONFIRMED @ SIMRCI 0x1000e842; DATA SC3ComLayer.ini]`.
   Industrial `0x100159a5`: 8000 [-2000, 2000], 8001 initial supply `InitialConnectionSupply=70000` `[DATA SC3IndLayer.ini]`.
-- Residential has the same mechanism on 3000 from 3001 (parks, landmarks, rewards supply 3001): live cap 43 =
-  100*790880/1804750 `[LIVE]`. Not port-related, listed so the three bars read the same way.
+- Residential has the same mechanism on 3000 from 3001 (parks and some rewards and civic buildings supply 3001, by
+  their `SC3ValveLayer.ini` rows): live cap 43 = 100*790880/1804750 `[LIVE]`. Not port-related, listed so the three bars
+  read the same way. Correction (lmbuff, 2026-12-01): an earlier version of this line also named landmarks. No landmark
+  type (18000..18045) has a valve row, and in Madison the stock game made no valve pass (`0x1002f5af`) for the
+  landmark type 18002 in 14 game months (`verify/lmbuff/RESULTS.md` 1). With sc3resize LMBUFF the buffed landmark types
+  do supply 3001 (`LANDMARK_BUFFS.md` 4).
 
 So the cap is a **usage ratio**, not a population threshold. Every developed commercial building consumes 5001 and
 every industrial building consumes 8001. The more of that "connection capacity" is used, the lower the ceiling of
