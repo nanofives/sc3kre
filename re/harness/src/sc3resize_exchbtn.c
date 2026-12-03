@@ -68,7 +68,7 @@ static const EXB_ACT k_exb_act[] = {   /* mods page order; add a row for a new a
       { SC3KEY("resize.exb_mp_tip"), "Multijugador: hospedar una partida o unirse a una", "Multiplayer: host a game or join one" } } };
 #define EXB_N_ALL ((int)(sizeof(k_exb_act) / sizeof(k_exb_act[0])))
 #define EXB_N (g_mpui ? EXB_N_ALL : EXB_N_ALL - 1)   /* MPUI off: the multiplayer row (last) does not exist */
-static int   g_exb = 1, g_exb_env = -1, g_exb_test, g_exb_on;
+static int   g_exb = 1, g_exb_env = -1, g_exb_test, g_exb_on, g_exb_explicit, g_exb_defdone;
 static void *g_exb_msg_orig, *g_exb_init_orig;
 static DWORD g_exb_last;               /* tick of the last browser open (a double click opens one tab) */
 static char  g_exb_tip0[160];          /* the stock tooltip text, read from the button before the first change */
@@ -101,11 +101,23 @@ static void exb_config(void) {
     int m;
     ho_ini_path(p, sizeof(p));
     GetPrivateProfileStringA("interface", "exchange_button", "", v, sizeof(v), p);
-    if ((m = exb_parse(v)) >= 0) g_exb = m;
-    if (GetEnvironmentVariableA("SC3RESIZE_EXCHBTN", v, sizeof(v)) && (m = exb_parse(v)) >= 0) g_exb = g_exb_env = m;
+    if ((m = exb_parse(v)) >= 0) { g_exb = m; g_exb_explicit = 1; }
+    if (GetEnvironmentVariableA("SC3RESIZE_EXCHBTN", v, sizeof(v)) && (m = exb_parse(v)) >= 0) { g_exb = g_exb_env = m; g_exb_explicit = 1; }
     if (GetEnvironmentVariableA("SC3RESIZE_EXCHBTN_TEST", v, sizeof(v))) g_exb_test = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_MPUI", v, sizeof(v)) && v[0] == '0') g_mpui = 0;   /* MPUI */
     if (!g_mpui && g_exb == 3) g_exb = 0;
+}
+
+/* MPDEFAULT (child mpdecide 2026-12-03, owner decision): with no explicit choice (ini value or env) the globe opens the
+   Multiplayer window when sc3mp.dll is loaded; without it the default stays Simtropolis. Decided once, lazily, because
+   sc3mp.dll loads after sc3resize.dll (exb_config runs in DllMain). SC3RESIZE_MPDEFAULT=0 keeps Simtropolis. */
+static void exb_resolve_default(void) {
+    char v[8];
+    if (g_exb_defdone) return;
+    g_exb_defdone = 1;
+    if (g_exb_explicit || !g_mpui) return;
+    if (GetEnvironmentVariableA("SC3RESIZE_MPDEFAULT", v, sizeof(v)) && v[0] == '0') return;
+    if (GetModuleHandleA("sc3mp.dll")) { g_exb = 3; logf("EXCHBTN> no explicit choice and sc3mp.dll is loaded: default = multiplayer"); }
 }
 
 static DWORD WINAPI exb_open_thread(LPVOID arg) {
@@ -276,6 +288,7 @@ static void exb_set(int m) {
 static void exb_install(HMODULE suim) {
     DWORD sui = (DWORD)suim, old, *sm, *si;
     if (!sui) return;
+    exb_resolve_default();
     if (g_exb_env == 0) { logf("EXCHBTN> off (SC3RESIZE_EXCHBTN=0): the stock SimCity Exchange button"); return; }
     sm = (DWORD *)(sui + 0xab274 + 0x0c);
     si = (DWORD *)(sui + 0xab274 + 0x24);
@@ -303,6 +316,7 @@ static int exb_page_build(void *fac, void *win, int es, DWORD col, DWORD lbl_id,
     const char *tx[EXB_MAXR];
     void *gw;
     int n = 0, i, k = EXB_N < EXB_MAXR ? EXB_N : EXB_MAXR;
+    exb_resolve_default();
     for (i = 0; i < k; i++) { ids[i] = r0 + i; tx[i] = sc3lang_txt(es, &k_exb_act[i].label); if (k_exb_act[i].num == g_exb) sel = ids[i]; }
     g_mp_exb0 = g_exb;
     n += ho_add_label(fac, win, lbl_id, SC3TR(es, "resize.exb_label", "Bot\xf3n del globo (Bolsa):", "Globe button (Exchange):"), x, y, w);

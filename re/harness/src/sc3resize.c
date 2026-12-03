@@ -14522,6 +14522,20 @@ static int rz_ut_shown(DWORD w, DWORD ht) {
     return 0;
 }
 
+/* RESURFACE (child mpdecide 2026-12-03): sc3mp flips sc3perf's system-memory flag at run time for a session, but the render
+   target and the frame keep the surfaces they were made with (video memory: text dialogs lock them ~3,000 times a second,
+   130+ ms per frame). One pass at the CURRENT size recreates them under the new flag (measured: a window resize did it,
+   frame time back to 16 ms with the window open). sc3resize_resurface() asks for that pass; rz_poll runs it from the
+   next poll with the same readiness gates as a size change. SC3RESIZE_RESURFACE=0: the call does nothing. */
+static volatile LONG g_resurface_req;
+static int g_resurface_on = 1;
+__declspec(dllexport) int sc3resize_resurface(void) {
+    if (!g_resurface_on) return 0;
+    InterlockedExchange(&g_resurface_req, 1);
+    logf("RESURFACE> requested (the next poll recreates the render target and frame at the current size)");
+    return 1;
+}
+
 static void rz_poll(void) {
     void *iso;
     DWORD *v, R, w, ht;
@@ -14755,7 +14769,7 @@ static void rz_poll(void) {
        == ht made the poll see a permanent mismatch and re-resize EVERY FRAME (churn -> black view +
        a zoom-out race crash, 2026-08-30). Treat width-equal and height within [ht, ht+SLACK] as
        settled; a genuine client-size change still fails this and triggers one resize. */
-    if (((DWORD *)R)[0x24 / 4] == w &&
+    if (!g_resurface_req && ((DWORD *)R)[0x24 / 4] == w &&
         ((DWORD *)R)[0x28 / 4] >= ht && ((DWORD *)R)[0x28 / 4] <= ht + RZ_SURFACE_SLACK) {
         /* FRESH CITY AT THE CURRENT SIZE (owner 2026-10-07): when the window was already maximized
            before New City / Load City, the game creates the new view's render target at the stored
@@ -14806,6 +14820,7 @@ static void rz_poll(void) {
         if (g_hwnd) rz_close_flyout_by_click(g_hwnd);
         rz_close_flyouts();
     }
+    if (InterlockedExchange(&g_resurface_req, 0)) logf("RESURFACE> pass at %lux%lu (surfaces recreated under the current memory flag)", w, ht);
     logf("RZ   size change: client %lux%lu vs render target %lux%lu", w, ht,
          ((DWORD *)R)[0x24 / 4], ((DWORD *)R)[0x28 / 4]);
     if (cz_f > 1 || g_cz_f > 1)
@@ -19141,6 +19156,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_GRAPHAXIS_FONT", v, sizeof(v))) g_gx_font = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GRAPHAXIS_LOG", v, sizeof(v))) g_gx_log = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GRAPHNEW", v, sizeof(v))) g_graphnew = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_RESURFACE", v, sizeof(v))) g_resurface_on = atoi(v) != 0;
           if (GetEnvironmentVariableA("SC3RESIZE_GRAPHNEW_LOG", v, sizeof(v))) g_gn_log = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_RCIBARS", v, sizeof(v))) g_rcibars = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_RCIBARS_LOG", v, sizeof(v))) g_rcb_log = atoi(v);

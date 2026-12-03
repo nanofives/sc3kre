@@ -1089,3 +1089,103 @@ resize.exb_mp=Mehrspieler
 resize.exb_mp_tip=Mehrspieler: ein Spiel hosten oder beitreten
 # en: Multiplayer...
 resize.mpui_button=Mehrspieler...
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %s could not join: %s
+mp.cant_join=%s konnte nicht beitreten: %s
+# en: Could not join: %s
+mp.cant_join_net=Beitritt nicht möglich: %s
+# en: %s could not load the city: %s
+mp.cant_load_p=%s konnte die Stadt nicht laden: %s
+# en: type the host's address
+mp.err_addr=Adresse des Hosts eingeben
+# en: already in a session
+mp.err_busy=bereits in einer Sitzung
+# en: city transfer broken (chunk at byte %lu, expected %lu)
+mp.err_chunk=Stadtübertragung unterbrochen (Block bei Byte %lu, erwartet %lu)
+# en: the received city is damaged (got %lu of %lu bytes, SHA-256 %s)
+mp.err_damaged=Die empfangene Stadt ist beschädigt (%lu von %lu Bytes, SHA-256 %s)
+# en: cannot host: %s
+mp.err_host=Hosten nicht möglich: %s
+# en: The host could not load the session city %s
+mp.err_hostload=Der Host konnte die Sitzungsstadt %s nicht laden
+# en: load or start a city first, then join
+mp.err_joincity=zuerst eine Stadt laden oder starten, dann beitreten
+# en: the game could not load the received city %s
+mp.err_load=Das Spiel konnte die empfangene Stadt %s nicht laden
+# en: no city is loaded to replace
+mp.err_loadnocity=keine Stadt zum Ersetzen geladen
+# en: network start failed
+mp.err_net=Netzwerkstart fehlgeschlagen
+# en: load or start a city first
+mp.err_nocity=zuerst eine Stadt laden oder starten
+# en: only the host can start, from the lobby
+mp.err_onlyhost=nur der Host kann starten, und zwar aus der Lobby
+# en: port must be 1..65535
+mp.err_port=Port muss 1..65535 sein
+# en: Could not prepare the city file for sending (error %lu)
+mp.err_prep=Die Stadtdatei konnte nicht zum Senden vorbereitet werden (Fehler %lu)
+# en: cannot rename %s (error %lu)
+mp.err_rename=%s kann nicht umbenannt werden (Fehler %lu)
+# en: writing the received city failed (error %lu)
+mp.err_rxfail=Schreiben der empfangenen Stadt fehlgeschlagen (Fehler %lu)
+# en: cannot write the received city to %s (error %lu)
+mp.err_rxwrite=Die empfangene Stadt kann nicht nach %s geschrieben werden (Fehler %lu)
+# en: The game could not save the city for the session (%s)
+mp.err_save=Das Spiel konnte die Stadt für die Sitzung nicht speichern (%s)
+# en: Could not write %s (error %lu)
+mp.err_write=%s konnte nicht geschrieben werden (Fehler %lu)
+# en: The host ended the session
+mp.host_ended=Der Host hat die Sitzung beendet
+# en: %s joined
+mp.joined=%s ist beigetreten
+# en: Joined the session as player %d
+mp.joined_as=Der Sitzung als Spieler %d beigetreten
+# en: %s left
+mp.left=%s hat die Sitzung verlassen
+# en: %s left during the city transfer
+mp.left_xfer=%s hat während der Stadtübertragung die Sitzung verlassen
+# en: City loaded, waiting for the others
+mp.loaded_wait=Stadt geladen, warte auf die anderen
+# en: Lost the connection to the host (%s)
+mp.lost_host=Verbindung zum Host verloren (%s)
+# en: Lost the connection to the host during the city transfer (%s)
+mp.lost_host_xfer=Verbindung zum Host während der Stadtübertragung verloren (%s)
+# en: %s lost the connection (%s)
+mp.lost_p=%s hat die Verbindung verloren (%s)
+# en: %s lost the connection during the city transfer (%s)
+mp.lost_p_xfer=%s hat die Verbindung während der Stadtübertragung verloren (%s)
+# en: You can keep playing this city on your own
+mp.play_alone=Sie können diese Stadt allein weiterspielen
+# en: Receiving the city "%s" (%lu KB)
+mp.receiving=Stadt "%s" wird empfangen (%lu KB)
+# en: The host refused: %s
+mp.refused=Der Host hat abgelehnt: %s
+# en: %s differs from the host's (host %s, yours %s)
+mp.rj_fdiff=%s weicht vom Host ab (Host %s, bei Ihnen %s)
+# en: %s: the host has it loaded, you do not
+mp.rj_fhost=%s: beim Host geladen, bei Ihnen nicht
+# en: the session is full (%d players)
+mp.rj_full=Die Sitzung ist voll (%d Spieler)
+# en: %s: you have it loaded, the host does not
+mp.rj_fyou=%s: bei Ihnen geladen, beim Host nicht
+# en: and %d more (see sc3mp.log on the host)
+mp.rj_more=und %d weitere (siehe sc3mp.log beim Host)
+# en: protocol version %d, the host runs version %d: use the same sc3mp.dll
+mp.rj_proto=Protokollversion %d, der Host verwendet Version %d: dieselbe sc3mp.dll verwenden
+# en: switch %s differs (host %s, yours %s)
+mp.rj_sdiff=Schalter %s weicht ab (Host %s, bei Ihnen %s)
+# en: switch %s: the host has %s, you do not set it
+mp.rj_shost=Schalter %s: beim Host %s, bei Ihnen nicht gesetzt
+# en: the session has already started (joining a running game is not supported yet)
+mp.rj_started=Die Sitzung hat bereits begonnen (Beitritt zu einem laufenden Spiel wird noch nicht unterstützt)
+# en: switch %s: yours is %s, the host does not set it
+mp.rj_syou=Schalter %s: bei Ihnen %s, beim Host nicht gesetzt
+# en: Sending the city "%s" (%lu KB) to %d player(s)
+mp.sending=Stadt "%s" (%lu KB) wird an %d Spieler gesendet
+# en: Start failed: no city is loaded
+mp.start_nocity=Start fehlgeschlagen: keine Stadt geladen
+# en: The session has started
+mp.started=Die Sitzung hat begonnen
+# en: The session has started (%d player(s))
+mp.started_n=Die Sitzung hat begonnen (%d Spieler)

@@ -1089,3 +1089,103 @@ resize.exb_mp=Multiplayer
 resize.exb_mp_tip=Multiplayer: een spel hosten of deelnemen
 # en: Multiplayer...
 resize.mpui_button=Multiplayer...
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %s could not join: %s
+mp.cant_join=%s kon niet meedoen: %s
+# en: Could not join: %s
+mp.cant_join_net=Meedoen niet mogelijk: %s
+# en: %s could not load the city: %s
+mp.cant_load_p=%s kon de stad niet laden: %s
+# en: type the host's address
+mp.err_addr=typ het adres van de host
+# en: already in a session
+mp.err_busy=al in een sessie
+# en: city transfer broken (chunk at byte %lu, expected %lu)
+mp.err_chunk=stadsoverdracht verbroken (blok bij byte %lu, verwacht %lu)
+# en: the received city is damaged (got %lu of %lu bytes, SHA-256 %s)
+mp.err_damaged=de ontvangen stad is beschadigd (%lu van %lu bytes, SHA-256 %s)
+# en: cannot host: %s
+mp.err_host=hosten niet mogelijk: %s
+# en: The host could not load the session city %s
+mp.err_hostload=De host kon de sessiestad %s niet laden
+# en: load or start a city first, then join
+mp.err_joincity=laad of start eerst een stad en doe dan mee
+# en: the game could not load the received city %s
+mp.err_load=Het spel kon de ontvangen stad %s niet laden
+# en: no city is loaded to replace
+mp.err_loadnocity=geen stad geladen om te vervangen
+# en: network start failed
+mp.err_net=netwerkstart mislukt
+# en: load or start a city first
+mp.err_nocity=laad of start eerst een stad
+# en: only the host can start, from the lobby
+mp.err_onlyhost=alleen de host kan starten, vanuit de lobby
+# en: port must be 1..65535
+mp.err_port=poort moet tussen 1 en 65535 liggen
+# en: Could not prepare the city file for sending (error %lu)
+mp.err_prep=Het stadsbestand kon niet worden voorbereid voor verzending (fout %lu)
+# en: cannot rename %s (error %lu)
+mp.err_rename=kan %s niet hernoemen (fout %lu)
+# en: writing the received city failed (error %lu)
+mp.err_rxfail=schrijven van de ontvangen stad mislukt (fout %lu)
+# en: cannot write the received city to %s (error %lu)
+mp.err_rxwrite=kan de ontvangen stad niet naar %s schrijven (fout %lu)
+# en: The game could not save the city for the session (%s)
+mp.err_save=Het spel kon de stad niet opslaan voor de sessie (%s)
+# en: Could not write %s (error %lu)
+mp.err_write=Kon %s niet schrijven (fout %lu)
+# en: The host ended the session
+mp.host_ended=De host heeft de sessie beëindigd
+# en: %s joined
+mp.joined=%s doet mee
+# en: Joined the session as player %d
+mp.joined_as=Je doet mee aan de sessie als speler %d
+# en: %s left
+mp.left=%s is weggegaan
+# en: %s left during the city transfer
+mp.left_xfer=%s is weggegaan tijdens de stadsoverdracht
+# en: City loaded, waiting for the others
+mp.loaded_wait=Stad geladen, wachten op de anderen
+# en: Lost the connection to the host (%s)
+mp.lost_host=Verbinding met de host verloren (%s)
+# en: Lost the connection to the host during the city transfer (%s)
+mp.lost_host_xfer=Verbinding met de host verloren tijdens de stadsoverdracht (%s)
+# en: %s lost the connection (%s)
+mp.lost_p=%s verloor de verbinding (%s)
+# en: %s lost the connection during the city transfer (%s)
+mp.lost_p_xfer=%s verloor de verbinding tijdens de stadsoverdracht (%s)
+# en: You can keep playing this city on your own
+mp.play_alone=Je kunt deze stad alleen verder spelen
+# en: Receiving the city "%s" (%lu KB)
+mp.receiving=Stad "%s" wordt ontvangen (%lu KB)
+# en: The host refused: %s
+mp.refused=De host weigerde: %s
+# en: %s differs from the host's (host %s, yours %s)
+mp.rj_fdiff=%s verschilt van die van de host (host %s, jij %s)
+# en: %s: the host has it loaded, you do not
+mp.rj_fhost=%s: bij de host geladen, bij jou niet
+# en: the session is full (%d players)
+mp.rj_full=de sessie is vol (%d spelers)
+# en: %s: you have it loaded, the host does not
+mp.rj_fyou=%s: bij jou geladen, bij de host niet
+# en: and %d more (see sc3mp.log on the host)
+mp.rj_more=en nog %d (zie sc3mp.log bij de host)
+# en: protocol version %d, the host runs version %d: use the same sc3mp.dll
+mp.rj_proto=protocolversie %d, de host gebruikt versie %d: gebruik dezelfde sc3mp.dll
+# en: switch %s differs (host %s, yours %s)
+mp.rj_sdiff=schakelaar %s verschilt (host %s, jij %s)
+# en: switch %s: the host has %s, you do not set it
+mp.rj_shost=schakelaar %s: de host heeft %s, jij stelt hem niet in
+# en: the session has already started (joining a running game is not supported yet)
+mp.rj_started=de sessie is al begonnen (meedoen aan een lopend spel wordt nog niet ondersteund)
+# en: switch %s: yours is %s, the host does not set it
+mp.rj_syou=schakelaar %s: jij hebt %s, de host stelt hem niet in
+# en: Sending the city "%s" (%lu KB) to %d player(s)
+mp.sending=Stad "%s" (%lu KB) wordt naar %d speler(s) verzonden
+# en: Start failed: no city is loaded
+mp.start_nocity=Start mislukt: geen stad geladen
+# en: The session has started
+mp.started=De sessie is begonnen
+# en: The session has started (%d player(s))
+mp.started_n=De sessie is begonnen (%d speler(s))
