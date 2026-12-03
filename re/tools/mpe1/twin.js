@@ -18,9 +18,31 @@
 'use strict';
 
 let cfg = { pin: false, base: 0x5eed1202, days: 60, speed: 3, settleMs: 8000, events: [], traceTime: false,
-            disasters: -1, holdMs: 1500, eventDays: [] };
+            disasters: -1, holdMs: 1500, eventDays: [], stops: null, fixB8: false };
 const T0 = Date.now();
 function log(s) { send({ t: 'log', ms: Date.now() - T0, s: s }); }
+
+// ------------------------------------------------------------------ FPU state (mpe2, E2): x87 control word + MXCSR
+// of the CALLING thread: mov eax,[esp+4] / fnstcw [eax] / stmxcsr [eax+4] / ret. Read inside hooks on the sim (clock)
+// thread and on the game thread. Frida's interceptor does not set either register.
+let fpuFn = null, fpuBuf = null, fpuCode = null;   // all kept global: a GC'd code page = access violation
+const fpuLog = [];
+function fpu(where) {
+  try {
+    if (!fpuFn) {
+      const code = fpuCode = Memory.alloc(Process.pageSize);
+      code.writeByteArray([0x8b, 0x44, 0x24, 0x04, 0xd9, 0x38, 0x0f, 0xae, 0x58, 0x04, 0xc3]);
+      Memory.protect(code, Process.pageSize, 'rwx');
+      fpuFn = new NativeFunction(code, 'void', ['pointer'], 'mscdecl', { exceptions: 'propagate' });
+      fpuBuf = Memory.alloc(16);
+    }
+    fpuBuf.writeU32(0xffff); fpuBuf.add(4).writeU32(0xffffffff);
+    fpuFn(fpuBuf);
+    const r = { where: where, cw: '0x' + fpuBuf.readU16().toString(16), mxcsr: '0x' + (fpuBuf.add(4).readU32() >>> 0).toString(16) };
+    if (fpuLog.length < 200) fpuLog.push(r);
+    return r;
+  } catch (e) { return { where: where, err: '' + e }; }
+}
 
 // ------------------------------------------------------------------ seeds
 const SEED_PAT = '8b 44 24 04 56 83 f8 ff 8b f1 75 06 ff 15 ?? ?? ?? ?? 89 06 89 46 04 5e c2 04 00';
@@ -76,6 +98,8 @@ let tier1 = 0, tier2 = 0; const simCmds = [];
 let sched = null, simBusy = 0, drainOk = 0;
 let clock = null, d0 = -1, simTid = -1, inDay = 0, dayCalls = 0, stopped = false, held = 0;
 let pendingEvent = null;       // {msg:[a,b,c,d], day}
+const stopsDone = [];          // mpe2: stop days reached (cfg.stops)
+let pendingRelease = false;
 const dayLog = [];
 let resumeFn = null;
 // sim command queue length: FUN_1000155b reads it as (*(sched+0x14))->vt+0x70 [SIMCITY 0x1000155b]
@@ -102,6 +126,7 @@ function hookClock(m) {
         log('CLOCK ' + clock + ' tid ' + simTid + ' d0 ' + d0 + ' speed ' + clock.add(0x50).readU32() +
             ' ms/day ' + clock.add(0x60).readU32() + ' tier1 ' + clock.add(0x68).readU32());
         send({ t: 'clock', d0: d0, tid: simTid });
+        log('FPU ' + JSON.stringify(fpu('clock first tick_day')));
       }
       if (this.threadId !== simTid) log('WARN tick_day on tid ' + this.threadId);
       inDay = 1; dayCalls++;
@@ -110,9 +135,13 @@ function hookClock(m) {
       inDay = 0;
       const day = clock.add(0x4c).readU32(), k = day - d0;
       if (k <= 3 || k % 10 === 0) log('DAY +' + k);
-      if (k === cfg.days && !stopped) {
-        stopped = true;
+      const isStop = cfg.stops ? cfg.stops.indexOf(k) >= 0 && stopsDone.indexOf(k) < 0 : (k === cfg.days && !stopped);
+      if (isStop) {
+        stopsDone.push(k);
+        if (typeof e3stopJournal === 'function') e3stopJournal();
+        if (!cfg.stops || k === cfg.stops[cfg.stops.length - 1]) stopped = true;
         holdClock('stop');
+        log('FPU ' + JSON.stringify(fpu('clock stop +' + k)));
         for (const o of dstrObjs) {
           try { log('DSTR at stop obj ' + o + ' +0xb8 = 0x' + (o.add(0xb8).readU32() >>> 0).toString(16) + ' +0xa4 = ' + o.add(0xa4).readU8()); } catch (e) {}
         }
@@ -263,7 +292,7 @@ function gameTick() {
   }
   const city = getCity();
   if (!city) { cityAt = 0; return; }
-  if (!cityAt) { cityAt = now; log('CITY ' + city + ' user pause ' + city.add(0x140).readU32() + ' hidden ' + city.add(0x144).readU32()); }
+  if (!cityAt) { cityAt = now; log('CITY ' + city + ' user pause ' + city.add(0x140).readU32() + ' hidden ' + city.add(0x144).readU32()); log('FPU ' + JSON.stringify(fpu('game city loaded'))); }
   if (!started && now - cityAt > cfg.settleMs) {
     const up = city.add(0x140).readU32(), hid = city.add(0x144).readU32();
     if (hid) { if ((now / 1000 | 0) % 5 === 0) log('WAIT hidden pause ' + hid); return; }
@@ -274,14 +303,18 @@ function gameTick() {
     send({ t: 'started' });
   }
   if (pendingEvent) {
-    if (!evPostedAt && cfg.drain) {
+    if (!evPostedAt && (cfg.drain || pendingEvent.action)) {
       // lockstep rule under test: post only once the sim thread has drained its queue and is idle (2 ticks in a row)
       const ql = simQueue();
       if (ql === 0 && simBusy === 0) drainOk++; else drainOk = 0;
       if (drainOk < 2) return;
-      log('DRAIN queue empty, sim idle, posting');
+      if (drainOk === 2) log('DRAIN queue empty, sim idle, posting');
     }
-    if (!evPostedAt) {
+    if (!evPostedAt && pendingEvent.action) {           // mpe2 E3: tool steps (e3.js), one per tick, inside the hold
+      if (!e3kick(pendingEvent)) return;
+      evPostedAt = now;
+      log('EVENT ' + pendingEvent.name + ' steps done, queue ' + simQueue());
+    } else if (!evPostedAt) {
       const e = pendingEvent;
       let ql = -2; try { ql = simQueue(); } catch (x) {}
       post(e.msg[0], e.msg[1], e.msg[2], e.msg[3]);
@@ -300,7 +333,15 @@ function gameTick() {
     let r;
     try { r = doSave(p); } catch (e) { r = 'threw ' + e; }
     log('SAVE ' + p + ' -> ' + r);
+    log('FPU ' + JSON.stringify(fpu('game after save')));
     send({ t: 'saved', r: r, path: p });
+  }
+  if (pendingRelease) {                                  // mpe2 multi-stop: release the stop hold after the save
+    pendingRelease = false;
+    const r = resumeFn(clock);
+    held--;
+    log('RELEASE stop hold, resume ' + r + ' pausecount ' + clock.add(0x54).readU32());
+    send({ t: 'released', day: clock.add(0x4c).readU32() });
   }
 }
 function hookGameThread() {
@@ -383,9 +424,28 @@ function hookDstr(m) {
       try {
         log('DSTR layer ctor obj ' + o + ' +0xb8 = 0x' + (o.add(0xb8).readU32() >>> 0).toString(16) + ' +0xa4 = ' + o.add(0xa4).readU8());
         dstrObjs.push(o);
+        if (cfg.fixB8) { o.add(0xb8).writeU32(0); log('DSTR fixB8: obj+0xb8 = 0 (E1 finding 2, uninitialised by the ctor)'); }
       } catch (e) { log('DSTR layer ctor read failed ' + e); }
     }
   });
+}
+
+// ------------------------------------------------------------------ files the game opens (mpe2: which data the stock run reads)
+const filesOpened = {};
+function hookFiles() {
+  const kb = Process.getModuleByName('kernelbase.dll');
+  for (const [fn, wide] of [['CreateFileW', true], ['CreateFileA', false]]) {
+    const a = kb.findExportByName(fn);
+    if (!a) continue;
+    Interceptor.attach(a, { onEnter(args) {
+      let p = null;
+      try { p = wide ? args[0].readUtf16String() : args[0].readAnsiString(); } catch (e) {}
+      if (!p) return;
+      const k = p.toLowerCase();
+      if (filesOpened[k] === undefined) { if (Object.keys(filesOpened).length >= 20000) return; filesOpened[k] = 0; }
+      filesOpened[k]++;
+    } });
+  }
 }
 
 // ------------------------------------------------------------------ setup
@@ -395,6 +455,7 @@ function onModule(m) {
       n === 'simtransit.dll' || n === 'simvariables.dll')) hookSeeds(m);
   if (n === 'simcity.dll') hookClock(m);
   if (n === 'simdstr.dll') hookDstr(m);
+  if (typeof e3OnModule === 'function') e3OnModule(m);
   if (n === 'msvcrt.dll' && cfg.traceTime && !traceOn) { traceOn = true; }
 }
 let traceOn = false;
@@ -407,15 +468,20 @@ rpc.exports = {
     Process.attachModuleObserver({ onAdded(m) { try { onModule(m); } catch (e) { log('MOD ' + m.name + ' ' + e); } } });
     hookGameThread();
     hookTicker();
-    log('INIT pin=' + cfg.pin + ' days=' + cfg.days + ' speed=' + cfg.speed + ' events=' + JSON.stringify(cfg.events));
+    hookFiles();
+    log('INIT pin=' + cfg.pin + ' days=' + cfg.days + ' stops=' + JSON.stringify(cfg.stops) + ' fixB8=' + cfg.fixB8 + ' speed=' + cfg.speed + ' events=' + JSON.stringify(cfg.events));
     return true;
   },
   trace() { if (cfg.traceTime) traceTime(); return true; },
   save(path) { pendingSave = path; return true; },
+  release() { pendingRelease = true; return true; },
+  e3replay(steps) { E3.replay = steps; log('E3 replay steps received: ' + JSON.stringify(steps)); return true; },
+  e3report() { return typeof e3report === 'function' ? e3report() : null; },
+  modules() { return Process.enumerateModules().map(m => ({ name: m.name, base: m.base.toString(), size: m.size, path: m.path })); },
   state() {
     return { clock: clock ? clock.toString() : null, d0: d0, day: clock ? clock.add(0x4c).readU32() : -1,
              pause: clock ? clock.add(0x54).readU32() : -1, started: started, stopped: stopped, held: held,
              seedCalls: seedCalls, dayCalls: dayCalls, gameTid: gameTid, simTid: simTid };
   },
-  report() { return { seeds: seedSites, time: timeCallers, seedCalls: seedCalls, dayCalls: dayCalls, ticker: tickerIds, dstr: dstr, diag: diag, simCmds: simCmds, tier1: tier1, tier2: tier2, fsm: fsmLog }; }
+  report() { return { seeds: seedSites, time: timeCallers, seedCalls: seedCalls, dayCalls: dayCalls, ticker: tickerIds, dstr: dstr, fpu: fpuLog, stopsDone: stopsDone, files: filesOpened, diag: diag, simCmds: simCmds, tier1: tier1, tier2: tier2, fsm: fsmLog }; }
 };
