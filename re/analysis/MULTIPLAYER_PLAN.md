@@ -456,3 +456,22 @@ populations every January (12 random draws each, a 15-in-1000 halving, a floor o
 = 4,000,000). A region feature must re-apply the players' populations after it, or skip it, and raise the cap.
 No deal offer happened in any A1 run (test or control): offers need the city's supply / use gap to pass the advisor
 threshold in SIMADV `0x1001a85f`, so a region feature has to raise the meeting itself.
+
+## Results of experiment E1 (2026-12-02, verify/mpe1/RESULTS.md), for sections 1.3 and 3.5
+
+- Stock seeds: two games from one save differ after 60 days in 18 of 60 sections (zones, buildings grown, crime,
+  pollution, land value grids).
+- Every call to all 21 copies of `cRZRandom::Seed` (SC3U 0x00473dc4 + 20 DLLs) pinned: byte-identical at day +60.
+  At day +365 only 1-2 bytes differ: the petition's news-ticker id (shared counter `GetNewMessageID` SC3U 0x00444b7c,
+  also fed by UI-thread filler messages `CreateRandomMessage` 0x00422c4e) and SIMDSTR obj+0xb8 (never initialised by
+  the constructor 0x10007978, saved at 0x10008ebe, not restored by the load 0x100089c3: a stock save/load bug).
+- A fire keeps the games identical apart from obj+0xb8. An earthquake makes them diverge (25-26 sections). The cause
+  is NOT found: seeds and command timing ruled out, the earthquake state machine 0x100029fe runs the same, the costs
+  part after a different number of child fires.
+- With mods: sc3perf's threaded traffic (`traffic_mt`) is the whole difference over 60 days. With
+  `SC3PERF_TRAFFIC_MT=0` only obj+0xb8 differs.
+- Consequence. E (lockstep) is possible on one PC for the normal sim with the Seed hook, `traffic_mt=0`, the two
+  fields out of the desync hash, and player commands applied with the clock held AND the sim work queue empty
+  (SIMCITY 0x10001675 command thread, clock pauses at 4 waiting commands 0x1000155b). Disasters host-only + resync
+  until the earthquake is explained. Two different PCs (E2) and replayed tool commands (E3) are unproven.
+  D (loose co-op) should use the same Seed hook, then resync only after a disaster or a hash mismatch.
