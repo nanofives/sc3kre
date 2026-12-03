@@ -195,6 +195,11 @@ static void avf_classify(BYTE *mgr, int x0, int z0, int x1, int z1, int load) {
         }
 }
 
+/* AVFSYNC (mpmods 2026-12-03): the sweep below re-reads the grid 16 rows per posted window message while trips read it
+   on the sim thread (and on sc3perf's workers), so which trips see the new classes depends on the message pump. With
+   SC3MODS_LOCKSTEP=1 (or SC3NETMOD_AVF_SYNC=1) the edit pass re-reads the whole grid at once instead: a 1024 map is one
+   pass of 1M cell reads on the game thread, inside the command's clock hold. */
+static int g_avf_lockstep = -1;
 /* called by rb_pass (box + 3, "edit") and rb_load_pass (whole map, "load"), after every other road block */
 static void avf_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
     LONG a0 = g_avf_ncls[1], b0 = g_avf_ncls[2];
@@ -208,7 +213,20 @@ static void avf_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who)
     if (load || g_avf_ncls[1] != a0 || g_avf_ncls[2] != b0)
         logf("avflow: %s class pass: avenue cells %ld, boulevard cells %ld (grid %ldx%ld)", who, g_avf_ncls[1],
              g_avf_ncls[2], g_avf_w, g_avf_h);
-    if (!load && g_rb_hwnd) {                                      /* the sweep below, (re)started from row 0 */
+    if (!load && g_avf_lockstep < 0) {
+        char v[8];
+        g_avf_lockstep = GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v)) && v[0] == '1';
+        if (GetEnvironmentVariableA("SC3NETMOD_AVF_SYNC", v, sizeof(v))) g_avf_lockstep = v[0] == '1';
+        if (g_avf_lockstep) logf("avflow: lockstep - the class sweep after an edit pass runs whole, at once");
+    }
+    if (!load && g_avf_lockstep > 0) {                             /* AVFSYNC (mpmods): whole map now, in this pass */
+        __try {
+            avf_classify(mgr, 0, 0, 0x7fffff, 0x7fffff, 0);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            InterlockedIncrement(&g_avf_n_fault);
+            logf("### avflow: exception 0x%08lX in the lockstep sweep", GetExceptionCode());
+        }
+    } else if (!load && g_rb_hwnd) {                               /* the sweep below, (re)started from row 0 */
         g_avf_sweep_mgr = mgr;
         if (InterlockedExchange(&g_avf_sweep_row, 0) < 0) PostMessageA(g_rb_hwnd, RB_WM + 1, 0, 0);
     }
@@ -355,9 +373,28 @@ static void avs_close(BYTE *layer, BYTE *node, BYTE **added, BYTE *addb, int *na
 }
 
 /* ---------------------------------------------------------------- AVDEPOSIT (call site SimTransit 0x10007463) */
+/* AVDET (mpmods 2026-12-03): with sc3perf TRAFFIC_DET (multiplayer lockstep) a worker's deposit is not made here: the
+   whole call is handed to sc3perf_det_defer, which runs it again on the sim thread when the batch is merged, in queue
+   order, so the per-cell remainder (CAS below) sees the same sequence in every game. Without TRAFFIC_DET, or on the
+   sim thread, sc3perf_det_defer returns 0 and nothing changes. SC3NETMOD_AVDET=0 = never defer. */
+typedef int (__cdecl *AVD_DEFER)(void *fn, DWORD a, DWORD b, DWORD c, DWORD d);
+static AVD_DEFER volatile g_avd_defer;
+static volatile LONG g_avd_defer_looked;
+static void __fastcall avd_dep(BYTE *layer, void *edx, int x, int z, DWORD amount, DWORD mask);
+static int avd_deferred(int x, int z, DWORD amount, DWORD mask) {
+    if (!g_avd_defer_looked) {
+        HMODULE pm = GetModuleHandleA("sc3perf.dll");
+        char v[8];
+        if (pm && !(GetEnvironmentVariableA("SC3NETMOD_AVDET", v, sizeof(v)) && v[0] == '0'))
+            g_avd_defer = (AVD_DEFER)GetProcAddress(pm, "sc3perf_det_defer");
+        InterlockedExchange(&g_avd_defer_looked, 1);
+    }
+    return g_avd_defer && g_avd_defer((void *)avd_dep, (DWORD)x, (DWORD)z, amount, mask);
+}
 static void __fastcall avd_dep(BYTE *layer, void *edx, int x, int z, DWORD amount, DWORD mask) {
     int a = (signed char)(amount & 0xff), c;
     (void)edx;
+    if (avd_deferred(x, z, amount, mask)) return;
     if (g_avd_on && a > 0 && (c = avf_class((DWORD)x, (DWORD)z)) != 0) {
         LONG *cell = g_avd_carry, num = g_avd_num[c], den = g_avd_den[c], o, n, out;
         if (cell) {

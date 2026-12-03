@@ -1004,9 +1004,123 @@ static void mt_sat_add(BYTE *cell, int amount, int maxv) {
         if (n == o || InterlockedCompareExchange(w, n, o) == o) return;
     }
 }
+
+/* ---------------------------------------------------------------- TRAFFIC_DET (mpmods 2026-12-03, multiplayer lockstep)
+   TRAFFIC_MT is not deterministic: two games from one save with every game seed pinned differ after 60 days
+   (verify/mpe1 M2, verify/mpmods). Four inputs depend on thread timing (re/analysis/MULTIPLAYER_PLAN.md, mpmods):
+   1. routing reads the congestion grids (SimTransit sc3_transit_select_next_cell 0x1000755e reads layer +0x6c / +0x74)
+      while the other workers deposit into them, in whatever order the threads run;
+   2. the deposits saturate (FUN_10006edd clamps to [0, TrafficMaxDensity]) and the result bits set and clear
+      (FUN_10006a72), so even the final grids depend on the order of the deposits;
+   3. every trip calls CRT rand() (cell scan start / shuffle, sc3_cellmap_init_rect_scan_order 0x10008485 and its
+      shuffle 0x1000a815), and msvcrt keeps one rand state per thread: which worker ran which trip decides the draw;
+   4. batch boundaries: a flush 500 ms after the first queued trip (wall clock), and in TRAFFIC_SMOOTH the workers
+      route while the sim thread changes the city.
+   traffic_det=1 (SC3PERF_TRAFFIC_DET=1, and SC3MODS_LOCKSTEP=1 turns it on): synchronous batches only (no smooth, no
+   async, no 500 ms flush: batches end at 4096 trips or at a sim-thread flush point), and on the workers each trip
+   - starts from msvcrt srand(fnv1a(batch number since the layer appeared, index in the batch)),
+   - starts its counters (+0xb0, +0xb4, float +0x100) at 0 and hands them back per trip,
+   - LOGS its congestion deposits and result-bit writes instead of writing them, so every trip of a batch reads the
+     grids as they were when the batch started.
+   After the batch the sim thread applies the logs and adds the counters in queue order. Same routes in every game,
+   whatever the thread timing; the results are not the serial ones (a trip does not see the congestion of trips earlier
+   in its batch, the serial rand stream is not reproduced). */
+typedef struct { DWORD k, a, b, c, d, e; } DREC;        /* k 0: congestion (x, y, amount, mask); 1: result (x0, y0, x1, y1, mode);
+                                                           2: a deferred call fn(layer, b, c, d, e) (sc3perf_det_defer) */
+typedef void (__fastcall *DET_FN)(BYTE *layer, void *edx, DWORD a, DWORD b, DWORD c, DWORD d);
+typedef struct { DREC *r; LONG n, cap, oom; } DLOG;
+typedef struct { LONG w, start, n, b0, b4; float f; } DJOB;
+static int    g_det = 0, g_det_alt = 0;          /* traffic_det_alt=N: A/B inside one game, the mode changes every N s */
+static int    g_da_serial = 0, g_da_mode = 0, g_da_mt = 0;   /* traffic_det_alt_serial=1: third mode, serial routing (traffic_mt 0) */
+static LONG   g_da_k, g_da_days, g_da_jobs;
+static double g_da_ms, g_da_wait, g_da_merge, g_da_t;
+static DWORD  g_det_tls = TLS_OUT_OF_INDEXES;
+static DLOG   g_det_log[16];
+static DJOB  *g_det_job;
+static LONG   g_det_batch, g_det_batches, g_det_oom;
+static double g_det_rec, g_det_merge_ms;
+static BYTE  *g_det_layer;
+typedef void (__cdecl *SRAND_FN)(unsigned int);
+static SRAND_FN g_det_srand;
+static unsigned int det_seed(LONG batch, LONG i) {
+    DWORD h = 2166136261u, v[2];
+    int k;
+    v[0] = (DWORD)batch; v[1] = (DWORD)i;
+    for (k = 0; k < 8; k++) { h ^= ((BYTE *)v)[k]; h *= 16777619u; }
+    return h ^ 0x5eed1203u;
+}
+/* returns 1 when the write was logged (a worker inside a TRAFFIC_DET job), 0 = write it now */
+static int det_put(DWORD k, DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
+    DLOG *L;
+    DREC *r;
+    if (!g_det || g_det_tls == TLS_OUT_OF_INDEXES || !(L = (DLOG *)TlsGetValue(g_det_tls))) return 0;
+    if (L->n >= L->cap) {
+        LONG nc = L->cap ? L->cap * 2 : 65536;
+        DREC *nr = L->r ? (DREC *)HeapReAlloc(GetProcessHeap(), 0, L->r, nc * sizeof(DREC))
+                        : (DREC *)HeapAlloc(GetProcessHeap(), 0, nc * sizeof(DREC));
+        if (!nr) { L->oom = 1; return 0; }              /* written now: this batch is not deterministic (logged) */
+        L->r = nr; L->cap = nc;
+    }
+    r = &L->r[L->n++];
+    r->k = k; r->a = a; r->b = b; r->c = c; r->d = d; r->e = e;
+    return 1;
+}
+static void __fastcall mt_congestion(BYTE *self, void *edx, int x, int y, DWORD amount, DWORD mask);
+static void __fastcall mt_result(BYTE *self, void *edx, DWORD x0, DWORD y0, DWORD x1, DWORD y1, DWORD mode);
+/* sim thread, after the batch: every trip's writes and counters in queue order */
+static void det_merge(BYTE *layer, LONG njobs) {
+    LONG i, j;
+    double t0 = now_ms();
+    for (i = 0; i < njobs; i++) {
+        DJOB *jb = &g_det_job[i];
+        DLOG *L;
+        if (jb->w < 0) continue;
+        L = &g_det_log[jb->w];
+        for (j = jb->start; j < jb->start + jb->n; j++) {
+            DREC *r = &L->r[j];
+            if (r->k == 0) mt_congestion(layer, NULL, (int)r->a, (int)r->b, r->c, r->d);
+            else if (r->k == 1) mt_result(layer, NULL, r->a, r->b, r->c, r->d, r->e);
+            else ((DET_FN)r->a)(layer, NULL, r->b, r->c, r->d, r->e);
+        }
+        g_det_rec += jb->n;
+        *(LONG *)(layer + 0xb0) += jb->b0;
+        *(LONG *)(layer + 0xb4) += jb->b4;
+        *(float *)(layer + 0x100) += jb->f;
+    }
+    for (i = 0; i < 16; i++) {
+        if (g_det_log[i].oom) { g_det_oom++; g_det_log[i].oom = 0; }
+        g_det_log[i].n = 0;
+    }
+    g_det_batches++;
+    g_det_merge_ms += now_ms() - t0;
+}
+/* For another mod's hook inside a trip (sc3netmod AVDEPOSIT, task mpmods): on a worker inside a TRAFFIC_DET trip, log
+   the call fn(layer, a, b, c, d) (fastcall, layer in ecx) to run on the sim thread at the merge, in queue order, and
+   return 1. Anywhere else return 0: the caller does its work now. */
+__declspec(dllexport) int __cdecl sc3perf_det_defer(void *fn, DWORD a, DWORD b, DWORD c, DWORD d) {
+    return fn && g_det && det_put(2, (DWORD)fn, a, b, c, d);
+}
+static void det_init(void) {
+    HMODULE crt = GetModuleHandleA("msvcrt.dll");
+    char path[MAX_PATH] = "";
+    g_det_srand = crt ? (SRAND_FN)GetProcAddress(crt, "srand") : NULL;
+    if (crt) GetModuleFileNameA(crt, path, sizeof(path));
+    g_det_tls = TlsAlloc();
+    g_det_job = (DJOB *)VirtualAlloc(NULL, (g_mt_batch + 16) * sizeof(DJOB), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!g_det_srand || g_det_tls == TLS_OUT_OF_INDEXES || !g_det_job) {
+        logf("TRAFFIC_DET> cannot start (srand %p, tls %lu, job table %p): traffic_mt off instead", g_det_srand, g_det_tls,
+             g_det_job);
+        g_det = 0; g_mt = 0;
+        return;
+    }
+    logf("TRAFFIC_DET> deterministic batches: synchronous, no 500 ms flush, per-trip srand (%s!srand 0x%08lX), deposits "
+         "logged and merged in queue order", path, (DWORD)g_det_srand);
+}
+
 static void __fastcall mt_congestion(BYTE *self, void *edx, int x, int y, DWORD amount, DWORD mask) {
     int a = (signed char)(amount & 0xff), maxv = *(BYTE *)(g_mt_st + 0x1f0bf);
     (void)edx;
+    if (g_det && det_put(0, (DWORD)x, (DWORD)y, amount, mask, 0)) return;
     if (mask & 0x35) mt_sat_add(*(BYTE **)(*(BYTE **)(*(BYTE **)(self + 0x6c) + 0xc) + x * 4) + y, a, maxv);
     if (mask & 2)    mt_sat_add(*(BYTE **)(*(BYTE **)(*(BYTE **)(self + 0x70) + 0xc) + x * 4) + y, a, maxv);
     if (mask & 8)    mt_sat_add(*(BYTE **)(*(BYTE **)(*(BYTE **)(self + 0x74) + 0xc) + x * 4) + y, a, maxv);
@@ -1027,6 +1141,7 @@ static void mt_bits(BYTE *grid, DWORD x0, DWORD y0, DWORD x1, DWORD y1, int set)
 static void __fastcall mt_result(BYTE *self, void *edx, DWORD x0, DWORD y0, DWORD x1, DWORD y1, DWORD mode) {
     int m = (int)(mode & 0xff);
     (void)edx;
+    if (g_det && det_put(1, x0, y0, x1, y1, mode)) return;
     mt_bits(*(BYTE **)(self + 0x7c), x0, y0, x1, y1, m == 0 || m == 1);
     mt_bits(*(BYTE **)(self + 0x80), x0, y0, x1, y1, m == 0);
 }
@@ -1324,6 +1439,22 @@ static TJOB  *g_mtq_fly;
 static LONG   g_fly_n;
 static int    g_fly_active, g_mt_async = 0;
 static double g_fly_t0, g_mt_wait_ms;
+/* TRAFFIC_DET: one queued trip on worker me, its writes logged (det_put), its counters and rand start per trip */
+static void det_run_job(int me, LONG i) {
+    BYTE *s = g_mt_shadow[me];
+    DLOG *L = &g_det_log[me];
+    DJOB *jb = &g_det_job[i];
+    jb->start = L->n;
+    *(DWORD *)(s + 0xb0) = 0; *(DWORD *)(s + 0xb4) = 0; *(float *)(s + 0x100) = 0.0f;
+    g_det_srand(det_seed(g_det_batch, i));
+    TlsSetValue(g_det_tls, L);
+    mt_run_job(s, &g_mtq_fly[i]);
+    TlsSetValue(g_det_tls, NULL);
+    jb->n = L->n - jb->start;
+    jb->b0 = *(LONG *)(s + 0xb0); jb->b4 = *(LONG *)(s + 0xb4); jb->f = *(float *)(s + 0x100);
+    *(DWORD *)(s + 0xb0) = 0; *(DWORD *)(s + 0xb4) = 0; *(float *)(s + 0x100) = 0.0f;
+    jb->w = me;
+}
 static DWORD WINAPI mt_worker(LPVOID p) {
     int me = (int)(INT_PTR)p;
     if (g_mt_pool[me]) TlsSetValue(g_tls_pool_fwd(), g_mt_pool[me]);
@@ -1337,7 +1468,10 @@ static DWORD WINAPI mt_worker(LPVOID p) {
     for (;;) {
         LONG i;
         WaitForSingleObject(g_mt_go[me], INFINITE);
-        while ((i = InterlockedIncrement(&g_mtq_next) - 1) < g_fly_n) mt_run_job(g_mt_shadow[me], &g_mtq_fly[i]);
+        while ((i = InterlockedIncrement(&g_mtq_next) - 1) < g_fly_n) {
+            if (g_det) det_run_job(me, i);
+            else mt_run_job(g_mt_shadow[me], &g_mtq_fly[i]);
+        }
         if (InterlockedDecrement(&g_mt_left) == 0) SetEvent(g_mt_done);
     }
 }
@@ -1371,6 +1505,7 @@ static void mt_finish_locked(void) {
     while (WaitForSingleObject(g_mt_done, 20000) == WAIT_TIMEOUT)
         logf("TRAFFIC_MT> batch of %ld still running after 20 s (left %ld)", g_fly_n, g_mt_left);
     g_mt_wait_ms += now_ms() - t0;
+    if (g_det && layer) det_merge(layer, g_fly_n);   /* TRAFFIC_DET: the batch's writes, in queue order */
     for (k = 0; k < g_mt_threads && layer; k++) {
         BYTE *s = g_mt_shadow[k];
         *(DWORD *)(layer + 0xb0) += *(DWORD *)(s + 0xb0);
@@ -1416,6 +1551,11 @@ static void mt_flush_locked(int sync) {
     g_mtq_next = 0;
     g_mt_left = g_mt_threads;
     g_fly_active = 1;
+    if (g_det) {                                 /* TRAFFIC_DET: batch number restarts with each traffic layer */
+        if (g_det_layer != layer) { g_det_layer = layer; g_det_batch = 0; }
+        g_det_batch++;
+        for (i = 0; i < g_fly_n; i++) g_det_job[i].w = -1;
+    }
     g_fly_t0 = now_ms();
     if (sync || !g_mt_async) {               /* synchronous: hold the occupant-manager locks for the batch */
         if (g_geomheld) geom_hold_fwd(layer);
@@ -1465,7 +1605,7 @@ static DWORD __fastcall mt_trip(BYTE *layer, void *edx, DWORD occ, DWORD kind, D
         j = &g_mtq[g_mtq_n++];
         j->occ = occ; j->kind = kind; j->len = len; j->flag = flag; j->p5 = p5; j->p6 = p6; j->p7 = p7;
         ((THIS0F)(*(DWORD **)occ)[1])(occ, NULL);          /* AddRef: held until the trip has run */
-        if (g_mtq_n >= g_mt_batch || now_ms() - g_mtq_t0 > 500.0) mt_flush_locked(0);
+        if (g_mtq_n >= g_mt_batch || (!g_det && now_ms() - g_mtq_t0 > 500.0)) mt_flush_locked(0);
         LeaveCriticalSection(&g_mtcs);
         return 1;
     }
@@ -1536,6 +1676,8 @@ static void patch_trafficmt(DWORD st) {
         return;
     }
     g_mt_st = st;
+    if (g_det || g_det_alt > 0) det_init();
+    if (!g_mt) { logf("TRAFFIC_MT> off (TRAFFIC_DET could not start)"); return; }
     g_mtq = (TJOB *)VirtualAlloc(NULL, (g_mt_batch + 16) * sizeof(TJOB), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     g_mt_tramp_6fe3 = make_tramp(a, 6);
     if (!g_mtq || !g_mt_tramp_6fe3) { logf("TRAFFIC_MT> no memory - not patched"); return; }
@@ -3760,6 +3902,30 @@ static DWORD WINAPI stats_thread(LPVOID p) {
         if (g_mt > 0 && tick && tick % 240 == 0 && g_mt_batches)
             logf("TRAFFIC_MT> %ld batches, %ld trips, %.0f ms routing (%.2f ms per trip), sim thread waited %.0f ms, %ld faults, %ld lock-free grid reads",
                  g_mt_batches, g_mt_jobs, g_mt_ms, g_mt_jobs ? g_mt_ms / g_mt_jobs : 0.0, g_mt_wait_ms, g_mt_faults, g_geom_fast);
+        if (g_det && tick && tick % 240 == 0 && g_det_batches)
+            logf("TRAFFIC_DET> %ld batches merged, %.0f logged writes, merge %.0f ms, %ld batches with a log out of memory",
+                 g_det_batches, g_det_rec, g_det_merge_ms, g_det_oom);
+        if (g_det_alt > 0 && g_mt_st && g_det_tls != TLS_OUT_OF_INDEXES && tick && tick % (g_det_alt * 4) == 0) {
+            /* TRAFFIC_DET A/B (mpmods): close the window and flip at a batch boundary (sync batches run inside g_mtcs) */
+            double t = now_ms();
+            EnterCriticalSection(&g_mtcs);
+            int next;
+            if (g_da_t > 0)
+                logf("DETALT> window %ld det=%d %.1f s: days %ld, trips %ld, routing %.0f ms (%.4f ms/trip), sim waited %.0f ms, "
+                     "merge %.0f ms", g_da_k, g_da_mode, (t - g_da_t) / 1000.0, g_days - g_da_days, g_mt_jobs - g_da_jobs,
+                     g_mt_ms - g_da_ms, g_mt_jobs - g_da_jobs ? (g_mt_ms - g_da_ms) / (g_mt_jobs - g_da_jobs) : 0.0,
+                     g_mt_wait_ms - g_da_wait, g_det_merge_ms - g_da_merge);
+            g_da_k++;
+            /* modes: 0 synchronous TRAFFIC_MT, 1 TRAFFIC_DET, 2 serial (the game routes on the sim thread, as traffic_mt=0) */
+            next = (g_da_mode + 1) % (g_da_serial ? 3 : 2);
+            if (g_da_mode == 2) g_mt = g_da_mt;                       /* leaving serial */
+            if (next == 2) { mt_flush_locked(1); g_da_mt = g_mt; g_mt = 0; }   /* queue empty before the game routes */
+            g_det = next == 1;
+            g_da_mode = next;
+            g_da_t = t; g_da_days = g_days; g_da_jobs = g_mt_jobs; g_da_ms = g_mt_ms; g_da_wait = g_mt_wait_ms;
+            g_da_merge = g_det_merge_ms;
+            LeaveCriticalSection(&g_mtcs);
+        }
         if (g_tls_pool != TLS_OUT_OF_INDEXES && tick && tick % 240 == 0)
             logf("MT_LOCKS> worker free lists: %ld chunks, %.1f MB carved", g_pool_chunks, g_pool_bytes / 1048576.0);
         if (g_listfind && tick && tick % 240 == 0)
@@ -3837,6 +4003,62 @@ __declspec(dllexport) int sc3perf_cap_set(int v) {
     perf_ini_put("fps_cap", v);
     logf("PERFPREFS> frame cap setting %d from Preferences, saved to perf.ini", v);
     return g_cap;
+}
+
+/* ---------------------------------------------------------------- EXCLOG (mpmods 2026-12-03, diagnostic, default off)
+   SC3PERF_EXCLOG=1: a first vectored handler logs each distinct (exception code, address) the first 2 times it is
+   raised, with module+offset, thread, the AV operands and the stack words that point into a module (a crude
+   backtrace), and never handles anything (returns EXCEPTION_CONTINUE_SEARCH). For the Save fault seen in lockstep
+   runs (twin.js reports only "system error"). Skips 0x406D1388 (thread naming) and 0x40010006 / 0x4001000A
+   (OutputDebugString). */
+static int g_exclog = 0;
+static volatile LONG g_ex_in, g_ex_n;
+static DWORD g_xl_key[512][2];
+static LONG g_xl_cnt[512];
+static void ex_where(DWORD a, char *out, int n) {
+    MEMORY_BASIC_INFORMATION mb;
+    char path[MAX_PATH] = "", *b;
+    if (a && VirtualQuery((void *)a, &mb, sizeof(mb)) && mb.AllocationBase &&
+        GetModuleFileNameA((HMODULE)mb.AllocationBase, path, sizeof(path))) {
+        b = strrchr(path, 92);
+        _snprintf(out, n, "%s+0x%lx", b ? b + 1 : path, a - (DWORD)mb.AllocationBase);
+    } else _snprintf(out, n, "0x%08lx", a);
+    out[n - 1] = 0;
+}
+static LONG CALLBACK ex_veh(EXCEPTION_POINTERS *ep) {
+    EXCEPTION_RECORD *er = ep->ExceptionRecord;
+    DWORD code = er->ExceptionCode, addr = (DWORD)er->ExceptionAddress, k, slot = 0xffffffff;
+    char w[96], bt[512];
+    int i, nb = 0;
+    if (code == 0x406D1388 || code == 0x40010006 || code == 0x4001000A) return EXCEPTION_CONTINUE_SEARCH;
+    if (InterlockedExchange(&g_ex_in, 1)) return EXCEPTION_CONTINUE_SEARCH;   /* no nesting (logf faulting) */
+    for (k = 0; k < 512; k++) {
+        if (g_xl_cnt[k] && g_xl_key[k][0] == code && g_xl_key[k][1] == addr) { slot = k; break; }
+        if (!g_xl_cnt[k]) { g_xl_key[k][0] = code; g_xl_key[k][1] = addr; slot = k; break; }
+    }
+    if (slot != 0xffffffff && ++g_xl_cnt[slot] <= 2) {
+        DWORD *sp = (DWORD *)ep->ContextRecord->Esp;
+        bt[0] = 0;
+        __try {
+            for (i = 0; i < 256 && nb < 8; i++) {
+                MEMORY_BASIC_INFORMATION mb;
+                DWORD v = sp[i];
+                if (v > 0x10000 && VirtualQuery((void *)v, &mb, sizeof(mb)) && mb.Type == MEM_IMAGE &&
+                    (mb.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE))) {
+                    char m[96];
+                    ex_where(v, m, sizeof(m));
+                    if (strlen(bt) + strlen(m) + 4 < sizeof(bt)) { strcat(bt, " < "); strcat(bt, m); }
+                    nb++;
+                }
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        ex_where(addr, w, sizeof(w));
+        logf("EXCLOG> #%ld code 0x%08lX at %s tid %lu info %lu 0x%08lX (x%ld)%s", InterlockedIncrement(&g_ex_n), code, w,
+             GetCurrentThreadId(), er->NumberParameters > 0 ? er->ExceptionInformation[0] : 0,
+             er->NumberParameters > 1 ? er->ExceptionInformation[1] : 0, g_xl_cnt[slot], bt);
+    }
+    InterlockedExchange(&g_ex_in, 0);
+    return EXCEPTION_CONTINUE_SEARCH;
 }
 
 /* ---------------------------------------------------------------- startup */
@@ -3939,6 +4161,19 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID r) {
         g_mt_async = cfg("traffic_mt_async", 0);
         g_smooth = cfg("traffic_mt_smooth", 1);
         g_geomheld = cfg("geom_held", 0);
+        {   /* TRAFFIC_DET (mpmods): deterministic trip batches; SC3MODS_LOCKSTEP=1 turns it on (multiplayer lockstep) */
+            char ls[8];
+            int lock = GetEnvironmentVariableA("SC3MODS_LOCKSTEP", ls, sizeof(ls)) && ls[0] == '1';
+            g_det = cfg("traffic_det", lock);
+            g_det_alt = cfg("traffic_det_alt", 0);
+            g_da_serial = cfg("traffic_det_alt_serial", 0);
+            if ((g_det || g_det_alt > 0) && g_mt > 0) {
+                if (g_smooth || g_mt_async) logf("TRAFFIC_DET> on%s: traffic_mt_smooth and traffic_mt_async off",
+                                                 lock ? " (SC3MODS_LOCKSTEP=1)" : "");
+                g_smooth = 0; g_mt_async = 0;
+            }
+            if (g_mt <= 0) g_det = g_det_alt = 0;
+        }
         if (g_mt_batch < 64) g_mt_batch = 64;
         InitializeCriticalSection(&g_busycs);
         InitializeCriticalSection(&g_llcs);
@@ -3965,6 +4200,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID r) {
         if (g_resref_spr || g_resref_gz || g_strtref_ecx || g_scnref || g_le1ref_ui) CreateThread(NULL, 0, rr_watcher, NULL, 0, NULL);
         if (g_trclear || g_mt > 0 || g_fastceil || g_sprref) CreateThread(NULL, 0, tr_watcher, NULL, 0, NULL);
         if (g_fastftol) patch_ftol();      /* msvcrt is loaded before any mod; patch before the game converts a float */
+        g_exclog = cfg("exclog", 0);
+        if (g_exclog && AddVectoredExceptionHandler(1, ex_veh)) logf("EXCLOG> on: distinct exceptions logged (first 2 each)");
     }
     return TRUE;
 }

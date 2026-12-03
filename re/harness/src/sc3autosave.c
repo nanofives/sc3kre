@@ -264,6 +264,7 @@ static void save_recover(BYTE *city, long lock0, DWORD depth0, BYTE *prog0, PFN_
          n, m, city_lock(city));
 }
 
+static volatile DWORD g_last_code;
 static int game_save(BYTE *city, const char *path) {
     PFN_GNew gnew = (PFN_GNew)(g_exe + 0xB4890);                       /* operator_new, the game heap */
     PFN_GDir gdir = (PFN_GDir)(g_exe + 0x84573);                       /* COM director, SC3U 0x00484573 */
@@ -288,7 +289,8 @@ static int game_save(BYTE *city, const char *path) {
         ok = ((PFN_GV0)vslot(cmd, 0x2c))(cmd, NULL) & 0xff;
         ((PFN_GV0)vslot(cmd, 0x08))(cmd, NULL);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        logf("SAVE threw 0x%08lX", GetExceptionCode());
+        g_last_code = GetExceptionCode();
+        logf("SAVE threw 0x%08lX", g_last_code);
         ok = 0;
         faulted = 1;
     }
@@ -436,6 +438,7 @@ static void rotate(const char *stem) {
 #define WM_AUTOSAVE (WM_APP + 0x5E0)
 #define WM_AS_HOOK  (WM_APP + 0x5E1)     /* wrap the progress service once a city exists (game thread) */
 #define WM_AS_UNAUTO (WM_APP + 0x5E2)    /* a loaded autosave: point the city's file name back at its own file */
+#define WM_AS_SAVEPATH (WM_APP + 0x5E3)  /* SAVEPATH: a save to a given path asked through sc3autosave_save_path */
 static HWND    g_hwnd;
 static WNDPROC g_oldproc;
 static volatile LONG g_busy;
@@ -774,7 +777,37 @@ static void unauto_name(void) {
     if (strcmp(g_name, want)) logf("UNAUTO> name NOT changed: '%s'", g_name);
 }
 
+/* SAVEPATH (mpmods 2026-12-03, test harness): save the city to a given path on the game thread, from the game's own
+   message loop. twin.js (re/tools/mpe1) called the Save command from JavaScript inside a Frida hook, and there the
+   game's save failed about half the time on a 1024 city ("system error", big2 / big5 / big6) while sc3autosave's own
+   saves of the same city never did (verify/mpmods as1: 6 of 6). sc3autosave_save_path(path) posts the request and
+   returns 1 (0 = no window yet); sc3autosave_save_state() is -1 while it runs, 1 saved, 0 the command returned 0,
+   else the exception code. The game's Save renames the city after the file, as from the menu. */
+static char g_req_path[MAX_PATH];
+static volatile LONG g_req_state = 1;
+__declspec(dllexport) int __cdecl sc3autosave_save_path(const char *path) {
+    if (!g_hwnd || !path || !path[0]) return 0;
+    lstrcpynA(g_req_path, path, sizeof(g_req_path));
+    InterlockedExchange(&g_req_state, -1);
+    if (!PostMessageA(g_hwnd, WM_AS_SAVEPATH, 0, 0)) { InterlockedExchange(&g_req_state, 0); return 0; }
+    return 1;
+}
+__declspec(dllexport) int __cdecl sc3autosave_save_state(void) { return (int)g_req_state; }
+
 static LRESULT CALLBACK as_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (m == WM_AS_SAVEPATH) {
+        BYTE *c = city_get();
+        int ok;
+        DWORD t0 = GetTickCount();
+        g_last_code = 0;
+        if (!c) { InterlockedExchange(&g_req_state, 0); return 0; }
+        InterlockedExchange(&g_busy, 1);
+        ok = game_save(c, g_req_path);
+        InterlockedExchange(&g_busy, 0);
+        InterlockedExchange(&g_req_state, g_last_code ? (LONG)g_last_code : ok ? 1 : 0);
+        logf("SAVEPATH> %s -> %s (0x%08lX), %lu ms", g_req_path, ok ? "ok" : "failed", g_last_code, GetTickCount() - t0);
+        return 0;
+    }
     if (m == WM_AUTOSAVE) {
         DWORD waited = GetTickCount() - g_post_at;
         if (waited > 5000) {                               /* the game thread did not pump messages for > 5 s */

@@ -99,6 +99,9 @@ def main() -> int:
     ap.add_argument("--disaster-id", default="0x621CDA33", help="disaster type id in the message (SC3U SC3DisasterCmd.obj "
                     "Execute bodies: fire 0x621CDA33 @0x00411ed8, earthquake 0x42963812 @0x0041203a)")
     ap.add_argument("--drain", action="store_true", help="post the event only after the sim queue is empty and idle")
+    ap.add_argument("--agent", action="append", default=[], help="extra agent JS appended to twin.js (mphash: "
+                    "re/tools/mphash/mphash.js)")
+    ap.add_argument("--xcfg", default="", help="JSON object merged into the agent cfg, e.g. '{\"mphash\": {...}}'")
     ap.add_argument("--trace", action="store_true", help="count time/rand import callers on the clock thread")
     ap.add_argument("--gap", type=float, default=25)
     ap.add_argument("--games", type=int, default=2)
@@ -108,9 +111,8 @@ def main() -> int:
                     "run by re/tools/mpe2/e3.js inside a clock hold on a drained sim queue")
     ap.add_argument("--replay", action="store_true", help="E3: only the first game runs the steps (recording what reached "
                     "the tools); the others replay that record")
-    ap.add_argument("--agent", action="append", default=[], help="extra agent JS appended to twin.js (mphash: "
-                    "re/tools/mphash/mphash.js)")
-    ap.add_argument("--xcfg", default="", help="JSON object merged into the agent cfg, e.g. '{\"mphash\": {...}}'")
+    ap.add_argument("--extra-save", default="", help="mpmods: extra stop + save for one game only, 'A:30,A:200' "
+                    "(tests that a save on one peer leaves its sim unchanged); compared days stay --days")
     ap.add_argument("--affinity", default="", help="CPU affinity for each game, set before it runs: a hex mask, "
                     "'ecores' / 'pcores' (lowest / highest EfficiencyClass, hybrid CPUs) or empty = OS default")
     a = ap.parse_args()
@@ -138,7 +140,12 @@ def main() -> int:
                 st["cmd"] = int(st["cmd"], 16)
         events.append({"name": "e3", "day": act["day"], "action": True, "steps": act["steps"]})
     stops = sorted(int(x) for x in str(a.days).split(",") if x.strip())
-    multi = len(stops) > 1
+    extra = {}
+    for x in str(a.extra_save).split(","):
+        if x.strip():
+            g_, d_ = x.split(":")
+            extra.setdefault(g_.strip(), []).append(int(d_))
+    multi = len(stops) > 1 or bool(extra)
     cfg = {"pin": a.pin, "days": stops[-1], "stops": stops if multi else None, "fixB8": a.fix_b8, "speed": a.speed, "disasters": a.disasters, "events": events,
            "traceTime": a.trace, "drain": a.drain, **(json.loads(a.xcfg) if a.xcfg else {}),
            "e3": {"journal": bool(act and act.get("journal")), "record": bool(act and (act.get("record") or a.replay)),
@@ -175,6 +182,8 @@ def main() -> int:
         envg = dict(env)
         if a.mods:                                       # per-game mod logs (the inst logs are rewritten per start)
             envg["SC3PERF_LOG"] = os.path.join(gdir, "sc3perf.log")
+            envg["SC3RESIZE_LOG"] = os.path.join(gdir, "sc3resize.log")      # mpmods: per-game LMBUFF / LOTGROW lines
+            envg["SC3SIMRUN_LOG"] = os.path.join(gdir, "sc3simrun.log")
         pid = dev.spawn([exe, city], cwd=os.path.join(tree, "Apps"), env=envg)
         g["pid"] = pid
         if aff:
@@ -199,6 +208,9 @@ def main() -> int:
         scr.on("message", on_msg)
         scr.load()
         cfgg = json.loads(json.dumps(cfg))
+        g["stops"] = sorted(set(stops + extra.get(n, [])))
+        if multi:
+            cfgg["stops"] = g["stops"]
         if act and a.replay and i > 0:                   # replay: the later games wait for game A's record
             for e in cfgg["events"]:
                 if e.get("action"):
@@ -230,7 +242,8 @@ def main() -> int:
                 g["scr"].exports_sync.trace()
             if act and a.replay and n != names[0]:
                 threading.Thread(target=hand_record, args=(g,), daemon=True).start()
-            for si, k in enumerate(stops):
+            gst = g["stops"]
+            for si, k in enumerate(gst):
                 st = wait(g, "stopped:%d" % k, a.timeout)
                 if not st:
                     say(n, "FAIL no stop +%d (state %s)" % (k, safe_state(g))); return
@@ -251,7 +264,7 @@ def main() -> int:
                     g["scr"].exports_sync.save(path)
                     sv = wait(g, "saved", 120)
                     say(n, "SAVED +%d %s" % (k, sv["r"] if sv else "TIMEOUT"))
-                if si + 1 < len(stops):
+                if si + 1 < len(gst):
                     g["ev"].pop("released", None)
                     g["scr"].exports_sync.release()
                     if not wait(g, "released", 60):

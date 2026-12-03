@@ -95,7 +95,7 @@ function hookSeeds(m) {
 
 // ------------------------------------------------------------------ clock
 let tier1 = 0, tier2 = 0; const simCmds = [];
-let sched = null, simBusy = 0, drainOk = 0;
+let sched = null, simBusy = 0, drainOk = 0, saveDrainOk = 0, saveWaitAt = 0, nativeSave = null;
 let clock = null, d0 = -1, simTid = -1, inDay = 0, dayCalls = 0, stopped = false, held = 0;
 let pendingEvent = null;       // {msg:[a,b,c,d], day}
 const stopsDone = [];          // mpe2: stop days reached (cfg.stops)
@@ -249,7 +249,13 @@ function post(id, a, b, c) {
 function vfn(obj, off, ret, args) {
   return new NativeFunction(rp(rp(obj).add(off)), ret, ['pointer'].concat(args), 'thiscall', { exceptions: 'propagate' });
 }
+let inSave = false, saveStep = '';
 function doSave(path) {
+  inSave = true;
+  try { return doSave1(path); } catch (e) { throw new Error(e + ' (step ' + saveStep + ')'); } finally { inSave = false; }
+}
+function doSave1(path) {
+  saveStep = 'city';
   const city = getCity();
   if (!city) return 'no city';
   const gnew = new NativeFunction(exe.add(0xB4890), 'pointer', ['uint32'], 'mscdecl', { exceptions: 'propagate' });
@@ -262,7 +268,9 @@ function doSave(path) {
   const ok1 = vfn(dir, 0x0c, 'uint32', ['uint32', 'uint32', 'pointer'])(dir, 0x410438DD, 0x006856F7, out) & 0xff;
   const cmd = out.readPointer();
   if (!ok1 || cmd.isNull()) return 'create failed';
+  saveStep = 'pause';
   vfn(city, 0x21c, 'uint32', [])(city);                                  // as the menu save (SimHiddenPause)
+  saveStep = 'args';
   const v = gnew(0x28);
   varCtor(v);
   const ps = Memory.allocAnsiString(path);
@@ -270,7 +278,9 @@ function doSave(path) {
   vfn(v, 0x04, 'uint32', [])(v);
   vfn(cmd, 0x0c, 'uint32', ['pointer'])(cmd, v);
   vfn(v, 0x08, 'uint32', [])(v);
+  saveStep = 'execute';
   const ok = vfn(cmd, 0x2c, 'uint32', [])(cmd) & 0xff;
+  saveStep = 'after';
   vfn(cmd, 0x08, 'uint32', [])(cmd);
   vfn(city, 0x220, 'uint32', [])(city);
   return ok ? 'ok' : 'command returned 0';
@@ -329,6 +339,39 @@ function gameTick() {
     }
   }
   if (pendingSave) {
+    // mpmods: save only on a drained sim queue with the sim thread idle for 2 ticks (the rule events use). The sim runs
+    // behind the clock (E1), so a save 2 s after the clock stop can catch one game mid-command: r4 (all mods,
+    // lockstep) saved A and B at +180 with 11 sections different, then +365 was equal again apart from the ticker.
+    // cfg.saveDrain = false keeps the old behaviour.
+    if (cfg.saveDrain !== false && !nativeSave) {
+      let ql = -2; try { ql = simQueue(); } catch (x) {}
+      if (ql === 0 && simBusy === 0) saveDrainOk++; else { saveDrainOk = 0; if (!saveWaitAt) saveWaitAt = now; }
+      if (saveDrainOk < 2) return;
+      if (saveWaitAt) { log('SAVE waited ' + (now - saveWaitAt) + ' ms for an empty sim queue'); saveWaitAt = 0; }
+      saveDrainOk = 0;
+    }
+    // mpmods: with sc3autosave loaded, the save runs natively from the game's own message loop (its export
+    // sc3autosave_save_path posts the request). Called from here, inside a Frida hook, the game's Save failed about
+    // half the time on 1024 cities ("system error", big2 / big5 / big6) while sc3autosave's own saves never did (as1).
+    const asMod = Process.findModuleByName('sc3autosave.dll');
+    const asSave = asMod ? asMod.findExportByName('sc3autosave_save_path') : null;
+    const asState = asMod ? asMod.findExportByName('sc3autosave_save_state') : null;
+    if (asSave && asState && !cfg.saveInHook) {
+      const st = new NativeFunction(asState, 'int', [], 'mscdecl');
+      if (!nativeSave) {
+        const ok = new NativeFunction(asSave, 'int', ['pointer'], 'mscdecl')(Memory.allocAnsiString(pendingSave));
+        if (!ok) { log('SAVE native request refused, saving in the hook'); }
+        else { nativeSave = { path: pendingSave, t0: now }; return; }
+      } else {
+        const v = st();
+        if (v === -1) return;
+        const p = nativeSave.path, r = v === 1 ? 'ok' : v === 0 ? 'command returned 0' : 'threw 0x' + (v >>> 0).toString(16);
+        log('SAVE ' + p + ' -> ' + r + ' (native, ' + (now - nativeSave.t0) + ' ms)');
+        nativeSave = null; pendingSave = null;
+        send({ t: 'saved', r: r, path: p });
+        return;
+      }
+    }
     const p = pendingSave; pendingSave = null;
     let r;
     try { r = doSave(p); } catch (e) { r = 'threw ' + e; }
@@ -461,6 +504,34 @@ function onModule(m) {
 let traceOn = false;
 rpc.exports = {
   init(c) {
+    // mpmods: OutputDebugString raises 0x40010006 on the calling thread. When a mod logs (sc3resize's log function
+    // calls OutputDebugStringA for every line, e.g. DLGSTAY when the save progress box shows) while twin.js's Save
+    // call runs inside a Frida Interceptor callback, Frida turns that exception into "system error" and the Save is
+    // aborted half way (big2 A +60, big5 B +60: each failing save has a DLGSTAY line at that moment, no clean save
+    // has one). The mods only use it for a debugger; their file logs are unchanged. cfg.keepOds = true keeps it.
+    if (!cfg.keepOds) {
+      const nop = new NativeCallback(function (s) { }, 'void', ['pointer'], 'stdcall');
+      for (const mn of ['kernelbase.dll', 'kernel32.dll']) {
+        let mm = null; try { mm = Process.getModuleByName(mn); } catch (e) {}
+        if (!mm) continue;
+        for (const fn of ['OutputDebugStringA', 'OutputDebugStringW']) {
+          const a = mm.findExportByName(fn);
+          if (a) { try { Interceptor.replace(a, nop); } catch (e) { log('ODS replace ' + mn + '!' + fn + ' ' + e); } }
+        }
+      }
+      log('ODS OutputDebugStringA/W are no-ops in this game (twin.js save calls run inside Frida callbacks)');
+    }
+    // mpmods: log (never handle) access violations, so a native fault inside a call (Save "system error") has an address
+    let excN = 0;
+    Process.setExceptionHandler(d => {
+      if (!inSave || excN >= 40) return false;          // sc3resize probes memory under __try all the time: only in a save
+      excN++;
+      let bt = '';
+      try { bt = Thread.backtrace(d.context, Backtracer.FUZZY).slice(0, 8).map(modOf).join(' < '); } catch (e) {}
+      log('EXC #' + excN + ' ' + d.type + ' at ' + modOf(d.address) + ' ' + JSON.stringify(d.memory || {}) + ' tid ' +
+          Process.getCurrentThreadId() + ' bt ' + bt);
+      return false;
+    });
     Object.assign(cfg, c);
     exe = Process.enumerateModules()[0].base;
     hookSeeds(Process.enumerateModules()[0]);                 // SC3U.exe's own copy 0x00473dc4
