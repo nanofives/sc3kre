@@ -13,7 +13,7 @@
   (mods_launch.exe is retired 2026-10-25: launch with sc3wait.launch_game, direct Apps\SC3U.exe + SC3MODS_* env.)
 #>
 param(
-    [Parameter(Mandatory)] [ValidateSet('sc3resize', 'sc3bigcity', 'sc3overscroll', 'sc3simrun', 'sc3perf', 'sc3netmod', 'sc3cartrips', 'sc3undo', 'sc3autosave', 'sc3landfill', 'sc3dataview', 'sc3restore', 'sc3mods', 'sc3winonly', 'bawinonly')]
+    [Parameter(Mandatory)] [ValidateSet('sc3resize', 'sc3bigcity', 'sc3overscroll', 'sc3simrun', 'sc3perf', 'sc3netmod', 'sc3cartrips', 'sc3undo', 'sc3autosave', 'sc3landfill', 'sc3dataview', 'sc3restore', 'sc3mp', 'sc3mods', 'sc3winonly', 'bawinonly')]
     [string] $Mod,
     [Parameter(Mandatory)] [string] $Src,
     [Parameter(Mandatory)] [string] $Out,
@@ -47,7 +47,7 @@ if (-not $NoVersionInfo) {
         sc3overscroll = 'camera past the map edge'; sc3simrun = 'simulation keeps running while the camera moves'
         sc3perf = 'performance and stability fixes'; sc3netmod = 'roads, avenues and highways'
         sc3cartrips = 'car trips'; sc3undo = 'undo'; sc3autosave = 'autosave'; sc3landfill = 'landfill tool'
-        sc3dataview = 'extra data views'; sc3restore = 'restore tool'; sc3mods = 'mod loader'; sc3winonly = 'test control: windowed only'
+        sc3dataview = 'extra data views'; sc3restore = 'restore tool'; sc3mp = 'multiplayer'; sc3mods = 'mod loader'; sc3winonly = 'test control: windowed only'
         bawinonly = 'Building Architect windowed batch render (BaappW.exe)'
     }[$Mod]
     $d = Get-Date
@@ -91,6 +91,11 @@ if ($Mod -eq 'sc3mods') {
     # The mod loader (2026-10-27, replaces the version.dll proxy): Apps\sc3mods.dll, imported by an SC3U.exe that
     # re/scripts/sc3mods_patch.ps1 has patched.
     $line = "cl $cl /LD `"$Src\sc3mods.c`"$resArg /Fe`"$Out\sc3mods.dll`" /link /SUBSYSTEM:WINDOWS /DEF:`"$Src\sc3mods.def`" kernel32.lib"
+} elseif ($Mod -eq 'sc3mp') {
+    # Multiplayer (2026-12-03, MP_DESIGN.md): one DLL from every sc3mp*.c (sc3mp.c + sc3mp_net.c + sc3mp_session.c from
+    # stream mpnet, sc3mp_ui.c from stream mpui when present; sc3mp.c links the ui entry points weakly).
+    $parts = (Get-ChildItem -LiteralPath $Src -Filter 'sc3mp*.c' -File | Sort-Object Name | ForEach-Object { "`"$($_.FullName)`"" }) -join ' '
+    $line = "cl $cl /LD $parts$resArg /Fe`"$Out\sc3mp.dll`" /link /SUBSYSTEM:WINDOWS kernel32.lib user32.lib gdi32.lib ws2_32.lib advapi32.lib version.lib"
 } else {
     $libs = 'kernel32.lib user32.lib' + $(if ($Mod -eq 'sc3perf') { ' gdi32.lib' } else { '' })
     $line = "cl $cl /LD `"$Src\$Mod.c`"$resArg /Fe`"$Out\$Mod.dll`" /link /SUBSYSTEM:WINDOWS $libs"
