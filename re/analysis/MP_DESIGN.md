@@ -63,3 +63,10 @@ const char *mp_last_error(void);              /* readable, for the window */
 /* ui registers callbacks: */
 void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LEFT, CHAT, STATE, ERROR */
 ```
+
+## Owner decisions 2026-12-03 (after mpui)
+
+| Question | Decision |
+|---|---|
+| Frame cost of the window (130-170 ms per frame open, 6 ms closed; every text dialog pays it) | **sysmem on in sessions**: while a session runs, sc3mp makes sc3perf's SYSMEM path active so the window costs nothing (59 fps measured with `SC3PERF_SYSMEM=1`). Check whether sc3perf reads it only at start; if so, a session needs a run-time switch export from sc3perf |
+| Globe button default when sc3mp.dll is installed | **Multiplayer**: the globe opens the Multiplayer window by default when sc3mp.dll is present (Simtropolis stays the default without it; an explicit choice on the mods page wins) |
