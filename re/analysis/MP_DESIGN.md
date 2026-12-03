@@ -1,0 +1,65 @@
+# Multiplayer design (owner decisions 2026-12-03)
+
+Evidence base: MULTIPLAYER_PLAN.md (E1 / E2 / E3 sections), verify/mpe1, verify/mpe2. Investigation streams running:
+mpquake, mpmods, mpcmds, mphash, mpstep (re/sessions/ROUND_2026-12-03_multiplayer.md).
+
+## Owner decisions
+
+| Question | Decision |
+|---|---|
+| First mode | **Live co-op, lockstep**: 2+ mayors build the same city at the same time, every PC simulates, the same actions are applied on the same game day everywhere |
+| Connection | **Host's IP + port**: one player hosts, the others type the address (the host may need port forwarding) |
+| Where | **In game**: a Multiplayer window (host / join, player list, status, chat) |
+| Roles | **Equal mayors**: everyone can build, budget, set ordinances, make deals. Order of actions = the order the host relays them |
+
+## Shape
+
+One new mod, `sc3mp.dll`, loaded by sc3mods like the others, off unless a session is running (`SC3MP=0` disables it
+entirely). Source `re/harness/src/sc3mp*.c`. Parts, each owned by one stream:
+
+| Part | File | Job | Stream |
+|---|---|---|---|
+| net | sc3mp_net.c | Winsock TCP, one network thread, length-prefixed frames, in / out queues drained on the game thread | mpnet |
+| session | sc3mp_session.c | handshake, version and mod-set check, city transfer, player list, chat, leave / drop | mpnet |
+| ui | sc3mp_ui.c | the in-game window, globe button action, mods page row, chat lines in the news ticker | mpui |
+| det | sc3mp_det.c | determinism: Seed hook with the session seed, sc3perf traffic single-threaded, noise fields, disasters host-only | after mpmods / mpquake |
+| cmd | sc3mp_cmd.c | record the local mayor's actions at their commit calls, hold them for the turn, apply everyone's in order | after mpcmds |
+| turn | sc3mp_turn.c | day-locked turns: advance N days with the queue empty, apply the turn's commands, exchange hashes | after mpstep |
+| hash | sc3mp_hash.c | per-day state hash, mismatch -> host resync | after mphash |
+
+## Topology and protocol (v1)
+
+- Star: the host relays. Guests send their commands to the host. The host stamps each with (turn, seq) and broadcasts
+  the full ordered list for that turn to everyone, itself included. Everyone applies the same list in the same order.
+- Input delay: commands made during turn T execute at the start of turn T+2 (tunable after mpstep measures).
+- Every peer sends its state hash at the end of each game day. Mismatch -> the host pauses everyone, saves, sends
+  the city, everyone reloads, play resumes (also the path after a disaster until mpquake fixes earthquakes).
+- Speed and pause are commands like any other (equal mayors: anyone can pause or change speed).
+- Default port 30300 (TCP), configurable in the window and `sc3mp.ini`.
+
+Frame: `u32 length | u16 type | u16 flags | payload`. Types v1: HELLO, WELCOME / REJECT (reason), CITY_BEGIN /
+CITY_CHUNK / CITY_END (save file bytes, SHA-256 at the end), READY, START (session seed, start game day, turn
+length), CMD (guest -> host), TURN (host -> all: turn number, ordered commands), HASH (peer -> host: day, hash),
+RESYNC, CHAT (player id, text), PING / PONG, BYE. All little-endian. Command payloads are the sc3mp-cmds/1 records
+(re/analysis/MP_COMMANDS.md).
+
+HELLO carries: protocol version, player name, SHA-256 of SC3U.exe and every DLL the game maps (the patch script's
+-Check list), the sim-relevant mod switches (sc3mods.ini / per-mod ini keys that change the sim), the mods' versions.
+The host rejects any mismatch with a readable reason (which file, which switch).
+
+## API between ui and session (so both streams can build at once)
+
+C, called on the game thread only (sc3mp.h):
+
+```
+int  mp_host(int port, const char *player_name);             /* 0 ok, else error code; starts listening */
+int  mp_join(const char *host, int port, const char *player_name);
+void mp_leave(void);
+int  mp_state(void);          /* MP_IDLE, MP_HOSTING_LOBBY, MP_JOINING, MP_TRANSFER, MP_RUNNING, MP_RESYNC, MP_ERROR */
+int  mp_players(mp_player_t *out, int max);   /* id, name, ping ms, ready, is_host */
+int  mp_start(void);          /* host: send the city and start */
+void mp_chat(const char *text);
+const char *mp_last_error(void);              /* readable, for the window */
+/* ui registers callbacks: */
+void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LEFT, CHAT, STATE, ERROR */
+```
