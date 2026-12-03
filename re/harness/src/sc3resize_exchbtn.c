@@ -44,12 +44,30 @@ typedef struct {
     SC3TXT label;         /* the mods page radio */
     SC3TXT tip;           /* the button's tooltip (key NULL: keep the game's) */
 } EXB_ACT;
+/* MPUI (child mpui 2026-12-03, multiplayer round): the "multiplayer" row opens sc3mp.dll's Multiplayer window through
+   its export mp_ui_open (sc3mp_ui.c; it opens on sc3mp's next 250 ms tick, so it is safe from any click handler).
+   SC3RESIZE_MPUI=0: no row on the mods page, no "Multijugador..." button, an ini value "multiplayer" reads as stock.
+   The row is the LAST of k_exb_act so dropping it leaves the radio ids of the others unchanged. */
+static int g_mpui = 1;   /* declared earlier in sc3resize.c (tentative), set here */
+static int mpui_open(void) {
+    HMODULE m = GetModuleHandleA("sc3mp.dll");
+    void (__cdecl *f)(void) = m ? (void (__cdecl *)(void))GetProcAddress(m, "mp_ui_open") : NULL;
+    if (!f) { logf("MPUI> sc3mp.dll %s: no Multiplayer window", m ? "has no mp_ui_open" : "is not loaded"); return 0; }
+    f();
+    logf("MPUI> Multiplayer window requested");
+    return 1;
+}
+static void exb_mp_open(void) { mpui_open(); }
+
 static const EXB_ACT k_exb_act[] = {   /* mods page order; add a row for a new action (the page row fits 3: the widest radio sets the slot) */
     { 1, "simtropolis", EXB_K_URL, EXB_URL_SIMTROPOLIS, NULL, { SC3KEY("resize.exb_site"), "Simtropolis ", "Simtropolis " },
       { SC3KEY("resize.exb_tip"), "Visitar la Bolsa de SimCity 3000 en Simtropolis", "Visit the SimCity 3000 Exchange on Simtropolis" } },
     { 2, "hide",        EXB_K_HIDE,  NULL, NULL, { SC3KEY("resize.exb_hide"),  "Ocultar",  "Hide" },  { NULL, NULL, NULL } },
-    { 0, "stock",       EXB_K_STOCK, NULL, NULL, { SC3KEY("resize.exb_stock"), "Original", "Stock" }, { NULL, NULL, NULL } } };
-#define EXB_N ((int)(sizeof(k_exb_act) / sizeof(k_exb_act[0])))
+    { 0, "stock",       EXB_K_STOCK, NULL, NULL, { SC3KEY("resize.exb_stock"), "Original", "Stock" }, { NULL, NULL, NULL } },
+    { 3, "multiplayer", EXB_K_FN,    NULL, exb_mp_open, { SC3KEY("resize.exb_mp"), "Multijugador", "Multiplayer" },
+      { SC3KEY("resize.exb_mp_tip"), "Multijugador: hospedar una partida o unirse a una", "Multiplayer: host a game or join one" } } };
+#define EXB_N_ALL ((int)(sizeof(k_exb_act) / sizeof(k_exb_act[0])))
+#define EXB_N (g_mpui ? EXB_N_ALL : EXB_N_ALL - 1)   /* MPUI off: the multiplayer row (last) does not exist */
 static int   g_exb = 1, g_exb_env = -1, g_exb_test, g_exb_on;
 static void *g_exb_msg_orig, *g_exb_init_orig;
 static DWORD g_exb_last;               /* tick of the last browser open (a double click opens one tab) */
@@ -86,6 +104,8 @@ static void exb_config(void) {
     if ((m = exb_parse(v)) >= 0) g_exb = m;
     if (GetEnvironmentVariableA("SC3RESIZE_EXCHBTN", v, sizeof(v)) && (m = exb_parse(v)) >= 0) g_exb = g_exb_env = m;
     if (GetEnvironmentVariableA("SC3RESIZE_EXCHBTN_TEST", v, sizeof(v))) g_exb_test = atoi(v);
+    if (GetEnvironmentVariableA("SC3RESIZE_MPUI", v, sizeof(v)) && v[0] == '0') g_mpui = 0;   /* MPUI */
+    if (!g_mpui && g_exb == 3) g_exb = 0;
 }
 
 static DWORD WINAPI exb_open_thread(LPVOID arg) {
@@ -286,7 +306,11 @@ static int exb_page_build(void *fac, void *win, int es, DWORD col, DWORD lbl_id,
     for (i = 0; i < k; i++) { ids[i] = r0 + i; tx[i] = sc3lang_txt(es, &k_exb_act[i].label); if (k_exb_act[i].num == g_exb) sel = ids[i]; }
     g_mp_exb0 = g_exb;
     n += ho_add_label(fac, win, lbl_id, SC3TR(es, "resize.exb_label", "Bot\xf3n del globo (Bolsa):", "Globe button (Exchange):"), x, y, w);
-    n += mp_group(fac, win, grp_id, ids, tx, k, sel, x, y + 16, w, col);
+    /* MPUI: with 4 rows the group is made narrower than the 4th slot's start (slots are the widest caption, 83 px in
+       Spanish: 216 299 382 465), so the group wraps it to a second row; then the group is 2 rows tall for input */
+    n += mp_group(fac, win, grp_id, ids, tx, k, sel, x, y + 16, k > 3 ? w - 20 : w, col);
+    if (k > 3 && (gw = mp_child(win, grp_id)) != NULL && !IsBadReadPtr(gw, 0xa4))
+        ho_v(gw, 0xc8, 4, (DWORD)x, (DWORD)(y + 16), (DWORD)(x + w), (DWORD)(y + 16 + 36), 0);
     if ((gw = mp_child(win, grp_id)) != NULL && !IsBadReadPtr(gw, 0xa4))
         for (i = 0; i < k; i++) {   /* dialog-local rects, for the lab (exb_lab.py --pick) */
             BYTE *c = (BYTE *)ho_v(gw, 0x78, 1, ids[i], 0, 0, 0, 0);

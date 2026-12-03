@@ -1019,3 +1019,73 @@ resize.exb_site="Simtropolis "
 resize.exb_stock=Origineel
 # en: Visit the SimCity 3000 Exchange on Simtropolis
 resize.exb_tip=Bezoek de SimCity 3000 Exchange op Simtropolis
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Address:
+mp.address=Adres:
+# en: Chat
+mp.chat=Chat
+# en: Close
+mp.close=Sluiten
+# en: Check the name, address and port
+mp.e_arg=Controleer naam, adres en poort
+# en: Multiplayer is off (SC3MP=0)
+mp.e_disabled=Multiplayer uit (SC3MP=0)
+# en: Network error
+mp.e_net=Netwerkfout
+# en: Open a city before starting
+mp.e_nocity=Open een stad voor het starten
+# en: Invalid port (1 to 65535)
+mp.e_port=Ongeldige poort (1 tot 65535)
+# en: The city could not be saved
+mp.e_save=De stad kon niet worden opgeslagen
+# en: A session is already running
+mp.e_state=Er loopt al een sessie
+# en: Host
+mp.host=Hosten
+# en: (host)
+mp.host_tag=(host)
+# en: Join
+mp.join=Deelnemen
+# en: Leave
+mp.leave=Verlaten
+# en: Name:
+mp.name=Naam:
+# en: No session: the message was not sent
+mp.no_session=Geen sessie: het bericht is niet verzonden
+# en: Players
+mp.players=Spelers
+# en: Port:
+mp.port=Poort:
+# en: ready
+mp.ready=klaar
+# en: Send
+mp.send=Verzenden
+# en: Error: %s
+mp.st_error=Fout: %s
+# en: In the lobby: %d players. Waiting for the host.
+mp.st_guest=In de lobby: %d spelers. Wachten op de host.
+# en: No session. Host a game or join one.
+mp.st_idle=Geen sessie. Host een spel of neem deel aan een spel.
+# en: Connecting to the host
+mp.st_joining=Verbinden met de host
+# en: Hosting on port %s (%d players)
+mp.st_lobby=Host op poort %s (%d spelers)
+# en: Resyncing the city
+mp.st_resync=Stad wordt opnieuw gesynchroniseerd
+# en: In game: %d players
+mp.st_running=In het spel: %d spelers
+# en: Sending and loading the city
+mp.st_transfer=Stad wordt verzonden en geladen
+# en: Start
+mp.start=Starten
+# en: Multiplayer
+mp.title=Multiplayer
+# en: waiting
+mp.waiting=wacht
+# en: Multiplayer
+resize.exb_mp=Multiplayer
+# en: Multiplayer: host a game or join one
+resize.exb_mp_tip=Multiplayer: een spel hosten of deelnemen
+# en: Multiplayer...
+resize.mpui_button=Multiplayer...
