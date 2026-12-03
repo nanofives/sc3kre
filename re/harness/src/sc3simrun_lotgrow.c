@@ -86,12 +86,27 @@ static void lotgrow_ini(const char *path) {
    its sites (sc3perf_lotrect.c patch_lotrect). Checked when a non-square member first comes up, cached once true. */
 static int g_lg_lotrect = 0;
 static DWORD g_lg_lr_next;
+/* LGTICK (mpmods 2026-12-03). The first check used to compare against g_lg_lr_next = 0 with a signed difference:
+   once GetTickCount() >= 2^31 (PC up 24.9 to 49.7 days, and again every 49.7 days) (LONG)(now - 0) < 0 held on every
+   call, the check never ran, and every non-square member was refused for the whole game on that PC only. Now the first
+   check always runs (g_lg_lr_have). SC3SIMRUN_LGTICK=0 = the old code. With SC3MODS_LOCKSTEP=1 there is no 10 s
+   wall-clock retry window either: it checks on every call until LOTRECT is found (a few reads), so the answer does
+   not depend on when in real time a member first came up. */
+static int g_lg_lr_have = 0, g_lg_tick = -1, g_lg_lockstep = 0;
 static int lg_lotrect_on(void) {
     BYTE *spr, *perf, *t;
     DWORD now;
     if (g_lg_lotrect) return 1;
+    if (g_lg_tick < 0) {
+        char e[8];
+        g_lg_tick = !(GetEnvironmentVariableA("SC3SIMRUN_LGTICK", e, sizeof(e)) && e[0] == '0');
+        g_lg_lockstep = GetEnvironmentVariableA("SC3MODS_LOCKSTEP", e, sizeof(e)) && e[0] == '1';
+    }
     now = GetTickCount();
-    if ((LONG)(now - g_lg_lr_next) < 0) return 0;
+    if (!g_lg_tick) {
+        if ((LONG)(now - g_lg_lr_next) < 0) return 0;
+    } else if (!g_lg_lockstep && g_lg_lr_have && (LONG)(now - g_lg_lr_next) < 0) return 0;
+    g_lg_lr_have = 1;
     g_lg_lr_next = now + 10000;
     spr = (BYTE *)GetModuleHandleA("SIMSPR.DLL");
     perf = (BYTE *)GetModuleHandleA("sc3perf.dll");

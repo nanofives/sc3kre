@@ -1144,6 +1144,12 @@ static void patch_qfs24(HMODULE rz) {
  * filled and saved as before, so the save format is unchanged. SC3BIGCITY_TRAVERSE=0 disables. */
 static int g_traverse = 1;
 static unsigned g_trav_offset;
+/* LOCKSTEP (mpmods 2026-12-03): SC3MODS_LOCKSTEP=1 (multiplayer lockstep) takes the wall clock out of the two sim-thread
+   orders this mod picks on maps over 256: TRAVERSE's pass start (pass counter instead of GetTickCount) and ECOCURSOR's
+   shuffle (the xorshift state alone, no GetTickCount mixed in). Same coverage, same per-pass spread; the order then
+   depends only on the sim. SC3BIGCITY_LOCKSTEP=0 keeps the clock even with SC3MODS_LOCKSTEP=1. */
+static int g_lockstep = 0;
+static unsigned g_trav_pass;
 static volatile LONG g_trav_logged;
 
 static unsigned gcd_u(unsigned a, unsigned b) { while (b) { unsigned t = a % b; a = b; b = t; } return a; }
@@ -1177,7 +1183,7 @@ static int __fastcall trav_next(BYTE *T, void *edx_unused, unsigned *px, unsigne
     }
     c = *(unsigned *)(T + 0x2c);
     if (c >= N) { T[0] = 2; return 0; }
-    if (c == 0) g_trav_offset = (GetTickCount() * 2654435761u) % N;   /* new pass: new starting point */
+    if (c == 0) g_trav_offset = ((g_lockstep ? ++g_trav_pass : GetTickCount()) * 2654435761u) % N;   /* new pass: new starting point */
     {
         static unsigned stride, strideN;
         unsigned v;
@@ -1409,7 +1415,7 @@ static DWORD __fastcall eco_rebuild(BYTE *c, void *edx, DWORD shuffle) {
         }
         for (x = x0; x <= x1; x++) for (z = z0; z <= z1; z++) L->xz[k++] = ((DWORD)x << 16) | (DWORD)(z & 0xffff);
         if (shuffle & 0xff) {
-            g_eco_rng ^= GetTickCount();
+            if (!g_lockstep) g_eco_rng ^= GetTickCount();
             for (i = n - 1; i > 0; i--) { DWORD j = eco_rand() % (i + 1), t = L->xz[i]; L->xz[i] = L->xz[j]; L->xz[j] = t; }
         }
         L->n = n;
@@ -1587,7 +1593,10 @@ static DWORD WINAPI watcher(LPVOID param) {
         if (GetEnvironmentVariableA("SC3BIGCITY_DSTR256", v, sizeof(v))) g_dstr256 = atoi(v);
         if (GetEnvironmentVariableA("SC3BIGCITY_SPRJOURNAL", v, sizeof(v))) g_sprjournal = atoi(v);
         if (GetEnvironmentVariableA("SC3BIGCITY_ECOCURSOR", v, sizeof(v))) g_ecocursor = atoi(v);
-        if (GetEnvironmentVariableA("SC3BIGCITY_GRIDCAP", v, sizeof(v))) g_gridcap = atoi(v); }
+        if (GetEnvironmentVariableA("SC3BIGCITY_GRIDCAP", v, sizeof(v))) g_gridcap = atoi(v);
+        if (GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v))) g_lockstep = v[0] == '1';
+        if (GetEnvironmentVariableA("SC3BIGCITY_LOCKSTEP", v, sizeof(v))) g_lockstep = atoi(v);
+        if (g_lockstep) logf("--- LOCKSTEP: TRAVERSE pass start and ECOCURSOR shuffle without the wall clock"); }
 
     /* Patch each module the moment it maps. Windowed mode must land before GZGraphicD's Init
        (~250 ms); SIMDIRT's buffer singleton is created lazily at first terrain use, much later. */
