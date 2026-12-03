@@ -447,6 +447,12 @@ lifespan.y_m=%ldy %ldm
 # ---- mp
 # sc3mp_ui.c
 mp.address=Address:
+# sc3mp_session.c
+mp.cant_join=%s could not join: %s
+# sc3mp_session.c
+mp.cant_join_net=Could not join: %s
+# sc3mp_session.c
+mp.cant_load_p=%s could not load the city: %s
 # sc3mp_ui.c
 mp.chat=Chat
 # sc3mp_ui.c
@@ -465,26 +471,112 @@ mp.e_port=Invalid port (1 to 65535)
 mp.e_save=The city could not be saved
 # sc3mp_ui.c
 mp.e_state=A session is already running
+# sc3mp_session.c
+mp.err_addr=type the host's address
+# sc3mp_session.c
+mp.err_busy=already in a session
+# sc3mp_session.c
+mp.err_chunk=city transfer broken (chunk at byte %lu, expected %lu)
+# sc3mp_session.c
+mp.err_damaged=the received city is damaged (got %lu of %lu bytes, SHA-256 %s)
+# sc3mp_session.c
+mp.err_host=cannot host: %s
+# sc3mp_session.c
+mp.err_hostload=The host could not load the session city %s
+# sc3mp_session.c
+mp.err_joincity=load or start a city first, then join
+# sc3mp_session.c
+mp.err_load=the game could not load the received city %s
+# sc3mp_session.c
+mp.err_loadnocity=no city is loaded to replace
+# sc3mp_session.c
+mp.err_net=network start failed
+# sc3mp_session.c
+mp.err_nocity=load or start a city first
+# sc3mp_session.c
+mp.err_onlyhost=only the host can start, from the lobby
+# sc3mp_session.c
+mp.err_port=port must be 1..65535
+# sc3mp_session.c
+mp.err_prep=Could not prepare the city file for sending (error %lu)
+# sc3mp_session.c
+mp.err_rename=cannot rename %s (error %lu)
+# sc3mp_session.c
+mp.err_rxfail=writing the received city failed (error %lu)
+# sc3mp_session.c
+mp.err_rxwrite=cannot write the received city to %s (error %lu)
+# sc3mp_session.c
+mp.err_save=The game could not save the city for the session (%s)
+# sc3mp_session.c
+mp.err_write=Could not write %s (error %lu)
 # sc3mp_ui.c
 mp.host=Host
+# sc3mp_session.c
+mp.host_ended=The host ended the session
 # sc3mp_ui.c
 mp.host_tag=(host)
 # sc3mp_ui.c
 mp.join=Join
+# sc3mp_session.c
+mp.joined=%s joined
+# sc3mp_session.c
+mp.joined_as=Joined the session as player %d
 # sc3mp_ui.c
 mp.leave=Leave
+# sc3mp_session.c
+mp.left=%s left
+# sc3mp_session.c
+mp.left_xfer=%s left during the city transfer
+# sc3mp_session.c
+mp.loaded_wait=City loaded, waiting for the others
+# sc3mp_session.c
+mp.lost_host=Lost the connection to the host (%s)
+# sc3mp_session.c
+mp.lost_host_xfer=Lost the connection to the host during the city transfer (%s)
+# sc3mp_session.c
+mp.lost_p=%s lost the connection (%s)
+# sc3mp_session.c
+mp.lost_p_xfer=%s lost the connection during the city transfer (%s)
 # sc3mp_ui.c
 mp.name=Name:
 # sc3mp_ui.c
 mp.no_session=No session: the message was not sent
+# sc3mp_session.c
+mp.play_alone=You can keep playing this city on your own
 # sc3mp_ui.c
 mp.players=Players
 # sc3mp_ui.c
 mp.port=Port:
 # sc3mp_ui.c
 mp.ready=ready
+# sc3mp_session.c
+mp.receiving=Receiving the city "%s" (%lu KB)
+# sc3mp_session.c
+mp.refused=The host refused: %s
+# sc3mp_session.c
+mp.rj_fdiff=%s differs from the host's (host %s, yours %s)
+# sc3mp_session.c
+mp.rj_fhost=%s: the host has it loaded, you do not
+# sc3mp_session.c
+mp.rj_full=the session is full (%d players)
+# sc3mp_session.c
+mp.rj_fyou=%s: you have it loaded, the host does not
+# sc3mp_session.c
+mp.rj_more=and %d more (see sc3mp.log on the host)
+# sc3mp_session.c
+mp.rj_proto=protocol version %d, the host runs version %d: use the same sc3mp.dll
+# sc3mp_session.c
+mp.rj_sdiff=switch %s differs (host %s, yours %s)
+# sc3mp_session.c
+mp.rj_shost=switch %s: the host has %s, you do not set it
+# sc3mp_session.c
+mp.rj_started=the session has already started (joining a running game is not supported yet)
+# sc3mp_session.c
+mp.rj_syou=switch %s: yours is %s, the host does not set it
 # sc3mp_ui.c
 mp.send=Send
+# sc3mp_session.c
+mp.sending=Sending the city "%s" (%lu KB) to %d player(s)
 # sc3mp_ui.c
 mp.st_error=Error: %s
 # sc3mp_ui.c
@@ -503,6 +595,12 @@ mp.st_running=In game: %d players
 mp.st_transfer=Sending and loading the city
 # sc3mp_ui.c
 mp.start=Start
+# sc3mp_session.c
+mp.start_nocity=Start failed: no city is loaded
+# sc3mp_session.c
+mp.started=The session has started
+# sc3mp_session.c
+mp.started_n=The session has started (%d player(s))
 # sc3mp_ui.c
 mp.title=Multiplayer
 # sc3mp_ui.c
