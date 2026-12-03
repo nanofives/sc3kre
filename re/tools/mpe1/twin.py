@@ -160,8 +160,8 @@ def main() -> int:
     js = open(os.path.join(HERE, "twin.js"), encoding="utf-8").read()
     if act:                                              # E3: the tool-step agent rides on twin.js
         js += "\n" + open(os.path.join(HERE, "..", "mpe2", "e3.js"), encoding="utf-8").read()
-    for extra in a.agent:                                # mphash (12-03): agents that ride on twin.js globals
-        js += "\n" + open(extra, encoding="utf-8").read()
+    for agent_js in a.agent:                                # mphash (12-03): agents that ride on twin.js globals
+        js += "\n" + open(agent_js, encoding="utf-8").read()
     names = "ABCDEFGH"[:a.games]
     games = {}
     save_lock = threading.Lock()
