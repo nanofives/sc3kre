@@ -1019,3 +1019,73 @@ resize.exb_site="Simtropolis "
 resize.exb_stock=Original
 # en: Visit the SimCity 3000 Exchange on Simtropolis
 resize.exb_tip=Besök SimCity 3000 Exchange på Simtropolis
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Address:
+mp.address=Adress:
+# en: Chat
+mp.chat=Chatt
+# en: Close
+mp.close=Stäng
+# en: Check the name, address and port
+mp.e_arg=Kontrollera namn, adress och port
+# en: Multiplayer is off (SC3MP=0)
+mp.e_disabled=Flerspelarläge av (SC3MP=0)
+# en: Network error
+mp.e_net=Nätverksfel
+# en: Open a city before starting
+mp.e_nocity=Öppna en stad innan du startar
+# en: Invalid port (1 to 65535)
+mp.e_port=Ogiltig port (1 till 65535)
+# en: The city could not be saved
+mp.e_save=Staden kunde inte sparas
+# en: A session is already running
+mp.e_state=En session pågår redan
+# en: Host
+mp.host=Vara värd
+# en: (host)
+mp.host_tag=(värd)
+# en: Join
+mp.join=Anslut
+# en: Leave
+mp.leave=Lämna
+# en: Name:
+mp.name=Namn:
+# en: No session: the message was not sent
+mp.no_session=Ingen session: meddelandet skickades inte
+# en: Players
+mp.players=Spelare
+# en: Port:
+mp.port=Port:
+# en: ready
+mp.ready=redo
+# en: Send
+mp.send=Skicka
+# en: Error: %s
+mp.st_error=Fel: %s
+# en: In the lobby: %d players. Waiting for the host.
+mp.st_guest=I lobbyn: %d spelare. Väntar på värden.
+# en: No session. Host a game or join one.
+mp.st_idle=Ingen session. Var värd för ett spel eller anslut till ett.
+# en: Connecting to the host
+mp.st_joining=Ansluter till värden
+# en: Hosting on port %s (%d players)
+mp.st_lobby=Värd på port %s (%d spelare)
+# en: Resyncing the city
+mp.st_resync=Staden synkroniseras om
+# en: In game: %d players
+mp.st_running=I spelet: %d spelare
+# en: Sending and loading the city
+mp.st_transfer=Staden skickas och laddas
+# en: Start
+mp.start=Starta
+# en: Multiplayer
+mp.title=Flerspelarläge
+# en: waiting
+mp.waiting=väntar
+# en: Multiplayer
+resize.exb_mp=Flerspelarläge
+# en: Multiplayer: host a game or join one
+resize.exb_mp_tip=Flerspelarläge: var värd för ett spel eller anslut till ett
+# en: Multiplayer...
+resize.mpui_button=Flerspelarläge...

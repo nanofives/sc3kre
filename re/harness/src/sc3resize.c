@@ -954,6 +954,8 @@ static void   exb_set(int m); /* EXCHBTN: the mods page row (save + apply live) 
 static int    exb_page_build(void *fac, void *win, int es, DWORD col, DWORD lbl_id, DWORD grp_id, DWORD r0, int x, int y, int w);
 static int    exb_page_close(void *win, DWORD grp_id, DWORD r0);
 static int    g_mp_exb0;      /* EXCHBTN: the mode the mods page showed */
+static int    g_mpui;         /* MPUI (sc3resize_exchbtn.c): 1 unless SC3RESIZE_MPUI=0 */
+static int    mpui_open(void);
 static void *rz_find_by_vt(void *w, DWORD wantvt, int depth, int *budget);
 static void rz_side_fit_surface(DWORD liveH);
 static void rz_hud_setrect_w(DWORD wantW);   /* dock the bar, spanning to wantW (0 = full client) */
@@ -1729,6 +1731,8 @@ static int rz_is_dlg_vt(DWORD vt, DWORD sui) {
     int i;
     if (!sui || !vt) return 0;
     if (vt == sui + 0xa4d64) return 1;
+    if (g_mpui && vt == 0x004d40b0 && (DWORD)GetModuleHandleA(NULL) == 0x400000) return 1;   /* MPUI: sc3mp's window, the
+        exe's plain cGZWinGenDlg (vtable written by its ctor 0x00444c61); the cheat box is a subclass with its own vtable */
     if (!g_dlgclass) return 0;
     for (i = 0; i < (int)(sizeof(g_dlg_sub) / sizeof(g_dlg_sub[0])); i++) if (vt == sui + g_dlg_sub[i]) return 1;
     return 0;
@@ -8868,6 +8872,7 @@ static int g_modtoggle = 1;   /* MODTOGGLE page C, SC3RESIZE_MODTOGGLE=0 off */
 #define MP_EXB_LBL  0x02F95D20   /* EXCHBTN: "Boton del globo (Bolsa de SimCity):" */
 #define MP_EXB_GRP  0x02F95D21   /* EXCHBTN: radios 0x02F95D22.. = k_exb_act rows (up to 6: ..27) */
 #define MP_EXB_R0   0x02F95D22
+#define MP_MPUI_BTN 0x02F95D30   /* MPUI: "Multijugador..." on the mods page, opens sc3mp's window after an OK close */
 #define MT_TITLE    0x02F95B77
 #define MT_H_MODS   0x02F95B78
 #define MT_H_FEAT   0x02F95B79
@@ -8893,7 +8898,7 @@ static int   g_mp_page;                      /* 0 = the game's page, 1 = mods */
 static int   g_mp_as_on, g_mp_as_min, g_mp_as_ind, g_mp_simrun, g_mp_undo, g_mp_undobtn, g_mp_ovs_pct, g_mp_edge;
 
 static const DWORD k_mp_page_ids[] = { MP_BTN_BACK, MP_TITLE, MP_H_UI, MP_H_PERF, MP_H_AS, MP_H_OTHER, MP_AS_ON, MP_AS_IND,
-    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, CS_HDR,
+    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, CS_HDR,
     MP_PANEL, HO_LABEL, HO_GROUP, HO_SMOOTH, PP_FPS, PP_BUSY, CZ_BOX, CS_ARROW_LBL, CS_ARROW, CS_DRAG_LBL, CS_DRAG };
 #define MP_NPAGE (sizeof(k_mp_page_ids) / sizeof(k_mp_page_ids[0]))
 
@@ -9386,11 +9391,19 @@ static void mp_build(void *win) {
             n += mp_button(fac, win, MP_FEAT_BTN, SC3TR(es, "resize.mt_button", "Activar mods...", "Turn mods on/off..."), 292, 34, 176, 26);
             n += mt_build(fac, win, es, col);
         }
+        if (g_mpui && mp_loaded("sc3mp.dll"))   /* MPUI: left of "Activar mods...", right of the page title */
+            n += mp_button(fac, win, MP_MPUI_BTN, SC3TR(es, "resize.mpui_button", "Multijugador...", "Multiplayer..."), 166, 34, 122, 26);
         n += ho_add_label(fac, win, MP_H_UI, SC3TR(es, "resize.interface", "Interfaz", "Interface"), MP_X0, 66, 200);
         mp_move(win, HO_LABEL, MP_X1, 84);
         mp_move(win, HO_GROUP, MP_X1, 100);
-        mp_move(win, HO_SMOOTH, 280, 100);
-        mp_move(win, CZ_BOX, 280, 118);
+        if (g_mpui) {   /* MPUI: the globe radios take two rows (x 216..470, y 82 and 100), so Suavizado and
+                                        Zoom extra share the row under them */
+            mp_move(win, HO_SMOOTH, 216, 118);
+            mp_move(win, CZ_BOX, 340, 118);
+        } else {
+            mp_move(win, HO_SMOOTH, 280, 100);
+            mp_move(win, CZ_BOX, 280, 118);
+        }
         /* EXCHBTN: the RCI globe button, right of the Interfaz heading (free: the scale label ends at x 158, HUDOPT's right
            column starts at y 100). The group gives each radio the widest one's slot ("Simtropolis "): 3 slots from x 216, the lab log flags one past x 474. */
         n += exb_page_build(fac, win, es, col, MP_EXB_LBL, MP_EXB_GRP, MP_EXB_R0, 216, 66, 254);
@@ -9581,6 +9594,15 @@ static DWORD __fastcall ho_prefs_msg(void *self, void *edx, DWORD win, DWORD msg
         return 1;
     }
     if (g_modspage && g_langsel && msg == 3 && p3 == 1 && win && p4 == MP_LANG_BTN) { lang_click((void *)win); return 1; }
+    if (g_modspage && g_mpui && msg == 3 && p3 == 1 && win && p4 == MP_MPUI_BTN) {
+        /* MPUI: Preferencias is modal, so close it first, through the OK button's own path (settings on the pages are
+           saved as on OK), then sc3mp opens its window on its next tick */
+        logf("MPUI> Multijugador... clicked: Preferencias closes as OK, then the Multiplayer window opens");
+        a[0] = win; a[1] = msg; a[2] = p3; a[3] = 0x02F95AD8; a[4] = p5;
+        r = rz_thiscall_ret(self, g_orig_5e07, a, 5);
+        mpui_open();
+        return r;
+    }
     a[0] = win; a[1] = msg; a[2] = p3; a[3] = p4; a[4] = p5;
     r = rz_thiscall_ret(self, g_orig_5e07, a, 5);
     if (msg == 0xa2bf8ace && (r & 0xff) && win) {

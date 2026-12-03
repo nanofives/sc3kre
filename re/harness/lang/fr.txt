@@ -1019,3 +1019,73 @@ resize.exb_site="Simtropolis "
 resize.exb_stock=Original
 # en: Visit the SimCity 3000 Exchange on Simtropolis
 resize.exb_tip=Visiter le SimCity 3000 Exchange sur Simtropolis
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Address:
+mp.address=Adresse :
+# en: Chat
+mp.chat=Chat
+# en: Close
+mp.close=Fermer
+# en: Check the name, address and port
+mp.e_arg=Vérifiez le nom, l'adresse et le port
+# en: Multiplayer is off (SC3MP=0)
+mp.e_disabled=Multijoueur désactivé (SC3MP=0)
+# en: Network error
+mp.e_net=Erreur réseau
+# en: Open a city before starting
+mp.e_nocity=Ouvrez une ville avant de commencer
+# en: Invalid port (1 to 65535)
+mp.e_port=Port non valide (1 à 65535)
+# en: The city could not be saved
+mp.e_save=Impossible d'enregistrer la ville
+# en: A session is already running
+mp.e_state=Une session est déjà en cours
+# en: Host
+mp.host=Héberger
+# en: (host)
+mp.host_tag=(hôte)
+# en: Join
+mp.join=Rejoindre
+# en: Leave
+mp.leave=Quitter
+# en: Name:
+mp.name=Nom :
+# en: No session: the message was not sent
+mp.no_session=Aucune session : le message n'a pas été envoyé
+# en: Players
+mp.players=Joueurs
+# en: Port:
+mp.port=Port :
+# en: ready
+mp.ready=prêt
+# en: Send
+mp.send=Envoyer
+# en: Error: %s
+mp.st_error=Erreur : %s
+# en: In the lobby: %d players. Waiting for the host.
+mp.st_guest=Dans le salon : %d joueurs. En attente de l'hôte.
+# en: No session. Host a game or join one.
+mp.st_idle=Aucune session. Hébergez une partie ou rejoignez-en une.
+# en: Connecting to the host
+mp.st_joining=Connexion à l'hôte
+# en: Hosting on port %s (%d players)
+mp.st_lobby=Hébergement sur le port %s (%d joueurs)
+# en: Resyncing the city
+mp.st_resync=Resynchronisation de la ville
+# en: In game: %d players
+mp.st_running=En partie : %d joueurs
+# en: Sending and loading the city
+mp.st_transfer=Envoi et chargement de la ville
+# en: Start
+mp.start=Lancer
+# en: Multiplayer
+mp.title=Multijoueur
+# en: waiting
+mp.waiting=en attente
+# en: Multiplayer
+resize.exb_mp=Multijoueur
+# en: Multiplayer: host a game or join one
+resize.exb_mp_tip=Multijoueur : héberger une partie ou en rejoindre une
+# en: Multiplayer...
+resize.mpui_button=Multijoueur...

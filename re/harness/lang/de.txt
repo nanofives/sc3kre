@@ -1019,3 +1019,73 @@ resize.exb_site="Simtropolis "
 resize.exb_stock=Original
 # en: Visit the SimCity 3000 Exchange on Simtropolis
 resize.exb_tip=SimCity 3000 Exchange auf Simtropolis besuchen
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Address:
+mp.address=Adresse:
+# en: Chat
+mp.chat=Chat
+# en: Close
+mp.close=Schließen
+# en: Check the name, address and port
+mp.e_arg=Name, Adresse und Port prüfen
+# en: Multiplayer is off (SC3MP=0)
+mp.e_disabled=Mehrspieler aus (SC3MP=0)
+# en: Network error
+mp.e_net=Netzwerkfehler
+# en: Open a city before starting
+mp.e_nocity=Vor dem Start eine Stadt öffnen
+# en: Invalid port (1 to 65535)
+mp.e_port=Ungültiger Port (1 bis 65535)
+# en: The city could not be saved
+mp.e_save=Die Stadt konnte nicht gespeichert werden
+# en: A session is already running
+mp.e_state=Es läuft bereits eine Sitzung
+# en: Host
+mp.host=Hosten
+# en: (host)
+mp.host_tag=(Host)
+# en: Join
+mp.join=Beitreten
+# en: Leave
+mp.leave=Verlassen
+# en: Name:
+mp.name=Name:
+# en: No session: the message was not sent
+mp.no_session=Keine Sitzung: die Nachricht wurde nicht gesendet
+# en: Players
+mp.players=Spieler
+# en: Port:
+mp.port=Port:
+# en: ready
+mp.ready=bereit
+# en: Send
+mp.send=Senden
+# en: Error: %s
+mp.st_error=Fehler: %s
+# en: In the lobby: %d players. Waiting for the host.
+mp.st_guest=In der Lobby: %d Spieler. Warten auf den Host.
+# en: No session. Host a game or join one.
+mp.st_idle=Keine Sitzung. Spiel hosten oder einem beitreten.
+# en: Connecting to the host
+mp.st_joining=Verbindung zum Host
+# en: Hosting on port %s (%d players)
+mp.st_lobby=Host auf Port %s (%d Spieler)
+# en: Resyncing the city
+mp.st_resync=Stadt wird neu abgeglichen
+# en: In game: %d players
+mp.st_running=Im Spiel: %d Spieler
+# en: Sending and loading the city
+mp.st_transfer=Stadt wird gesendet und geladen
+# en: Start
+mp.start=Starten
+# en: Multiplayer
+mp.title=Mehrspieler
+# en: waiting
+mp.waiting=wartet
+# en: Multiplayer
+resize.exb_mp=Mehrspieler
+# en: Multiplayer: host a game or join one
+resize.exb_mp_tip=Mehrspieler: ein Spiel hosten oder beitreten
+# en: Multiplayer...
+resize.mpui_button=Mehrspieler...

@@ -444,6 +444,70 @@ lifespan.y=%ldy
 # sc3resize_restore.c
 lifespan.y_m=%ldy %ldm
 
+# ---- mp
+# sc3mp_ui.c
+mp.address=Address:
+# sc3mp_ui.c
+mp.chat=Chat
+# sc3mp_ui.c
+mp.close=Close
+# sc3mp_ui.c
+mp.e_arg=Check the name, address and port
+# sc3mp_ui.c
+mp.e_disabled=Multiplayer is off (SC3MP=0)
+# sc3mp_ui.c
+mp.e_net=Network error
+# sc3mp_ui.c
+mp.e_nocity=Open a city before starting
+# sc3mp_ui.c
+mp.e_port=Invalid port (1 to 65535)
+# sc3mp_ui.c
+mp.e_save=The city could not be saved
+# sc3mp_ui.c
+mp.e_state=A session is already running
+# sc3mp_ui.c
+mp.host=Host
+# sc3mp_ui.c
+mp.host_tag=(host)
+# sc3mp_ui.c
+mp.join=Join
+# sc3mp_ui.c
+mp.leave=Leave
+# sc3mp_ui.c
+mp.name=Name:
+# sc3mp_ui.c
+mp.no_session=No session: the message was not sent
+# sc3mp_ui.c
+mp.players=Players
+# sc3mp_ui.c
+mp.port=Port:
+# sc3mp_ui.c
+mp.ready=ready
+# sc3mp_ui.c
+mp.send=Send
+# sc3mp_ui.c
+mp.st_error=Error: %s
+# sc3mp_ui.c
+mp.st_guest=In the lobby: %d players. Waiting for the host.
+# sc3mp_ui.c
+mp.st_idle=No session. Host a game or join one.
+# sc3mp_ui.c
+mp.st_joining=Connecting to the host
+# sc3mp_ui.c
+mp.st_lobby=Hosting on port %s (%d players)
+# sc3mp_ui.c
+mp.st_resync=Resyncing the city
+# sc3mp_ui.c
+mp.st_running=In game: %d players
+# sc3mp_ui.c
+mp.st_transfer=Sending and loading the city
+# sc3mp_ui.c
+mp.start=Start
+# sc3mp_ui.c
+mp.title=Multiplayer
+# sc3mp_ui.c
+mp.waiting=waiting
+
 # ---- perf
 # sc3perf.c
 perf.ovwarn_files=Another mod changed files the roads mod replaces: %s
@@ -574,6 +638,10 @@ resize.exb_hide=Hide
 # sc3resize_exchbtn.c
 resize.exb_label=Globe button (Exchange):
 # sc3resize_exchbtn.c
+resize.exb_mp=Multiplayer
+# sc3resize_exchbtn.c
+resize.exb_mp_tip=Multiplayer: host a game or join one
+# sc3resize_exchbtn.c
 resize.exb_site="Simtropolis "
 # sc3resize_exchbtn.c
 resize.exb_stock=Stock
@@ -690,6 +758,8 @@ resize.move=Move
 # sc3resize.c
 resize.move_button=Move button
 # sc3resize.c
+resize.mpui_button=Multiplayer...
+# sc3resize.c
 resize.mt_autosave=Autosave
 # sc3resize.c
 resize.mt_bigcity=Big cities
@@ -713,7 +783,6 @@ resize.mt_gentle=Gentler abandonment
 resize.mt_graphs=Improved graphs
 # sc3resize.c
 resize.mt_hwyspeed=Faster highway cars
-resize.mt_modtrain=Modern trains (1960+)
 # sc3resize.c
 resize.mt_keys=P and 1-4 keys
 # sc3resize.c
@@ -728,6 +797,8 @@ resize.mt_lotgrow=Non-square zoned buildings
 resize.mt_lotrect=Non-square buildings
 # sc3resize.c
 resize.mt_mods=Mods
+# sc3resize.c
+resize.mt_modtrain=Modern trains (1960+)
 # sc3resize.c
 resize.mt_netmod=Avenues and highways
 # sc3resize.c
@@ -825,11 +896,15 @@ resize.show_profiler=Show profiler
 # sc3resize.c
 resize.smooth=Smooth
 # sc3resize_stylepick.c
-resize.sp_one=Picked
 resize.sp_all=All 3
-resize.sp_ne=NA+EU
-resize.sp_na=NA+Asia
+# sc3resize_stylepick.c
 resize.sp_ea=EU+Asia
+# sc3resize_stylepick.c
+resize.sp_na=NA+Asia
+# sc3resize_stylepick.c
+resize.sp_ne=NA+EU
+# sc3resize_stylepick.c
+resize.sp_one=Picked
 # sc3resize_terrpanel.c
 resize.tp_forest=Dense forest
 # sc3resize_terrpanel.c

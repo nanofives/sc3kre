@@ -1,0 +1,718 @@
+/* sc3mp_ui.c - the in-game Multiplayer window of sc3mp.dll (stream mpui, round 2026-12-03 multiplayer).
+ * Design: re/analysis/MP_DESIGN.md (owner decisions 2026-12-03: host IP + port, in-game window, equal mayors).
+ * Session API: sc3mp.h (owned by mpnet). This file only calls that API and draws the window. No DllMain here:
+ * sc3mp.c (mpnet) calls mp_ui_attach(game window) on the game thread once the window is subclassed.
+ *
+ * The window [CONFIRMED, CodeView names of the anchor exe, original/retail_2.0.949/cv_*.tsv]:
+ *  - it is a cGZWinGenDlg, the framework's generic dialog compiled into SC3U.exe (ctor 0x00444c61, style 0 = the
+ *    framework background bitmap WCM SystemBMP(8) with a title bar drawn from the caption, cGZWinGenDlg::Init
+ *    0x00444d64 / GZPaint 0x00444eae). The game's own cSC3CheatCodeEntryDialog (0x00428338) is the same class with a
+ *    line input. Allocated with the exe's operator new (0x004b4890, as cSC3COMDirector::CreatecSC3CheatCodeEntryDialog
+ *    0x00411db3 does with 0xdc bytes), so the framework can free it.
+ *  - it is a child of the GZ root window (*(*(*(GZGraphicD+0x6cdb8)+0x30)+0x38), memory project-simui-window-model),
+ *    added with cGZWin::ChildAdd (vt+0x34, 0x0044083c -> child_add_absolute 0x00440892: SetParentWin, Init,
+ *    push_front = in front, AddRef). Not modal: the city keeps running and keeps its clicks outside the window.
+ *  - dragging: cGZWinGenDlg::GZOnMouseDownL 0x004450d1 / GZOnMouseMove 0x00445143 move the window while flag 0x100
+ *    is set (set here).
+ *  - commands: cGZWinGenDlg::GZOnCommand 0x00445022 hands every child notification to the command callback set with
+ *    cIGZWinGenDlg::SetCommandCallback (interface at +0xa4, slot +0x54); code 0x10 with a child whose id is 0 closes
+ *    the dialog, so every control here has a non-zero id.
+ *  - controls come from the SIMUI widget factory (SIMUI FUN_10085065, the cIGZWinCtrlMgr: CreateButton vt+0x2c,
+ *    CreateLabel vt+0x44, CreateLineInput vt+0x5c) with the recipes the mods page uses (sc3resize.c mp_button,
+ *    ho_add_label), so buttons, labels and fonts are the game's.
+ * Chat lines also scroll in the news ticker: message 0xa460ed02 {tNewsMsgInfo*, tTickerInfo*} to RZ::MS() vt+0xc,
+ * the path cSC3ChatSystem::DispatchReceivedChatSimMessage 0x00419737 uses for chat text; cSC3Newscast::DoMessage
+ * 0x004213db -> AddNewscastMessage 0x00421c9c shows it. Note: each ticker line takes an id from the shared counter
+ * GetNewMessageID 0x00444b7c (the E1 "petition ticker id" noise field), so chat moves that counter differently on
+ * each PC. It is not sim state; the hash stream already excludes it.
+ *
+ * Opened by: mp_ui_open() (exported; sc3resize.dll calls it from the globe button row "multiplayer" and from the
+ * mods page "Multiplayer..." button), SC3MP_UI_OPEN=1 at start (tests).
+ * Switches: SC3MP_UI=0 -> the window is never built (mp_ui_open logs and returns). SC3MP_UI_TICKER=0 -> no ticker. */
+#include <windows.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include "sc3mp.h"
+#include "sc3lang.h"
+
+/* mp_log: declared in sc3mp.h, defined in sc3mp.c (mpnet); every line here starts "UI> " */
+
+/* ------------------------------------------------------------------ exe addresses (anchor SC3U.exe, image base 0x400000) */
+#define EXE_OPNEW      0x004b4890   /* operator new(unsigned) (jmp [import]) */
+#define EXE_GENDLG     0x00444c61   /* cGZWinGenDlg::cGZWinGenDlg(tWindowBackgroundStyle) */
+#define EXE_GENDLG_VT  0x004d40b0   /* its cGZWin vtable (written by that ctor) */
+#define EXE_RZSTR_C    0x00402a40   /* cRZString::cRZString(char const *) */
+#define EXE_RZ_MS      0x00470247   /* RZ::MS() message server */
+#define EXE_RZ_GS      0x00470323   /* RZ::GS() graphic system (colours) */
+#define EXE_TITLE_H    0x004faa74   /* cGZWinGenDlg title bar height (filled at run time) */
+#define MSG_TICKER     0xa460ed02
+#define SUI_FACTORY    0x85065      /* SIMUI FUN_10085065: the widget factory (cIGZWinCtrlMgr) */
+#define SUI_COLORS     0x85039      /* SIMUI FUN_10085039: colour service, vt+0x84(r, g, b) */
+#define SUI_STR_CTOR   0x5eb6       /* SIMUI GZ string class ctor / dtor (re/analysis/PREFS_UI.md) */
+#define SUI_STR_DTOR   0x6057
+
+/* control ids (any non-zero value works, see the header; a block of our own) */
+#define ID_BASE      0x4D505500   /* "MPU" */
+enum { ID_NAME_L = ID_BASE + 1, ID_NAME, ID_ADDR_L, ID_ADDR, ID_PORT_L, ID_PORT, ID_HOST, ID_JOIN, ID_START, ID_LEAVE,
+       ID_CLOSE, ID_STATUS, ID_PLAY_H, ID_CHAT_H, ID_CHAT, ID_SEND, ID_TITLE, ID_PLAYER0 = ID_BASE + 0x40, ID_LINE0 = ID_BASE + 0x60 };
+#define UI_W        420
+#define FRAME       8             /* frame bands, outside in: 1 grey, 1 white, 5 lavender, 1 blue line */
+#define TITLE_H     30
+#define UI_ROWS     MP_MAX_PLAYERS
+#define UI_LINES    6
+#define UI_LINE_CH  64            /* characters per chat line shown in the window (longer lines wrap) */
+#define TIMER_ID    0x5C3D
+#define TIMER_MS    250
+
+static HWND   g_ui_hwnd;
+static int    g_ui_off, g_ui_ticker = 1, g_ui_open_req, g_ui_attached;
+static BYTE  *g_dlg;                      /* our cGZWinGenDlg (own reference), NULL until first built */
+static void  *g_root;                     /* root it was added to */
+static int    g_es;
+static int    g_top;                      /* first control row (below the title bar) */
+static void  *g_w_name, *g_w_addr, *g_w_port, *g_w_chat;          /* cIGZWinLineInput (own references) */
+static void  *g_b_host, *g_b_join, *g_b_start, *g_b_leave, *g_b_send;   /* button windows */
+static void  *g_l_status, *g_l_player[UI_ROWS], *g_l_line[UI_LINES];   /* label windows */
+static char   g_c_status[192], g_c_player[UI_ROWS][96], g_c_line[UI_LINES][UI_LINE_CH + 8];
+static char   g_lines[UI_LINES][UI_LINE_CH + 8];   /* chat log ring, oldest first */
+static int    g_last_state = -1;
+static char   g_ini[MAX_PATH];
+
+/* ------------------------------------------------------------------ call helpers */
+static DWORD tc(void *self, void *fn, const DWORD *a, int n) {   /* __thiscall, n dword args */
+    DWORD rv = 0;
+    __asm {
+        push ebx
+        push esi
+        push edi
+        mov  ebx, esp
+        mov  edi, a
+        mov  ecx, n
+        test ecx, ecx
+        jz   tc_ready
+    tc_push:
+        mov  eax, [edi + ecx*4 - 4]
+        push eax
+        dec  ecx
+        jnz  tc_push
+    tc_ready:
+        mov  ecx, self
+        call [fn]
+        mov  esp, ebx
+        mov  rv, eax
+        pop  edi
+        pop  esi
+        pop  ebx
+    }
+    return rv;
+}
+
+static DWORD vc(void *o, DWORD slot, int n, DWORD a0, DWORD a1, DWORD a2, DWORD a3, DWORD a4) {
+    DWORD *vt, a[5];
+    if (!o || IsBadReadPtr(o, 4)) return 0;
+    vt = *(DWORD **)o;
+    if (!vt || IsBadReadPtr((BYTE *)vt + slot, 4) || !vt[slot / 4]) return 0;
+    a[0] = a0; a[1] = a1; a[2] = a2; a[3] = a3; a[4] = a4;
+    return tc(o, (void *)vt[slot / 4], a, n);
+}
+#define V0(o, s)                 vc((o), (s), 0, 0, 0, 0, 0, 0)
+#define V1(o, s, a)              vc((o), (s), 1, (DWORD)(a), 0, 0, 0, 0)
+#define V2(o, s, a, b)           vc((o), (s), 2, (DWORD)(a), (DWORD)(b), 0, 0, 0)
+#define V4(o, s, a, b, c, d)     vc((o), (s), 4, (DWORD)(a), (DWORD)(b), (DWORD)(c), (DWORD)(d), 0)
+
+static BYTE *sui(void) { return (BYTE *)GetModuleHandleA("SIMUI.DLL"); }
+typedef void (__fastcall *STRFN)(void *);
+static void gzs(BYTE *buf, const char *text) {   /* SIMUI's cIGZString, the mods page's ho_str */
+    memset(buf, 0, 0x20);
+    ((STRFN)(sui() + SUI_STR_CTOR))(buf);
+    if (text) V1(buf, 0x10, text);
+}
+static void gzs_free(BYTE *buf) { ((STRFN)(sui() + SUI_STR_DTOR))(buf); }
+/* the text of a cIGZString (begin +4, end +8) into out */
+static void gzs_get(BYTE *buf, char *out, int cap) {
+    const char *b = *(const char **)(buf + 4), *e = *(const char **)(buf + 8);
+    int n = (b && e >= b && !IsBadReadPtr(b, (UINT_PTR)(e - b) + 1)) ? (int)(e - b) : 0;
+    if (n > cap - 1) n = cap - 1;
+    if (n) memcpy(out, b, n);
+    out[n] = 0;
+}
+static void *fac(void) { return ((void *(__cdecl *)(void))(sui() + SUI_FACTORY))(); }
+static DWORD col(int r, int g, int b) {
+    void *cs = ((void *(__cdecl *)(void))(sui() + SUI_COLORS))();
+    return cs ? (vc(cs, 0x84, 3, r, g, b, 0, 0) & 0xffff) : 0;
+}
+
+/* the exe must be the anchor build at the addresses this file calls (the GOG exe = anchor + 8 bytes, our loader patch
+   changes the import table only). First bytes read from original/SC3U.exe. */
+static int exe_ok(void) {
+    static int done, ok;
+    static const BYTE k_gendlg[] = { 0x56, 0x8b, 0xf1, 0xe8, 0x2d, 0xb6, 0xff, 0xff, 0x33, 0xc0 };
+    static const BYTE k_rzstr[]  = { 0xb8, 0x40, 0x08, 0x4c, 0x00, 0xe8 };
+    static const BYTE k_rzms[]   = { 0x55, 0x8b, 0xec, 0x51, 0x83, 0x3d, 0x70, 0xac, 0x4f, 0x00 };
+    static const BYTE k_rzgs[]   = { 0x55, 0x8b, 0xec, 0x51, 0x83, 0x3d, 0x84, 0xac, 0x4f, 0x00 };
+    static const BYTE k_opnew[]  = { 0xff, 0x25 };
+    static const BYTE k_rzwcm[]  = { 0x55, 0x8b, 0xec, 0x51, 0x83, 0x3d, 0x8c, 0xac, 0x4f, 0x00 };   /* RZ::WCM 0x0047037b */
+    static const BYTE k_bufc[]   = { 0x55, 0x8b, 0xec, 0x51, 0x51, 0x56, 0x8b, 0xf1, 0x57, 0x83 };   /* cSC3Buffer ctor 0x00487553 */
+    static const BYTE k_bufd[]   = { 0x56, 0x8b, 0xf1, 0x8b, 0x4e, 0x04, 0xc7, 0x06, 0xac, 0xa5 };   /* cSC3Buffer dtor 0x004875d1 */
+    if (done) return ok;
+    done = 1;
+    ok = (DWORD)GetModuleHandleA(NULL) == 0x400000 &&
+         !IsBadReadPtr((void *)EXE_GENDLG, 16) && !memcmp((void *)EXE_GENDLG, k_gendlg, sizeof(k_gendlg)) &&
+         !memcmp((void *)EXE_RZSTR_C, k_rzstr, sizeof(k_rzstr)) && !memcmp((void *)EXE_RZ_MS, k_rzms, sizeof(k_rzms)) &&
+         !memcmp((void *)EXE_RZ_GS, k_rzgs, sizeof(k_rzgs)) && !memcmp((void *)EXE_OPNEW, k_opnew, sizeof(k_opnew)) &&
+         !memcmp((void *)0x0047037b, k_rzwcm, sizeof(k_rzwcm)) && !memcmp((void *)0x00487553, k_bufc, sizeof(k_bufc)) &&
+         !memcmp((void *)0x004875d1, k_bufd, sizeof(k_bufd));
+    if (!ok) mp_log("UI> SC3U.exe is not the anchor build at the window class addresses: no Multiplayer window");
+    return ok;
+}
+
+/* the GZ root window, NULL before the window manager exists */
+static void *root_win(void) {
+    BYTE *gz = (BYTE *)GetModuleHandleA("GZGraphicD.dll");
+    DWORD *w, *sk;
+    if (!gz || IsBadReadPtr(gz + 0x6cdb8, 4)) return NULL;
+    w = *(DWORD **)(gz + 0x6cdb8);
+    sk = (w && !IsBadReadPtr(w, 0x34)) ? (DWORD *)w[0x30 / 4] : NULL;
+    return (sk && !IsBadReadPtr(sk, 0x3c)) ? (void *)sk[0x38 / 4] : NULL;
+}
+
+/* the engine's keyboard focus window (GZWIND manager +0x2c, re/analysis/KEY_FOCUS.md) */
+static void *focus_win(void) {
+    BYTE *gz = (BYTE *)GetModuleHandleA("GZGraphicD.dll");
+    DWORD *w, *sk;
+    if (!gz || IsBadReadPtr(gz + 0x6cdb8, 4)) return NULL;
+    w = *(DWORD **)(gz + 0x6cdb8);
+    sk = (w && !IsBadReadPtr(w, 0x34)) ? (DWORD *)w[0x30 / 4] : NULL;
+    return (sk && !IsBadReadPtr(sk, 0x30)) ? (void *)sk[0x2c / 4] : NULL;
+}
+
+/* is c a direct child of p (walk the live list: node +0 next, +8 child) */
+static int is_child(void *p, void *c) {
+    BYTE *head, *nd;
+    int guard = 0;
+    if (!p || !c || IsBadReadPtr(p, 0x38)) return 0;
+    head = *(BYTE **)((BYTE *)p + 0x34);
+    nd = (head && !IsBadReadPtr(head, 4)) ? *(BYTE **)head : NULL;
+    while (nd && nd != head && guard++ < 400 && !IsBadReadPtr(nd, 0x0c)) {
+        if (*(void **)(nd + 8) == c) return 1;
+        nd = *(BYTE **)nd;
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------------ controls */
+static void *add_label(DWORD id, const char *text, int x, int y, int w, DWORD colour) {
+    BYTE s[0x20];
+    void *f = fac(), *lbl, *lw = NULL;
+    gzs(s, text);
+    lbl = (void *)V2(f, 0x44, id, s);                       /* CreateLabel */
+    if (lbl) {
+        V1(lbl, 0x40, V1(f, 0x14, 0xf));                     /* font 0xf (the mods page's) */
+        V1(lbl, 0x24, colour);                               /* SetTextColor */
+        lw = (void *)V0(lbl, 0x0c);                          /* AsIGZWin */
+        V1(lw, 0x10c, s);                                    /* caption */
+        V4(lw, 0xc8, x, y, x + w, y + 16);
+        V1(lbl, 0x44, 1);                                    /* alignment as ho_add_label */
+        if (!(V1(g_dlg, 0x34, lw) & 0xff)) { V0(lw, 0x28); lw = NULL; }
+        V0(lbl, 0x08);
+    }
+    gzs_free(s);
+    return lw;
+}
+
+static void *add_button(DWORD id, const char *text, int x, int y, int w, int h) {
+    BYTE s[0x20];
+    void *btn, *bw = NULL;
+    gzs(s, text);
+    btn = (void *)vc(fac(), 0x2c, 5, id, (DWORD)s, 0, 0, 0);     /* CreateButton */
+    if (btn) {
+        V2(btn, 0x24, 4, 1);
+        V2(btn, 0x24, 0x20, 0);
+        bw = (void *)V0(btn, 0x1c);
+        V1(bw, 0x10c, s);
+        V4(bw, 0xc8, x, y, x + w, y + h);
+        V2(bw, 0xf4, 2, 1);
+        if (!(V1(g_dlg, 0x34, bw) & 0xff)) { V0(bw, 0x28); bw = NULL; }
+        V0(btn, 0x08);
+    }
+    gzs_free(s);
+    return bw;
+}
+
+/* line input (cGZWinGenDlg::AddLineInput 0x0044543a, with our own id); returns the cIGZWinLineInput, kept */
+static void *add_input(DWORD id, const char *text, int limit, int x, int y, int w) {
+    void *f = fac(), *li, *lw;
+    li = (void *)V2(f, 0x5c, id, 1);                         /* CreateLineInput */
+    if (!li) return NULL;
+    lw = (void *)V0(li, 0x0c);                               /* AsIGZWin */
+    V1(li, 0x10, V1(f, 0x14, 0xf));                          /* SetFont */
+    V1(lw, 0x178, V1(f, 0x80, 1));                           /* fill colour = WCM DefaultColor(1), as AddLineInput */
+    V1(li, 0x70, limit);                                     /* SetCharacterLimit */
+    V4(lw, 0xc8, x, y, x + w, y + 18);
+    if (!(V1(g_dlg, 0x34, lw) & 0xff)) { V0(lw, 0x28); V0(li, 0x08); return NULL; }
+    if (text) V1(li, 0x58, text);                            /* SetText(char *) */
+    return li;
+}
+
+static void input_text(void *li, char *out, int cap) {
+    BYTE s[0x20];
+    out[0] = 0;
+    if (!li) return;
+    gzs(s, NULL);
+    V1(li, 0x54, s);                                         /* GetText(cIGZString &) */
+    gzs_get(s, out, cap);
+    gzs_free(s);
+}
+
+static void set_caption(void *w, char *cache, int cap, const char *text) {
+    BYTE s[0x20];
+    if (!w || !strcmp(cache, text)) return;
+    lstrcpynA(cache, text, cap);
+    gzs(s, text);
+    V1(w, 0x10c, s);
+    gzs_free(s);
+    V0(w, 0x154);   /* invalidate */
+}
+static void show(void *w, int on) { if (w) V2(w, 0xf4, 1, on ? 1 : 0); }
+
+/* ------------------------------------------------------------------ ini (sc3mp.ini beside the DLL, section [ui]) */
+static void ini_path(void) {
+    HMODULE m = NULL;
+    char *p;
+    if (g_ini[0]) return;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)ini_path, &m);
+    GetModuleFileNameA(m, g_ini, MAX_PATH);
+    if ((p = strrchr(g_ini, '\\')) != NULL) lstrcpyA(p + 1, "sc3mp.ini");
+}
+
+/* ------------------------------------------------------------------ chat log + ticker */
+static void ticker(const char *text) {
+    void *ms, *gs, *s;
+    DWORD news[8], msg[4];
+    BYTE tick[16];
+    if (!g_ui_ticker || !exe_ok() || !text || !text[0]) return;
+    __try {
+        ms = ((void *(__cdecl *)(void))EXE_RZ_MS)();
+        gs = ((void *(__cdecl *)(void))EXE_RZ_GS)();
+        if (!ms) return;
+        s = ((void *(__cdecl *)(unsigned))EXE_OPNEW)(0x14);
+        if (!s) return;
+        { DWORD a = (DWORD)text; tc(s, (void *)EXE_RZSTR_C, &a, 1); }
+        V0(s, 0x04);                                         /* AddRef, as the game */
+        memset(news, 0, sizeof(news));
+        news[3] = (DWORD)s;                                  /* tNewsMsgInfo.mpString */
+        memset(tick, 0, sizeof(tick));
+        *(DWORD *)(tick + 4) = gs ? (vc(gs, 0x84, 3, 0, 0x9e, 0xa0, 0, 0) & 0xffff) : 0;   /* colFont: the chat colour */
+        *(DWORD *)(tick + 8) = gs ? (vc(gs, 0x84, 3, 0, 0, 0, 0, 0) & 0xffff) : 0;          /* colBkg */
+        *(DWORD *)(tick + 12) = 1;                           /* maxRepeat */
+        msg[0] = MSG_TICKER; msg[1] = (DWORD)news; msg[2] = (DWORD)tick; msg[3] = 0;
+        V1(ms, 0x0c, msg);
+        V0(s, 0x08);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX sending a ticker line", GetExceptionCode()); }
+}
+
+static void log_push(const char *t) {
+    int i;
+    for (i = 0; i < UI_LINES - 1; i++) lstrcpyA(g_lines[i], g_lines[i + 1]);
+    lstrcpynA(g_lines[UI_LINES - 1], t, UI_LINE_CH + 1);
+}
+
+/* a chat line: window log (wrapped at UI_LINE_CH) and the news ticker */
+static void chat_line(const char *name, const char *text) {
+    char full[600];
+    const char *p;
+    int n;
+    if (name && name[0]) _snprintf(full, sizeof(full) - 1, "%s: %s", name, text ? text : "");
+    else _snprintf(full, sizeof(full) - 1, "* %s", text ? text : "");
+    full[sizeof(full) - 1] = 0;
+    for (p = full; *p; p += n) {
+        n = lstrlenA(p);
+        if (n > UI_LINE_CH) {   /* break at the last space inside the width */
+            int k = UI_LINE_CH;
+            while (k > UI_LINE_CH / 2 && p[k] != ' ') k--;
+            n = p[k] == ' ' ? k + 1 : UI_LINE_CH;
+        }
+        { char seg[UI_LINE_CH + 8]; lstrcpynA(seg, p, n + 1 > UI_LINE_CH + 1 ? UI_LINE_CH + 1 : n + 1); log_push(seg); }
+    }
+    ticker(full);
+}
+
+/* ------------------------------------------------------------------ refresh */
+static const char *err_text(int rc) {
+    const char *e = mp_last_error();
+    if (e && e[0]) return e;
+    switch (rc) {
+    case MP_E_STATE:    return SC3TR(g_es, "mp.e_state", "Ya hay una sesi\xf3n en curso", "A session is already running");
+    case MP_E_ARG:      return SC3TR(g_es, "mp.e_arg", "Revise el nombre, la direcci\xf3n y el puerto", "Check the name, address and port");
+    case MP_E_NET:      return SC3TR(g_es, "mp.e_net", "Error de red", "Network error");
+    case MP_E_NOCITY:   return SC3TR(g_es, "mp.e_nocity", "Abra una ciudad antes de empezar", "Open a city before starting");
+    case MP_E_SAVE:     return SC3TR(g_es, "mp.e_save", "No se pudo guardar la ciudad", "The city could not be saved");
+    case MP_E_DISABLED: return SC3TR(g_es, "mp.e_disabled", "Multijugador desactivado (SC3MP=0)", "Multiplayer is off (SC3MP=0)");
+    }
+    return "?";
+}
+
+static char g_err[160];   /* last error from a click, shown until the state changes */
+
+static void refresh(void) {
+    mp_player_t pl[MP_MAX_PLAYERS];
+    char buf[192], port[16];
+    int st, n, i;
+    if (!g_dlg) return;
+    st = mp_state();
+    n = mp_players(pl, MP_MAX_PLAYERS);
+    if (n < 0) n = 0;
+    if (st != g_last_state) { g_last_state = st; if (st != MP_ERROR && st != MP_IDLE) g_err[0] = 0; }
+    input_text(g_w_port, port, sizeof(port));
+    switch (st) {
+    case MP_IDLE:
+        if (g_err[0]) _snprintf(buf, sizeof(buf), "%s", g_err);
+        else _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_idle", "Sin sesi\xf3n. Hospede una partida o \xfanase a una.", "No session. Host a game or join one."));
+        break;
+    case MP_HOSTING_LOBBY:
+        _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_lobby", "Hospedando en el puerto %s (%d jugadores)", "Hosting on port %s (%d players)"), port, n);
+        break;
+    case MP_JOINING:
+        if (n > 0) _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_guest", "En la sala: %d jugadores. Esperando al anfitri\xf3n.",
+                             "In the lobby: %d players. Waiting for the host."), n);
+        else _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_joining", "Conectando con el anfitri\xf3n", "Connecting to the host"));
+        break;
+    case MP_TRANSFER: _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_transfer", "Enviando y cargando la ciudad", "Sending and loading the city")); break;
+    case MP_RUNNING:  _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_running", "En partida: %d jugadores", "In game: %d players"), n); break;
+    case MP_RESYNC:   _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_resync", "Resincronizando la ciudad", "Resyncing the city")); break;
+    default:          _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(0)); break;
+    }
+    buf[sizeof(buf) - 1] = 0;
+    set_caption(g_l_status, g_c_status, sizeof(g_c_status), buf);
+    for (i = 0; i < UI_ROWS; i++) {
+        if (i < n) {
+            char ping[24];
+            if (pl[i].is_host) lstrcpyA(ping, "");
+            else if (pl[i].ping_ms < 0) lstrcpyA(ping, "- ms");
+            else _snprintf(ping, sizeof(ping), "%d ms", pl[i].ping_ms);
+            _snprintf(buf, sizeof(buf), "%d. %s%s%s   %s   %s", i + 1, pl[i].name, pl[i].is_host ? "  " : "",
+                      pl[i].is_host ? SC3TR(g_es, "mp.host_tag", "(anfitri\xf3n)", "(host)") : "", ping,
+                      pl[i].ready ? SC3TR(g_es, "mp.ready", "listo", "ready") : SC3TR(g_es, "mp.waiting", "esperando", "waiting"));
+            buf[sizeof(buf) - 1] = 0;
+        } else buf[0] = 0;
+        set_caption(g_l_player[i], g_c_player[i], sizeof(g_c_player[i]), buf);
+    }
+    for (i = 0; i < UI_LINES; i++) set_caption(g_l_line[i], g_c_line[i], sizeof(g_c_line[i]), g_lines[i]);
+    /* buttons: idle Host + Join; host lobby Start + Leave; otherwise Leave */
+    show(g_b_host,  st == MP_IDLE);
+    show(g_b_join,  st == MP_IDLE);
+    show(g_b_start, st == MP_HOSTING_LOBBY);
+    show(g_b_leave, st != MP_IDLE);   /* in MP_ERROR, Leave = back to idle (mp_leave) */
+}
+
+/* ------------------------------------------------------------------ actions */
+static int read_port(void) {
+    char p[16];
+    int v;
+    input_text(g_w_port, p, sizeof(p));
+    v = atoi(p);
+    return v > 0 && v < 65536 ? v : -1;
+}
+
+static void click(DWORD id) {
+    char name[MP_NAME_MAX], addr[128], text[256];
+    int rc, port;
+    switch (id) {
+    case ID_HOST:
+    case ID_JOIN:
+        input_text(g_w_name, name, sizeof(name));
+        input_text(g_w_addr, addr, sizeof(addr));
+        port = read_port();
+        if (port < 0) { lstrcpynA(g_err, SC3TR(g_es, "mp.e_port", "Puerto no v\xe1lido (1 a 65535)", "Invalid port (1 to 65535)"), sizeof(g_err)); break; }
+        ini_path();
+        WritePrivateProfileStringA("ui", "name", name, g_ini);
+        { char v[16]; wsprintfA(v, "%d", port); WritePrivateProfileStringA("ui", "port", v, g_ini); }
+        if (id == ID_HOST) rc = mp_host(port, name);
+        else { WritePrivateProfileStringA("ui", "host", addr, g_ini); rc = mp_join(addr, port, name); }
+        mp_log("UI> %s clicked: name \"%s\" %s%s port %d -> %d", id == ID_HOST ? "Host" : "Join", name,
+               id == ID_JOIN ? "address " : "", id == ID_JOIN ? addr : "", port, rc);
+        if (rc != MP_OK) _snprintf(g_err, sizeof(g_err) - 1, SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(rc));
+        else g_err[0] = 0;
+        break;
+    case ID_START:
+        rc = mp_start();
+        mp_log("UI> Start clicked -> %d", rc);
+        if (rc != MP_OK) { _snprintf(g_err, sizeof(g_err) - 1, SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(rc)); chat_line("", g_err); }
+        break;
+    case ID_LEAVE:
+        mp_log("UI> Leave clicked (state %d)", mp_state());
+        mp_leave();
+        break;
+    case ID_SEND:
+        input_text(g_w_chat, text, sizeof(text));
+        if (!text[0]) break;
+        if (mp_state() == MP_IDLE || mp_state() == MP_ERROR) { chat_line("", SC3TR(g_es, "mp.no_session", "No hay sesi\xf3n: el mensaje no se envi\xf3", "No session: the message was not sent")); break; }
+        mp_chat(text);
+        V1(g_w_chat, 0x58, "");
+        mp_log("UI> chat sent (%d chars)", lstrlenA(text));
+        break;
+    case ID_CLOSE:
+        show(g_dlg, 0);
+        mp_log("UI> window closed");
+        return;
+    default:
+        return;
+    }
+    refresh();
+}
+
+/* every child notification of the dialog (cGZWinGenDlg::GZOnCommand 0x00445022) */
+static void __cdecl dlg_cmd(DWORD cmd, DWORD win, void *ctx) {
+    DWORD id = 0;
+    (void)ctx;
+    __try {
+        if (win && !IsBadReadPtr((void *)win, 4)) id = V0((void *)win, 0xe8);   /* GetID */
+        if (cmd == 0x10) click(id);
+        else if (cmd == 9) {   /* Enter in a line input (the cheat dialog's code 9). It comes with no window (id 0, measured
+                                  2026-12-03), so the input is the engine's keyboard focus window, manager +0x2c */
+            void *fw = focus_win();
+            if (fw && g_w_chat && fw == (void *)V0(g_w_chat, 0x0c)) click(ID_SEND);
+            else if (fw && g_w_addr && fw == (void *)V0(g_w_addr, 0x0c) && mp_state() == MP_IDLE) click(ID_JOIN);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in a click", GetExceptionCode()); }
+}
+
+/* ------------------------------------------------------------------ build */
+static void layout_rect(void *rt, LONG *x, LONG *y, LONG w, LONG h) {
+    LONG *r = rt && !IsBadReadPtr(rt, 0x90) ? (LONG *)((BYTE *)rt + 0x80) : NULL;
+    LONG rw = r ? r[2] - r[0] : 800, rh = r ? r[3] - r[1] : 600;
+    *x = (rw - w) / 2; *y = (rh - h) / 2;
+    if (*x < 0) *x = 0;
+    if (*y < 0) *y = 0;
+}
+
+/* Background. cGZWinGenDlg::Init (style 0) fails when +0xb4 is empty and WCM SystemBMP(8) is NULL, and then
+   ChildAdd refuses the window (measured 2026-12-03: "root refused the dialog"). The cheat dialog sets +0xb4 itself
+   from a cSC3Buffer before Init (0x004283e4). Same here with the game's window body tile, SYS.IXF type 0x62b9da24
+   {group 0x82b9b75b, instance 0xe2b14588} (re/analysis/UI_STYLE.md "Window body"); style 0 tiles it. The ctor
+   cSC3Buffer(ulong, ulong, eVRAMRequestType, const cGZBufferColorType &) 0x00487553 takes the two ids in an order the
+   decomp does not name, so both orders are tried. */
+#define EXE_RZ_WCM     0x0047037b   /* RZ::WCM() */
+#define EXE_BUF_CTOR   0x00487553
+#define EXE_BUF_DTOR   0x004875d1
+static void body_bg(void *p) {
+    void *wcm = ((void *(__cdecl *)(void))EXE_RZ_WCM)(), *sys = wcm ? (void *)V1(wcm, 0x24, 8) : NULL;
+    static const DWORD k_ids[2][2] = { { 0x82b9b75b, 0xe2b14588 }, { 0xe2b14588, 0x82b9b75b } };
+    DWORD buf[2], ct[2], a[4];
+    int k;
+    if (sys) { mp_log("UI> framework background SystemBMP(8) = 0x%08lX: kept", (DWORD)sys); return; }
+    for (k = 0; k < 2; k++) {
+        ct[0] = 4; ct[1] = 0x10;                             /* cGZBufferColorType as the cheat dialog passes it */
+        a[0] = k_ids[k][0]; a[1] = k_ids[k][1]; a[2] = 0; a[3] = (DWORD)ct;
+        buf[0] = buf[1] = 0;
+        tc(buf, (void *)EXE_BUF_CTOR, a, 4);
+        if (buf[1]) {
+            V0((void *)buf[1], 0x04);                        /* the dialog's reference (Init / dtor release +0xb4) */
+            *(DWORD *)((BYTE *)p + 0xb4) = buf[1];
+            mp_log("UI> background: body tile 0x%08lX (ids order %d), %ldx%ld", buf[1], k,
+                   V0((void *)buf[1], 0x38), V0((void *)buf[1], 0x3c));
+        }
+        tc(buf, (void *)EXE_BUF_DTOR, NULL, 0);
+        if (*(DWORD *)((BYTE *)p + 0xb4)) return;
+    }
+    mp_log("UI> no SystemBMP(8) and the body tile did not load: Init will refuse the window");
+}
+
+/* One raster the size of the window: the body tile repeated, then the frame bands and the title plate filled in
+   (cIGZBuffer Fill vt+0x7c, Blt vt+0x118). It replaces the tile at +0xb4: cGZWinGenDlg::GZPaint style 0 then draws
+   it in one pass. Raster made as sc3resize's rcb_newraster: colour service vt+0x14 creates, vt+0x28 the screen format,
+   Init vt+0x0c(w, h, format, 0, video flag, 0). */
+static void compose_bg(int h) {
+    void *gfx = ((void *(__cdecl *)(void))(sui() + SUI_COLORS))(), *R = NULL, *tile = *(void **)(g_dlg + 0xb4);
+    DWORD a[7], fmt[2], *fp;
+    LONG tw, th, x, y, r[4], d[4];
+    int j;
+    if (!gfx || !tile) return;
+    V1(gfx, 0x14, &R);
+    if (!R) return;
+    fp = (DWORD *)V2(gfx, 0x28, fmt, 0);
+    a[0] = UI_W; a[1] = (DWORD)h; a[2] = fp ? fp[0] : 0; a[3] = fp ? fp[1] : 0; a[4] = 0;
+    a[5] = (V1(g_dlg, 0xf0, 0x100000) & 0xff) ? 1 : 0; a[6] = 0;
+    if (!fp || !(tc(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) { V0(R, 0x08); mp_log("UI> no raster for the frame: plain body"); return; }
+    tw = (LONG)V0(tile, 0x38); th = (LONG)V0(tile, 0x3c);
+    {   DWORD ok = 0, n = 0;
+        for (y = 0; tw > 0 && th > 0 && y < h; y += th)
+            for (x = 0; x < UI_W; x += tw) {
+                r[0] = 0; r[1] = 0; r[2] = tw; r[3] = th; d[0] = x; d[1] = y; d[2] = x + tw; d[3] = y + th;
+                ok += vc(R, 0x118, 4, (DWORD)tile, (DWORD)r, (DWORD)d, 0, 0) & 0xff; n++;
+            }
+        mp_log("UI> raster ready %lu, %lux%lu, tile blits %lu of %lu ok, video %lu", V0(R, 0x34) & 0xff, V0(R, 0x38), V0(R, 0x3c), ok, n, a[5]);
+    }
+    {   DWORD cl = col(0x7b, 0x8a, 0xff);
+        const DWORD cs[4] = { col(0x84, 0x82, 0x84), col(0xff, 0xff, 0xff), col(0xc6, 0xc7, 0xff), cl };
+        const int t0[4] = { 0, 1, 2, 7 }, t1[4] = { 1, 2, 7, 8 };
+#define FILL(x0, y0, x1, y1, c) (r[0] = (x0), r[1] = (y0), r[2] = (x1), r[3] = (y1), vc(R, 0x7c, 3, (c), (DWORD)r, 0, 0, 0))
+        for (j = 0; j < 4; j++) {
+            FILL(t0[j], t0[j], UI_W - t0[j], t1[j], cs[j]);
+            FILL(t0[j], h - t1[j], UI_W - t0[j], h - t0[j], cs[j]);
+            FILL(t0[j], t1[j], t1[j], h - t1[j], cs[j]);
+            FILL(UI_W - t1[j], t1[j], UI_W - t0[j], h - t1[j], cs[j]);
+        }
+        FILL(FRAME, FRAME, UI_W - FRAME, FRAME + TITLE_H, col(0x7b, 0x92, 0xff));
+        FILL(FRAME, FRAME + TITLE_H, UI_W - FRAME, FRAME + TITLE_H + 1, cl);
+#undef FILL
+    }
+    *(void **)(g_dlg + 0xb4) = R;   /* our creation reference becomes the dialog's */
+    *(DWORD *)(g_dlg + 0xd4) = 1;   /* style 1: GZPaint blits +0xb4 once. Style 0 repeats a small fixed source rect
+                                       (DAT_004faa80), which turned this raster into stripes (measured 2026-12-03) */
+    V0(tile, 0x08);
+    V0(g_dlg, 0x154);
+    mp_log("UI> background raster %dx%d composed (body tile + frame + title)", UI_W, h);
+}
+
+static int build(void) {
+    void *rt = root_win(), *p;
+    BYTE s[0x20];
+    DWORD a, txt, lab;
+    LONG x, y, h;
+    int i, th, port;
+    char name[MP_NAME_MAX], addr[128], ps[16];
+    if (!rt || !sui() || !exe_ok()) { mp_log("UI> no root window / SIMUI yet: window not built"); return 0; }
+    g_es = !lstrcmpiA(sc3lang_code(0), "es");
+    p = ((void *(__cdecl *)(unsigned))EXE_OPNEW)(0xdc);
+    if (!p) return 0;
+    memset(p, 0, 0xdc);
+    a = 0;
+    tc(p, (void *)EXE_GENDLG, &a, 1);                        /* style 0 */
+    if (*(DWORD *)p != EXE_GENDLG_VT) { mp_log("UI> dialog vtable 0x%08lX, expected 0x%08lX: not used", *(DWORD *)p, EXE_GENDLG_VT); return 0; }
+    g_dlg = (BYTE *)p;
+    gzs(s, SC3TR(g_es, "mp.title", "Multijugador", "Multiplayer"));
+    V1(p, 0x10c, s);                                         /* caption = title bar */
+    gzs_free(s);
+    vc((BYTE *)p + 0xa4, 0x54, 2, (DWORD)dlg_cmd, 0, 0, 0, 0);   /* cIGZWinGenDlg::SetCommandCallback(fn, ctx) */
+    body_bg(p);
+    h = 448;
+    layout_rect(rt, &x, &y, UI_W, h);
+    V4(p, 0xc8, x, y, x + UI_W, y + h);
+    if (!(V1(rt, 0x34, p) & 0xff)) { mp_log("UI> root refused the dialog"); g_dlg = NULL; return 0; }
+    V0(p, 0x04);                                             /* our own reference: the window outlives a close */
+    V2(p, 0xf4, 0x100, 1);                                   /* draggable */
+    g_root = rt;
+    th = *(int *)EXE_TITLE_H;   /* the framework's own title strip: nothing is drawn in it (measured), ours covers it */
+    g_top = FRAME + TITLE_H + 10;
+    txt = col(0x31, 0x34, 0x7b);                             /* body text (re/analysis/UI_STYLE.md) */
+    lab = col(0x79, 0x7d, 0xb5);                             /* headings */
+    ini_path();
+    port = GetPrivateProfileIntA("ui", "port", mp_default_port(), g_ini);
+    GetPrivateProfileStringA("ui", "name", mp_default_name() ? mp_default_name() : "", name, sizeof(name), g_ini);
+    GetPrivateProfileStringA("ui", "host", "127.0.0.1", addr, sizeof(addr), g_ini);
+    wsprintfA(ps, "%d", port);
+    y = g_top;
+    add_label(ID_NAME_L, SC3TR(g_es, "mp.name", "Nombre:", "Name:"), 20, y + 1, 74, txt);
+    g_w_name = add_input(ID_NAME, name, MP_NAME_MAX - 1, 98, y, 160);
+    y += 26;
+    add_label(ID_ADDR_L, SC3TR(g_es, "mp.address", "Direcci\xf3n:", "Address:"), 20, y + 1, 74, txt);
+    g_w_addr = add_input(ID_ADDR, addr, 100, 98, y, 160);
+    add_label(ID_PORT_L, SC3TR(g_es, "mp.port", "Puerto:", "Port:"), 264, y + 1, 54, txt);
+    g_w_port = add_input(ID_PORT, ps, 5, 322, y, 70);
+    y += 28;
+    g_b_host  = add_button(ID_HOST,  SC3TR(g_es, "mp.host", "Hospedar", "Host"), 20, y, 100, 26);
+    g_b_join  = add_button(ID_JOIN,  SC3TR(g_es, "mp.join", "Unirse", "Join"), 128, y, 100, 26);
+    g_b_start = add_button(ID_START, SC3TR(g_es, "mp.start", "Empezar", "Start"), 20, y, 100, 26);
+    g_b_leave = add_button(ID_LEAVE, SC3TR(g_es, "mp.leave", "Salir", "Leave"), 128, y, 100, 26);
+    add_button(ID_CLOSE, SC3TR(g_es, "mp.close", "Cerrar", "Close"), UI_W - 120, y, 100, 26);
+    y += 34;
+    g_l_status = add_label(ID_STATUS, "", 20, y, UI_W - 40, txt);
+    y += 22;
+    add_label(ID_PLAY_H, SC3TR(g_es, "mp.players", "Jugadores", "Players"), 20, y, 200, lab);
+    y += 17;
+    for (i = 0; i < UI_ROWS; i++, y += 15) g_l_player[i] = add_label(ID_PLAYER0 + i, "", 32, y, UI_W - 52, txt);
+    y += 5;
+    add_label(ID_CHAT_H, SC3TR(g_es, "mp.chat", "Chat", "Chat"), 20, y, 200, lab);
+    y += 17;
+    for (i = 0; i < UI_LINES; i++, y += 15) g_l_line[i] = add_label(ID_LINE0 + i, "", 32, y, UI_W - 52, txt);
+    y += 6;
+    g_w_chat = add_input(ID_CHAT, "", 200, 20, y + 3, UI_W - 140);
+    g_b_send = add_button(ID_SEND, SC3TR(g_es, "mp.send", "Enviar", "Send"), UI_W - 114, y, 94, 24);
+    y += 34;
+    y += FRAME;
+    if (y != h) { LONG *l = (LONG *)(g_dlg + 0x80); V4(g_dlg, 0xc8, l[0], l[1], l[0] + UI_W, l[1] + y); }
+    h = y;
+    /* the game's window frame and title bar (re/analysis/UI_STYLE.md "Bevels and shapes": grey edge #848284, 1 px
+       #ffffff, 5 px #c6c7ff, 1 px #7b8aff; title bar #7b92ff with #dedfff text), painted ONCE into the dialog's
+       background raster (compose_bg). Measured 2026-12-03: the same bands as 19 opaque label windows cost 120 to 160 ms
+       per frame (5.8 ms with the window closed, same game), so they are not windows. */
+    compose_bg((int)h);
+    add_label(ID_TITLE, SC3TR(g_es, "mp.title", "Multijugador", "Multiplayer"), FRAME + 10, FRAME + 7, 300, col(0xde, 0xdf, 0xff));
+    g_last_state = -1;
+    memset(g_c_status, 0, sizeof(g_c_status)); memset(g_c_player, 0, sizeof(g_c_player)); memset(g_c_line, 0, sizeof(g_c_line));
+    { LONG *l = (LONG *)(g_dlg + 0x80);
+      mp_log("UI> window built: 0x%08lX at [%ld %ld %ld %ld], title %d px, inputs %s, root 0x%08lX", (DWORD)g_dlg, l[0], l[1], l[2], l[3], th,
+             g_w_name && g_w_addr && g_w_port && g_w_chat ? "ok" : "MISSING", (DWORD)rt); }
+    return 1;
+}
+
+/* open (or bring back) the window; game thread only */
+static void open_now(void) {
+    void *rt;
+    if (g_ui_off) { mp_log("UI> SC3MP_UI=0: no window"); return; }
+    __try {
+        rt = root_win();
+        if (g_dlg && (rt != g_root || !is_child(rt, g_dlg))) {
+            /* the root dropped it (a new root, or its children were deleted): ours is a dead window now, build anew */
+            mp_log("UI> window 0x%08lX no longer in the root: rebuilt", (DWORD)g_dlg);
+            V0(g_dlg, 0x08);
+            g_dlg = NULL;
+        }
+        if (!g_dlg && !build()) return;
+        show(g_dlg, 1);
+        V0(g_dlg, 0x50);                                     /* PullToFront */
+        refresh();
+        V0(g_dlg, 0x154);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX opening the window", GetExceptionCode()); g_dlg = NULL; }
+}
+
+static void on_event(int ev, const void *data) {
+    __try {
+        if (ev == MP_EV_CHAT && data) {
+            const mp_chat_t *c = (const mp_chat_t *)data;
+            chat_line(c->player_id < 0 ? "" : c->name, c->text);
+        } else if (ev == MP_EV_ERROR && data) {
+            lstrcpynA(g_err, (const char *)data, sizeof(g_err));
+            chat_line("", (const char *)data);
+        }
+        if (g_dlg && is_child(root_win(), g_dlg)) refresh();
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in event %d", GetExceptionCode(), ev); }
+}
+
+static void CALLBACK ui_timer(HWND h, UINT m, UINT_PTR id, DWORD t) {
+    (void)h; (void)m; (void)id; (void)t;
+    if (g_ui_open_req) { g_ui_open_req = 0; open_now(); return; }
+    __try {
+        if (g_dlg && (*(DWORD *)(g_dlg + 0xa0) & 1)) {
+            if (is_child(root_win(), g_dlg)) refresh();
+            else { mp_log("UI> window left the root (city change): it reopens on the next open"); V0(g_dlg, 0x08); g_dlg = NULL; g_ui_open_req = 1; }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in the timer", GetExceptionCode()); g_dlg = NULL; }
+}
+
+/* ------------------------------------------------------------------ entry points */
+__declspec(dllexport) void __cdecl mp_ui_open(void) {
+    /* any caller (sc3resize's click handlers run inside a modal dialog's close): open on the next timer tick */
+    g_ui_open_req = 1;
+    mp_log("UI> open requested");
+}
+
+void mp_ui_attach(HWND game_window) {
+    char v[16];
+    g_ui_hwnd = game_window;
+    g_es = !lstrcmpiA(sc3lang_code(0), "es");
+    if (GetEnvironmentVariableA("SC3MP_UI", v, sizeof(v)) && v[0] == '0') g_ui_off = 1;
+    if (GetEnvironmentVariableA("SC3MP_UI_TICKER", v, sizeof(v)) && v[0] == '0') g_ui_ticker = 0;
+    if (g_ui_off) { mp_log("UI> off (SC3MP_UI=0)"); return; }
+    mp_on_event(on_event);
+    if (!SetTimer(game_window, TIMER_ID, TIMER_MS, ui_timer)) mp_log("UI> SetTimer failed (%lu)", GetLastError());
+    g_ui_attached = 1;
+    if (GetEnvironmentVariableA("SC3MP_UI_OPEN", v, sizeof(v)) && v[0] == '1') g_ui_open_req = 1;
+    mp_log("UI> attached to window 0x%08lX%s%s", (DWORD)game_window, g_ui_ticker ? "" : ", no ticker", g_ui_open_req ? ", opens at once (SC3MP_UI_OPEN=1)" : "");
+}
+
+void mp_ui_detach(void) {
+    if (g_ui_attached && g_ui_hwnd) KillTimer(g_ui_hwnd, TIMER_ID);
+    g_ui_attached = 0;
+}
