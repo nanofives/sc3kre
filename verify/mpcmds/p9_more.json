@@ -1,0 +1,10 @@
+{"journal": true,
+ "events": [{"day": 10, "steps": [
+  {"kind": "call", "tag": "subway", "c": {"cls": "net", "net": 6, "cost": 60, "a1": 0, "a7": 0, "hcode": 35,
+     "cells": [[70,70,0],[71,70,0],[72,70,0],[73,70,0],[74,70,0],[75,70,0]], "hl": [1,1,1,1,1,1], "asks": []}},
+  {"kind": "call", "tag": "water pump (plumbing kind 2)", "c": {"cls": "building", "coord": [33536, 1792, 2147483647], "key": ["0x207edc0e", "0x57e", "0xdc"], "free": 0, "kind": 2}},
+  {"kind": "call", "tag": "subway station (kind 3)", "c": {"cls": "building", "coord": [18176, 7168, 2147483647], "key": ["0x207edc0e", "0x57e", "0xe9"], "free": 0, "kind": 3}},
+  {"kind": "call", "tag": "disasters off", "c": {"cls": "disasters_on", "on": 0}},
+  {"kind": "call", "tag": "withdraw", "c": {"cls": "withdraw", "amount": 500}},
+  {"kind": "call", "tag": "deposit", "c": {"cls": "deposit", "amount": 200}}
+ ]}]}

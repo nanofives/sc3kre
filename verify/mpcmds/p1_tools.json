@@ -1,0 +1,18 @@
+{"journal": true,
+ "events": [{"day": 10, "steps": [
+  {"kind": "ui-tool", "tag": "police", "mod": "SIMGEOM.DLL", "apply": "0x970f", "cmd": "0x10006201", "coord": [131, 7]},
+  {"kind": "ui-tool", "tag": "small park", "mod": "SIMGEOM.DLL", "apply": "0x970f", "cmd": "0x10006601", "coord": [214, 66]},
+  {"kind": "ui-tool", "tag": "com low", "mod": "SIMRCI.DLL", "apply": "0xb7d0", "cmd": "0x10003201", "rect": [174, 24, 178, 28]},
+  {"kind": "ui-tool", "tag": "ind low", "mod": "SIMRCI.DLL", "apply": "0xb7d0", "cmd": "0x10003301", "rect": [144, 24, 148, 28]},
+  {"kind": "ui-tool", "tag": "dezone", "mod": "SIMRCI.DLL", "apply": "0xb7d0", "cmd": "0x10003007", "rect": [175, 25, 176, 26]},
+  {"kind": "call", "tag": "power line", "c": {"cls": "net", "net": 3, "cost": 30, "a1": 0, "a7": 0, "hcode": 35,
+     "cells": [[36,30,0],[37,30,0],[38,30,0],[39,30,0],[40,30,0],[41,30,0]], "hl": [1,1,1,1,1,1], "asks": []}},
+  {"kind": "call", "tag": "rail", "c": {"cls": "net", "net": 2, "cost": 150, "a1": 0, "a7": 0, "hcode": 35,
+     "cells": [[70,48,0],[71,48,0],[72,48,0],[73,48,0],[74,48,0],[75,48,0]], "hl": [1,1,1,1,1,1], "asks": []}},
+  {"kind": "call", "tag": "pipe", "c": {"cls": "net", "net": 5, "cost": 30, "a1": 0, "a7": 0, "hcode": 35,
+     "cells": [[34,70,0],[35,70,0],[36,70,0],[37,70,0],[38,70,0],[39,70,0]], "hl": [1,1,1,1,1,1], "asks": []}},
+  {"kind": "call", "tag": "highway", "c": {"cls": "net", "net": 4, "cost": 240, "a1": 0, "a7": 0, "hcode": 35,
+     "cells": [[122,54,0],[123,54,0],[124,54,0],[125,54,0],[126,54,0],[127,54,0]], "hl": [1,1,1,1,1,1], "asks": []}},
+  {"kind": "look", "tag": "police", "rect": [129, 5, 136, 12]},
+  {"kind": "look", "tag": "nets", "rect": [34, 28, 43, 32]}
+ ]}]}

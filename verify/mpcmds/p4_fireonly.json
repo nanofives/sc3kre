@@ -1,0 +1,16 @@
+{
+ "journal": true,
+ "events": [
+  {
+   "day": 12,
+   "steps": [
+    {
+     "kind": "msg",
+     "tag": "fire disaster",
+     "id": "0x6373D4E2",
+     "a": "0x621CDA33"
+    }
+   ]
+  }
+ ]
+}
