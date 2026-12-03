@@ -475,3 +475,18 @@ threshold in SIMADV `0x1001a85f`, so a region feature has to raise the meeting i
   (SIMCITY 0x10001675 command thread, clock pauses at 4 waiting commands 0x1000155b). Disasters host-only + resync
   until the earthquake is explained. Two different PCs (E2) and replayed tool commands (E3) are unproven.
   D (loose co-op) should use the same Seed hook, then resync only after a disaster or a hash mismatch.
+
+## Results of experiments E2 and E3 (2026-12-03, verify/mpe2/RESULTS.md), for section 3.5
+
+- E2, two PCs: LIVING-PC (AMD Ryzen 7 5800X) and MARIANO-PA (Intel Core Ultra 9 285K, run once with OS scheduling
+  and once with every game thread on the 16 E-cores), same game binaries and the same system msvcrt.dll, stock, all
+  Seed copies pinned, disasters off: all 6 games wrote byte-identical saves at day +60 (`a58b5fc0...`) and +365
+  (`b0bd3bfc...`). x87 control word 0x27f on the sim and game threads on both. 33 other system DLLs differed in build.
+  Not covered: another Windows release (another msvcrt.dll), disasters, mods.
+- E3, tool commands: zone (zone tool Apply 0x1000b7d0), road (network manager vt+0xf0) and bulldoze (bulldozer Apply
+  SIMGEOM 0x10008ee8) applied at day +10 with the clock held and the sim queue drained gave byte-identical saves at
+  +11 and +60 in two games and equal write journals (135 occupant / zone / budget writes). The same action recorded in
+  game A at those entry points as (tool class, zone type, rect6) / (net, cost, cells) and replayed in game B through
+  the same tools gave the same saves and journal. So the lockstep command record is the Apply / vt+0xf0 arguments.
+- Tooling trap: calls made from inside a Frida Interceptor callback do not fire other hooks on that thread; drive game
+  actions from a thread timer callback on the game thread (re/tools/mpe2/e3.js) when hooks must see them.
