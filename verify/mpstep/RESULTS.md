@@ -22,6 +22,10 @@ by Frida, one test slot per run, only spawned PIDs killed. Run outputs: MAIN ver
   period, any turn mode, the save differs from it in 1 byte only: the speed field of the uncompressed date header
   `{0xfa1, 0x617e198d}` (SIMCITY saver 0x1000429d). All 60 sim sections are equal (`cmpsec.py` free_s3 vs free_s4).
 
+Note (mpquake, 2026-12-03): every run here used E1's Seed pin (twin.js as of main c9d7ad60), which misses about 47
+static cRZRandom objects built at DLL init. So `a58b5fc0` is the reference for THAT pin only; runs with mpquake's
+pinStatics give other hashes. The A = B results above compare two games pinned the same way and stand as measured.
+
 ## 2. Engine design (step.js, one game; lockstep.py, the controller)
 
 A turn is L game days. At day k = T x L (tick_day SIMCITY 0x1000aa4d onLeave, clock thread):
