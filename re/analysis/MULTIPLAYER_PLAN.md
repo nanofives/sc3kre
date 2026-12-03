@@ -490,3 +490,22 @@ threshold in SIMADV `0x1001a85f`, so a region feature has to raise the meeting i
   the same tools gave the same saves and journal. So the lockstep command record is the Apply / vt+0xf0 arguments.
 - Tooling trap: calls made from inside a Frida Interceptor callback do not fire other hooks on that thread; drive game
   actions from a thread timer callback on the game thread (re/tools/mpe2/e3.js) when hooks must see them.
+
+## Disasters and mods in lockstep (2026-12-03, verify/mpquake/RESULTS.md, verify/mpmods/RESULTS.md)
+
+Disasters. Two causes, both needed for the fix (re/tools/mpquake/fix.js is the reference):
+- A: sim-thread occupant removals post message 0x637C0DAB (SIMGEOM 0x100134fb / 0x1001364f); SIMNTWRK 0x10013afe
+  retiles those cells on the game thread whenever the frame loop drains the queue, while the sim keeps reading them.
+  Fix: deliver that message synchronously (MessageSend) when it comes from a non-game thread.
+- B: SIMDSTR keeps disaster instances in a std::set keyed by pointer (insert 0x10006d6e); the clock loops 0x1000990e /
+  0x100099a9 walk it in heap order, which differs per process. Fix: give each instance a creation number and walk in
+  that order.
+- About 47 global cRZRandom objects are seeded by DLL static initializers before any hook; re-seeding them is a cheap
+  guard (it did not change a saved byte in the quake runs).
+With A + B: earthquake, fire, toxic cloud stay identical (+12, +60). Tornado (SIMSPR sprite, msg 0x62A343A0), riot
+(STRTSIM street actors start fires, STRTSIM+0xe56c -> SIMDSTR+0xe334) and UFO still diverge: host-only + resync.
+Whirlpool, locusts, space debris and smite untested: host-only until tested.
+
+Mods: SC3MODS_LOCKSTEP=1 makes all 11 mods deterministic (sc3perf TRAFFIC_DET keeps threaded routing with ordered
+merge; netmod AVDET / AVF_SYNC; bigcity without GetTickCount). Frankfurt identical to +365, Europolis 1024 to +90.
+WEATHER (rain=1) must stay off in a session; LMBUFF retypes landmarks at load (compare the count when peers join).
