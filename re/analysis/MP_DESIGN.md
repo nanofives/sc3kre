@@ -77,3 +77,10 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
 |---|---|
 | Bridge / tunnel question on a road placed in a session | **Always build**: in a session the bridge and tunnel questions are answered "yes" on every peer, no prompt |
 | Order of the next work | 1. LAN test LIVING-PC <-> MARIANO-PA, 2. mod actions as commands (TAB rotation, build-over, Mover, landfill, restore, undo; fix the all-mods test driver), 3. smooth tool feedback (placeholder at once, terrain drags against stale ground), 4. 1024 hash cost |
+
+## Owner decisions 2026-12-03 (after the LAN test, verify/mplan/RESULTS.md)
+
+| Question | Decision |
+|---|---|
+| Sessions without sc3perf (no system-memory switch: loads under the open window take 26-86 s) | **Require sc3perf**: hosting or joining needs sc3perf.dll; the window says so in the game's language; HELLO already compares the mod set |
+| Rejoin after a drop (refused in v1) | **Add rejoin**: a returning or new player gets the host's current city (save + transfer, the RESYNC path) and enters at the next turn |
