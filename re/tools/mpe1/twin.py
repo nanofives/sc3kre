@@ -194,6 +194,13 @@ def main() -> int:
         def on_msg(m, data, g=g):
             if m["type"] == "send":
                 p = m["payload"]
+                if p.get("t") == "qchunk":                # mpquake: streamed quake.js rows -> <game>/q_<kind>.jsonl
+                    for kind in ("rng", "tile", "fire", "occ"):
+                        rows = p.get(kind) or []
+                        if rows:
+                            with open(os.path.join(g["dir"], "q_%s.jsonl" % kind), "a", encoding="utf-8") as qf:
+                                qf.write("".join(json.dumps(r) + "\n" for r in rows))
+                    return
                 if p.get("t") == "log":
                     g["log"].write("%7d %s\n" % (p["ms"], p["s"])); g["log"].flush()
                 else:
@@ -206,6 +213,16 @@ def main() -> int:
                 g["log"].write("ERR %s\n" % json.dumps(m)); g["log"].flush()
 
         scr.on("message", on_msg)
+
+        def on_detached(*args, g=g):                       # mpquake: a game that died ends its waits at once
+            reason = args[0] if args else "?"
+            crash = args[1] if len(args) > 1 else None
+            with g["cv"]:
+                g["dead"] = "%s %s" % (reason, getattr(crash, "summary", "") if crash else "")
+                g["cv"].notify_all()
+            g["log"].write("DETACHED %s\n" % g["dead"]); g["log"].flush()
+
+        sess.on("detached", on_detached)
         scr.load()
         cfgg = json.loads(json.dumps(cfg))
         g["stops"] = sorted(set(stops + extra.get(n, [])))
@@ -226,6 +243,8 @@ def main() -> int:
         end = time.time() + timeout
         with g["cv"]:
             while t not in g["ev"]:
+                if g.get("dead"):
+                    return None
                 left = end - time.time()
                 if left <= 0:
                     return None
@@ -271,6 +290,11 @@ def main() -> int:
                         say(n, "FAIL no release after +%d" % k); return
             rep = g["scr"].exports_sync.report()
             json.dump(rep, open(os.path.join(g["dir"], "report.json"), "w"), indent=1)
+            if a.agent:                                  # mpquake: quake.js / fix.js reports
+                try:
+                    json.dump(g["scr"].exports_sync.xreport(), open(os.path.join(g["dir"], "xreport.json"), "w"))
+                except Exception as e:  # noqa: BLE001
+                    print("xreport failed %r" % e, flush=True)
             if act:
                 json.dump(g["scr"].exports_sync.e3report(), open(os.path.join(g["dir"], "e3.json"), "w"), indent=1)
         except Exception as e:  # noqa: BLE001

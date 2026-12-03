@@ -93,6 +93,45 @@ function hookSeeds(m) {
   if (!found.length) log('SEED none in ' + m.name);
 }
 
+// ------------------------------------------------------------------ static RNGs (mpquake, 2026-12-03)
+// Every sim DLL has global cRZRandom objects built by a static initializer: push -1 / mov ecx, G / call ctor / ret
+// (SIMGEOM 0x1000428d -> G 0x100308c0, SIMDSTR 0x10004ff3 -> 0x1003a710, SIMRCI 0x10039a5c -> 0x100587d0, STRTSIM 20 of
+// them, ...). The initializer runs when the DLL initializes, BEFORE the module observer installs the Seed hook, so its
+// Seed(-1) = timeGetTime() is never pinned (mpquake q5: no DLL initializer site in the seed-site list; SIMGEOM
+// 0x100308c0's first 2-way draw at load differs between pinned twins). With cfg.pin the state words +0 and +4 (what Seed
+// writes, 0x1001614e: mov [esi],eax / mov [esi+4],eax) are set to fnv1a("<module>+<init offset>#static") ^ base.
+// If the initializer has not run yet when this fires, its later Seed call goes through the pinned Seed hook instead.
+const STATIC_INIT_PAT = '6a ff b9 ?? ?? ?? ?? e8 ?? ?? ?? ?? c3';
+const RZ_CTOR_BYTES = [0x56, 0x8b, 0xf1, 0xff, 0x74, 0x24, 0x08, 0xe8, 0x0a, 0x00, 0x00, 0x00, 0x83, 0x66, 0x08, 0x00, 0x8b, 0xc6, 0x5e, 0xc2, 0x04, 0x00];
+const staticPins = [];
+const staticDone = {};
+function pinStatics(m) {
+  if (!cfg.pin || cfg.pinStatic === false || staticDone[m.name.toLowerCase()]) return;
+  staticDone[m.name.toLowerCase()] = true;
+  let found = [];
+  for (const r of m.enumerateRanges('r-x')) {
+    try { found = found.concat(Memory.scanSync(r.base, r.size, STATIC_INIT_PAT)); } catch (e) {}
+  }
+  let n = 0;
+  for (const f of found) {
+    try {
+      const a = f.address;
+      const tgt = a.add(12).add(a.add(8).readS32());
+      const tb = new Uint8Array(tgt.readByteArray(RZ_CTOR_BYTES.length));
+      if (!RZ_CTOR_BYTES.every((b, i) => tb[i] === b)) continue;
+      const g = ptr(a.add(3).readU32());
+      const key = modOf(a) + '#static';
+      let v = (fnv1a(key) ^ cfg.base) >>> 0;
+      if (v === 0xffffffff) v = 0x12345678;
+      const was = g.readU32() >>> 0;
+      g.writeU32(v); g.add(4).writeU32(v);
+      staticPins.push([key, modOf(g), was, v]);
+      n++;
+    } catch (e) { log('SEED static ' + m.name + ' ' + e); }
+  }
+  if (n) log('SEED static ' + m.name + ': ' + n + ' global cRZRandom pinned');
+}
+
 // ------------------------------------------------------------------ clock
 let tier1 = 0, tier2 = 0; const simCmds = [];
 let sched = null, simBusy = 0, drainOk = 0, saveDrainOk = 0, saveWaitAt = 0, nativeSave = null;
@@ -495,7 +534,7 @@ function hookFiles() {
 function onModule(m) {
   const n = m.name.toLowerCase();
   if (n.endsWith('.dll') && (n.startsWith('sim') || n.startsWith('strtsim') || n === 'audio.dll' || n === 'scenario.dll' ||
-      n === 'simtransit.dll' || n === 'simvariables.dll')) hookSeeds(m);
+      n === 'simtransit.dll' || n === 'simvariables.dll')) { hookSeeds(m); pinStatics(m); }
   if (n === 'simcity.dll') hookClock(m);
   if (n === 'simdstr.dll') hookDstr(m);
   if (typeof e3OnModule === 'function') e3OnModule(m);
@@ -547,6 +586,11 @@ rpc.exports = {
   save(path) { pendingSave = path; return true; },
   release() { pendingRelease = true; return true; },
   e3replay(steps) { E3.replay = steps; log('E3 replay steps received: ' + JSON.stringify(steps)); return true; },
+  xreport() {                                            // mpquake: reports of --agent files (quake.js, fix.js)
+    const r = typeof quakeReport === 'function' ? quakeReport() : {};
+    if (typeof fixReport === 'function') r.fix = fixReport();
+    return r;
+  },
   e3report() { return typeof e3report === 'function' ? e3report() : null; },
   modules() { return Process.enumerateModules().map(m => ({ name: m.name, base: m.base.toString(), size: m.size, path: m.path })); },
   state() {
@@ -554,5 +598,5 @@ rpc.exports = {
              pause: clock ? clock.add(0x54).readU32() : -1, started: started, stopped: stopped, held: held,
              seedCalls: seedCalls, dayCalls: dayCalls, gameTid: gameTid, simTid: simTid };
   },
-  report() { return { seeds: seedSites, time: timeCallers, seedCalls: seedCalls, dayCalls: dayCalls, ticker: tickerIds, dstr: dstr, fpu: fpuLog, stopsDone: stopsDone, files: filesOpened, diag: diag, simCmds: simCmds, tier1: tier1, tier2: tier2, fsm: fsmLog }; }
+  report() { return { staticPins: staticPins, seeds: seedSites, time: timeCallers, seedCalls: seedCalls, dayCalls: dayCalls, ticker: tickerIds, dstr: dstr, fpu: fpuLog, stopsDone: stopsDone, files: filesOpened, diag: diag, simCmds: simCmds, tier1: tier1, tier2: tier2, fsm: fsmLog }; }
 };
