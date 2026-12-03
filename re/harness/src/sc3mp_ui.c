@@ -680,8 +680,33 @@ static void on_event(int ev, const void *data) {
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in event %d", GetExceptionCode(), ev); }
 }
 
+/* SYSMEM (owner decision 2026-12-03, child mpdecide): while a session exists, sc3perf's system-memory surfaces are on, so the
+   Multiplayer window (and every text dialog) costs nothing over a running city. A run-time switch: sc3perf exports
+   sc3perf_sysmem_set(on); surfaces made after the flip use it. SC3MP_SYSMEM=0 leaves it alone. Without sc3perf: nothing. */
+static int g_sm_env = -1, g_sm_state = -1;
+static void sysmem_follow(void) {
+    int want = mp_state() != MP_IDLE, r;
+    HMODULE m;
+    int (__cdecl *f)(int);
+    if (g_sm_env < 0) { char v[8]; g_sm_env = !(GetEnvironmentVariableA("SC3MP_SYSMEM", v, sizeof(v)) && v[0] == '0'); }
+    if (!g_sm_env || want == g_sm_state) return;
+    if (g_sm_state < 0 && !want) { g_sm_state = 0; return; }   /* start-up, no session: nothing to switch */
+    m = GetModuleHandleA("sc3perf.dll");
+    f = m ? (int (__cdecl *)(int))GetProcAddress(m, "sc3perf_sysmem_set") : NULL;
+    if (!f) { g_sm_state = want; mp_log("UI> sysmem: sc3perf.dll %s, left as is", m ? "has no sc3perf_sysmem_set" : "is not loaded"); return; }
+    r = f(want);
+    g_sm_state = want;
+    mp_log("UI> sysmem %s for the session: sc3perf_sysmem_set(%d) = %d", want ? "on" : "off", want, r);
+    /* the render target and the frame keep the surfaces they were made with: sc3resize recreates them at the same size */
+    {   HMODULE rz = GetModuleHandleA("sc3resize.dll");
+        int (__cdecl *rs)(void) = rz ? (int (__cdecl *)(void))GetProcAddress(rz, "sc3resize_resurface") : NULL;
+        if (rs) rs(); else mp_log("UI> sysmem: sc3resize.dll has no sc3resize_resurface: only surfaces made from now on use it");
+    }
+}
+
 static void CALLBACK ui_timer(HWND h, UINT m, UINT_PTR id, DWORD t) {
     (void)h; (void)m; (void)id; (void)t;
+    __try { sysmem_follow(); } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault in sysmem_follow"); }
     if (g_ui_open_req) { g_ui_open_req = 0; open_now(); return; }
     __try {
         if (g_dlg && (*(DWORD *)(g_dlg + 0xa0) & 1)) {

@@ -698,6 +698,38 @@ static void patch_sysmem(DWORD gz) {
          *inited ? "ALREADY RAN - surfaces made before now stay where they are" : "not yet run - in time");
 }
 
+/* SYSMEM at run time (child mpdecide 2026-12-03, owner decision for multiplayer sessions). The flag at gz+0x6cbcd is read
+   when a surface is created (GZGraphicD 0x10015d50, 0x10018f2d, 0x10019370), so flipping it live changes where every
+   surface made AFTER the flip lives; surfaces made before stay where they are. The first call redirects the device-query
+   store like patch_sysmem (the value the game computed is kept in g_dummy_flag), on = flag 1, off = that value back.
+   Returns the new state (1 sysmem, 0 stock), -1 when GZGraphicD is not loaded or the code is not the shipped one.
+   sysmem=1 in perf.ini already does this from the start: then the call is a no-op that returns 1. */
+static int g_sm_live;     /* 1 while a live switch holds the flag at 1 */
+static int g_sm_patched;
+__declspec(dllexport) int sc3perf_sysmem_set(int on) {
+    DWORD gz = (DWORD)GetModuleHandleA("GZGraphicD.dll");
+    BYTE *flag, *p;
+    DWORD old;
+    if (!gz) return -1;
+    flag = (BYTE *)gz + 0x6cbcd;
+    p = (BYTE *)gz + 0x140fe;
+    if (g_sysmem) return 1;                 /* forced from the start: stays on */
+    if (!g_sm_patched) {
+        if (p[0] == 0xa2 && *(DWORD *)(p + 1) == gz + 0x6cbcd) {
+            if (!VirtualProtect(p, 5, PAGE_EXECUTE_READWRITE, &old)) return -1;
+            g_dummy_flag = *flag;           /* what the game's own query set, if it already ran */
+            *(DWORD *)(p + 1) = (DWORD)&g_dummy_flag;
+            FlushInstructionCache(GetCurrentProcess(), p, 5);
+            g_sm_patched = 1;
+        } else if (*(DWORD *)(p + 1) == (DWORD)&g_dummy_flag) g_sm_patched = 1;
+        else { logf("SYSMEM> live: GZGraphicD+0x140fe differs from shipped - not patched"); return -1; }
+    }
+    if (!VirtualProtect(flag, 1, PAGE_READWRITE, &old)) return -1;
+    if (on && !g_sm_live) { g_sm_live = 1; *flag = 1; logf("SYSMEM> live ON (flag 0x1006cbcd = 1; new surfaces go to system memory)"); }
+    else if (!on && g_sm_live) { g_sm_live = 0; *flag = g_dummy_flag; logf("SYSMEM> live OFF (flag back to %u)", (unsigned)g_dummy_flag); }
+    return g_sm_live;
+}
+
 /* ---------------------------------------------------------------- SIMCLOCK */
 static void patch_clock(DWORD sc) {
     /* FUN_10009d5a: 6a 00 (push 0) / 68 e8 03 00 00 (push 1000) / 8b cb / ff 50 14 (timer vt+0x14) */

@@ -1089,3 +1089,103 @@ resize.exb_mp=Flerspelarläge
 resize.exb_mp_tip=Flerspelarläge: var värd för ett spel eller anslut till ett
 # en: Multiplayer...
 resize.mpui_button=Flerspelarläge...
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: %s could not join: %s
+mp.cant_join=%s kunde inte gå med: %s
+# en: Could not join: %s
+mp.cant_join_net=Det gick inte att gå med: %s
+# en: %s could not load the city: %s
+mp.cant_load_p=%s kunde inte läsa in staden: %s
+# en: type the host's address
+mp.err_addr=skriv värdens adress
+# en: already in a session
+mp.err_busy=redan i en session
+# en: city transfer broken (chunk at byte %lu, expected %lu)
+mp.err_chunk=stadsöverföringen avbröts (block vid byte %lu, väntade %lu)
+# en: the received city is damaged (got %lu of %lu bytes, SHA-256 %s)
+mp.err_damaged=den mottagna staden är skadad (%lu av %lu byte, SHA-256 %s)
+# en: cannot host: %s
+mp.err_host=kan inte vara värd: %s
+# en: The host could not load the session city %s
+mp.err_hostload=Värden kunde inte läsa in sessionsstaden %s
+# en: load or start a city first, then join
+mp.err_joincity=läs in eller starta en stad först och gå sedan med
+# en: the game could not load the received city %s
+mp.err_load=Spelet kunde inte läsa in den mottagna staden %s
+# en: no city is loaded to replace
+mp.err_loadnocity=ingen stad är inläst att ersätta
+# en: network start failed
+mp.err_net=nätverksstarten misslyckades
+# en: load or start a city first
+mp.err_nocity=läs in eller starta en stad först
+# en: only the host can start, from the lobby
+mp.err_onlyhost=bara värden kan starta, från lobbyn
+# en: port must be 1..65535
+mp.err_port=porten måste vara 1..65535
+# en: Could not prepare the city file for sending (error %lu)
+mp.err_prep=Stadsfilen kunde inte förberedas för sändning (fel %lu)
+# en: cannot rename %s (error %lu)
+mp.err_rename=kan inte byta namn på %s (fel %lu)
+# en: writing the received city failed (error %lu)
+mp.err_rxfail=det gick inte att skriva den mottagna staden (fel %lu)
+# en: cannot write the received city to %s (error %lu)
+mp.err_rxwrite=kan inte skriva den mottagna staden till %s (fel %lu)
+# en: The game could not save the city for the session (%s)
+mp.err_save=Spelet kunde inte spara staden för sessionen (%s)
+# en: Could not write %s (error %lu)
+mp.err_write=Kunde inte skriva %s (fel %lu)
+# en: The host ended the session
+mp.host_ended=Värden avslutade sessionen
+# en: %s joined
+mp.joined=%s gick med
+# en: Joined the session as player %d
+mp.joined_as=Gick med i sessionen som spelare %d
+# en: %s left
+mp.left=%s lämnade
+# en: %s left during the city transfer
+mp.left_xfer=%s lämnade under stadsöverföringen
+# en: City loaded, waiting for the others
+mp.loaded_wait=Staden är inläst, väntar på de andra
+# en: Lost the connection to the host (%s)
+mp.lost_host=Anslutningen till värden bröts (%s)
+# en: Lost the connection to the host during the city transfer (%s)
+mp.lost_host_xfer=Anslutningen till värden bröts under stadsöverföringen (%s)
+# en: %s lost the connection (%s)
+mp.lost_p=%s förlorade anslutningen (%s)
+# en: %s lost the connection during the city transfer (%s)
+mp.lost_p_xfer=%s förlorade anslutningen under stadsöverföringen (%s)
+# en: You can keep playing this city on your own
+mp.play_alone=Du kan fortsätta spela den här staden på egen hand
+# en: Receiving the city "%s" (%lu KB)
+mp.receiving=Tar emot staden "%s" (%lu KB)
+# en: The host refused: %s
+mp.refused=Värden avvisade: %s
+# en: %s differs from the host's (host %s, yours %s)
+mp.rj_fdiff=%s skiljer sig från värdens (värd %s, din %s)
+# en: %s: the host has it loaded, you do not
+mp.rj_fhost=%s: inläst hos värden, inte hos dig
+# en: the session is full (%d players)
+mp.rj_full=sessionen är full (%d spelare)
+# en: %s: you have it loaded, the host does not
+mp.rj_fyou=%s: inläst hos dig, inte hos värden
+# en: and %d more (see sc3mp.log on the host)
+mp.rj_more=och %d till (se sc3mp.log hos värden)
+# en: protocol version %d, the host runs version %d: use the same sc3mp.dll
+mp.rj_proto=protokollversion %d, värden kör version %d: använd samma sc3mp.dll
+# en: switch %s differs (host %s, yours %s)
+mp.rj_sdiff=omkopplaren %s skiljer sig (värd %s, din %s)
+# en: switch %s: the host has %s, you do not set it
+mp.rj_shost=omkopplare %s: värden har %s, du har den inte inställd
+# en: the session has already started (joining a running game is not supported yet)
+mp.rj_started=sessionen har redan startat (att gå med i ett pågående spel stöds inte än)
+# en: switch %s: yours is %s, the host does not set it
+mp.rj_syou=omkopplare %s: du har %s, värden har den inte inställd
+# en: Sending the city "%s" (%lu KB) to %d player(s)
+mp.sending=Skickar staden "%s" (%lu KB) till %d spelare
+# en: Start failed: no city is loaded
+mp.start_nocity=Starten misslyckades: ingen stad är inläst
+# en: The session has started
+mp.started=Sessionen har startat
+# en: The session has started (%d player(s))
+mp.started_n=Sessionen har startat (%d spelare)
