@@ -1,0 +1,54 @@
+    [17:33:11] TEST two60: two mayors build through the game's tools for 60 game days; hashes equal every boundary; saves equal at 60
+    [17:33:11] A: pid 27020, mods inst_A, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3RESIZE_CIVDLG': '0'}
+    [17:33:16] A: city loaded after 5.5 s
+    [17:33:16] A ctl: host 30310 Ana
+    [17:33:17] A: hosting after 1.0 s
+    [17:33:17] ok   host A is hosting
+    [17:33:33] B: pid 13344, mods inst_B, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3RESIZE_CIVDLG': '0'}
+    [17:33:39] B: city loaded after 5.5 s
+    [17:33:39] B ctl: join 127.0.0.1 30310 Beto
+    [17:33:40] B: welcomed after 1.5 s
+    [17:33:40] ok   B welcomed
+    [17:33:40] A ctl: start
+    [17:33:46] A: A running + turns after 5.5 s
+    [17:33:46] ok   A RUNNING with turns
+    [17:33:46] B: B running + turns after 0.5 s
+    [17:33:46] ok   B RUNNING with turns
+    [17:33:46] A ctl: saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mpturn\two60_A.sc3
+    [17:33:46] B ctl: saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mpturn\two60_B.sc3
+    [17:33:46] A: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=57 mismatch=
+    [17:33:46] B: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=57 mismatch=
+    [17:33:47] A ctl: speed 4
+    [17:33:47] A ctl: tool SIMRCI.DLL b7d0 10003101 166 5 171 9
+    [17:33:48] B ctl: road 1 166 10 171 10
+    [17:33:48] B ctl: tool SIMGEOM.DLL 970f 10006201 131 7
+    [17:33:49] A ctl: tool SIMGEOM.DLL 8ee8 10002006 167 12 169 14
+    [17:33:49] B ctl: funding a2963983 80
+    [17:33:49] A ctl: ordinance a0d07129 1
+    [17:33:49] A ctl: tool SIMRCI.DLL b7d0 10003201 174 24 178 28
+    [17:33:49] B ctl: tool SIMRCI.DLL b7d0 10003301 144 24 148 28
+    [17:33:50] B ctl: tool SIMGEOM.DLL 970f 10006601 214 66
+    [17:33:51] A ctl: road 1 172 5 172 20
+    [17:33:53] B ctl: bond 10000
+    [17:33:53] A ctl: tool SIMRCI.DLL b7d0 10003007 175 25 176 26
+    [17:33:54] B ctl: road 1 144 23 150 23
+    [17:33:59] 60 days in 12 s
+    [17:33:59] ok   script ran to day 60
+    [17:33:59] A: A saved after 0.0 s
+    [17:33:59] ok   A saved at 60
+    [17:33:59] B: B saved after 0.0 s
+    [17:33:59] ok   B saved at 60
+    [17:34:01] A: state=RUNNING turn_state=STOPPED epoch=1 boundary=60 turn_day=60 turns=59 cmds_recorded=3 cmds_applied=7 hash_ok=61 hash_bad=0 hash_last=8977EDAE51037D61 hash_ms_avg=15.7 resyncs=0 paused=0 hold_ms_max=82 seed_calls=119 mismatch=
+    [17:34:01] B: state=RUNNING turn_state=STOPPED epoch=1 boundary=60 turn_day=60 turns=59 cmds_recorded=4 cmds_applied=7 hash_ok=0 hash_bad=0 hash_last=8977EDAE51037D61 hash_ms_avg=15.6 resyncs=0 paused=0 hold_ms_max=105 seed_calls=119 mismatch=
+    [17:34:01] ok   two60: last boundary hash equal (8977EDAE51037D61 / 8977EDAE51037D61)
+    [17:34:01] ok   two60: host saw no hash mismatch after the last start (hash_bad 0, hash_ok 61)
+    [17:34:01] ok   two60: both applied the same number of commands (7 / 7)
+    [17:34:01] ok   two60: host compared >= 55 boundaries equal (61)
+    [17:34:01] FAIL two60: 7 commands applied (script 14)
+    [17:34:01] ok   two60: both saves written
+    [17:34:01] cmpsec two60:
+IDENTICAL (byte for byte, 710798 bytes)
+    [17:34:01] ok   two60: saves at boundary 60 equal (byte-identical, or only the camera record differs)
+    [17:34:01] A: killed pid 27020
+    [17:34:01] B: killed pid 13344
+[1/1] two60 FAIL

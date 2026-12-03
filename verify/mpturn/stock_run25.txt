@@ -1,0 +1,121 @@
+    [17:23:05] TEST resync: forced mismatch: poke the guest's funds; the host sees it, RESYNC, reload, play goes on equal
+    [17:23:05] A: pid 19828, mods inst_A, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3MODS_LIST': 'sc3winonly.dll;sc3mp.dll'}
+    [17:23:10] A: city loaded after 4.5 s
+    [17:23:10] A ctl: host 30310 Ana
+    [17:23:10] A: hosting after 0.5 s
+    [17:23:10] ok   host A is hosting
+    [17:23:26] B: pid 26580, mods inst_B, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3MODS_LIST': 'sc3winonly.dll;sc3mp.dll'}
+    [17:23:31] B: city loaded after 4.5 s
+    [17:23:31] B ctl: join 127.0.0.1 30310 Beto
+    [17:23:31] B: welcomed after 0.5 s
+    [17:23:31] ok   B welcomed
+    [17:23:31] A ctl: start
+    [17:23:35] A: A running + turns after 4.0 s
+    [17:23:35] ok   A RUNNING with turns
+    [17:23:35] B: B running + turns after 0.0 s
+    [17:23:35] ok   B RUNNING with turns
+    [17:23:35] A: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=63 mismatch=
+    [17:23:35] B: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=63 mismatch=
+    [17:23:36] A ctl: speed 4
+    [17:23:37] A ctl: tool SIMRCI.DLL b7d0 10003101 166 5 171 9
+    [17:23:37] B ctl: road 1 166 10 171 10
+    [17:23:38] B ctl: poke
+    [17:23:39] ok   ran to day 14 with the poke at 12
+    [17:23:39] A: log 'HASH> MISMATCH boundary 15 player 1: B49C9077F0054430 vs 5EF980C612BA61EB, 1 record(s) differ: e11bcc69:a11bcc54:0' after 0.0 s
+    [17:23:39] ok   host saw the hash mismatch
+    [17:23:39] A: log 'TURN> RESYNC at boundary 15: boundary 15 player 1: B49C9077F0054430 vs 5EF980C612BA61EB, 1 record(s) differ: e11bcc69:a11bcc54:0; 0 command(s) kept for after th' after 0.0 s
+    [17:23:39] ok   host started the resync
+    [17:23:39] B: log 'TURN> RESYNC from the host: boundary 15 player 1: B49C9077F0054430 vs 5EF980C612BA61EB, 1 record(s) differ: e11bcc69:a11bcc54:0' after 0.0 s
+    [17:23:39] ok   guest got RESYNC
+    [17:23:42] A: A epoch 2 after 3.0 s
+    [17:23:42] ok   A running epoch 2
+    [17:23:42] B: B epoch 2 after 0.5 s
+    [17:23:42] ok   B running epoch 2
+    [17:23:42] A ctl: saveat 40 <home>\Desktop\Proyectos\Simcity\verify\mpturn\resync_A.sc3
+    [17:23:42] B ctl: saveat 40 <home>\Desktop\Proyectos\Simcity\verify\mpturn\resync_B.sc3
+    [17:23:42] A: state=RUNNING turn_state=PRESTART epoch=2 boundary=0 turn_day=0 turns=0 cmds_recorded=2 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=B49C9077F0054430 hash_ms_avg=0.0 resyncs=1 paused=0 hold_ms_max=77 seed_calls=65 mismatch=boundary 15 player 1: B49C9077F0054430 vs 5EF980C612BA61EB, 1 record(s) differ: e11bcc69:a11bcc54:0
+    [17:23:42] B: state=RUNNING turn_state=PRESTART epoch=2 boundary=0 turn_day=0 turns=0 cmds_recorded=1 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=5EF980C612BA61EB hash_ms_avg=0.0 resyncs=1 paused=0 hold_ms_max=117 seed_calls=63 mismatch=
+    [17:23:43] A ctl: speed 4
+    [17:23:44] B ctl: tool SIMGEOM.DLL 970f 10006201 131 7
+    [17:23:44] A ctl: road 1 172 5 172 20
+    [17:23:45] B ctl: funding a2963983 80
+    [17:23:46] A ctl: tool SIMRCI.DLL b7d0 10003201 174 24 178 28
+    [17:23:50] ok   epoch 2 ran to day 40
+    [17:23:50] A: A saved after 0.0 s
+    [17:23:50] ok   A saved at 40
+    [17:23:50] B: B saved after 0.0 s
+    [17:23:50] ok   B saved at 40
+    [17:23:52] A: state=RUNNING turn_state=STOPPED epoch=2 boundary=40 turn_day=40 turns=39 cmds_recorded=5 cmds_applied=5 hash_ok=41 hash_bad=0 hash_last=6B387F51F1441CBB hash_ms_avg=23.0 resyncs=1 paused=0 hold_ms_max=136 seed_calls=117 mismatch=boundary 15 player 1: B49C9077F0054430 vs 5EF980C612BA61EB, 1 record(s) differ: e11bcc69:a11bcc54:0
+    [17:23:52] B: state=RUNNING turn_state=STOPPED epoch=2 boundary=40 turn_day=40 turns=39 cmds_recorded=3 cmds_applied=5 hash_ok=0 hash_bad=0 hash_last=6B387F51F1441CBB hash_ms_avg=23.1 resyncs=1 paused=0 hold_ms_max=138 seed_calls=118 mismatch=
+    [17:23:52] ok   resync: last boundary hash equal (6B387F51F1441CBB / 6B387F51F1441CBB)
+    [17:23:52] ok   resync: host saw no hash mismatch after the last start (hash_bad 0, hash_ok 41)
+    [17:23:52] ok   resync: both applied the same number of commands (5 / 5)
+    [17:23:52] ok   resync: both saves written
+    [17:23:52] cmpsec resync:
+IDENTICAL (byte for byte, 690550 bytes)
+    [17:23:52] ok   resync: saves at boundary 40 of epoch 2 identical
+    [17:23:52] A: killed pid 19828
+    [17:23:52] B: killed pid 26580
+[1/2] resync PASS
+    [17:24:08] TEST pause: pause as a command; both build while paused (sub-turns); resume; equal at 30
+    [17:24:08] A: pid 14652, mods inst_A, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3MODS_LIST': 'sc3winonly.dll;sc3mp.dll'}
+    [17:24:12] A: city loaded after 3.5 s
+    [17:24:12] A ctl: host 30310 Ana
+    [17:24:12] A: hosting after 0.5 s
+    [17:24:12] ok   host A is hosting
+    [17:24:28] B: pid 6592, mods inst_B, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3MODS_LIST': 'sc3winonly.dll;sc3mp.dll'}
+    [17:24:33] B: city loaded after 4.5 s
+    [17:24:33] B ctl: join 127.0.0.1 30310 Beto
+    [17:24:33] B: welcomed after 0.5 s
+    [17:24:33] ok   B welcomed
+    [17:24:33] A ctl: start
+    [17:24:37] A: A running + turns after 4.0 s
+    [17:24:37] ok   A RUNNING with turns
+    [17:24:37] B: B running + turns after 0.0 s
+    [17:24:37] ok   B RUNNING with turns
+    [17:24:37] A ctl: saveat 30 <home>\Desktop\Proyectos\Simcity\verify\mpturn\pause_A.sc3
+    [17:24:38] B ctl: saveat 30 <home>\Desktop\Proyectos\Simcity\verify\mpturn\pause_B.sc3
+    [17:24:38] A: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=65 mismatch=
+    [17:24:38] B: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=63 mismatch=
+    [17:24:39] A ctl: speed 4
+    [17:24:40] B ctl: pause
+    [17:25:40] A: TIMEOUT 60 s waiting for A paused; status {'players_list': ['0|Ana|ping=0|ready=1|host=1', '1|Beto|ping=0|ready=1|host=0'], 'state': 'RUNNING', 'role': 'host', 'my_id': '0', 'name': 'Ana', 'error': '', 'error_en': '', 'city': '<tree>\\Cities\\Multiplayer\\Frankfurt, Germany (mp Ana).sc3', 'day': '2471571', 'pause': '1', 'players': '2', 'turn_state': 'DRAIN2', 'epoch': '1', 'boundary': '17', 'turn_day': '17', 'turns': '16', 'cmds_recorded': '1', 'cmds_refused': '0', 'cmds_applied': '2', 'hash_ok': '18', 'hash_bad': '0', 'hash_last': 'D09933360ADAB599', 'hash_ms_avg': '18.0', 'resyncs': '0', 'paused': '1', 'hold_ms_max': '71', 'seed_calls': '67', 'mismatch': ''}
+    [17:25:40] FAIL A paused by B's command
+    [17:26:40] B: TIMEOUT 60 s waiting for B paused; status {'players_list': ['0|Ana|ping=0|ready=1|host=1', '1|Beto|ping=0|ready=1|host=0'], 'state': 'RUNNING', 'role': 'guest', 'my_id': '1', 'name': 'Beto', 'error': '', 'error_en': '', 'city': '<tree>\\Cities\\Multiplayer\\Frankfurt, Germany (mp Beto).sc3', 'day': '2471571', 'pause': '1', 'players': '2', 'turn_state': 'DRAIN2', 'epoch': '1', 'boundary': '17', 'turn_day': '17', 'turns': '16', 'cmds_recorded': '1', 'cmds_refused': '0', 'cmds_applied': '2', 'hash_ok': '0', 'hash_bad': '0', 'hash_last': 'D09933360ADAB599', 'hash_ms_avg': '17.5', 'resyncs': '0', 'paused': '1', 'hold_ms_max': '66', 'seed_calls': '67', 'mismatch': ''}
+    [17:26:40] FAIL B paused
+    [17:26:40] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=1 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=67 mismatch=
+    [17:26:40] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=1 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:26:40] ok   both paused at the same boundary (17 / 17)
+    [17:26:40] A ctl: tool SIMRCI.DLL b7d0 10003101 166 5 171 9
+    [17:26:40] B ctl: road 1 166 10 171 10
+    [17:26:46] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:26:46] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:26:46] FAIL both applied the paused commands (2 / 2)
+    [17:26:46] ok   no day passed while paused (17 / 17)
+    [17:26:46] A ctl: resume
+    [17:26:46] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:26:46] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:27:01] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:27:01] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:27:16] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:27:16] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:27:31] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:27:31] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:27:47] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:27:47] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:28:02] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:28:02] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:28:17] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:28:17] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:28:18] a game exited
+    [17:28:18] A: process exited (code 4294967295) while waiting for A saved
+    [17:28:18] FAIL A saved at 30
+    [17:28:18] B: process exited (code 4294967295) while waiting for B saved
+    [17:28:18] FAIL B saved at 30
+    [17:28:20] A: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=3 cmds_applied=2 hash_ok=18 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=18.0 resyncs=0 paused=1 hold_ms_max=71 seed_calls=68 mismatch=
+    [17:28:20] B: state=RUNNING turn_state=DRAIN2 epoch=1 boundary=17 turn_day=17 turns=16 cmds_recorded=2 cmds_applied=2 hash_ok=0 hash_bad=0 hash_last=D09933360ADAB599 hash_ms_avg=17.5 resyncs=0 paused=1 hold_ms_max=66 seed_calls=67 mismatch=
+    [17:28:20] ok   pause: last boundary hash equal (D09933360ADAB599 / D09933360ADAB599)
+    [17:28:20] ok   pause: host saw no hash mismatch after the last start (hash_bad 0, hash_ok 18)
+    [17:28:20] ok   pause: both applied the same number of commands (2 / 2)
+    [17:28:20] FAIL pause: both saves written
+[2/2] pause FAIL
