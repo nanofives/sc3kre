@@ -105,4 +105,73 @@ void  sess_ctl(const char *line);              /* WM_MP_CTL: test control line *
 void  sess_init(void);                         /* DllMain time: ini, defaults */
 void  sess_exit(void);                         /* DLL_PROCESS_DETACH */
 
+/* ------------------------------------------------------------------ phase 2 (stream mpturn): cmd / turn / hash
+ * Frame payloads (all little-endian):
+ *   MPF_CMD    guest -> host: one record (MP_COMMANDS.md section 4: u16 cls, u16 len, u32 seq, i32 day, body)
+ *   MPF_TURN   host -> all:   u32 epoch, u32 boundary k, u32 sub (0 = the turn, 1.. = sub-turns while paused at k),
+ *                             u32 count, then count records (seq = host order, day = k)
+ *   MPF_HASH   guest -> host: u32 epoch, u32 k, u32 hash lo, u32 hash hi, u32 n, n x {u32 type, group, instance, crc}
+ *   MPF_RESYNC host -> all:   u32 epoch, text reason. The host then saves and sends the city as at START.
+ *   MPF_START  host -> all:   u32 seed, u32 start day, u32 turn days, u32 input delay (turns), u32 epoch
+ *                             (the first 12 bytes are protocol v1's; a v1 peer reads only those) */
+#define WM_MP_TURN   (WM_APP + 0x6D6)          /* the turn engine has work on the game thread */
+#define MPM_PAUSE    0xc2a35d7eu               /* stock pause / resume / speed messages (mpcmds MC_MSG) */
+#define MPM_RESUME   0xc2a35d80u
+#define MPM_SPEED    0xc2684065u
+#define CMD_PASS     0                         /* sc3mp_cmd.c modes */
+#define CMD_RECORD   1
+#define CMD_REFUSE   2
+#ifndef SC3KEY
+#define SC3KEY(key) key
+#endif
+
+/* sc3mp_session.c helpers for the turn parts (game thread) */
+BYTE *mp_city(void);                           /* the loaded city, or NULL */
+BYTE *mp_msg_server(void);                     /* the GZ message server (vtable GZServiceD+0x14618), or NULL */
+int   mp_city_post(DWORD id, DWORD arg);       /* queued post through the message server (vt+0x10) */
+int   mp_city_post4(const DWORD *msg);
+int   mp_game_save(const char *path);          /* the game's own Save command; 1 ok */
+int   mp_role(void);                           /* 0 none, 1 host, 2 guest */
+void  mp_send_host(int type, const void *a, DWORD alen, const void *b, DWORD blen);
+void  mp_broadcast(int type, const void *a, DWORD alen, const void *b, DWORD blen);   /* host: to every guest */
+int   mp_guest_ids(int *ids, int max);         /* host: ids of the guests in the session */
+void  mp_notice(const char *key, const char *s_es, const char *s_en, ...);   /* a session line in the chat */
+void  mp_host_resync(void);                    /* host: save, send, reload, START again (new epoch) */
+
+/* sc3mp_turn.c */
+void  turn_on_start(DWORD seed, long start_day, int turn_days, int delay, DWORD epoch);
+void  turn_stop(int release, const char *why);
+void  turn_pump(void);                         /* WM_MP_TURN */
+void  turn_tick(void);                         /* WM_MP_TICK (250 ms) */
+void  turn_on_frame(int from_id, int type, const BYTE *d, DWORD len);
+void  turn_pin_seeds(DWORD base);              /* before a session load */
+void  turn_unpin(void);
+int   turn_status(char *buf, int cap);
+int   turn_ctl(const char *line);              /* test control lines; 1 = handled */
+int   turn_active(void);
+long  turn_day(void);
+void  turn_local_cmd(const BYTE *rec, DWORD len);
+DWORD turn_apply_msg(const DWORD *msg, char *out, int cap);
+void  turn_set_config(int delay, int period, int credit, int hash, int autoresync, int hashlog);
+int   turn_cfg_delay(void);
+void  turn_resync_request(const char *why);
+
+/* sc3mp_cmd.c */
+int   cmd_install(BYTE *city, BYTE *msgsrv);
+void  cmd_set_mode(int mode);
+void  cmd_set_game_tid(DWORD tid);
+DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap);
+const char *cmd_class_name(int cls);
+void  cmd_stats(DWORD *recorded, DWORD *refused);
+BYTE *cmd_cur_tool(void);
+int   cmd_test_tool(const char *mod, DWORD apply_rva, DWORD cmdid, LONG x0, LONG z0, LONG x1, LONG z1, int coord);
+void  cmd_test_tick(void);
+int   cmd_test_road(BYTE *city, DWORD net, LONG x0, LONG z0, LONG x1, LONG z1);
+int   cmd_test_funding(BYTE *city, DWORD dept, DWORD pct);
+int   cmd_test_ordinance(BYTE *city, DWORD id, DWORD on);
+
+/* sc3mp_hash.c */
+int   hash_now(BYTE *city, DWORD out[2], BYTE *recs, int cap, int *nrec, DWORD *us);
+void  hash_dump_dir(const char *dir);   /* non-NULL: the next hashes write every record's bytes there */
+
 #endif

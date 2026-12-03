@@ -100,7 +100,7 @@ static CRITICAL_SECTION g_ctlcs;
 static unsigned g_deferred;
 static int g_in_handler;   /* WM_MP_* handlers do not nest (a save or load runs a message loop of its own) */
 static LRESULT CALLBACK mp_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
-    if (m >= WM_MP_PUMP && m <= WM_MP_ATTACH) {
+    if (m >= WM_MP_PUMP && m <= WM_MP_TURN) {
         if (m == WM_MP_ATTACH) {
             mp_log("UI> mp_ui_attach(0x%08lX)%s", (DWORD)h, (void *)mp_ui_attach == (void *)mp_ui_attach_none ? " (no ui part linked)" : "");
             mp_ui_attach(h);
@@ -120,6 +120,7 @@ static LRESULT CALLBACK mp_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             case WM_MP_TICK: sess_tick(); break;
             case WM_MP_START: sess_do_start(); break;
             case WM_MP_LOAD: sess_do_load(); break;
+            case WM_MP_TURN: turn_pump(); break;   /* sc3mp_turn.c (stream mpturn) */
             case WM_MP_CTL: {
                 char line[512];
                 int have;
@@ -144,7 +145,7 @@ static LRESULT CALLBACK mp_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         if (g_deferred) {
             unsigned d = g_deferred, i;
             g_deferred = 0;
-            for (i = 0; i <= WM_MP_ATTACH - WM_MP_PUMP; i++)
+            for (i = 0; i <= WM_MP_TURN - WM_MP_PUMP; i++)
                 if (d & (1u << i)) { if (WM_MP_PUMP + i == WM_MP_PUMP) mp_post_pump(); else PostMessageA(h, WM_MP_PUMP + i, 0, 0); }
         }
         return 0;

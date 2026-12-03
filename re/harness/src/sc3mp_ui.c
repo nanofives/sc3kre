@@ -23,8 +23,9 @@
  * Chat lines also scroll in the news ticker: message 0xa460ed02 {tNewsMsgInfo*, tTickerInfo*} to RZ::MS() vt+0xc,
  * the path cSC3ChatSystem::DispatchReceivedChatSimMessage 0x00419737 uses for chat text; cSC3Newscast::DoMessage
  * 0x004213db -> AddNewscastMessage 0x00421c9c shows it. Note: each ticker line takes an id from the shared counter
- * GetNewMessageID 0x00444b7c (the E1 "petition ticker id" noise field), so chat moves that counter differently on
- * each PC. It is not sim state; the hash stream already excludes it.
+ * GetNewMessageID 0x00444b7c (the E1 "petition ticker id" field). The sim keeps those ids in saved records (petitions,
+ * advisors, crime: stream mpturn), so ticker() brackets the send with mp_ticker_ui() and the line takes an id from a
+ * separate range during a session.
  *
  * Opened by: mp_ui_open() (exported; sc3resize.dll calls it from the globe button row "multiplayer" and from the
  * mods page "Multiplayer..." button), SC3MP_UI_OPEN=1 at start (tests).
@@ -306,7 +307,9 @@ static void ticker(const char *text) {
         *(DWORD *)(tick + 8) = gs ? (vc(gs, 0x84, 3, 0, 0, 0, 0, 0) & 0xffff) : 0;          /* colBkg */
         *(DWORD *)(tick + 12) = 1;                           /* maxRepeat */
         msg[0] = MSG_TICKER; msg[1] = (DWORD)news; msg[2] = (DWORD)tick; msg[3] = 0;
+        mp_ticker_ui(1);   /* its id from the ui range (sc3mp_turn.c TICKER IDS) */
         V1(ms, 0x0c, msg);
+        mp_ticker_ui(0);
         V0(s, 0x08);
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX sending a ticker line", GetExceptionCode()); }
 }

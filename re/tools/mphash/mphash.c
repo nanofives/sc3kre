@@ -364,4 +364,6 @@ __declspec(dllexport) int __cdecl mph_wait(volatile LONG *a, LONG at, volatile L
     }
 }
 
+#ifndef MPH_NO_DLLMAIN   /* sc3mp_hash.c links this file into sc3mp.dll, which has its own DllMain */
 BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID p) { return TRUE; }
+#endif

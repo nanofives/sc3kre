@@ -101,12 +101,15 @@ static DWORD g_transfer_t0;
 static HANDLE g_rx = INVALID_HANDLE_VALUE;
 static char  g_rx_part[MAX_PATH], g_rx_final[MAX_PATH];
 static DWORD g_rx_total, g_rx_got;
+static BYTE  g_rx_sha[32];                 /* guest: SHA-256 of the received city (seed pin base) */
+static DWORD g_epoch;                      /* host: START count of this session (1 = the start, 2.. = resyncs) */
 static int   g_rx_loading;
 
 /* config */
 static int   g_cfg_port = MP_DEFAULT_PORT;
 static char  g_cfg_name[MP_NAME_MAX];
 static int   g_turn_days = 1, g_start_unpause = 1;
+static int   g_resync;                     /* host: the transfer under way is a resync (state RUNNING -> TRANSFER) */
 static char  g_compare_ini[512] = "simrun.ini,bigcity.ini,landfill.ini,perf.ini";
 static char  g_ignore_files[512], g_ignore_env[512];
 static char  g_ignore_ini[512] = "perf.ini/perf/overlay,perf.ini/perf/profile,perf.ini/perf/busy_show,perf.ini/perf/rc_trace";
@@ -369,6 +372,21 @@ static void addarg(void *cmd, void *v) {
     ((PFN_GV1)vslot(cmd, 0x0c))(cmd, NULL, v);
     ((PFN_GV0)vslot(v, 0x08))(v, NULL);
 }
+/* exception filter: note where it happened (module+offset), then handle */
+static char g_fault_where[96];
+static int fault_note(EXCEPTION_POINTERS *ep) {
+    MEMORY_BASIC_INFORMATION mbi;
+    char path[MAX_PATH], *b;
+    DWORD a = (DWORD)ep->ExceptionRecord->ExceptionAddress;
+    path[0] = 0;
+    if (VirtualQuery((void *)a, &mbi, sizeof(mbi)) && mbi.AllocationBase) GetModuleFileNameA((HMODULE)mbi.AllocationBase, path, sizeof(path));
+    b = strrchr(path, 0x5c);
+    _snprintf(g_fault_where, sizeof(g_fault_where), "%s+0x%lX (read/write %s 0x%08lX)", b ? b + 1 : "?", a - (DWORD)mbi.AllocationBase,
+              ep->ExceptionRecord->NumberParameters >= 2 && ep->ExceptionRecord->ExceptionInformation[0] ? "write" : "read",
+              ep->ExceptionRecord->NumberParameters >= 2 ? (DWORD)ep->ExceptionRecord->ExceptionInformation[1] : 0);
+    g_fault_where[sizeof(g_fault_where) - 1] = 0;
+    return EXCEPTION_EXECUTE_HANDLER;
+}
 static int game_cmd(int is_load, const char *path) {
     PFN_GNew gnew = (PFN_GNew)(g_exe + 0xB4890);
     PFN_GDir gdir = (PFN_GDir)(g_exe + 0x84573);
@@ -394,8 +412,8 @@ static int game_cmd(int is_load, const char *path) {
         addarg(cmd, v);
         ok = ((PFN_GV0)vslot(cmd, 0x2c))(cmd, NULL) & 0xff;
         ((PFN_GV0)vslot(cmd, 0x08))(cmd, NULL);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        mp_log("%s threw 0x%08lX", is_load ? "LOAD" : "SAVE", GetExceptionCode());
+    } __except (fault_note(GetExceptionInformation())) {
+        mp_log("%s threw 0x%08lX at %s", is_load ? "LOAD" : "SAVE", GetExceptionCode(), g_fault_where);
         ok = 0;
     }
     if (locked) { __try { lock_dn(city, NULL); } __except (EXCEPTION_EXECUTE_HANDLER) { } }
@@ -836,6 +854,7 @@ static void status_write(void) {
                        p->is_host ? 0 : p->ping, p->ready, p->is_host);
     }
     if (n < 0) n = (int)strlen(buf);
+    if (n < (int)sizeof(buf) - 600) { int t = turn_status(buf + n, (int)sizeof(buf) - 1 - n); if (t > 0) n += t; }
     _snprintf(path, sizeof(path), "%s\\sc3mp_status_%lu.txt", g_mp_dir, GetCurrentProcessId());
     f = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return;
@@ -853,6 +872,9 @@ static void rx_abort(void) {
 }
 static void sess_reset(void) {
     int i;
+    turn_stop(1, "session end");
+    turn_unpin();
+    g_epoch = 0; g_resync = 0;
     net_stop_all();
     rx_abort();
     if (g_send_file[0]) { DeleteFileA(g_send_file); g_send_file[0] = 0; }
@@ -902,6 +924,13 @@ int mp_host(int port, const char *player_name) {
     me = pl_add(0, -1, g_my_name, 1);
     me->ready = 1; me->ping = 0;
     mp_log("HOST> hosting on port %d as \"%s\"", port, g_my_name);
+    {   /* mpmods: with the mods on, lockstep needs SC3MODS_LOCKSTEP=1 in every game, set before the game starts (the
+         * mods read it at load). The HELLO manifest makes the guests match the host; this line tells the host. */
+        char v[8];
+        if (GetModuleHandleA("sc3perf.dll") && !(GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v)) && v[0] == '1'))
+            notice_tr(SC3KEY("mp.no_lockstep"), "Aviso: este juego no arranc\xf3 con SC3MODS_LOCKSTEP=1; con los mods activos las ciudades pueden desincronizarse",
+                      "Warning: this game was not started with SC3MODS_LOCKSTEP=1; with the mods on the cities can go out of sync");
+    }
     set_state(MP_HOSTING_LOBBY);
     { mp_player_t o; pl_public(me, &o); ev(MP_EV_PLAYER_JOINED, &o); }
     return MP_OK;
@@ -1015,19 +1044,18 @@ int mp_start(void) {
 /* ------------------------------------------------------------------ host: start (posted) */
 static void host_send_start_if_ready(void) {
     int i;
-    BYTE pl[12];
+    BYTE pl[20];
     BYTE *city;
     DWORD seed;
-    LARGE_INTEGER q;
     long day;
     if (g_role != 1 || g_state != MP_TRANSFER || !g_host_loaded) return;
     for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && g_pl[i].in_transfer && !g_pl[i].ready) return;
     city = city_get();
-    QueryPerformanceCounter(&q);
-    seed = (DWORD)q.LowPart ^ GetTickCount() ^ (GetCurrentProcessId() << 16);
+    seed = get32(g_city_sha);   /* the seed pin base every peer used for the load (turn_pin_seeds) */
     day = city ? city_day(city) : -1;
     put32(pl, seed); put32(pl + 4, (DWORD)day); put32(pl + 8, (DWORD)g_turn_days);
-    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, MPF_START, pl, 12, NULL, 0);
+    put32(pl + 12, (DWORD)turn_cfg_delay()); put32(pl + 16, g_epoch);
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, MPF_START, pl, 20, NULL, 0);
     mp_log("START> everyone ready after %lu ms: seed 0x%08lX, day %ld, turn %d day(s), %d guest(s)",
            GetTickCount() - g_transfer_t0, seed, day, g_turn_days, pl_count(1));
     set_state(MP_RUNNING);
@@ -1037,19 +1065,34 @@ static void host_send_start_if_ready(void) {
         for (k = 0; k < d && k < 8; k++) city_post(0xc2a35d80, 0);
         mp_log("START> unpause: depth was %ld", d);
     }
+    turn_on_start(seed, day, g_turn_days, turn_cfg_delay(), g_epoch);
     players_broadcast();
 }
 
+static void host_transfer(void);
 void sess_do_start(void) {
-    BYTE *city = city_get();
-    char dir[MAX_PATH], cur[MAX_PATH], safe[MP_NAME_MAX + 8], tmp[MAX_PATH], tmp_sc3[MAX_PATH + 8];
-    BYTE hdr[8];
-    DWORD t0 = GetTickCount();
-    int i, ok;
     if (!g_start_queued) return;
     g_start_queued = 0;
     if (g_role != 1 || g_state != MP_HOSTING_LOBBY) return;
-    if (!city) { notice_tr(SC3KEY("mp.start_nocity"), "No se pudo empezar: no hay ninguna ciudad cargada", "Start failed: no city is loaded"); return; }
+    if (!city_get()) { notice_tr(SC3KEY("mp.start_nocity"), "No se pudo empezar: no hay ninguna ciudad cargada", "Start failed: no city is loaded"); return; }
+    g_resync = 0;
+    host_transfer();
+}
+/* host, RUNNING, called by the turn engine held and drained at a boundary (sc3mp_turn.c do_resync): the same transfer
+ * as the start, then START with the next epoch. The file names carry the epoch ("r2", "r3", ...): the files of the
+ * earlier epoch were loaded by the game and are not overwritten. */
+void mp_host_resync(void) {
+    if (g_role != 1 || g_state != MP_RUNNING) return;
+    g_resync = 1;
+    host_transfer();
+}
+static void host_transfer(void) {
+    BYTE *city = city_get();
+    char dir[MAX_PATH], cur[MAX_PATH], safe[MP_NAME_MAX + 16], tmp[MAX_PATH], tmp_sc3[MAX_PATH + 8];
+    BYTE hdr[8];
+    DWORD t0 = GetTickCount();
+    int i, ok;
+    g_epoch++;
     /* the listener stays open: a late HELLO gets the readable "already started" refusal */
     set_state(MP_TRANSFER);
     g_transfer_t0 = t0;
@@ -1057,6 +1100,7 @@ void sess_do_start(void) {
     city_name(city, cur, sizeof(cur));
     city_base(cur, g_city_base, sizeof(g_city_base));
     file_safe(safe, sizeof(safe), g_my_name);
+    if (g_epoch > 1) { size_t l = strlen(safe); _snprintf(safe + l, sizeof(safe) - l, " r%lu", g_epoch); }
     _snprintf(g_city_file, sizeof(g_city_file), "%s\\%s (mp %s).sc3", dir, g_city_base, safe);
     /* the Save command appends .sc3 to a path that does not end in it; save to a temp name first */
     _snprintf(tmp, sizeof(tmp), "%s\\%s (mp %s).tmp", dir, g_city_base, safe);
@@ -1081,10 +1125,12 @@ void sess_do_start(void) {
     put32(hdr, g_city_size); put32(hdr + 4, MP_CHUNK);
     for (i = 0; i < MP_MAX_PLAYERS; i++) {
         player_t *p = &g_pl[i];
+        char nm[MAX_PATH];
         if (!p->used || p->is_host) continue;
         p->in_transfer = 1;
         p->ready = 0;
-        net_send(p->conn, MPF_CITY_BEGIN, hdr, 8, g_city_base, (DWORD)strlen(g_city_base));
+        if (g_epoch > 1) _snprintf(nm, sizeof(nm), "%s r%lu", g_city_base, g_epoch); else lstrcpynA(nm, g_city_base, sizeof(nm));
+        net_send(p->conn, MPF_CITY_BEGIN, hdr, 8, nm, (DWORD)strlen(nm));
         net_send_file(p->conn, g_send_file, g_city_size, g_city_sha);
     }
     g_host_loaded = 0;
@@ -1093,6 +1139,7 @@ void sess_do_start(void) {
               g_city_base, g_city_size >> 10, pl_count(1));
     /* the host loads the same file, so every PC starts from the same bytes */
     t0 = GetTickCount();
+    turn_pin_seeds(get32(g_city_sha));
     ok = game_cmd(1, g_city_file);
     mp_log("START> host reload of its own save: %s in %lu ms", ok ? "ok" : "FAILED", GetTickCount() - t0);
     if (!ok || !city_get()) {
@@ -1121,6 +1168,7 @@ void sess_do_load(void) {
         return;
     }
     mp_log("LOAD> loading \"%s\"", g_rx_final);
+    turn_pin_seeds(get32(g_rx_sha));
     ok = game_cmd(1, g_rx_final);
     c = city_get();
     g_rx_loading = 0;
@@ -1279,7 +1327,7 @@ static void host_on_frame(mp_in_t *m) {
         if (p) mp_log("XFER> city sent to player %d \"%s\" (%lu ms after start)", p->id, p->name, GetTickCount() - g_transfer_t0);
         break;
     case MPF_CMD: case MPF_HASH:
-        mp_log("FRAME> type %d from player %d ignored (not in v1)", m->type, p ? p->id : -1);
+        if (p) turn_on_frame(p->id, m->type, m->data, m->len);
         break;
     default:
         mp_log("FRAME> unexpected type %d (%lu bytes) from conn %d", m->type, m->len, m->conn);
@@ -1381,6 +1429,7 @@ static void guest_on_frame(mp_in_t *m) {
             break;
         }
         g_rx_part[0] = 0;
+        memcpy(g_rx_sha, sha, 32);
         mp_log("XFER> city received in %lu ms, %lu bytes, SHA-256 matches", GetTickCount() - g_transfer_t0, size);
         g_rx_loading = 1;
         PostMessageA(g_mp_hwnd, WM_MP_LOAD, 0, 0);
@@ -1397,6 +1446,8 @@ static void guest_on_frame(mp_in_t *m) {
             for (k = 0; k < d && k < 8; k++) city_post(0xc2a35d80, 0);
             mp_log("START> unpause: depth was %ld, my day %ld", d, city_day(c));
         }
+        if (m->len >= 20)   /* phase 2 START: delay + epoch; a v1 host sends 12 bytes and no turns run */
+            turn_on_start(get32(m->data), (long)get32(m->data + 4), (int)get32(m->data + 8), (int)get32(m->data + 12), get32(m->data + 16));
         break; }
     case MPF_CHAT:
         if (m->len >= 4) {
@@ -1428,7 +1479,8 @@ static void guest_on_frame(mp_in_t *m) {
             notice_tr(SC3KEY("mp.play_alone"), "Puedes seguir jugando esta ciudad por tu cuenta", "You can keep playing this city on your own");
         break; }
     case MPF_TURN: case MPF_RESYNC:
-        mp_log("FRAME> type %d from the host ignored (not in v1)", m->type);
+        if (m->type == MPF_RESYNC && g_state == MP_RUNNING) set_state(MP_RESYNC);
+        turn_on_frame(0, m->type, m->data, m->len);
         break;
     default:
         mp_log("FRAME> unexpected type %d (%lu bytes) from the host", m->type, m->len);
@@ -1479,6 +1531,7 @@ void sess_tick(void) {
     DWORD now = GetTickCount();
     int i;
     auto_actions();
+    turn_tick();
     if (g_role == 1) {
         for (i = 0; i < NET_MAX_CONN; i++)   /* a connection that sends no HELLO in 15 s */
             if (g_pend[i].used && (LONG)(now - g_pend[i].t) > 15000) {
@@ -1524,6 +1577,7 @@ void sess_ctl(const char *line) {
         if (f != INVALID_HANDLE_VALUE) { WriteFile(f, mf, (DWORD)ml, &w, NULL); CloseHandle(f); }
         free(mf);
     }
+    else if (turn_ctl(line)) { }   /* sc3mp_turn.c test lines (saveat, poke, tool, road, funding, ordinance, pause, resume) */
     else mp_log("CTL> unknown command \"%s\"", arg[0]);
     mp_log("CTL> %s -> %d %s", arg[0], rc, rc ? g_err : "");
     g_status_dirty = 1;
@@ -1543,6 +1597,11 @@ void sess_init(void) {
     g_turn_days = GetPrivateProfileIntA("mp", "turn_days", 1, g_mp_ini);
     if (g_turn_days < 1) g_turn_days = 1;
     g_start_unpause = GetPrivateProfileIntA("mp", "start_unpause", 1, g_mp_ini) ? 1 : 0;
+    /* turn engine (stream mpturn): input delay in turns, clock timer period, credit pacing, hash per turn, resync on a
+     * hash mismatch, a log line per boundary */
+    turn_set_config(GetPrivateProfileIntA("mp", "delay", 2, g_mp_ini), GetPrivateProfileIntA("mp", "period_ms", 10, g_mp_ini),
+                    GetPrivateProfileIntA("mp", "credit", 1, g_mp_ini), GetPrivateProfileIntA("mp", "hash", 1, g_mp_ini),
+                    GetPrivateProfileIntA("mp", "auto_resync", 1, g_mp_ini), GetPrivateProfileIntA("mp", "hash_log", 0, g_mp_ini));
     GetPrivateProfileStringA("mp", "compare_ini", g_compare_ini, g_compare_ini, sizeof(g_compare_ini), g_mp_ini);
     GetPrivateProfileStringA("mp", "ignore_files", "", g_ignore_files, sizeof(g_ignore_files), g_mp_ini);
     GetPrivateProfileStringA("mp", "ignore_env", "", g_ignore_env, sizeof(g_ignore_env), g_mp_ini);
@@ -1571,4 +1630,53 @@ void sess_exit(void) {
     net_flush(400);
     rx_abort();
     if (g_send_file[0]) DeleteFileA(g_send_file);
+}
+
+/* ------------------------------------------------------------------ helpers for the turn parts (stream mpturn) */
+BYTE *mp_city(void) { return city_get(); }
+int   mp_city_post(DWORD id, DWORD arg) { return city_post(id, arg); }
+int   mp_role(void) { return g_role; }
+/* the GZ message server (vtable GZServiceD+0x14618), as city_post finds it */
+BYTE *mp_msg_server(void) {
+    typedef int (__fastcall *GETSVC)(void *self, void *edx, DWORD a, DWORD b, void **out);
+    HMODULE gzsvc = GetModuleHandleA("GZServiceD.dll");
+    void *fw, *srv = NULL;
+    if (!gzsvc) return NULL;
+    __try {
+        fw = *(void **)(g_exe + 0xFAB74);
+        if (!fw) return NULL;
+        ((GETSVC)(*(DWORD **)fw)[0x10 / 4])(fw, NULL, 0x64063387, 0xC1085722, &srv);
+        if (!srv || *(DWORD *)srv != (DWORD)gzsvc + 0x14618) return NULL;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return NULL; }
+    return (BYTE *)srv;
+}
+int mp_city_post4(const DWORD *msg) {
+    typedef int (__fastcall *POST)(void *self, void *edx, DWORD *msg, int now);
+    BYTE *srv = mp_msg_server();
+    DWORD m[4];
+    if (!srv) return 0;
+    memcpy(m, msg, 16);
+    __try { ((POST)(*(DWORD **)srv)[0x10 / 4])(srv, NULL, m, 0); } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return 1;
+}
+int mp_game_save(const char *path) { return game_cmd(0, path); }
+void mp_send_host(int type, const void *a, DWORD alen, const void *b, DWORD blen) {
+    if (g_role == 2 && g_host_conn >= 0) net_send(g_host_conn, type, a, alen, b, blen);
+}
+void mp_broadcast(int type, const void *a, DWORD alen, const void *b, DWORD blen) {
+    int i;
+    if (g_role != 1) return;
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, type, a, alen, b, blen);
+}
+int mp_guest_ids(int *ids, int max) {
+    int i, n = 0;
+    for (i = 0; i < MP_MAX_PLAYERS && n < max; i++) if (g_pl[i].used && !g_pl[i].is_host) ids[n++] = g_pl[i].id;
+    return n;
+}
+void mp_notice(const char *key, const char *s_es, const char *s_en, ...) {
+    char loc[400], en[400];
+    va_list ap;
+    va_start(ap, s_en); _vsnprintf(en, sizeof(en) - 1, s_en, ap); va_end(ap); en[sizeof(en) - 1] = 0;
+    va_start(ap, s_en); _vsnprintf(loc, sizeof(loc) - 1, TRL(key, s_es, s_en), ap); va_end(ap); loc[sizeof(loc) - 1] = 0;
+    notice2(loc, en);
 }
