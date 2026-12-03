@@ -164,6 +164,7 @@ static void hashes_clear(void) {
 }
 void turn_resync_request(const char *why);
 static int g_resync_streak;   /* resyncs since the last equal boundary */
+static int g_resync_req;      /* tentative definition, also below; used by the turn start (mplan 2026-12-03) */
 static void host_compare(int pid, long k) {
     HEnt *a = &g_hmine[k % RING], *b = &g_hpeer[pid % MP_MAX_PLAYERS][k % RING];
     char diff[300];
@@ -752,6 +753,9 @@ void turn_on_start(DWORD seed, long start_day, int turn_days, int delay, DWORD e
     g_hash_ok = g_hash_bad = 0; g_turns = 0; g_cmds_applied = 0;   /* per epoch (status file); resyncs keep counting */
     lists_clear();
     hashes_clear();
+    /* mplan LAN rehearsal 2026-12-03: a guest HASH for the old epoch that arrived during the resync transfer failed its
+     * compare and set g_resync_req; it fired a second RESYNC at the new epoch's boundary 1. A new epoch starts clean. */
+    g_resync_req = 0;
     clock_period();
     /* PRESTART: the clock stays held until the city has finished StartCitySimulation (city vt+0x1dc, SIMCITY
      * 0x10006bfa, run from a city message on the game thread; it calls every layer's SimulationBegin and sets the byte
@@ -1128,6 +1132,7 @@ void turn_on_frame(int from, int type, const BYTE *d, DWORD len) {
         int n = (int)get32(d + 16);
         HEnt *h;
         if (get32(d) != g_epoch) return;
+        if (g_ts == TS_OFF) { mp_log("HASH> boundary %ld from player %d while no turn runs (resync transfer): dropped", k, from); return; }
         if (n < 0 || len < 20 + 16 * (DWORD)n) n = 0;
         h = &g_hpeer[from % MP_MAX_PLAYERS][k % RING];
         hent_set(h, k, get32(d + 8), get32(d + 12), d + 20, n);
