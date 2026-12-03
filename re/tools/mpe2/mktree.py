@@ -25,6 +25,14 @@ WRITABLE = {"apps/sc3.cfg", "apps/sc3net.cfg", "apps/sc3u.ini"}
 CRITICAL = ("apps/", "buildings/", "scripts/", "cities/frankfurt, germany.sc3")
 
 
+def crit_path(rel, strict):
+    """--strict (mods on): everything is critical except saves other than the test save (the session sends the city)"""
+    r = rel.lower()
+    if strict:
+        return not (r.startswith("cities/") and not r.startswith(CRITICAL[3]))
+    return r.startswith(CRITICAL)
+
+
 def sha(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -39,6 +47,7 @@ def main():
     ap.add_argument("--bundle", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--copy", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="every mismatch is critical except other saves (mods on: mplan 2026-12-03)")
     a = ap.parse_args()
     game, bundle, out = (os.path.abspath(x) for x in (a.game, a.bundle, a.out))
     if out == game:
@@ -81,10 +90,10 @@ def main():
                                                                          res["from_bundle"]))
     crit = 0
     for r in res["missing"]:
-        c = r.lower().startswith(CRITICAL); crit += c
+        c = crit_path(r, a.strict); crit += c
         print("%s MISSING   %s" % ("CRITICAL" if c else "note    ", r))
     for r in res["different"]:
-        c = r["path"].lower().startswith(CRITICAL); crit += c
+        c = crit_path(r["path"], a.strict); crit += c
         print("%s DIFFERENT %s (size %d, manifest %d)" % ("CRITICAL" if c else "note    ", r["path"], r["size"], r["want"]))
     res["critical"] = crit
     json.dump(res, open(os.path.join(out, "mktree.json"), "w"), indent=1)
