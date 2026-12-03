@@ -108,6 +108,9 @@ def main() -> int:
                     "run by re/tools/mpe2/e3.js inside a clock hold on a drained sim queue")
     ap.add_argument("--replay", action="store_true", help="E3: only the first game runs the steps (recording what reached "
                     "the tools); the others replay that record")
+    ap.add_argument("--agent", action="append", default=[], help="extra agent JS appended to twin.js (mphash: "
+                    "re/tools/mphash/mphash.js)")
+    ap.add_argument("--xcfg", default="", help="JSON object merged into the agent cfg, e.g. '{\"mphash\": {...}}'")
     ap.add_argument("--affinity", default="", help="CPU affinity for each game, set before it runs: a hex mask, "
                     "'ecores' / 'pcores' (lowest / highest EfficiencyClass, hybrid CPUs) or empty = OS default")
     a = ap.parse_args()
@@ -137,7 +140,7 @@ def main() -> int:
     stops = sorted(int(x) for x in str(a.days).split(",") if x.strip())
     multi = len(stops) > 1
     cfg = {"pin": a.pin, "days": stops[-1], "stops": stops if multi else None, "fixB8": a.fix_b8, "speed": a.speed, "disasters": a.disasters, "events": events,
-           "traceTime": a.trace, "drain": a.drain,
+           "traceTime": a.trace, "drain": a.drain, **(json.loads(a.xcfg) if a.xcfg else {}),
            "e3": {"journal": bool(act and act.get("journal")), "record": bool(act and (act.get("record") or a.replay)),
                   "verbose": bool(act and act.get("verbose"))}}
     json.dump({"args": vars(a), "cfg": cfg, "env": env}, open(os.path.join(out, "run.json"), "w"), indent=1)
@@ -150,6 +153,8 @@ def main() -> int:
     js = open(os.path.join(HERE, "twin.js"), encoding="utf-8").read()
     if act:                                              # E3: the tool-step agent rides on twin.js
         js += "\n" + open(os.path.join(HERE, "..", "mpe2", "e3.js"), encoding="utf-8").read()
+    for extra in a.agent:                                # mphash (12-03): agents that ride on twin.js globals
+        js += "\n" + open(extra, encoding="utf-8").read()
     names = "ABCDEFGH"[:a.games]
     games = {}
     save_lock = threading.Lock()
