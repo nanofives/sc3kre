@@ -1,0 +1,9 @@
+{"journal": true,
+ "events": [{"day": 10, "steps": [
+  {"kind": "look", "tag": "before", "rect": [163, 3, 175, 15]},
+  {"kind": "ui-tool", "mod": "SIMRCI.DLL", "apply": "0xb7d0", "cmd": "0x10003101", "rect": [166, 5, 171, 9]},
+  {"kind": "call", "c": {"cls": "net", "net": 1, "cost": 60, "a1": 0, "a7": 0, "hcode": 35,
+     "cells": [[166,10,0],[167,10,0],[168,10,0],[169,10,0],[170,10,0],[171,10,0]], "hl": [1,1,1,1,1,1], "asks": []}},
+  {"kind": "ui-tool", "mod": "SIMGEOM.DLL", "apply": "0x8ee8", "cmd": "0x10002006", "rect": [167, 12, 169, 14]},
+  {"kind": "look", "tag": "after", "rect": [163, 3, 175, 15]}
+ ]}]}

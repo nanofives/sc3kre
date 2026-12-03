@@ -1,0 +1,176 @@
+{
+ "journal": true,
+ "events": [
+  {
+   "day": 10,
+   "steps": [
+    {
+     "kind": "look",
+     "tag": "terrain before",
+     "rect": [
+      33,
+      9,
+      42,
+      17
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "raise",
+     "mod": "SIMDIRT.DLL",
+     "apply": "0x1a5d",
+     "cmd": "0x10002004",
+     "coord": [
+      36,
+      11
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "lower",
+     "mod": "SIMDIRT.DLL",
+     "apply": "0x2200",
+     "cmd": "0x10002003",
+     "coord": [
+      39,
+      11
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "level",
+     "mod": "SIMDIRT.DLL",
+     "apply": "0x2a17",
+     "cmd": "0x10002005",
+     "rect": [
+      34,
+      14,
+      39,
+      15
+     ],
+     "argAt": 64
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "water",
+     "mod": "SIMDIRT.DLL",
+     "apply": "0x3220",
+     "cmd": "0x10002002",
+     "coord": [
+      20,
+      39
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "trees 24,33",
+     "mod": "SIMGEOM.DLL",
+     "apply": "0xb47d",
+     "cmd": "0x10002001",
+     "coord": [
+      24,
+      33
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "trees 70,72",
+     "mod": "SIMGEOM.DLL",
+     "apply": "0xb47d",
+     "cmd": "0x10002001",
+     "coord": [
+      70,
+      72
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "trees 36,122",
+     "mod": "SIMGEOM.DLL",
+     "apply": "0xb47d",
+     "cmd": "0x10002001",
+     "coord": [
+      36,
+      122
+     ]
+    },
+    {
+     "kind": "ui-tool",
+     "tag": "trees 232,128",
+     "mod": "SIMGEOM.DLL",
+     "apply": "0xb47d",
+     "cmd": "0x10002001",
+     "coord": [
+      232,
+      128
+     ]
+    },
+    {
+     "kind": "call",
+     "tag": "ordinance",
+     "c": {
+      "cls": "ordinance",
+      "id": "0xa0d07129",
+      "on": 1
+     }
+    },
+    {
+     "kind": "call",
+     "tag": "funding",
+     "c": {
+      "cls": "funding",
+      "dept": "0xa2963983",
+      "pct": 80
+     }
+    },
+    {
+     "kind": "call",
+     "tag": "bond",
+     "c": {
+      "cls": "bond",
+      "amount": 10000
+     }
+    },
+    {
+     "kind": "call",
+     "tag": "tax R",
+     "rec": true,
+     "c": {
+      "cls": "tax",
+      "k": 0,
+      "rate": 9
+     }
+    },
+    {
+     "kind": "call",
+     "tag": "autobudget",
+     "c": {
+      "cls": "autobudget",
+      "on": 1
+     }
+    },
+    {
+     "kind": "look",
+     "tag": "terrain after",
+     "rect": [
+      33,
+      9,
+      42,
+      17
+     ]
+    }
+   ]
+  },
+  {
+   "day": 12,
+   "steps": [
+    {
+     "kind": "msg",
+     "tag": "fire disaster",
+     "id": "0x6373D4E2",
+     "a": "0x621CDA33"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{"journal": true,
+ "events": [{"day": 10, "steps": [
+  {"kind": "petq", "tag": "petition queue size"},
+  {"kind": "ui-tool", "tag": "marina (shoreline kind 1)", "mod": "SIMGEOM.DLL", "apply": "0x9f7f", "cmd": "0x10006603", "shoreScan": 6000},
+  {"kind": "bridge", "tag": "road bridge, dialog answered yes", "net": 1, "maxw": 5, "answer": 1},
+  {"kind": "call", "tag": "petition id 1 answer 2 (call path, no pending petition)", "c": {"cls": "petition", "id": 1, "answer": 2}}
+ ]}]}

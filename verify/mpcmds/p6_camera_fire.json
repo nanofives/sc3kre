@@ -1,0 +1,7 @@
+{"journal": true,
+ "events": [{"day": 10, "steps": [
+  {"kind": "ui-tool", "tag": "refused bulldoze on empty land (UI path only, no commit)", "mod": "SIMGEOM.DLL", "apply": "0x8ee8", "cmd": "0x10002006", "rect": [34, 11, 35, 12]}
+ ]},
+ {"day": 12, "steps": [
+  {"kind": "msg", "tag": "fire disaster", "id": "0x6373D4E2", "a": "0x621CDA33"}
+ ]}]}

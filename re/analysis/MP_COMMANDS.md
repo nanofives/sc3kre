@@ -1,0 +1,182 @@
+# MP_COMMANDS.md: every player action as a replayable command (stream mpcmds, 2026-12-03)
+
+Round: `re/sessions/ROUND_2026-12-03_multiplayer.md`. Plan: `re/analysis/MULTIPLAYER_PLAN.md` (1.5, 3.5, E1-E3).
+Tools: `re/tools/mpcmds/mpcmd.js` (recorder / replayer agent, appended to `re/tools/mpe1/twin.js`),
+`re/tools/mpcmds/mpcmds.py` (driver). Results: `verify/mpcmds/RESULTS.md`.
+
+## 1. Record format (`sc3mp-cmds/1`) - for mpstep
+
+A record file is JSON:
+
+```
+{"format": "sc3mp-cmds/1", "city": "<save file name>", "records": [ <command>, ... ]}
+command = {"seq": n, "day": k, "cls": "<class>", ...class fields..., "ret": r}
+```
+
+- `day` = game days after the load (`clock+0x4c - d0`, d0 = clock day at the first `tick_day`, twin.js). A command
+  with `day: k` is applied inside the clock hold taken at the END of day d0+k (tick_day SIMCITY 0x1000aa4d onLeave),
+  after the sim command queue is empty and the sim thread idle for 2 game-thread ticks (E1/E3 drain rule), on the game
+  thread, then the hold is released. Commands of one day are applied in `seq` order.
+- `seq` = order the recorder saw them in (one counter per game). `ret` = the low byte the commit call returned in the
+  recording game (kept for checking, not used by the replay).
+- Coordinates: `rect` = rect6 `{x0<<8, z0<<8, 0x7fffffff, x1<<8, z1<<8, 0x7fffffff}` (8.8 fixed point, inclusive
+  corners, the game's own struct, recorded as the 6 signed ints it held), `cells` = `[x, z, y]` cells.
+- Unknown fields must be kept as recorded: every class carries the raw arguments the call took, so a replay passes the
+  same values even where their meaning is still `[UNCERTAIN]`.
+
+### How a replay applies a record (agent API)
+
+- mpcmds.py events: `cfg.events = [{day, action: true, steps: null, replay: true}]` plus rpc `mcreplay(day, cmds)`.
+  twin.js holds at the end of that day, drains, and `e3kick` (mpcmd.js) applies `cmds` from a thread timer.
+- mpstep: load `twin.js + mpcmd.js`, take the hold your own way, then for each command call `mcApplyRecord(cmd)` on the
+  game thread from a callback that is NOT inside a Frida Interceptor callback (mpe2 finding: calls made inside a hook
+  callback do not fire other hooks, so the journal and the recorder would miss them; the commit itself still works).
+  The SetTimer pattern in `e3kick` does this. `mcApplyRecord` sets `MC.replaying` so the replayed calls are not
+  recorded again.
+- Recording runs all the time in every game (hooks on the commit entries, game thread, top level only). rpc `mcrecs()`
+  returns every record so far. A player action made at any time is recorded with the day it happened in; the lockstep
+  engine sends it to the other games for the next turn boundary and applies it locally at that boundary too (do not let
+  the local game commit off-boundary: in the proofs the recording game also applies at the boundary).
+
+## 2. Principle: record at the innermost commit, after the tool's checks
+
+A tool's Apply checks first (CanZone, CheckBudget, CanPlace, the drag highlighter filter) and then makes ONE commit call.
+The record is that commit call's arguments. Consequences:
+
+- A refused action makes no commit call, so it is never recorded.
+- The replay makes the same commit call with the same arguments, in the same bracket the tool used (zone: city
+  vt+0x21c / +0x220), on a game in the same state. No UI tool is installed, the replaying player's own tool, camera and
+  cursor are untouched.
+- Nested commits (a demolish made inside a zone placement) are part of the outer command: the recorder keeps only
+  top-level commit calls on the game thread (per-thread depth counter).
+- The camera is not part of the command. A UI tool path can move the view (p0: SIMSPR iso view record `0x620EDFCE`,
+  `sc3_cityviewiso_save` 0x1001c041, differed by one float after a direct replay; every sim section was equal). Desync
+  hashes must leave that record out.
+
+## 3. Command table
+
+Status: **proven** = replayed from records in a second game, sim-equal saves at the stops and equal write journals
+(`verify/mpcmds/RESULTS.md`). **static** = entry and arguments read from the code, not run. **open** = entry not
+settled.
+
+### 3.1 Recorder classes (in `mpcmd.js`, `MC_CLASSES`)
+
+Fields are listed in record order. Every class also has `seq`, `day`, `cls` and `ret`.
+- **Hook** is the function the recorder attaches to. **Replay** is the call the replayer makes.
+- All calls are `__thiscall` on the object named.
+
+| cls | player actions it carries | hook (record point) | replay call | fields | status |
+|---|---|---|---|---|---|
+| `zone` | R/C/I zoning (types 1-3, 5-7, 9-11), DeZone (0), Airport (14), Seaport (15), Landfill zone (17) | SIMRCI 0x1003591f `sc3_zonelayer_place_zone` (zone iface vt+0x88). The zone tool's Apply 0x1000b7d0 calls it after CanZone vt+0x84 and CheckBudget | city vt+0x21c, then zone iface vt+0x88(zt, rect6, &cost, flag), then city vt+0x220. The iface is city vt+0x14c, plus 0x10 when the primary comes back | zt, rect, flag | **proven:** R low (p0), C low, I low, DeZone (p1). 14/15/17 static: same call, type from the tool class id (agent report, SIMRCI 0x1000bb73) |
+| `demolish` | bulldozer (all 5 Demolish menu ids), water tool clearing | SIMGEOM 0x100134fb, Demolish(om, rect6, filter, priv, free, &cost, box) on the demolition layer (city vt+0x194, vt+0x58) | same slot, om found by its index | om (0 surface, 1/2 underground: city vt+0x11c / +0x120 / +0x124), rect, filter, priv, free | **proven** (p0, and the water clearing in p2) |
+| `net` | road (1), rail (2), power line (3), highway (4), pipe (5) and subway (6) drags, plus bridge and tunnel answers | SIMNTWRK 0x10014a23 (network manager vt+0xf0)(layer, a1, net, cost, box, cells{x<<8,z<<8,y}, n, a7) | same call on the manager: city vt+0x140 or +0x144, whichever has vtable SIMNTWRK 0x1002c7bc. Before the call, the drag highlighter cells are set to the recorded nibble and `hcode` (as nb_drive.py does), and manager vt+0x140 is answered from `asks` | net, cost, a1, a7, cells, hl (highlight nibble per cell), hcode, asks [[msg, cost, answer]] | **proven:** 1 (p0); 2, 3, 4, 5 (p1); 6 (p9). `asks`: recorded and replayed in p10 (two questions 0x28b / 0x285 over the Main, same answers in B), but that drag built nothing (ret 0) in both games, so a built bridge is not shown |
+| `building` | every plop: civic buildings, parks, police / fire / health / education, power / water / garbage buildings, landmarks, rewards, bus stop, train and subway stations, Rail-to-Subway, shoreline (Marina), plumbing | SIMGEOM 0x10006ba6 `sc3_geom_place_footprint_region`(this = building layer city vt+0x138, coord3, key3, bounds, &cost, free, kind, doPlace). Recorded only when doPlace = 1 (Place). Place kinds 0..3 are layer +0x38..+0x44 (plain, shoreline, plumbing, subway) | same function on the same layer | coord [x<<8, z<<8, y], key [type, group, instance], free, kind | **proven:** plain kind 0, police station and small park (p1); plumbing kind 2, water pump (p9). Kind 3: the p9 subway station was refused inside Place (ret 0), so it is recorded and replays the same refusal, but no placement was shown. Kind 1 static. Place records a call even when Place itself refuses: same state, same refusal |
+| `demolish_t` | clearing before raise / lower / level | SIMGEOM 0x1001392a (demolition layer vt+0x5c)(idx, rect6, a2, a3, &cost) | same slot | idx (from tool+0x124 / +0x13c, values 1..3, meaning `[UNCERTAIN]`), rect, a2, a3 | **proven** (p2) |
+| `raise` / `lower` / `water` | terrain raise, lower and place water. One record per commit call, so a drag gives one per mouse-move event plus one for the release | DirtBag (city vt+0x13c): +0x118 0x1000bc90 RaiseTerrain, +0x11c 0x1000c130 LowerTerrain, +0x130 0x1000d040 PlaceWater, each (bounds, out, &cost, flag) | same slot | bounds, out (the Can* output the tool passed in), flag | **proven**, one click each (p2) |
+| `level` | level terrain (one commit, on release) | DirtBag +0x120 0x1000c5d0 LevelTerrain(bounds, h, out, &cost, flag) | same slot | bounds, h, out, flag | **proven** (p2) |
+| `zonecell` | the water tool's margin cells (it sets the zone value directly) | SIMRCI 0x10032a96, zone primary +0x3c (x, z, BYTE*), top-level calls only | same function on the zone primary | x, z, v | **proven** (p2: 9 cells per water click) |
+| `trees` | tree tool, one record per commit call | flora layer (city vt+0x148) vt+0x58(coord3), resolved at run time | same slot | coord | **proven:** 3 trees (p2) |
+| `withdraw` / `deposit` | money moved at top level on the game thread outside any commit call (mods: HWASK, Mover; no stock tool did it in p0-p2) | SIMMISC 0x10008946 / 0x100089a8 (budget city vt+0x15c, +0x14 / +0x18) | same slot | amount | **proven** as calls (p9: 500 / 200). No stock action made one at top level |
+| `ordinance` | ordinance on / off | SIMMISC 0x1001aa77 SetOrdinance (ordinance layer city vt+0x158, vt+0x1c)(id, on) | same slot | id (key from Ordinances.ini `[ListOfOrdinances]`), on | **proven** (p2) |
+| `funding` | department funding slider | every distinct department vt+0x20 SetFundingPercentage(u8), resolved at run time. There are at least two bodies: SIMADV 0x1000c792 and the one department 0xa2963983 uses (p2: the static hook missed it) | GetDepartmentBudget (budget vt+0x38)(dept), then that department's vt+0x20 | dept id, pct | **proven** (p2: dept 0xa2963983 set to 80) |
+| `bond` | issue a bond | SIMMISC 0x10009150 IssueBond (budget vt+0x5c)(amount) | same slot | amount | **proven** (p2: 10,000) |
+| `tax` | R / C / I tax rate (3 classes, no split by density) | the budget window handler SIMMISC 0x10023f42(win, -, ctrl 0x96..0x98, rate). Recorded only when the rate changes | the handler's two sim writes, without the window: (1) `budget+0x8c+k*0x88 = rate`; (2) valve `*(budget+0x88+k*0x88)` vt+0x6c((float) budget vt+0x50 GetValveModifier(rate)) | k (0..2 = ctrl-0x96; R/C/I follow row order `[UNCERTAIN]`), rate | replay **proven** (p2: R set to 9). The hook itself was not driven: it needs the budget window open |
+| `petition` | every petition answer: ordinance / deal / reward / business-deal petitions, plus neighbour deal offers and cancels | SIMADV 0x1002096a PetitionerButtonPressed (petitioner manager city vt+0x1b4, vt+0x24)(id, answer) | same slot | id, answer (1 yes, 2 no) | call path only (p10: id 1 refused, no visible write, saves equal). 38 petitions were queued, but their ids need the queue record layout (vt+0x18 / vt+0x20), not read |
+| `autobudget` / `disasters_on` | City Properties check boxes | SIMCITY 0x10007cc9 SetAutoBudgetEnabled / 0x10007d10 SetDisastersEnabled (city vt+0x94 / +0x9c)(u8) | same slot | on | both **proven** (p2, p9) |
+| `msg` | disasters (10) and the parade, dispatch police / fire / plane, Emergency Warning, speed, pause, resume | GZServiceD 0x10003f2a MessagePost (msg server vt+0x10)(msg[4], sync). Only the ids in `MC_MSG` are recorded | post the same 4 dwords | what, m [4 dwords], sync | fire: see RESULTS (bisect). The rest static |
+
+Load-time calls: while a city loads, the game itself calls `autobudget`, `disasters_on` and `funding` on the game
+thread (p2: 4 records at day -1). mpcmds.py drops records with `day < 0` from `record.json` and lists them under
+`outside_days`. sc3mp_cmd.c must start recording only after the city is running.
+
+### 3.2 Not a separate command
+
+- Bus stop, train station, subway station and Rail-to-Subway are plops (`building`), not networks.
+- Rewards and landmarks: unlocking happens sim-side (City Planner tick) or through a petition answer. Placing one is
+  `building`.
+- Airport / seaport / landfill buildings are grown by the zone developers from the zone (`zone` 14 / 15 / 17).
+- Picker (eyedropper), LMSEL / REWLOCK lists: they only select a tool. What gets recorded is that tool's commit.
+- Query window: stock has no control that changes state (SIMUI 0x1006338f: OK, button 4, close).
+- Preferences: audio only. The sim flags live in City Properties (`autobudget`, `disasters_on`).
+- Camera, zoom, rotation, data views, graphs, map views: view state. The camera is saved (SIMSPR record 0x620EDFCE),
+  but it is not sim state.
+
+### 3.3 Static only, not in the recorder yet
+
+| action | entry | record | evidence / why not yet |
+|---|---|---|---|
+| 4-piece plops (Theme Park 0x1f5d, Military Base 0x1f8b, University 0x1f98) | building layer +0x48 PlaceMulti 0x10006df6(coord, k0, k1, k2, k3, bounds, &cost, free, ...) | coord, 4 keys, free | agent report, SIMGEOM 0x1000a62a. Trap: the piece order is a cRZRandom pick made when the TOOL is created (0x10007e64), so the record must carry all 4 keys |
+| On-ramps | network manager vt+0xac FUN_1000abde (selection point list) | point list | NET_RAMPS.md 15 |
+| City name / mayor / description | city vt+0x7c / +0x8c / +0x84 (cIGZString*) | strings | cosmetic, but saved. SIMUI 0x10011bc5 |
+| Building style (City Properties) | scheme vt+0x18 SetCityScheme(landscape, flora, set, 1) | 3 ids (+ the STYLEPICK mix) | BUILDING_PICK.md 342 |
+| Neighbour city rename | NeighborsLayer (city vt+0x18c) vt+0xb4(side, cIGZString*) SIMMISC 0x100168f6 | side, name | cosmetic, but saved |
+
+### 3.4 Our mods
+
+| mod / feature | what reaches the game | extra record needed |
+|---|---|---|
+| netmod RBT / DAV / DBV / AVX / BV / BVX / AVL / SLE / AVP, highway passes, CROSS / INHERIT / XCROSS / RAMPS / OVERLAY | runs automatically inside the stock retile `FUN_1001547b`, which `net`, `demolish` and on-ramps call | none, as long as every peer has the same tables, overlay files and `SC3NETMOD_*` switches (mod-set check in HELLO) |
+| netmod HWASK (interchange or bridge?) | asks manager vt+0x140 from inside the pass, on the game thread only (sc3netmod_hwask.c:110-132) | the answer, in the same `asks` field as `net` (recorded at 0x10006018, whoever asks) |
+| netmod post-load pass | posted to the game window after a load (sc3netmod_rbt.c:512-527); writes over the full map outside any command | a "post-load pass done" barrier before the first turn |
+| netmod AVFLOW class grid | refilled by posted sweep messages (sc3netmod_avflow.c:211-241), not saved | **not recordable.** It must become synchronous, or run at a day boundary, before lockstep works with avenues |
+| netmod TMPL templates | replaces the on-ramp vt+0xac body: piece writer FUN_10008919 per cell, Withdraw, retile (sc3netmod_tmpl.c:250-297) | template index, rotation, anchor (`g_tm_sel`, `g_tm_rot`, `g_tm_hx/hz`). Needs its own class |
+| ROTPLACE (TAB) | sets the rotation in its detour of commit 0x10007760 (sc3resize_rotplace.c:131-160) | rotation 0..3, added to `building` (stock is always 0) |
+| RELOCATE "Mover" | tool made through layer +0x70 (key, one-shot, free 1); its Place wrapper calls DemolishOccupant 0x1001408d and Withdraw (sc3resize.c:10607, 10691) | the moved building (cell rect, key) and the price %. Needs its own class |
+| PLOPOVER / ROADOVER / ZONEDEMO | run inside building Place / vt+0xf0 / PlaceZone (DemolishOccupant, Withdraw) | none, but `g_plopover` must match on every peer (it is a live switch) |
+| CIVVAR / CIVDLG / CIVSTYLE | rewrite the civic tool's key in the tool ctor (sc3resize_civic.c:282-303) | none: `building` already records the key that reached Place |
+| sc3undo Undo / Redo | replays its own journal (sc3undo.c:1305-1354), with writes outside any stock entry | its own UNDO/REDO + step class, and every PC needs the same journal. Simplest for v1: disable undo during a session |
+| sc3landfill "Vaciar vertedero" | sc3landfill_empty(x, z), queued to the next UpdateCell (sc3landfill.c:810-829) | its own class (x, z), applied at the boundary |
+| sc3restore "Restaurar" | sc3restore_apply / _apply_at / _apply_all (sc3restore.c:512-640) | its own class (cell, type or all, max cost) |
+| SALTFIX "Recalcular agua salada" | SetIsSaltWater over the whole map (sc3resize_saltfix.c:355-365) | its own class (no args) |
+| FORESTTOOL, CHEATFIX | third-party cheat paths (Civic Deals, ExtraCheats) | one class per cheat, or turn them off during a session |
+| STYLEPICK | wraps SetCityScheme (sc3netmod_stylepick.c:165, 293) | (landscape, flora, set, mix), recorded with the City Properties class |
+| NEWREWARD, LMLOCK, LMBUFF, LOTGROW, CHURN, LVWRAP, SANDBOX, LANEDENSITY, RAMPFIRST, LOT_RECT / LOT_BIG, landfill INDEPENDENT / HEAL | sim-side, no player command | switches must match on every peer (HELLO) |
+| sc3perf `traffic_mt` | threaded routing | must be 0 (E1) until mpmods makes it deterministic |
+
+## 4. Binary layout for sc3mp_cmd.c (CMD / TURN payloads, MP_DESIGN.md)
+
+The JSON form above is what the Frida tools write. `sc3mp_cmd.c` should carry the same records in this fixed little-endian
+form. Every field is one of the record's JSON fields, in the order listed, so a C record and a JSON record convert one to
+one (a converter is a dozen lines per class). Not implemented or run yet: this is the spec.
+
+```
+record  = u16 cls | u16 len (bytes after this header) | u32 seq | i32 day | body
+rect6   = 6 x i32   (x0<<8, z0<<8, y0, x1<<8, z1<<8, y1, exactly as the game held them)
+coord3  = 3 x i32   (x<<8, z<<8, y)
+key3    = 3 x u32   (type, group, instance)
+```
+
+| cls | id | body |
+|---|---|---|
+| zone | 1 | u32 zt, rect6 rect, u8 flag |
+| demolish | 2 | i32 om, rect6 rect, u32 filter, u8 priv, u8 free |
+| net | 3 | u32 net, u32 cost, u32 a1, u32 a7, u32 hcode, u16 n, n x {i32 x, i32 z, i32 y, i8 hl}, u16 nask, nask x {u32 msg, i32 cost, u8 answer} |
+| building | 4 | coord3 coord, key3 key, u8 free, u32 kind |
+| demolish_t | 5 | u32 idx, rect6 rect, u32 a2, u8 a3 |
+| raise | 6 | rect6 bounds, rect6 out, u8 flag |
+| lower | 7 | same as raise |
+| water | 8 | same as raise |
+| level | 9 | rect6 bounds, u8 h, rect6 out, u8 flag |
+| zonecell | 10 | i32 x, i32 z, u8 v |
+| trees | 11 | coord3 coord |
+| withdraw | 12 | u32 amount |
+| deposit | 13 | u32 amount |
+| ordinance | 14 | u32 id, u8 on |
+| funding | 15 | u32 dept, u8 pct |
+| bond | 16 | u32 amount |
+| tax | 17 | u8 k, u8 rate |
+| petition | 18 | u32 id, u32 answer |
+| autobudget | 19 | u8 on |
+| disasters_on | 20 | u8 on |
+| msg | 21 | 4 x u32 m, u8 sync |
+
+Notes for the C side:
+- Record at the same hooks as mpcmd.js (section 3.1), on the game thread, top level only (one depth counter per thread
+  shared by all classes), and only once the city runs (load-time calls, section 3.1 note).
+- Do NOT commit the local action off-boundary. The recorder sees the commit call as it happens, so the C side has to
+  swallow that call (return the tool's success value without running the body), send the record, and apply it at the
+  turn boundary like everyone else's. Whether a swallowed commit leaves the tool's UI in a consistent state is
+  `[UNCERTAIN]`, not tried. The proofs only show that applying at the boundary from the record gives the same city as
+  the UI action (p7).
+- Classes resolved at run time (`trees`, `funding`) hook the targets read from the live objects: flora layer vt+0x58,
+  each department's vt+0x20.
