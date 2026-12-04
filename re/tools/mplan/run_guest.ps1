@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  mplan guest side (stream mplan, 2026-12-03): build the guest test tree, then join the host's session and play the
-  guest's half of the 60-day script.
+  mplan guest side (stream mplan 2026-12-03, mplan2 2026-12-04): build the guest test tree, then join the host's
+  session and play the guest's half of one test (-Test, the same name the host runs).
 
 .DESCRIPTION
   Run from the unpacked bundle (this script's folder). Nothing is written inside the game folder except under
@@ -15,7 +15,9 @@
     6 result      <Work>\out\<run>\two60_guest.json
 
 .PARAMETER HostIp  The host PC's IPv4 address on the LAN (LIVING-PC). Required.
-.PARAMETER Mode    stock (sc3winonly + sc3mp) or allmods (every mod, SC3RESIZE_CIVDLG=0). Must match the host's run.
+.PARAMETER Test    two60 pause resync rejoin third undo modcmd budget gameover (mplan.py's tests). Default two60.
+.PARAMETER Shots   Pictures of the guest's screen into <Work>\out\<run>\shots (allmods only: needs sc3resize).
+.PARAMETER Mode    stock (sc3winonly + sc3perf + sc3mp) or allmods (every mod, SC3RESIZE_CIVDLG=0). Must match the host's run.
 .PARAMETER Join    ctl (control file) or window (the Multiplayer window, one posted click on Join).
 .PARAMETER CloseWindow  -Join window: close the window in the lobby (default; before the city transfer), once
                    running, or never. In stock mode a load under the open window took 81-86 s instead of 4 s (no sc3perf,
@@ -27,7 +29,9 @@
 #>
 param(
     [Parameter(Mandatory)] [string]$HostIp,
+    [ValidateSet('two60', 'pause', 'resync', 'rejoin', 'third', 'undo', 'modcmd', 'budget', 'gameover')] [string]$Test = 'two60',
     [ValidateSet('stock', 'allmods')] [string]$Mode = 'stock',
+    [switch]$Shots,
     [ValidateSet('ctl', 'window')] [string]$Join = 'ctl',
     [ValidateSet('lobby', 'running', 'never')] [string]$CloseWindow = 'lobby',
     [string]$Game = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),
@@ -42,7 +46,7 @@ $B = $PSScriptRoot
 if (-not $Work) { $Work = Join-Path $Game 'stage\mplan_pa' }
 $Tree = Join-Path $Work 'tree'
 $Inst = Join-Path $Work 'inst'
-$RunName = "two60_{0}_{1}_{2}" -f $Mode, $Join, (Get-Date -Format 'MMdd_HHmmss')
+$RunName = "{0}_{1}_{2}_{3}" -f $Test, $Mode, $Join, (Get-Date -Format 'MMdd_HHmmss')
 $Out = Join-Path $Work "out\$RunName"
 $total = 6
 $step = 0
@@ -92,7 +96,9 @@ Say 'inst' "OK $n files in $Inst"
 
 # 5. session
 $margs = @((Join-Path $B 'tools\mplan\mplan.py'), '--role', 'guest', '--peer', $HostIp, '--port', $Port, '--tree', $Tree,
-           '--inst', $Inst, '--out', $Out, '--mode', $Mode, '--join', $Join, '--close-window', $CloseWindow, 'two60')
+           '--inst', $Inst, '--out', $Out, '--mode', $Mode, '--join', $Join, '--close-window', $CloseWindow)
+if ($Shots) { $margs += @('--shots', (Join-Path $Out 'shots')) }
+$margs += @($Test)
 $slot = Join-Path (Split-Path $Game -Parent) '.claude\scripts\testslot\proyectos_test_slot.py'
 $env:PROYECTOS_TEST_HUB = 'off'    # the game runs HERE: a slotted run is never dispatched to the test hub PC
 if (-not $NoSlot -and (Test-Path $slot)) {
@@ -104,7 +110,7 @@ $rc = $LASTEXITCODE
 Say 'session' ("done, exit {0}" -f $rc)
 
 # 6. result
-$js = Join-Path $Out 'two60_guest.json'
+$js = Join-Path $Out "$($Test)_guest.json"
 if (Test-Path $js) { $r = Get-Content $js -Raw | ConvertFrom-Json; Say 'result' ("{0}: {1}" -f $r.result, $js) }
 else { Say 'result' "FAIL no $js" }
 exit $rc

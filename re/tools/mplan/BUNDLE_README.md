@@ -30,6 +30,9 @@ PYTHON=3.12 (`py -3.12`, with Pillow). Frida is not needed on the guest.
    - builds `<game folder>\stage\mplan_pa\tree` (hard links, about 0 MB extra). It must report `critical mismatches: 0`.
    - starts one windowed game, joins, plays the guest's script lines to day 60, saves to `out\<run>\two60_guest.sc3`.
    - the guest retries the join every 10 s for 30 min, so it may also start first.
+   - other tests (mplan2, 2026-12-04): `-Test two60|pause|resync|rejoin|third|undo|modcmd|budget|gameover`, the same
+     name the host runs; `-Shots` adds pictures of the guest's screen (allmods). `rejoin` and `third` start a second
+     game on this PC (rejoin: after killing the first one). Results in `out\<test>_<mode>_<join>_<time>\`.
 4. Leave `<game folder>\stage\mplan_pa\out\` in place: the host pulls `two60_guest.json`, `two60_guest.sc3`,
    `two60_guest.log`, `two60_guest_sc3mp.log`.
 
