@@ -1189,3 +1189,13 @@ mp.start_nocity=Avvio non riuscito: nessuna città caricata
 mp.started=La sessione è iniziata
 # en: The session has started (%d player(s))
 mp.started_n=La sessione è iniziata (%d giocatore/i)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: On-ramps cannot be built in multiplayer yet
+mp.no_ramp=Le rampe di accesso non si possono ancora costruire in multigiocatore
+# en: Undo is not available in multiplayer
+mp.no_undo=Annulla non è disponibile in multigiocatore
+# en: Not now (between turns)
+mp.not_now=Non ora (tra due turni)
+# en: Queued: next turn
+mp.queued=In coda: prossimo turno

@@ -27,6 +27,7 @@
 #include <windows.h>
 #include "sc3mods_guard.h"
 #include "sc3lang.h"   /* modlang: SC3TR, mod text from the per-language tables */
+#include "sc3mp_mod.h"   /* MPMODCMD: undo / redo are refused in a multiplayer session (v1) */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -1129,6 +1130,7 @@ static int scope_open(const char *name) {
     BYTE *city;
     void *bu;
     if (g_recording) return 0;
+    if (sc3mp_running()) return 0;   /* MPMODCMD: no journal in a multiplayer session (undo is refused there) */
     city = city_get();
     if (!city_paused(city) || (bu = budget_of(city)) == NULL) return 0;
     tr_finalize();
@@ -1356,8 +1358,17 @@ static int j_apply(int i, int forward) {
          e->money, forward ? "charged" : "refunded", GetTickCount() - t0);
     return 1;
 }
+/* MPMODCMD (verify/mpmodcmd/RESULTS.md "Undo"): in a multiplayer session undo / redo would change this PC only (the
+   journal holds this PC's own occupant pointers, and a session's actions are applied by sc3mp outside any tool scope),
+   so sc3mp refuses them and says so in the chat. 1 = refused. */
+static int mp_refused(BYTE redo) {
+    if (sc3mp_gate(SC3MP_C_UNDO, &redo, 1) == SC3MP_RUN) return 0;
+    logf("%s> refused: a multiplayer session is running", redo ? "REDO" : "UNDO");
+    return 1;
+}
 static void j_undo(void) {
     BYTE *city = city_get();
+    if (mp_refused(0)) return;
     if (g_recording) scope_close();
     tr_finalize();
     if (!city_paused(city)) { logf("UNDO> ignored: not paused"); return; }
@@ -1367,6 +1378,7 @@ static void j_undo(void) {
 }
 static void j_redo(void) {
     BYTE *city = city_get();
+    if (mp_refused(1)) return;
     if (g_recording) scope_close();
     tr_finalize();
     if (!city_paused(city)) { logf("REDO> ignored: not paused"); return; }

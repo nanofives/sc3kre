@@ -362,7 +362,7 @@ typedef void (__fastcall *SF_SETSALT)(void *self, void *edx, DWORD x, DWORD y, D
    The flag is one bit per 2^shift x 2^shift block (shift = iface-8, 1 on SC3U: SIMECO 0x10008d90, ctor 0x10004379),
    so the block value = OR of its cells (what clearing every cell and then setting the salt cells gives, as the stock
    flush 0x10005230 does), and only blocks whose bit changes are written: one SetIsSaltWater message per change. */
-static int salt_recalc(void) {
+static int salt_recalc_now(void) {
     void *city = sf_city(), *eco = NULL, *o;
     SF_GRID g;
     int r = -1;
@@ -404,6 +404,15 @@ static int salt_recalc(void) {
         } else logf("SALTFIX> recalculate: no city terrain or SIMECO salt interface differs from shipped (city %p)", city);
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("SALTFIX> recalculate: fault, stopped"); r = -1; }
     return r;
+}
+
+/* MPMODCMD (sc3mp_mod.h): in a multiplayer session the recompute is a command (class salt), applied at the next turn
+   boundary on every PC (sc3resize_mp_salt); without a session it runs now, as before. */
+static int salt_recalc(void) {
+    int g = sc3mp_gate(SC3MP_C_SALT, NULL, 0);
+    if (g == SC3MP_RECORDED) { logf("SALTFIX> recalculate: sent to the multiplayer session, applied at the next turn"); return 0; }
+    if (g == SC3MP_REFUSED) { logf("SALTFIX> recalculate: refused (the multiplayer session is between turns)"); return -1; }
+    return salt_recalc_now();
 }
 
 static DWORD WINAPI sf_watcher(LPVOID p) {

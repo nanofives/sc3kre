@@ -31,6 +31,8 @@
  * block from mapping those ids to their base in the Collapse walk (sc3netmod_bridge.c), so the walk sees the group.
  */
 
+#include "sc3mp_mod.h"   /* MPMODCMD: a template click is a multiplayer session command */
+
 #define TM_MAXT    32
 #define TM_MAXCELL 256
 #define TM_MAXEDGE 64
@@ -246,28 +248,25 @@ static char __fastcall tm_cost(BYTE *mgr, void *edx, void *sel, DWORD *cost) {
     return 1;
 }
 
-/* the click: FUN_1000abde's slot. sel's first point is the template's first cell. */
-static char __fastcall tm_build(BYTE *mgr, void *edx, BYTE *sel, DWORD *cost, DWORD a3, DWORD a4) {
-    Tmpl *t;
-    TmOri *o;
-    int k, X, Z, cx = 0, cz = 0, rect[6];
+static DWORD tm_hash(const char *s) {   /* FNV-1a of the template name: the record checks it names the same template */
+    DWORD h = 2166136261u;
+    while (*s) { h ^= (BYTE)*s++; h *= 16777619u; }
+    return h;
+}
+
+/* check, funds, pieces, Withdraw, retile: template t in orientation o at anchor (X, Z). gate = ask sc3mp first (a
+   player's click; 0 = sc3mp's own apply). 1 placed (or sent to the session), 0 refused. */
+static char tm_place(BYTE *mgr, Tmpl *t, TmOri *o, int rotv, int X, int Z, DWORD *cost, int gate) {
+    int k, cx = 0, cz = 0, rect[6];
     DWORD mask = 0;
     const char *why;
     void *bud;
     unsigned __int64 funds;
-    if (!tm_active()) return ((PFN_Build)g_tm_orig_build)(mgr, edx, sel, cost, a3, a4);
-    o = tm_ori(&t);
-    if (g_tm_hx == 0x7fffffff) { logf("tmpl: click before any template hover - nothing placed"); return 0; }
-    /* the anchor of the selection the hover generator just made: the tool's mouse-up (FUN_10025b3c) runs vt+0x54
-       (FUN_1000f760 -> selection vt+0xc = tm_hover) and then the build (vt+0x48 -> FUN_1000f9b7 -> here). `sel` is
-       the point-list interface (object + 4, QI 0x62c0838e), not the object tm_hover receives. */
-    X = g_tm_hx; Z = g_tm_hz;
-    (void)sel;
     if (cost) *cost = 0;
     why = tm_check(mgr, t, o, X, Z, &cx, &cz);
     if (why) {
         InterlockedIncrement(&g_tm_n_refused);
-        logf("tmpl: %s rot %ld at (%d,%d) REFUSED: cell (%d,%d) %s", t->name, g_tm_rot % t->nori, X, Z, cx, cz, why);
+        logf("tmpl: %s rot %d at (%d,%d) REFUSED: cell (%d,%d) %s", t->name, rotv, X, Z, cx, cz, why);
         return 0;
     }
     bud = *(void **)(mgr + 0x38);
@@ -277,6 +276,17 @@ static char __fastcall tm_build(BYTE *mgr, void *edx, BYTE *sel, DWORD *cost, DW
         InterlockedIncrement(&g_tm_n_refused);
         logf("tmpl: %s at (%d,%d) REFUSED: funds %lu < cost %d", t->name, X, Z, (DWORD)funds, t->cost);
         return 0;
+    }
+    if (gate) {   /* MPMODCMD: in a multiplayer session the placement is a command, made at the next turn on every PC */
+        SC3MP_B_TMPL q;
+        int g;
+        q.index = (WORD)(t - g_tm); q.rot = (BYTE)rotv; q.x = X; q.z = Z; q.name_hash = tm_hash(t->name);
+        g = sc3mp_gate(SC3MP_C_TMPL, &q, sizeof(q));
+        if (g != SC3MP_RUN) {
+            logf("tmpl: %s rot %d at (%d,%d): %s", t->name, rotv, X, Z, g == SC3MP_RECORDED ? "sent to the multiplayer session" :
+                 "refused (the multiplayer session is between turns)");
+            return g == SC3MP_RECORDED;
+        }
     }
     for (k = 0; k < o->nc; k++) {
         int pos[3];
@@ -291,9 +301,54 @@ static char __fastcall tm_build(BYTE *mgr, void *edx, BYTE *sel, DWORD *cost, DW
     rect[3] = (X + o->w - 1) << 8; rect[4] = (Z + o->h - 1) << 8; rect[5] = 0;
     if (!env_off("SC3NETMOD_TMPL_RETILE")) ((PFN_Retile)VT(mgr, 0xb0))(mgr, 0, rect, mask);
     InterlockedIncrement(&g_tm_n_place);
-    logf("tmpl: %s rot %ld PLACED at (%d,%d) %dx%d, %d cell(s), cost %d, funds %lu -> %lu, retile mask 0x%lx", t->name,
-         g_tm_rot % t->nori, X, Z, o->w, o->h, o->nc, t->cost, (DWORD)funds, (DWORD)((PFN_Funds)VT(bud, 0x10))(bud), mask);
+    logf("tmpl: %s rot %d PLACED at (%d,%d) %dx%d, %d cell(s), cost %d, funds %lu -> %lu, retile mask 0x%lx", t->name,
+         rotv, X, Z, o->w, o->h, o->nc, t->cost, (DWORD)funds, (DWORD)((PFN_Funds)VT(bud, 0x10))(bud), mask);
     return 1;
+}
+
+/* the click: FUN_1000abde's slot. sel's first point is the template's first cell. */
+static char __fastcall tm_build(BYTE *mgr, void *edx, BYTE *sel, DWORD *cost, DWORD a3, DWORD a4) {
+    Tmpl *t;
+    TmOri *o;
+    if (!tm_active()) return ((PFN_Build)g_tm_orig_build)(mgr, edx, sel, cost, a3, a4);
+    o = tm_ori(&t);
+    if (g_tm_hx == 0x7fffffff) { logf("tmpl: click before any template hover - nothing placed"); return 0; }
+    /* the anchor of the selection the hover generator just made: the tool's mouse-up (FUN_10025b3c) runs vt+0x54
+       (FUN_1000f760 -> selection vt+0xc = tm_hover) and then the build (vt+0x48 -> FUN_1000f9b7 -> here). `sel` is
+       the point-list interface (object + 4, QI 0x62c0838e), not the object tm_hover receives. */
+    (void)sel;
+    return tm_place(mgr, t, o, (int)(g_tm_rot % t->nori), g_tm_hx, g_tm_hz, cost, 1);
+}
+
+/* MPMODCMD exports. sc3mp's On-ramp hook lets a click through only in template mode. */
+__declspec(dllexport) int __cdecl sc3netmod_tmpl_active(void) { return tm_active(); }
+/* a recorded template placement, applied by sc3mp at a turn boundary: 1 placed, 0 refused (msg says why) */
+__declspec(dllexport) int __cdecl sc3netmod_tmpl_apply(void *mgr, int idx, int rot, int X, int Z, DWORD hash, char *msg, int cap) {
+    Tmpl *t;
+    DWORD c = 0;
+    int r;
+    msg[0] = 0;
+    if (!mgr || idx < 0 || idx >= g_ntm) { _snprintf(msg, cap, "no template %d (%d loaded)", idx, g_ntm); return 0; }
+    t = &g_tm[idx];
+    if (tm_hash(t->name) != hash) { _snprintf(msg, cap, "template %d is %s here, not the recorded one", idx, t->name); return 0; }
+    if (rot < 0 || rot >= t->nori) { _snprintf(msg, cap, "%s has no orientation %d", t->name, rot); return 0; }
+    r = tm_place((BYTE *)mgr, t, &t->o[rot], rot, X, Z, &c, 0);
+    _snprintf(msg, cap, "%s %s", t->name, r ? "placed" : "refused");
+    return r;
+}
+/* TEST ONLY (sc3mp test driver): a template click as T / R and the hover leave it, then the On-ramp build through the
+   manager's slot (where sc3mp records it). Template mode is off again afterwards. */
+__declspec(dllexport) int __cdecl sc3netmod_test_tmpl(void *mgr, int idx, int rot, int X, int Z) {
+    LONG sel = g_tm_sel, rt = g_tm_rot;
+    int hx = g_tm_hx, hz = g_tm_hz, r;
+    DWORD c = 0;
+    if (!mgr || idx < 0 || idx >= g_ntm) return -1;
+    InterlockedExchange(&g_tm_sel, idx); InterlockedExchange(&g_tm_rot, rot);
+    g_tm_hx = X; g_tm_hz = Z;
+    r = ((PFN_Build)VT(mgr, 0xac))((BYTE *)mgr, 0, NULL, &c, 0, 0) & 0xff;
+    InterlockedExchange(&g_tm_sel, sel); InterlockedExchange(&g_tm_rot, rt);
+    g_tm_hx = hx; g_tm_hz = hz;
+    return r;
 }
 
 /* ---------------------------------------------------------------- keys */

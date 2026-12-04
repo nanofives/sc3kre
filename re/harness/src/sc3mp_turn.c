@@ -1241,6 +1241,6 @@ int turn_ctl(const char *line) {
         mp_log("TEST> hash now (not at a boundary): rc %d %08lX%08lX, %lu us", rc, h[1], h[0], us);
         return 1;
     }
-    return 0;
+    return cmd_test_ctl(city, n, a);   /* mpmodcmd: mod-action test lines (sc3mp_cmd.c) */
 }
 void turn_tick(void) { cmd_test_tick(); turn_pump(); }

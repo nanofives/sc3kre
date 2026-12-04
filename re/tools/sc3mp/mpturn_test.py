@@ -243,6 +243,11 @@ def main():
         k, v = kv.split("=", 1)
         ENV[k] = v
     if a.mods:
+        # a listed DLL missing from --inst is silently skipped by the loader: without sc3winonly.dll the "stock" games
+        # start NOT windowed (mpmodcmd 2026-12-03: sc3dev build does not build sc3winonly). Refuse instead.
+        missing = [m for m in a.mods.split(";") if m and not os.path.exists(os.path.join(a.inst, m))]
+        if missing:
+            sys.exit("--mods names DLLs that are not in --inst: %s (build them first, e.g. build_mod.ps1 -Mod sc3winonly)" % missing)
         ENV["SC3MODS_LIST"] = a.mods
     if a.settle is not None:
         ENV["SC3MP_SETTLE_MS"] = str(a.settle)

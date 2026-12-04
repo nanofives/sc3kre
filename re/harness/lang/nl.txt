@@ -1189,3 +1189,13 @@ mp.start_nocity=Start mislukt: geen stad geladen
 mp.started=De sessie is begonnen
 # en: The session has started (%d player(s))
 mp.started_n=De sessie is begonnen (%d speler(s))
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: On-ramps cannot be built in multiplayer yet
+mp.no_ramp=Opritten kunnen in multiplayer nog niet worden gebouwd
+# en: Undo is not available in multiplayer
+mp.no_undo=Ongedaan maken is niet beschikbaar in multiplayer
+# en: Not now (between turns)
+mp.not_now=Nu niet (tussen beurten)
+# en: Queued: next turn
+mp.queued=In de wachtrij: volgende beurt
