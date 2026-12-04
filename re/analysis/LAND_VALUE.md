@@ -296,3 +296,25 @@ does the same divide, caps the quotient at 255 and stores it (bytes `0x1001d646.
 `simrun.ini [lvwrap] mode=1` (default), `0` = stock bytes, `2` = observe (stock wrap kept, true average logged);
 env `SC3SIMRUN_LVWRAP=0/1/2`. A city whose true average is over 255 now pays tax as at 255, like iOS.
 `SC3SIMRUN_LVWRAP_TAX=1` (lab only) adds the tax line and its inputs after each logged store.
+
+## 10. The city-centre base, map size, and the saved grid (bigtax, 2026-12-04)
+
+### The base scales with the map
+
+In `0x1001deca` the base of a zoned cell is the city-centre curve value `c` (`0x1001d2fa`, curve of valve 3000
+`vt+0x28`) minus a linear fall-off with the octagonal distance `d` (`max(dx,dz) + min(dx,dz)/2`) from the centre point
+(`(+0x18) vt+0xc`): `d > radius` gives the floor, else `c + d * (floor - c) / radius`, with
+`radius = pct * (CellCountX + CellCountZ) / 2 / 100` (city `vt+0xcc` / `vt+0xd0`, minimum 1) `[CONFIRMED @ 0x1001deca]`.
+`pct` and the floor are the two numbers before the curve in `ResCityCenterEffect=45+80 ...` (and Com / Ind), parsed by
+`sc3_rci_load_demand_curve` `0x1001c204` into floor `0x10058694..96` and pct `0x100579a8..aa`. Read live: floor
+45 / 45 / 10, pct 80 / 60 / 100 for R / C / I. So the centre effect is a fixed share of the map width, and the land
+value profile of a city is the same on a 256 and a 1024 map. A tiled test city (16 downtowns, one centre) is not:
+Europolis 1024 per copy 80 (corners), 112 (edges), 163 (centre) against 134.5 on 256 (`verify/bigtax/RESULTS.md`).
+
+### The grid is saved
+
+Section `0xc0ab8a88` (load `0x1001ce51`, save `0x1001cfb8`): 8-byte frame, one byte per 2x2 cells ((N/2)^2), then
+154 bytes of layer state (same size on 256 and 1024 maps). A city loaded without it reads land value 0 everywhere
+until each block is recomputed, and the R/C/I evaluators abandon every building they reach first (branch (d) of
+`ZONE_REDEVELOPMENT.md` 5.3, no roll). That is what `city_clone.py` did to Europolis 1024 until bigtax
+(41% of R abandoned in the first game month). The game writes the grid in every save (`0x1001cfb8`).

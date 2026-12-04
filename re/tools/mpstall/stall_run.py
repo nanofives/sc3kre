@@ -97,6 +97,8 @@ def main(argv):
     th = m.threads()
     tl = time.time()
     last_day, last_move = d0, time.time()
+    last_p, n_p = time.time(), 0
+    last_k, n_k, speed0 = time.time(), 0, s["speed"]
     verdict = "TIMEOUT"
     while time.time() - t0 < a.timeout:
         time.sleep(a.every)
@@ -110,6 +112,16 @@ def main(argv):
         th, tl = th1, now
         if s["days"] != last_day:
             last_day, last_move = s["days"], now
+        if a.unpause and s["upause"] > 0 and now - last_p > 20 and n_p < 15:
+            # a P posted while the city is still settling is dropped (memory project-ports-demand-cap): resend
+            # every 20 s while the user pause holds (stream bigtax 2026-12-04)
+            sc3io.key(hwnd, ord("P"))
+            last_p, n_p = now, n_p + 1
+            emit({"ev": "unpause_retry", "n": n_p})
+        if a.speed_key and s["speed"] == speed0 and now - last_k > 20 and n_k < 15:
+            sc3io.key(hwnd, ord(a.speed_key))           # the speed key can be dropped the same way
+            last_k, n_k = now, n_k + 1
+            emit({"ev": "speed_retry", "n": n_k})
         emit({"t": round(now - t0, 1), "day": s["days"] - d0, "speed": s["speed"], "cpause": s["cpause"],
               "upause": s["upause"], "hold": s["hold"], "bracket": s["bracket"], "funds": funds(m), "budget": _budget(m),
               "cpu": [[t, round(c, 1)] for t, c in cpu[:4]], "ui": m.tid_ui})
