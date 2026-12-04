@@ -722,6 +722,7 @@ void turn_resync_request(const char *why) {
 }
 /* held, drained, this boundary's commands applied */
 static void after_apply(void) {
+    hold_at_boundary(g_k);   /* mpmodal: test line fundsat (sc3mp_hold.c) */
     if (g_saveat >= 0 && g_k >= g_saveat) {
         int ok;
         mp_log("TEST> saving at boundary %ld to %s", g_k, g_savepath);

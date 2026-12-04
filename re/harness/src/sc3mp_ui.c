@@ -357,6 +357,21 @@ static const char *err_text(int rc) {
 
 static char g_err[160];   /* last error from a click, shown until the state changes */
 
+/* mpmodal: ". Waiting for Ana (Budget)" after the running line. While a mayor has a dialog open that holds the sim,
+ * every other peer waits at the next turn boundary (MP_DESIGN.md "everyone waits"). */
+static void hold_line(char *buf, int cap, const mp_player_t *pl, int n) {
+    int i, l = lstrlenA(buf), first = 1;
+    for (i = 0; i < n && l < cap - 8; i++) {
+        int w;
+        if (!pl[i].hold) continue;
+        w = _snprintf(buf + l, cap - 1 - l, "%s%s (%s)", first ? SC3TR(g_es, "mp.st_wait", ". Esperando a ", ". Waiting for ") : ", ",
+                      pl[i].name, mp_hold_name(pl[i].hold));
+        first = 0;
+        if (w < 0) { buf[cap - 1] = 0; return; }
+        l += w;
+    }
+}
+
 static void refresh(void) {
     mp_player_t pl[MP_MAX_PLAYERS];
     char buf[192], port[16];
@@ -381,7 +396,9 @@ static void refresh(void) {
         else _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_joining", "Conectando con el anfitri\xf3n", "Connecting to the host"));
         break;
     case MP_TRANSFER: _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_transfer", "Enviando y cargando la ciudad", "Sending and loading the city")); break;
-    case MP_RUNNING:  _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_running", "En partida: %d jugadores", "In game: %d players"), n); break;
+    case MP_RUNNING:  _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_running", "En partida: %d jugadores", "In game: %d players"), n);
+        hold_line(buf, sizeof(buf), pl, n);   /* mpmodal: who holds the session, and which dialog */
+        break;
     case MP_RESYNC:   _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_resync", "Resincronizando la ciudad", "Resyncing the city")); break;
     default:          _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(0)); break;
     }
@@ -393,9 +410,10 @@ static void refresh(void) {
             if (pl[i].is_host) lstrcpyA(ping, "");
             else if (pl[i].ping_ms < 0) lstrcpyA(ping, "- ms");
             else _snprintf(ping, sizeof(ping), "%d ms", pl[i].ping_ms);
-            _snprintf(buf, sizeof(buf), "%d. %s%s%s   %s   %s", i + 1, pl[i].name, pl[i].is_host ? "  " : "",
+            _snprintf(buf, sizeof(buf), "%d. %s%s%s   %s   %s%s%s", i + 1, pl[i].name, pl[i].is_host ? "  " : "",
                       pl[i].is_host ? SC3TR(g_es, "mp.host_tag", "(anfitri\xf3n)", "(host)") : "", ping,
-                      pl[i].ready ? SC3TR(g_es, "mp.ready", "listo", "ready") : SC3TR(g_es, "mp.waiting", "esperando", "waiting"));
+                      pl[i].ready ? SC3TR(g_es, "mp.ready", "listo", "ready") : SC3TR(g_es, "mp.waiting", "esperando", "waiting"),
+                      pl[i].hold ? "   " : "", pl[i].hold ? mp_hold_name(pl[i].hold) : "");   /* mpmodal: the dialog this mayor holds */
             buf[sizeof(buf) - 1] = 0;
         } else buf[0] = 0;
         set_caption(g_l_player[i], g_c_player[i], sizeof(g_c_player[i]), buf);

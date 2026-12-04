@@ -511,10 +511,38 @@ mp.err_rxwrite=cannot write the received city to %s (error %lu)
 mp.err_save=The game could not save the city for the session (%s)
 # sc3mp_session.c
 mp.err_write=Could not write %s (error %lu)
+# sc3mp_session.c
+mp.fired_guest=You were fired: you left the session
+# sc3mp_session.c
+mp.fired_host=You were fired: the session is over for everyone
+# sc3mp_session.c
+mp.hold_budget=Budget
+# sc3mp_session.c
+mp.hold_fired=%s: You're fired! (the city is in debt)
+# sc3mp_session.c
+mp.hold_fired_me=You were fired for debt: picking an option leaves the session
+# sc3mp_session.c
+mp.hold_gameover=You're fired!
+# sc3mp_session.c
+mp.hold_list=Landmarks / Rewards
+# sc3mp_session.c
+mp.hold_me=The others wait while you have %s open
+# sc3mp_session.c
+mp.hold_off=%s closed %s: the session goes on
+# sc3mp_session.c
+mp.hold_on=%s: %s (everyone waits)
+# sc3mp_session.c
+mp.hold_prefs=Preferences
+# sc3mp_session.c
+mp.hold_query=Query
+# sc3mp_session.c
+mp.hold_window=a window
 # sc3mp_ui.c
 mp.host=Host
 # sc3mp_session.c
 mp.host_ended=The host ended the session
+# sc3mp_session.c
+mp.host_fired=The host was fired: the session is over
 # sc3mp_ui.c
 mp.host_tag=(host)
 # sc3mp_ui.c
@@ -531,6 +559,8 @@ mp.late_wait=The session is running: the host sends the city at the next turn
 mp.leave=Leave
 # sc3mp_session.c
 mp.left=%s left
+# sc3mp_session.c
+mp.left_fired=%s was fired and left the session
 # sc3mp_session.c
 mp.left_xfer=%s left during the city transfer
 # sc3mp_session.c
@@ -621,6 +651,8 @@ mp.st_resync=Resyncing the city
 mp.st_running=In game: %d players
 # sc3mp_ui.c
 mp.st_transfer=Sending and loading the city
+# sc3mp_ui.c
+mp.st_wait=". Waiting for "
 # sc3mp_ui.c
 mp.start=Start
 # sc3mp_session.c

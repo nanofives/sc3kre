@@ -43,7 +43,21 @@ typedef struct mp_player_t {
     int  ping_ms;             /* round trip to the host as the host measured it; -1 = not measured yet; host row 0 */
     int  ready;               /* 1 = has the session's city loaded (host: always 1 in the lobby) */
     int  is_host;
+    int  hold;                /* mpmodal: MP_HOLD_* = the dialog this mayor has open that holds the sim (everyone waits
+                                 for it); MP_HOLD_NONE = none */
 } mp_player_t;
+
+/* mpmodal (2026-12-04): dialogs that hold the sim. MP_DESIGN.md "everyone waits": while a mayor has one open, every
+ * other peer waits at the next turn boundary. sc3mp_hold.c finds them, the session relays who holds what. */
+#define MP_HOLD_NONE      0
+#define MP_HOLD_WINDOW    1   /* a modal window outside the list below */
+#define MP_HOLD_BUDGET    2
+#define MP_HOLD_PREFS     3   /* Preferencias (and the mods pages inside it) */
+#define MP_HOLD_QUERY     4
+#define MP_HOLD_LIST      5   /* landmark list / Rewards list */
+#define MP_HOLD_GAMEOVER  6   /* "You're fired!" (debt game over) */
+#define MP_HOLD_MAX       6
+const char *mp_hold_name(int kind);           /* the dialog's name in the game's language ("" for MP_HOLD_NONE) */
 
 /* mp_on_event events and what `data` points to (valid only for the length of the callback) */
 #define MP_EV_PLAYER_JOINED 1 /* const mp_player_t * */
