@@ -72,7 +72,7 @@ Fields are listed in record order. Every class also has `seq`, `day`, `cls` and 
 | `net` | road (1), rail (2), power line (3), highway (4), pipe (5) and subway (6) drags, plus bridge and tunnel answers | SIMNTWRK 0x10014a23 (network manager vt+0xf0)(layer, a1, net, cost, box, cells{x<<8,z<<8,y}, n, a7) | same call on the manager: city vt+0x140 or +0x144, whichever has vtable SIMNTWRK 0x1002c7bc. Before the call, the drag highlighter cells are set to the recorded nibble and `hcode` (as nb_drive.py does), and manager vt+0x140 is answered from `asks` | net, cost, a1, a7, cells, hl (highlight nibble per cell), hcode, asks [[msg, cost, answer]] | **proven:** 1 (p0); 2, 3, 4, 5 (p1); 6 (p9). `asks`: recorded and replayed in p10 (two questions 0x28b / 0x285 over the Main, same answers in B), but that drag built nothing (ret 0) in both games, so a built bridge is not shown |
 | `building` | every plop: civic buildings, parks, police / fire / health / education, power / water / garbage buildings, landmarks, rewards, bus stop, train and subway stations, Rail-to-Subway, shoreline (Marina), plumbing | SIMGEOM 0x10006ba6 `sc3_geom_place_footprint_region`(this = building layer city vt+0x138, coord3, key3, bounds, &cost, free, kind, doPlace). Recorded only when doPlace = 1 (Place). Place kinds 0..3 are layer +0x38..+0x44 (plain, shoreline, plumbing, subway) | same function on the same layer | coord [x<<8, z<<8, y], key [type, group, instance], free, kind | **proven:** plain kind 0, police station and small park (p1); plumbing kind 2, water pump (p9). Kind 3: the p9 subway station was refused inside Place (ret 0), so it is recorded and replays the same refusal, but no placement was shown. Kind 1 static. Place records a call even when Place itself refuses: same state, same refusal |
 | `demolish_t` | clearing before raise / lower / level | SIMGEOM 0x1001392a (demolition layer vt+0x5c)(idx, rect6, a2, a3, &cost) | same slot | idx (from tool+0x124 / +0x13c, values 1..3, meaning `[UNCERTAIN]`), rect, a2, a3 | **proven** (p2) |
-| `raise` / `lower` / `water` | terrain raise, lower and place water. One record per commit call, so a drag gives one per mouse-move event plus one for the release | DirtBag (city vt+0x13c): +0x118 0x1000bc90 RaiseTerrain, +0x11c 0x1000c130 LowerTerrain, +0x130 0x1000d040 PlaceWater, each (bounds, out, &cost, flag) | same slot | bounds, out (the Can* output the tool passed in), flag | **proven**, one click each (p2) |
+| `raise` / `lower` / `water` | terrain raise, lower and place water. One record per commit call, so a drag gives one per mouse-move event plus one for the release | DirtBag (city vt+0x13c): +0x118 0x1000bc90 RaiseTerrain, +0x11c 0x1000c130 LowerTerrain, +0x130 0x1000d040 PlaceWater, each (bounds, out, &cost, flag) | same slot | bounds, out (the Can* output the tool passed in), flag | **proven**, one click each (p2). **In a session (mpfeedback): raise / lower drags are `stroke` 27 records instead, section 6** |
 | `level` | level terrain (one commit, on release) | DirtBag +0x120 0x1000c5d0 LevelTerrain(bounds, h, out, &cost, flag) | same slot | bounds, h, out, flag | **proven** (p2) |
 | `zonecell` | the water tool's margin cells (it sets the zone value directly) | SIMRCI 0x10032a96, zone primary +0x3c (x, z, BYTE*), top-level calls only | same function on the zone primary | x, z, v | **proven** (p2: 9 cells per water click) |
 | `trees` | tree tool, one record per commit call | flora layer (city vt+0x148) vt+0x58(coord3), resolved at run time | same slot | coord | **proven:** 3 trees (p2) |
@@ -169,6 +169,7 @@ key3    = 3 x u32   (type, group, instance)
 | autobudget | 19 | u8 on |
 | disasters_on | 20 | u8 on |
 | msg | 21 | 4 x u32 m, u8 sync |
+| stroke | 27 | u8 cls (6 raise / 7 lower), u32 idx, u32 press, u16 n, n x {i16 x, i16 z} (mpfeedback, section 6) |
 
 Notes for the C side:
 - Record at the same hooks as mpcmd.js (section 3.1), on the game thread, top level only (one depth counter per thread
@@ -258,3 +259,32 @@ Evidence: `verify/mpundo/RESULTS.md`. Code: sc3undo.c section "multiplayer sessi
 - **Messages** (on the refused mayor's screen only, sc3mp_cmd.c `undo_apply`): mp.undo_conflict / mp.redo_conflict (name
   of the other mayor), mp.undo_none / mp.redo_none, mp.undo_pause (also when Ctrl+Z is pressed while the session runs:
   nothing is sent), mp.redo_funds.
+
+## 6. Tool feedback and terrain strokes in a session (stream mpfeedback, 2026-12-04)
+
+Evidence: `verify/mpfeedback/RESULTS.md`. Code: `sc3mp_fb.c` (new), `sc3mp_cmd.c` (stroke class, funds hook).
+
+### 6.1 Stroke (class 27): raise / lower drags
+
+A raise / lower drag is one tool step per mouse move while pressed (SIMDIRT 0x1001c514 -> tool vt+0x4c) plus one at the
+release (0x1001c40e -> vt+0x48); a step is CanRaise / CanLower (DirtBag vt+0xf4 / +0xf8) -> demolition check vt+0x4c(idx, out)
+-> CheckBudget -> demolish_t vt+0x5c(idx, out, 1, 0) -> Raise / Lower vt+0x118 / +0x11c(bounds, out, &cost, 0) on the 1-cell
+bounds under the cursor [CONFIRMED @ SIMDIRT 0x10001cec, 0x10001a5d, 0x1000248f, 0x10002200]. Recorded per commit (classes
+5 + 6 / 7), every step's checks ran on the ground before the drag: +37 % raised in the test. In a session the raise / lower
+tools' step and press slots are wrapped: the tool's own step runs (label, sound), its demolish_t / Raise calls are taken by
+the stroke, and each step the tool accepted adds its cell. At the boundary every PC runs the four checks and the two writes
+per cell on the live ground (`stroke_apply`). A press is cut into stroke records every `SC3MP_STROKE_MS` (250, 0 = at the
+release); the press id (sc3undo_mp_press) makes them one undo entry. `SC3MP_STROKE=0`: one record per commit, as before.
+Level (one commit at the release) and water (one per move) are not strokes.
+
+### 6.2 Pending feedback (the acting PC only, view state only)
+
+- Every record this PC sends is a pending entry until this PC applies it (FIFO, the player id in seq's top byte), the session
+  ends, or 30 s pass. Its cells (zone / demolish rect, network cells, building footprint from the tool +0x116 / +0x117, stroke
+  cells, trees, landfill / template anchor) are drawn in the cell highlighter (city view vt+0x8c, grid +0x6c, nibble 1 = tool
+  colour) where the nibble is 0, redrawn when wiped, taken back before the record's own commit at the boundary.
+- Its cost (stock tool classes: the tool's +0x34; networks: the drag's cost argument; strokes: the steps' costs; other
+  classes: 0) is taken off GetTotalFunds (budget vt+0x10) for two callers only, by return address: the control bar's funds
+  field (SIMUI 0x10026d43) and the four CheckBudget copies. A change posts message 0x229a8a90 (only the SIMUI control bar
+  listens). `SC3MP_FB=0` (or `_MARK=0` / `_FUNDS=0`) turns it off.
+

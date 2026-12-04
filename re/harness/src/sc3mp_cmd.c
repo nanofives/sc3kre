@@ -39,6 +39,25 @@
  * session is paused; at its boundary every PC calls sc3undo_mp_undo(player, redo), which undoes that mayor's latest entry
  * or refuses (another mayor's later entry touched the same cells, nothing to undo, not paused); the refusal is shown on
  * that mayor's screen only. Terrain-tool records carry the press id (u32 tail) so one press is one entry.
+ *
+ * FEEDBACK + TERRAIN STROKES (stream mpfeedback, 2026-12-04, owner order item 3). Every record this PC sends is handed to
+ * sc3mp_fb.c (fb_push) with the cost the tool showed, which draws its cells in the cell highlighter and shows the funds
+ * minus the pending costs until the record comes back and is applied here (fb_applied). See sc3mp_fb.c.
+ * Raise / lower terrain: a stock drag makes one commit per mouse move while the button is held (cSLCityViewPoint-
+ * SelectionHandler::CVOnMouseMove SIMDIRT 0x1001c514 -> tool vt+0x4c, and vt+0x48 on release from CVOnMouseUpL
+ * 0x1001c40e). Each step is CanRaise/CanLower (DirtBag vt+0xf4 / +0xf8) on the 1-cell bounds under the cursor -> the
+ * region it moves ("out"), the demolition check vt+0x4c(idx, out), CheckBudget, then demolish_t vt+0x5c(idx, out) and
+ * Raise/Lower vt+0x118 / +0x11c(bounds, out) [CONFIRMED @ SIMDIRT 0x10001cec, 0x10001a5d, 0x1000248f, 0x10002200]. In a
+ * session the ground does not change until the boundary, so every step's checks and its "out" region were computed
+ * against the ground BEFORE the drag (stale): Raise re-reads the ground and raises from the live altitudes (SIMDIRT
+ * 0x1000bc90 reads every vertex through vt+0x4c), but the demolition before it covered the stale region, and the slope /
+ * height check and the funds check of every later step were never made against the ground the earlier steps left.
+ * STROKE (class 27, SC3MP_STROKE=0 = the per-commit records of before): the raise / lower tool's steps of one press are
+ * recorded as ONE command, the list of step cells (u8 tool class 6/7, u32 idx = tool+0x124, u32 press, u16 n,
+ * n x {i16 x, i16 z}); at the boundary every PC runs the tool's own step on the live ground for each cell in order
+ * (stroke_apply: Can*, demolition check, funds, demolish_t, Raise / Lower), exactly as the stock tool does while the
+ * ground changes under the cursor. A long press is cut into several stroke commands every SC3MP_STROKE_MS (250) so the
+ * ground follows the drag about two turns behind; 0 = one command at the release. The press id keeps them one undo entry.
  */
 #include "sc3mp_int.h"
 #include "sc3mp_mod.h"
@@ -49,6 +68,15 @@
 
 int turn_paused(void);   /* sc3mp_turn.c: 1 while the session is paused (the pause command applied, same on every PC) */
 int mp_my_id(void);      /* sc3mp_session.c: this PC's player id (host 0), -1 outside a session */
+/* sc3mp_fb.c (mpfeedback) */
+void fb_push(const BYTE *rec, DWORD len, LONG cost);
+void fb_applied(int player, int mine, int cls);
+LONG fb_pending_cost(void);
+void fb_clear(void);
+void fb_update(int post);
+void fb_report(void);
+int  fb_pick(LONG x, LONG y, LONG *cx, LONG *cz);
+#define SC3MP_C_STROKE 27   /* mpfeedback: u8 cls (6 raise / 7 lower), u32 idx, u32 press, u16 n, n x {i16 x, i16 z} */
 
 typedef DWORD (__fastcall *TC0)(void *, void *);
 typedef DWORD (__fastcall *TC1)(void *, void *, DWORD);
@@ -156,16 +184,44 @@ static void rb_u32(DWORD v) { rb_put(&v, 4); }
 static void rb_u16(WORD v) { rb_put(&v, 2); }
 static void rb_u8(BYTE v) { rb_put(&v, 1); }
 static void rb_rect(const LONG *r) { rb_put(r, 24); }
+/* mpfeedback: the cost the tool showed for this action (-1 = read it from the current tool in rb_end) */
+static LONG g_rb_cost = -1;
+static LONG tool_cost(void) {   /* a selection handler's cost +0x34, the value its CheckBudget compares (SIMDIRT 0x1001c243) */
+    static const char *const mods[4] = { "SIMRCI.DLL", "SIMGEOM.DLL", "SIMDIRT.DLL", "SIMNTWRK.DLL" };
+    BYTE *t = cmd_cur_tool();
+    DWORD vt;
+    int i;
+    if (!t || IsBadReadPtr(t, 0x38)) return 0;
+    vt = *(DWORD *)t;
+    for (i = 0; i < 4; i++) {
+        HMODULE m = M(mods[i]);
+        IMAGE_NT_HEADERS *nt;
+        if (!m) continue;
+        nt = (IMAGE_NT_HEADERS *)((BYTE *)m + ((IMAGE_DOS_HEADER *)m)->e_lfanew);
+        if (vt >= (DWORD)m && vt < (DWORD)m + nt->OptionalHeader.SizeOfImage) {
+            LONG c = *(LONG *)(t + 0x34);
+            return c > 0 && c < 100000000 ? c : 0;
+        }
+    }
+    return 0;
+}
 static void rb_end(void) {
+    int cls = *(WORD *)g_rb.b;
+    /* the tool's cost only for the stock tool classes (1..11): budget / message / mod records are made from windows and
+       dialogs while some tool may still be the city view's current one, with a cost that is not this action's */
+    LONG cost = g_rb_cost >= 0 ? g_rb_cost : (cls >= 1 && cls <= 11 ? tool_cost() : 0);
+    g_rb_cost = -1;
     *(WORD *)(g_rb.b + 2) = (WORD)(g_rb.n - 12);
     g_recorded++;
+    fb_push(g_rb.b, g_rb.n, cost);   /* mpfeedback: the placeholder and the pending money, at once (before it can come back) */
     turn_local_cmd(g_rb.b, g_rb.n);
+    fb_update(1);
 }
 
 static const char *const k_cls[] = { "?", "zone", "demolish", "net", "building", "demolish_t", "raise", "lower", "water",
     "level", "zonecell", "trees", "withdraw", "deposit", "ordinance", "funding", "bond", "tax", "petition", "autobudget",
-    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo" };
-const char *cmd_class_name(int cls) { return cls > 0 && cls <= 26 ? k_cls[cls] : "?"; }
+    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo", "stroke" };
+const char *cmd_class_name(int cls) { return cls > 0 && cls <= 27 ? k_cls[cls] : "?"; }
 
 /* ------------------------------------------------------------------ gate */
 #define G_PASS 0
@@ -278,7 +334,158 @@ static void rb_press(void) {
 }
 static DWORD rec_press(int cls, const BYTE *b, DWORD blen) {
     static const DWORD base[12] = { 0, 0, 0, 0, 0, 33, 49, 49, 49, 50, 9, 12 };   /* body bytes before the tail */
+    if (cls == SC3MP_C_STROKE) return blen >= 9 ? *(const DWORD *)(b + 5) : 0;   /* mpfeedback: the stroke's press */
     return cls >= 5 && cls <= 11 && blen >= base[cls] + 4 ? *(const DWORD *)(b + base[cls]) : 0;
+}
+
+/* ------------------------------------------------------------------ mpfeedback: terrain strokes (see the top of the file)
+ * The raise (SIMDIRT vtable 0x100200e4) and lower (0x1002018c) tools: slots +0x4c (step while pressed), +0x48 (step at
+ * the release, also Apply), +0x20 CVOnMouseDownL, +0x28 CVOnMouseUpL. Static .rdata vtables, patched once, chained to what
+ * the slot held (sc3undo wraps +0x48 / +0x20 / +0x28 at city load). */
+typedef struct { DWORD vt_va; int cls; DWORD *vt; void *o48, *o4c, *o20, *o28; } TerrVt;
+static TerrVt g_tvt[2] = { { 0x100200e4, 6 }, { 0x1002018c, 7 } };
+static int g_stroke = -1, g_stroke_ms = 250;
+static int g_in_step;          /* game thread: inside a tool step whose commits this stroke takes */
+static int g_step_commit;      /* the step reached Raise / Lower (the tool's own checks passed) */
+#define STK_MAX 4000
+static struct { int on, cls, n; DWORD idx, press, t0; BYTE *tool; LONG cost; short s[STK_MAX][2]; } g_stk;
+static DWORD g_strokes, g_steps;
+static TerrVt *tvt_of(BYTE *t) {
+    int i;
+    if (!t || IsBadReadPtr(t, 4)) return NULL;
+    for (i = 0; i < 2; i++) if (g_tvt[i].vt && *(DWORD **)t == g_tvt[i].vt) return &g_tvt[i];
+    return NULL;
+}
+static void stk_flush(const char *why) {
+    int k;
+    if (!g_stk.on) return;
+    if (g_stk.n) {
+        rb_begin(SC3MP_C_STROKE);
+        rb_u8((BYTE)g_stk.cls); rb_u32(g_stk.idx); rb_u32(g_stk.press); rb_u16((WORD)g_stk.n);
+        for (k = 0; k < g_stk.n; k++) { rb_u16((WORD)g_stk.s[k][0]); rb_u16((WORD)g_stk.s[k][1]); }
+        g_rb_cost = g_stk.cost;
+        rb_end();
+        g_strokes++;
+        mp_log("CMD> stroke %s: %d step(s) from (%d,%d) to (%d,%d), press %lu, $%ld shown (%s)", g_stk.cls == 6 ? "raise" : "lower",
+               g_stk.n, g_stk.s[0][0], g_stk.s[0][1], g_stk.s[g_stk.n - 1][0], g_stk.s[g_stk.n - 1][1], g_stk.press, g_stk.cost, why);
+    }
+    g_stk.n = 0; g_stk.cost = 0; g_stk.t0 = GetTickCount();
+    if (!strcmp(why, "release") || !strcmp(why, "press") || !strcmp(why, "tool changed") || !strcmp(why, "session ended")) g_stk.on = 0;
+}
+static DWORD tstep(BYTE *t, void *e, LONG *coord, int slot) {
+    TerrVt *tv = tvt_of(t);
+    void *orig = tv ? (slot == 0x48 ? tv->o48 : tv->o4c) : NULL;
+    DWORD r;
+    if (!orig) return 0;
+    if (!g_stroke || cmd_gate() != G_REC || !coord || IsBadReadPtr(coord, 8))
+        return ((TC1)orig)(t, e, (DWORD)coord);
+    if (g_stk.on && (g_stk.tool != t || g_stk.cls != tv->cls)) stk_flush("tool changed");
+    if (!g_stk.on) {
+        memset(&g_stk, 0, sizeof(g_stk) - sizeof(g_stk.s));
+        g_stk.on = 1; g_stk.cls = tv->cls; g_stk.tool = t; g_stk.t0 = GetTickCount();
+        __try { g_stk.idx = *(DWORD *)(t + 0x124); } __except (1) { g_stk.idx = 0; }
+        {   PFN_upress f = (PFN_upress)modfn("sc3undo.dll", "sc3undo_mp_press"); g_stk.press = f ? f() : 0; }
+    }
+    g_in_step = 1; g_step_commit = 0;
+    __try { r = ((TC1)orig)(t, e, (DWORD)coord); }
+    __finally { g_in_step = 0; }
+    if (g_step_commit) {   /* the tool's own checks passed on this PC: the step is part of the drag the player made */
+        g_stk.s[g_stk.n][0] = (short)(coord[0] >> 8); g_stk.s[g_stk.n][1] = (short)(coord[1] >> 8);
+        g_stk.n++; g_steps++;
+        { LONG c = *(LONG *)(t + 0x34); if (c > 0 && c < 100000000) g_stk.cost += c; }
+        if (g_stk.n >= STK_MAX) stk_flush("full");
+    }
+    if (slot == 0x48 && !t[0x3c]) stk_flush("release");   /* the step CVOnMouseUpL makes (the press flag is already 0) */
+    return r;
+}
+static DWORD __fastcall h_tstep4c(BYTE *t, void *e, LONG *coord) { return tstep(t, e, coord, 0x4c); }
+static DWORD __fastcall h_tstep48(BYTE *t, void *e, LONG *coord) { return tstep(t, e, coord, 0x48); }
+static DWORD __fastcall h_tdown(BYTE *t, void *e, DWORD x, DWORD y, DWORD fl) {
+    TerrVt *tv = tvt_of(t);
+    if (!tv || !tv->o20) return 0;
+    if (g_stk.on && GetCurrentThreadId() == g_game_tid) stk_flush("press");
+    return ((TC3)tv->o20)(t, e, x, y, fl);
+}
+static DWORD __fastcall h_tup(BYTE *t, void *e, DWORD x, DWORD y, DWORD fl) {
+    TerrVt *tv = tvt_of(t);
+    DWORD r;
+    if (!tv || !tv->o28) return 0;
+    r = ((TC3)tv->o28)(t, e, x, y, fl);
+    if (g_stk.on && GetCurrentThreadId() == g_game_tid) stk_flush("release");   /* also a Shift release: no last step */
+    return r;
+}
+static int vt_patch(DWORD *vt, unsigned slot, void *fn, void **orig, const char *what) {
+    DWORD old;
+    if (vt[slot / 4] == (DWORD)fn) return 1;
+    *orig = (void *)vt[slot / 4];
+    if (!VirtualProtect(&vt[slot / 4], 4, PAGE_EXECUTE_READWRITE, &old)) return 0;
+    vt[slot / 4] = (DWORD)fn;
+    VirtualProtect(&vt[slot / 4], 4, old, &old);
+    {   DWORD rva; const char *mn = modname((DWORD)*orig, &rva);
+        mp_log("CMD> hook %-14s SIMDIRT vtable 0x%08lX slot 0x%X (was %s+0x%lX)", what, (DWORD)vt, slot, mn, rva); }
+    return 1;
+}
+static int stroke_install(void) {
+    HMODULE dirt = M("SIMDIRT.DLL");
+    int i, ok = 1;
+    if (g_stroke < 0) {
+        char v[16];
+        g_stroke = GetEnvironmentVariableA("SC3MP_STROKE", v, sizeof(v)) ? atoi(v) : 1;
+        if (GetEnvironmentVariableA("SC3MP_STROKE_MS", v, sizeof(v))) g_stroke_ms = atoi(v);
+        mp_log("CMD> terrain strokes %s (SC3MP_STROKE), partial command every %d ms while pressed (SC3MP_STROKE_MS, 0 = at the release)",
+               g_stroke ? "on" : "off: one record per commit", g_stroke_ms);
+    }
+    if (!g_stroke) return 1;
+    if (!dirt) return 0;
+    for (i = 0; i < 2; i++) {
+        TerrVt *tv = &g_tvt[i];
+        const char *nm = tv->cls == 6 ? "raise" : "lower";
+        char w[32];
+        tv->vt = (DWORD *)((BYTE *)dirt + (tv->vt_va - 0x10000000));
+        _snprintf(w, sizeof(w), "%s step", nm);     ok &= vt_patch(tv->vt, 0x4c, (void *)h_tstep4c, &tv->o4c, w);
+        _snprintf(w, sizeof(w), "%s release", nm);  ok &= vt_patch(tv->vt, 0x48, (void *)h_tstep48, &tv->o48, w);
+        _snprintf(w, sizeof(w), "%s down", nm);     ok &= vt_patch(tv->vt, 0x20, (void *)h_tdown, &tv->o20, w);
+        _snprintf(w, sizeof(w), "%s up", nm);       ok &= vt_patch(tv->vt, 0x28, (void *)h_tup, &tv->o28, w);
+    }
+    return ok;
+}
+/* the session tick: cut a long press into partial strokes; a press whose tool went away is flushed */
+static void stroke_tick(void) {
+    if (!g_stk.on) return;
+    if (cmd_cur_tool() != g_stk.tool) { stk_flush("tool changed"); return; }
+    if (g_stroke_ms > 0 && g_stk.n && GetTickCount() - g_stk.t0 >= (DWORD)g_stroke_ms) stk_flush("partial");
+}
+/* at the boundary, on every PC: the tool's own step for each cell, on the live ground (SIMDIRT 0x10001cec) */
+typedef __int64 (__fastcall *TF64)(void *, void *);
+static DWORD stroke_apply(BYTE *city, const BYTE *b, DWORD blen, char *out, int cap) {
+    BYTE *db = cget(city, 0x13c), *dl = cget(city, 0x194), *bud = cget(city, 0x15c);
+    int tcls = blen >= 11 ? b[0] : 0, k, done = 0, refused = 0, nofunds = 0;
+    DWORD idx = blen >= 11 ? *(const DWORD *)(b + 1) : 0;
+    WORD n = blen >= 11 ? *(const WORD *)(b + 9) : 0;
+    unsigned can = tcls == 6 ? 0xf4 : 0xf8, act = tcls == 6 ? 0x118 : 0x11c;
+    LONG spent = 0;
+    if ((tcls != 6 && tcls != 7) || 11 + (DWORD)n * 4 > blen || !db || !dl || !bud) { _snprintf(out, cap, "stroke: bad record"); return 0; }
+    for (k = 0; k < n; k++) {
+        LONG x = *(const short *)(b + 11 + 4 * k), z = *(const short *)(b + 13 + 4 * k);
+        LONG bounds[6], o[6], c = 0, c2 = 0, cost;
+        __int64 funds;
+        int i;
+        bounds[0] = x << 8; bounds[1] = z << 8; bounds[2] = 0; bounds[3] = (x + 1) << 8; bounds[4] = (z + 1) << 8; bounds[5] = 0;
+        for (i = 0; i < 6; i++) o[i] = 0x7fffffff;
+        if (!(((TC3)vslot(db, can))(db, NULL, (DWORD)bounds, (DWORD)o, (DWORD)&c) & 0xff) ||
+            !(((TC4)vslot(dl, 0x4c))(dl, NULL, idx, (DWORD)o, 1, (DWORD)&c2) & 0xff)) { refused++; continue; }
+        cost = c + c2;
+        funds = ((TF64)vslot(bud, 0x10))(bud, NULL);
+        if (cost != 0 && (__int64)cost > funds) { nofunds++; continue; }   /* CheckBudget (SIMDIRT 0x1001c243) */
+        c2 = 0; c = 0;
+        ((TC5)vslot(dl, 0x5c))(dl, NULL, idx, (DWORD)o, 1, 0, (DWORD)&c2);
+        ((TC4)vslot(db, act))(db, NULL, (DWORD)bounds, (DWORD)o, (DWORD)&c, 0);
+        spent += c + c2;
+        done++;
+    }
+    _snprintf(out, cap, "stroke %s %u step(s) from (%d,%d): %d done, %d refused by the ground, %d no funds, cost %ld",
+              tcls == 6 ? "raise" : "lower", n, n ? *(const short *)(b + 11) : 0, n ? *(const short *)(b + 13) : 0, done, refused, nofunds, spent);
+    return done > 0;
 }
 
 /* ------------------------------------------------------------------ hooks */
@@ -331,6 +538,7 @@ static DWORD __fastcall h_demolish_t(BYTE *dl, void *e, DWORD idx, LONG *rect, D
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC && from_disaster((DWORD)_ReturnAddress(), "demolish_t")) g = G_PASS;
+    if (g == G_REC && g_in_step) { if (cost) *cost = 0; return 1; }   /* mpfeedback: a stroke step's clearing (re-run at apply) */
     if (g == G_REC) {
         rb_begin(5); rb_u32(idx); rb_rect(rect); rb_u32(a2); rb_u8((BYTE)a3); rb_press(); rb_end();
         if (cost) *cost = 0;
@@ -356,6 +564,7 @@ static DWORD __fastcall h_net(BYTE *mgr, void *e, DWORD layer, DWORD a1, DWORD n
         }
         rb_u16(0);   /* asks: the swallowed commit never asked (bridge questions are answered at apply, see cmd_apply) */
         {   int rf = resize_flags(); if (rf >= 0) rb_u8((BYTE)(0x80 | ((rf & 1) ? 2 : 0))); }
+        g_rb_cost = (LONG)cost;   /* mpfeedback: the drag's own cost argument */
         rb_end();
         return 1;
     }
@@ -404,6 +613,11 @@ static DWORD __fastcall h_placemulti(BYTE *bl, void *e, DWORD a0, DWORD a1, DWOR
 static DWORD dirt_common(int cls, unsigned slot, BYTE *db, void *e, LONG *bounds, LONG *out, LONG *cost, DWORD flag) {
     int g = cmd_gate();
     DWORD r;
+    if (g == G_REC && g_in_step && (cls == 6 || cls == 7)) {   /* mpfeedback: a stroke step, taken by the stroke command */
+        g_step_commit = 1;
+        if (cost) *cost = 0;
+        return 1;
+    }
     if (g == G_REC) {
         rb_begin(cls); rb_rect(bounds); rb_rect(out); rb_u8((BYTE)flag); rb_press(); rb_end();
         if (cost) *cost = 0;
@@ -554,6 +768,44 @@ static DWORD __fastcall h_post(BYTE *srv, void *e, DWORD *msg, DWORD sync) {
     return r;
 }
 
+/* mpfeedback: cISC3BudgetLayer::GetTotalFunds (budget vt+0x10, returns __int64). While this PC has actions pending, the
+ * control bar's funds field (SIMUI 0x10026d43, 0xfd bytes) and the tools' CheckBudget copies (55 bytes each) get the funds
+ * minus the pending costs; every other caller (sim thread, apply, windows) gets the real value. See sc3mp_fb.c. */
+static DWORD g_ui_lo[5], g_ui_hi[5];
+static int   g_nui;
+static __int64 __fastcall h_funds(BYTE *b, void *e) {
+    __int64 f = ((TF64)orig_of(b, 0x10))(b, e);
+    DWORD ra = (DWORD)_ReturnAddress();
+    LONG p;
+    int i;
+    if (g_mode == CMD_PASS || g_applying || GetCurrentThreadId() != g_game_tid || (p = fb_pending_cost()) <= 0) return f;
+    for (i = 0; i < g_nui; i++) if (ra >= g_ui_lo[i] && ra < g_ui_hi[i]) {
+        static int nlog;
+        if (nlog++ < 12) mp_log("FB> funds shown to %s: %I64d - %ld pending = %I64d", i ? "a tool's CheckBudget" : "the control bar", f, p, f - p);
+        return f - p;
+    }
+    return f;
+}
+static void funds_ranges(void) {
+    static const struct { const char *m; DWORD va, n; } r[5] = {
+        { "SIMUI.DLL", 0x10026d43, 0xfd },        /* control bar funds field */
+        { "SIMDIRT.DLL", 0x1001c243, 0x37 },      /* cSLCityViewSelectionHandler::CheckBudget copies */
+        { "SIMGEOM.DLL", 0x100214b8, 0x37 },
+        { "SIMNTWRK.DLL", 0x100259b8, 0x37 },
+        { "SIMRCI.DLL", 0x1003f621, 0x37 } };
+    int i;
+    g_nui = 0;
+    for (i = 0; i < 5; i++) {
+        DWORD a = VA(r[i].m, r[i].va);
+        if (!a) continue;
+        g_ui_lo[g_nui] = a; g_ui_hi[g_nui] = a + r[i].n; g_nui++;
+    }
+}
+/* for sc3mp_fb.c */
+int   cmd_fb_applying(void) { return g_applying; }
+DWORD cmd_fb_game_tid(void) { return g_game_tid; }
+int   cmd_fb_session(void) { return g_mode != CMD_PASS; }
+
 /* network manager vt+0xac (FUN_1000abde, the On-ramp build; sc3netmod TMPL wraps it for templates). A stock on-ramp is
  * not a recorded class yet (MP_COMMANDS 3.3: its selection point list is not in a record), so in a session it is refused
  * like the 4-piece plops. A netmod template goes through: tm_build records it itself (sc3mp_gate, class tmpl). */
@@ -615,6 +867,11 @@ void cmd_set_game_tid(DWORD tid) { g_game_tid = tid; }
 void cmd_set_mode(int mode) {
     if (g_mode != mode) mp_log("CMD> mode %s -> %s", g_mode == CMD_PASS ? "pass" : g_mode == CMD_RECORD ? "record" : "refuse",
                                mode == CMD_PASS ? "pass" : mode == CMD_RECORD ? "record" : "refuse");
+    if (mode == CMD_PASS && g_mode != CMD_PASS) {   /* mpfeedback: the session ended: nothing will come back */
+        if (g_stk.on && g_stk.n) mp_log("CMD> stroke of %d step(s) dropped: the session ended", g_stk.n);
+        g_stk.on = 0; g_stk.n = 0;
+        fb_clear();
+    }
     InterlockedExchange(&g_mode, mode);
 }
 int cmd_install(BYTE *city, BYTE *msgsrv) {
@@ -651,6 +908,9 @@ int cmd_install(BYTE *city, BYTE *msgsrv) {
         ok &= vhook(city, 0x94, (void *)h_autobudget, "autobudget");
         ok &= vhook(city, 0x9c, (void *)h_disasters, "disasters_on");
         if (msgsrv) ok &= vhook(msgsrv, 0x10, (void *)h_post, "msg post");
+        ok &= stroke_install();                                   /* mpfeedback */
+        if (!g_nui) funds_ranges();
+        ok &= vhook(cget(city, 0x15c), 0x10, (void *)h_funds, "funds (shown)");
         if (M("SIMMISC.DLL") && !g_tax_orig)
             ok &= patch_call((BYTE *)VA("SIMMISC.DLL", 0x10021b34), (void *)h_tax, &g_tax_orig, VA("SIMMISC.DLL", 0x10023f42));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -735,7 +995,7 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
 typedef int  (__cdecl *PFN_ubegin)(int player, int cls, DWORD press, int paused);
 typedef void (__cdecl *PFN_uend)(void);
 typedef int  (__cdecl *PFN_uundo)(int player, int redo, int paused, int *other, char *msg, int cap);
-static int journal_cls(int cls) { return (cls >= 1 && cls <= 11) || cls == SC3MP_C_TMPL; }   /* city edits sc3undo can replay */
+static int journal_cls(int cls) { return (cls >= 1 && cls <= 11) || cls == SC3MP_C_TMPL || cls == SC3MP_C_STROKE; }   /* city edits sc3undo can replay */
 static const char *player_name(int id, char *buf, int cap) {
     mp_player_t pl[MP_MAX_PLAYERS];
     int n = mp_players(pl, MP_MAX_PLAYERS), i;
@@ -776,6 +1036,10 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
     PFN_ubegin ub = (PFN_ubegin)modfn("sc3undo.dll", "sc3undo_mp_begin");
     PFN_uend ue = (PFN_uend)modfn("sc3undo.dll", "sc3undo_mp_end");
     out[0] = 0;
+    /* mpfeedback: this PC's own record: its placeholder goes BEFORE the commit runs (net_apply saves and restores the path
+       cells' highlighter nibbles, so a mark still there would be put back over the new road) */
+    fb_applied(player, mp_my_id(), cls);
+    fb_update(0);
     g_applying = 1;
     /* every record goes through begin (it also closes the previous entry and clears the journal while the session runs);
        only city edits open a journal scope */
@@ -940,6 +1204,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             _snprintf(out, cap, "salt water recomputed: %ld salt cells", n);
             break; }
         case SC3MP_C_UNDO: r = undo_apply(player, b, blen, out, cap); break;
+        case SC3MP_C_STROKE: r = stroke_apply(city, b, blen, out, cap); break;   /* mpfeedback */
         case SC3MP_C_TMPL: {       /* sc3netmod TMPL template placement */
             typedef int (__cdecl *F)(void *, int, int, int, int, DWORD, char *, int);
             F f = (F)modfn("sc3netmod.dll", "sc3netmod_tmpl_apply");
@@ -1030,12 +1295,94 @@ static int tool_is(BYTE *t, HMODULE m, DWORD apply) {
     }
     return (int)c_res;
 }
+/* mpfeedback test: a real drag of the raise / lower tool as posted mouse messages to the game window (the path a player's
+ * mouse takes through the game's input, never the real cursor): "tdrag raise|lower moves [dx dy [offx offy [per]]]".
+ * Menu command 0x10002004 (raise) / 0x10002003 (lower) installs the tool (mpcmds p2), then: hover at the client centre +
+ * (offx, offy), button down, `moves` moves with the button held, each (dx, dy) px from the last (`per` per 250 ms tick),
+ * button up at the last point. Works outside a session too (the stock control). */
+static struct { int on, phase, cls, moves, i, per; LONG x, y, dx, dy, ox, oy; DWORD t0, steps0, strokes0; } g_td;
+static int terr_cls(BYTE *t) {
+    HMODULE d = M("SIMDIRT.DLL");
+    if (!t || !d || IsBadReadPtr(t, 4)) return 0;
+    if (*(DWORD *)t == (DWORD)d + 0x200e4) return 6;
+    if (*(DWORD *)t == (DWORD)d + 0x2018c) return 7;
+    return 0;
+}
+static void td_post(UINT msg, WPARAM wp, LONG x, LONG y) { PostMessageA(g_mp_hwnd, msg, wp, MAKELPARAM(x, y)); }
+static void td_tick(void) {
+    BYTE *t;
+    int k;
+    if (!g_td.on) return;
+    t = cmd_cur_tool();
+    if (g_td.phase == 0) {
+        if (terr_cls(t) == g_td.cls) {
+            RECT rc;
+            LONG cx = -1, cz = -1, ex = -1, ez = -1;
+            GetClientRect(g_mp_hwnd, &rc);
+            g_td.x = (rc.right - rc.left) / 2 + g_td.ox; g_td.y = (rc.bottom - rc.top) / 2 + g_td.oy;
+            fb_pick(g_td.x, g_td.y, &cx, &cz);
+            fb_pick(g_td.x + g_td.dx * g_td.moves, g_td.y + g_td.dy * g_td.moves, &ex, &ez);
+            mp_log("TEST> tdrag %s: tool 0x%08lX, client %ldx%ld, press at (%ld,%ld) = cell (%ld,%ld), release at (%ld,%ld) = cell (%ld,%ld), "
+                   "%d move(s)", g_td.cls == 6 ? "raise" : "lower", (DWORD)t, rc.right, rc.bottom, g_td.x, g_td.y, cx, cz,
+                   g_td.x + g_td.dx * g_td.moves, g_td.y + g_td.dy * g_td.moves, ex, ez, g_td.moves);
+            g_td.steps0 = g_steps; g_td.strokes0 = g_strokes;
+            td_post(WM_MOUSEMOVE, 0, g_td.x, g_td.y);
+            g_td.phase = 1;
+        } else if (GetTickCount() - g_td.t0 > 10000) {
+            mp_log("TEST> tdrag: the %s tool never became the current tool", g_td.cls == 6 ? "raise" : "lower");
+            g_td.on = 0;
+        }
+        return;
+    }
+    if (t && !IsBadReadPtr(t, 0x130)) {
+        char cls[64];
+        cls[0] = 0;
+        GetClassNameA(g_mp_hwnd, cls, sizeof(cls));
+        mp_log("TEST> tdrag phase %d: tool 0x%08lX pressed %u in-view %u hover %u refused %u nofunds %u cost %ld idx %lu (window %08lX \"%s\")",
+               g_td.phase, (DWORD)t, t[0x3c], t[0x31], t[0x32], t[0x38], t[0x39], *(LONG *)(t + 0x34), *(DWORD *)(t + 0x124), (DWORD)g_mp_hwnd, cls);
+    }
+    if (g_td.phase == 1) { td_post(WM_LBUTTONDOWN, MK_LBUTTON, g_td.x, g_td.y); g_td.phase = 2; g_td.i = 0; return; }
+    if (g_td.phase == 2) {
+        for (k = 0; k < g_td.per && g_td.i < g_td.moves; k++) { g_td.i++; td_post(WM_MOUSEMOVE, MK_LBUTTON, g_td.x + g_td.dx * g_td.i, g_td.y + g_td.dy * g_td.i); }
+        if (g_td.i >= g_td.moves) g_td.phase = 3;
+        return;
+    }
+    if (g_td.phase == 3) { td_post(WM_LBUTTONUP, 0, g_td.x + g_td.dx * g_td.moves, g_td.y + g_td.dy * g_td.moves); g_td.phase = 4; return; }
+    mp_log("TEST> tdrag done: %lu step(s) taken by strokes, %lu stroke command(s), recorded %lu (tool now 0x%08lX)",
+           g_steps - g_td.steps0, g_strokes - g_td.strokes0, g_recorded, (DWORD)t);
+    g_td.on = 0;
+}
+/* "alt x0 z0 x1 z1": the vertex altitudes (DirtBag vt+0x48 GetVertexAltitude) of a rect, rows + one FNV-1a */
+static void test_alt(BYTE *city, LONG x0, LONG z0, LONG x1, LONG z1) {
+    BYTE *db = cget(city, 0x13c);
+    DWORD h = 2166136261u;
+    LONG x, z;
+    char line[512];
+    if (!db) return;
+    if (x1 - x0 > 40) x1 = x0 + 40;
+    if (z1 - z0 > 40) z1 = z0 + 40;
+    for (x = x0; x <= x1; x++) {
+        int n = _snprintf(line, sizeof(line), "TEST> alt x=%ld:", x);
+        for (z = z0; z <= z1; z++) {
+            BYTE v = 0;
+            __try { ((TC3)vslot(db, 0x48))(db, NULL, (DWORD)x, (DWORD)z, (DWORD)&v); } __except (1) { v = 0xff; }
+            h = (h ^ v) * 16777619u;
+            if (n > 0 && n < (int)sizeof(line) - 8) n += _snprintf(line + n, sizeof(line) - n, " %u", v);
+        }
+        mp_log("%s", line);
+    }
+    {   __int64 f = ((TF64)vslot(cget(city, 0x15c), 0x10))(cget(city, 0x15c), NULL);
+        mp_log("TEST> alt [%ld %ld %ld %ld] fnv %08lX, funds %I64d", x0, z0, x1, z1, h, f); }
+}
 void cmd_test_tick(void) {
     HMODULE m;
     BYTE *t;
     LONG rr[6];
     DWORD r;
     UiTool *u = &g_uiq[0];
+    fb_update(1);        /* mpfeedback: placeholder marks, pending money (250 ms session tick) */
+    stroke_tick();
+    td_tick();
     if (!g_uin || !u->on) return;
     m = M(u->mod);
     t = cmd_cur_tool();
@@ -1256,6 +1603,53 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
         return 1;
     }
     if (!_stricmp(a[0], "occ") && n >= 3) { occ_log(city, atol(a[1]), atol(a[2]), "cell"); return 1; }
+    /* mpfeedback test lines: tdrag (above), alt x0 z0 x1 z1, pend (the pending queue), center [offx offy] (the cell there) */
+    if (!_stricmp(a[0], "tdrag") && n >= 3) {
+        memset(&g_td, 0, sizeof(g_td));
+        g_td.cls = !_stricmp(a[1], "lower") ? 7 : 6;
+        g_td.moves = atoi(a[2]);
+        g_td.dx = n >= 4 ? atol(a[3]) : 0; g_td.dy = n >= 5 ? atol(a[4]) : 0;
+        g_td.ox = n >= 6 ? atol(a[5]) : 0; g_td.oy = n >= 7 ? atol(a[6]) : 0;
+        g_td.per = n >= 8 ? atoi(a[7]) : 1;
+        if (g_td.per < 1) g_td.per = 1;
+        g_td.t0 = GetTickCount(); g_td.on = 1;
+        mp_log("TEST> tdrag %s: menu command posted: %d", a[1], mp_city_post(0x025F0A91, g_td.cls == 6 ? 0x10002004 : 0x10002003));
+        return 1;
+    }
+    if (!_stricmp(a[0], "alt") && n >= 5) { test_alt(city, atol(a[1]), atol(a[2]), atol(a[3]), atol(a[4])); return 1; }
+    if (!_stricmp(a[0], "canraise") && n >= 5) {   /* the raise tool's two checks per cell: 1 = CanRaise and the clearing check pass */
+        BYTE *db = cget(city, 0x13c), *dl = cget(city, 0x194);
+        LONG x, z, x0 = atol(a[1]), z0 = atol(a[2]), x1 = atol(a[3]), z1 = atol(a[4]);
+        char line[256];
+        if (x1 - x0 > 40) x1 = x0 + 40;
+        if (z1 - z0 > 60) z1 = z0 + 60;
+        for (x = x0; x <= x1; x++) {
+            int k = _snprintf(line, sizeof(line), "TEST> canraise x=%ld: ", x);
+            for (z = z0; z <= z1 && k < (int)sizeof(line) - 2; z++) {
+                LONG bo[6], o[6], c = 0, c2 = 0;
+                int i, ok;
+                bo[0] = x << 8; bo[1] = z << 8; bo[2] = 0; bo[3] = (x + 1) << 8; bo[4] = (z + 1) << 8; bo[5] = 0;
+                for (i = 0; i < 6; i++) o[i] = 0x7fffffff;
+                ok = (((TC3)vslot(db, 0xf4))(db, NULL, (DWORD)bo, (DWORD)o, (DWORD)&c) & 0xff) &&
+                     (((TC4)vslot(dl, 0x4c))(dl, NULL, 1, (DWORD)o, 1, (DWORD)&c2) & 0xff);
+                line[k++] = ok ? '1' : '.';
+            }
+            line[k] = 0;
+            mp_log("%s", line);
+        }
+        return 1;
+    }
+    if (!_stricmp(a[0], "pend")) { fb_report(); return 1; }
+    if (!_stricmp(a[0], "hover") && n >= 3) { td_post(WM_MOUSEMOVE, 0, atol(a[1]), atol(a[2])); return 1; }   /* posted, the cursor is not moved */
+    if (!_stricmp(a[0], "center")) {
+        RECT rc;
+        LONG x, y, cx = -1, cz = -1;
+        GetClientRect(g_mp_hwnd, &rc);
+        x = rc.right / 2 + (n >= 3 ? atol(a[1]) : 0); y = rc.bottom / 2 + (n >= 3 ? atol(a[2]) : 0);
+        {   int ok = fb_pick(x, y, &cx, &cz);
+            mp_log("TEST> center (%ld,%ld) of %ldx%ld: pick %d cell (%ld,%ld)", x, y, rc.right, rc.bottom, ok, cx, cz); }
+        return 1;
+    }
     if (!_stricmp(a[0], "lfpoke") && n >= 4) {   /* test setup, both games while paused: landfill fill */
         typedef int (__cdecl *F)(int, int, DWORD);
         F f = (F)modfn("sc3landfill.dll", "sc3landfill_test_fill");
