@@ -1230,3 +1230,53 @@ mp.resync_join=%s tritt bei: die Stadt des Hosts wird neu geladen
 mp.resync_loop=Die Städte laufen nach 3 Neuladungen weiter auseinander: es wird nicht mehr neu geladen
 # en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
 mp.rj_started=Die Sitzung hat bereits begonnen und der Host nimmt keine neuen Spieler auf (rejoin=0 in sc3mp.ini)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Esc: close
+mp.cp_hint=Esc: schließen
+# en: You were fired: you left the session
+mp.fired_guest=Sie wurden gefeuert: Sie haben die Sitzung verlassen
+# en: You were fired: the session is over for everyone
+mp.fired_host=Sie wurden gefeuert: Die Sitzung ist für alle beendet
+# en: Budget
+mp.hold_budget=Haushalt
+# en: %s: You're fired! (the city is in debt)
+mp.hold_fired=%s: Sie sind gefeuert! (die Stadt ist verschuldet)
+# en: You were fired for debt: picking an option leaves the session
+mp.hold_fired_me=Sie wurden wegen Schulden gefeuert: Eine Auswahl verlässt die Sitzung
+# en: You're fired!
+mp.hold_gameover=Sie sind gefeuert!
+# en: Landmarks / Rewards
+mp.hold_list=Wahrzeichen / Belohnungen
+# en: The others wait while you have %s open
+mp.hold_me=Die anderen warten, solange Sie %s geöffnet haben
+# en: %s closed %s: the session goes on
+mp.hold_off=%s hat %s geschlossen: Die Sitzung geht weiter
+# en: %s: %s (everyone waits)
+mp.hold_on=%s: %s (alle warten)
+# en: Preferences
+mp.hold_prefs=Einstellungen
+# en: Query
+mp.hold_query=Abfrage
+# en: a window
+mp.hold_window=ein Fenster
+# en: The host was fired: the session is over
+mp.host_fired=Der Host wurde gefeuert: Die Sitzung ist beendet
+# en: %s was fired and left the session
+mp.left_fired=%s wurde gefeuert und hat die Sitzung verlassen
+# en: the session is full (1 player)
+mp.rj_full1=Die Sitzung ist voll (1 Spieler)
+# en: Sending the city "%s" (%lu KB) to 1 player
+mp.sending_1=Stadt "%s" (%lu KB) wird an 1 Spieler gesendet
+# en: In the lobby: 1 player. Waiting for the host.
+mp.st_guest1=In der Lobby: 1 Spieler. Warten auf den Host.
+# en: Hosting on port %s (1 player)
+mp.st_lobby1=Host auf Port %s (1 Spieler)
+# en: In game: 1 player
+mp.st_running1=Im Spiel: 1 Spieler
+# en: The session has started (1 player)
+mp.started_1=Die Sitzung hat begonnen (1 Spieler)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: ". Waiting for "
+mp.st_wait=". Warten auf "

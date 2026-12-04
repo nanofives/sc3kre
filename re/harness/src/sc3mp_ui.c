@@ -29,7 +29,8 @@
  *
  * Opened by: mp_ui_open() (exported; sc3resize.dll calls it from the globe button row "multiplayer" and from the
  * mods page "Multiplayer..." button), SC3MP_UI_OPEN=1 at start (tests).
- * Switches: SC3MP_UI=0 -> the window is never built (mp_ui_open logs and returns). SC3MP_UI_TICKER=0 -> no ticker. */
+ * Switches: SC3MP_UI=0 -> the window is never built (mp_ui_open logs and returns). SC3MP_UI_TICKER=0 -> no ticker.
+ * SC3MP_CHATKEY=0 -> Enter is never taken in a session (no chat panel, see "chat panel" below). */
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -68,7 +69,10 @@ enum { ID_NAME_L = ID_BASE + 1, ID_NAME, ID_ADDR_L, ID_ADDR, ID_PORT_L, ID_PORT,
 static HWND   g_ui_hwnd;
 static int    g_ui_off, g_ui_ticker = 1, g_ui_open_req, g_ui_attached;
 static BYTE  *g_dlg;                      /* our cGZWinGenDlg (own reference), NULL until first built */
+static BYTE  *g_par;                      /* the dialog add_label / add_button / add_input put controls in */
 static void  *g_root;                     /* root it was added to */
+static void   cp_lines(void);             /* chat panel (stream mpchat), below */
+static void   cp_timer(void);
 static int    g_es;
 static int    g_top;                      /* first control row (below the title bar) */
 static void  *g_w_name, *g_w_addr, *g_w_port, *g_w_chat;          /* cIGZWinLineInput (own references) */
@@ -214,7 +218,7 @@ static void *add_label(DWORD id, const char *text, int x, int y, int w, DWORD co
         V1(lw, 0x10c, s);                                    /* caption */
         V4(lw, 0xc8, x, y, x + w, y + 16);
         V1(lbl, 0x44, 1);                                    /* alignment as ho_add_label */
-        if (!(V1(g_dlg, 0x34, lw) & 0xff)) { V0(lw, 0x28); lw = NULL; }
+        if (!(V1(g_par, 0x34, lw) & 0xff)) { V0(lw, 0x28); lw = NULL; }
         V0(lbl, 0x08);
     }
     gzs_free(s);
@@ -233,7 +237,7 @@ static void *add_button(DWORD id, const char *text, int x, int y, int w, int h) 
         V1(bw, 0x10c, s);
         V4(bw, 0xc8, x, y, x + w, y + h);
         V2(bw, 0xf4, 2, 1);
-        if (!(V1(g_dlg, 0x34, bw) & 0xff)) { V0(bw, 0x28); bw = NULL; }
+        if (!(V1(g_par, 0x34, bw) & 0xff)) { V0(bw, 0x28); bw = NULL; }
         V0(btn, 0x08);
     }
     gzs_free(s);
@@ -250,7 +254,7 @@ static void *add_input(DWORD id, const char *text, int limit, int x, int y, int 
     V1(lw, 0x178, V1(f, 0x80, 1));                           /* fill colour = WCM DefaultColor(1), as AddLineInput */
     V1(li, 0x70, limit);                                     /* SetCharacterLimit */
     V4(lw, 0xc8, x, y, x + w, y + 18);
-    if (!(V1(g_dlg, 0x34, lw) & 0xff)) { V0(lw, 0x28); V0(li, 0x08); return NULL; }
+    if (!(V1(g_par, 0x34, lw) & 0xff)) { V0(lw, 0x28); V0(li, 0x08); return NULL; }
     if (text) V1(li, 0x58, text);                            /* SetText(char *) */
     return li;
 }
@@ -337,6 +341,7 @@ static void chat_line(const char *name, const char *text) {
         }
         { char seg[UI_LINE_CH + 8]; lstrcpynA(seg, p, n + 1 > UI_LINE_CH + 1 ? UI_LINE_CH + 1 : n + 1); log_push(seg); }
     }
+    cp_lines();   /* the chat panel shows the same lines */
     ticker(full);
 }
 
@@ -388,15 +393,19 @@ static void refresh(void) {
         else _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_idle", "Sin sesi\xf3n. Hospede una partida o \xfanase a una.", "No session. Host a game or join one."));
         break;
     case MP_HOSTING_LOBBY:
-        _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_lobby", "Hospedando en el puerto %s (%d jugadores)", "Hosting on port %s (%d players)"), port, n);
+        if (n == 1) _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_lobby1", "Hospedando en el puerto %s (1 jugador)", "Hosting on port %s (1 player)"), port);
+        else _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_lobby", "Hospedando en el puerto %s (%d jugadores)", "Hosting on port %s (%d players)"), port, n);
         break;
     case MP_JOINING:
-        if (n > 0) _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_guest", "En la sala: %d jugadores. Esperando al anfitri\xf3n.",
+        if (n == 1) _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_guest1", "En la sala: 1 jugador. Esperando al anfitri\xf3n.",
+                              "In the lobby: 1 player. Waiting for the host."));
+        else if (n > 0) _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_guest", "En la sala: %d jugadores. Esperando al anfitri\xf3n.",
                              "In the lobby: %d players. Waiting for the host."), n);
         else _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_joining", "Conectando con el anfitri\xf3n", "Connecting to the host"));
         break;
     case MP_TRANSFER: _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_transfer", "Enviando y cargando la ciudad", "Sending and loading the city")); break;
-    case MP_RUNNING:  _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_running", "En partida: %d jugadores", "In game: %d players"), n);
+    case MP_RUNNING:  if (n == 1) _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_running1", "En partida: 1 jugador", "In game: 1 player"));
+        else _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_running", "En partida: %d jugadores", "In game: %d players"), n);
         hold_line(buf, sizeof(buf), pl, n);   /* mpmodal: who holds the session, and which dialog */
         break;
     case MP_RESYNC:   _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_resync", "Resincronizando la ciudad", "Resyncing the city")); break;
@@ -602,6 +611,7 @@ static int build(void) {
     tc(p, (void *)EXE_GENDLG, &a, 1);                        /* style 0 */
     if (*(DWORD *)p != EXE_GENDLG_VT) { mp_log("UI> dialog vtable 0x%08lX, expected 0x%08lX: not used", *(DWORD *)p, EXE_GENDLG_VT); return 0; }
     g_dlg = (BYTE *)p;
+    g_par = g_dlg;
     gzs(s, SC3TR(g_es, "mp.title", "Multijugador", "Multiplayer"));
     V1(p, 0x10c, s);                                         /* caption = title bar */
     gzs_free(s);
@@ -728,6 +738,7 @@ static void sysmem_follow(void) {
 static void CALLBACK ui_timer(HWND h, UINT m, UINT_PTR id, DWORD t) {
     (void)h; (void)m; (void)id; (void)t;
     __try { sysmem_follow(); } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault in sysmem_follow"); }
+    cp_timer();
     if (g_ui_open_req) { g_ui_open_req = 0; open_now(); return; }
     __try {
         if (g_dlg && (*(DWORD *)(g_dlg + 0xa0) & 1)) {
@@ -735,6 +746,274 @@ static void CALLBACK ui_timer(HWND h, UINT m, UINT_PTR id, DWORD t) {
             else { mp_log("UI> window left the root (city change): it reopens on the next open"); V0(g_dlg, 0x08); g_dlg = NULL; g_ui_open_req = 1; }
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in the timer", GetExceptionCode()); g_dlg = NULL; }
+}
+
+/* ------------------------------------------------------------------ chat panel (stream mpchat, owner 2026-12-04)
+ * In a session, Enter opens the game's own cheat-code panel with the last chat lines and a chat line under it
+ * (MP_DESIGN.md "Chat hotkey" / "Where chat lives"). Enter in the chat line sends and closes, Enter on an empty
+ * chat line closes, Esc closes. Cheat codes typed into the cheat field work as stock.
+ *
+ * The panel IS a cSC3CheatCodeEntryDialog [CONFIRMED, CodeView names, original/retail_2.0.949]:
+ *  - stock opens it from the city view's hotkey command 0x28 (Ctrl+Alt+Shift+C, every Apps\Res\Hotkeys\*.IXF row
+ *    "1 1 1 67 = ... 40") in SIMSPR DefOnHotKey 0x10049a80: GZCOM class 0x4410c2fc (cSC3COMDirector::AddCls ->
+ *    CreatecSC3CheatCodeEntryDialog 0x00411db3, operator new 0xdc + ctor 0x00428338), then cIGZWinMgr::DoModalWin
+ *    (vt+0x9c). That modal loop (GZWIND 0x10020971) runs until message 0x700 (GZ message 0xd, FUN_10020b59) arrives
+ *    with wParam = the dialog. The dialog posts it with cIGZWinMgr::GZWinMsgPost(0xd, this, result) (vt+0x44,
+ *    GZWIND 0x10020f08 = PostMessageA to the game window) on Esc (GZOnKeyDown 0x0042854d), on Enter with an empty
+ *    field and after a code that matched with no Shift / Ctrl held (GZOnCommand 0x00428576, Enter = command 9).
+ *  - Init 0x004283e4 loads its background (cSC3Buffer 0xc2bf4643 / 0xc2bf3646) into +0xb4 and makes its line input
+ *    at (4, 4, 0x134, 0x18), kept at +0xd8 (mpLineInputWindow); the window is 312 x 28.
+ * Here the same object is made the same way (ctor 0x00428338 on the exe's operator new), but NOT modal: it is a child
+ * of the GZ root like the Multiplayer window, so the city keeps running and keeps its clicks (a modal loop would also
+ * nest inside sc3mp's message handling). The object gets a copy of its cGZWin vtable (0x004d12d0, 0x1e8 bytes) with
+ * two slots replaced: GZOnCommand (+0x1e0): Enter in the chat line sends, Enter anywhere else runs the stock cheat
+ * code (0x00428576); GZOnKeyDown (+0x1ac): Esc closes. The stock close message 0x700 for this window is taken by
+ * ui_wndproc and closes the panel instead (outside a modal loop nothing else would consume it).
+ * Enter opens the panel only when the engine's keyboard focus window (manager +0x2c) is the city view (SIMSPR vtable
+ * +0x676ac, sc3resize KEYFOCUS) and no modal window runs (manager IsModal vt+0xa4): Enter in a dialog, a text field
+ * or the Multiplayer window does what it did. The city hotkey tables bind nothing to Enter (VK 13: no row in any
+ * Apps\Res\Hotkeys\*.IXF, all 7 languages read 2026-12-04). Outside a session Enter is never touched.
+ * Switch: SC3MP_CHATKEY=0 -> Enter is never taken (the panel is not used). */
+#define EXE_CHEATDLG     0x00428338   /* cSC3CheatCodeEntryDialog::cSC3CheatCodeEntryDialog */
+#define EXE_CHEATDLG_VT  0x004d12d0   /* its cGZWin vtable */
+#define EXE_CHEAT_CMD    0x00428576   /* cSC3CheatCodeEntryDialog::GZOnCommand */
+#define CHEAT_VT_SIZE    0x1e8        /* cv_vtables.tsv: last slot 0x1e4 (__vecDelDtor) */
+#define WM_GZ_ENDMODAL   0x700        /* GZ message 0xd (FUN_10020b59) */
+#define CP_W        420
+#define CP_LINES    UI_LINES
+#define CP_X        0
+#define CP_Y        0
+enum { ID_CP_CHAT = ID_BASE + 0x80, ID_CP_HINT, ID_CP_LINE0 = ID_BASE + 0x90 };
+
+static BYTE   *g_cp;                         /* the panel (own reference), NULL until the first Enter */
+static void   *g_cp_root;
+static DWORD   g_cp_vt[CHEAT_VT_SIZE / 4];
+static void   *g_cp_chat;                    /* chat line (cIGZWinLineInput, own reference) */
+static void   *g_cp_line[CP_LINES];
+static char    g_cp_c_line[CP_LINES][UI_LINE_CH + 8];
+static void   *g_cp_prev;                    /* focus window before the panel opened */
+static int     g_cp_key = 1;                 /* SC3MP_CHATKEY */
+static WNDPROC g_ui_prev;
+static DWORD   g_eat_char;                   /* tick of the Enter we took: its WM_CHAR is dropped */
+static int     g_eat_up;                     /* ... and its key-up / repeats */
+
+/* the GZ window manager (GZGraphicD+0x6cdb8 -> +0x30, vtable GZWIND+0x2db80) */
+static void *win_mgr(void) {
+    BYTE *gz = (BYTE *)GetModuleHandleA("GZGraphicD.dll");
+    DWORD *w;
+    if (!gz || IsBadReadPtr(gz + 0x6cdb8, 4)) return NULL;
+    w = *(DWORD **)(gz + 0x6cdb8);
+    return (w && !IsBadReadPtr(w, 0x34)) ? (void *)w[0x30 / 4] : NULL;
+}
+
+static int cp_visible(void) { return g_cp && (*(DWORD *)(g_cp + 0xa0) & 1); }
+
+static void cp_lines(void) {
+    int i;
+    if (!g_cp) return;
+    __try { for (i = 0; i < CP_LINES; i++) set_caption(g_cp_line[i], g_cp_c_line[i], sizeof(g_cp_c_line[i]), g_lines[i]); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX updating the chat panel", GetExceptionCode()); }
+}
+
+static void cp_close(const char *why) {
+    void *mgr = win_mgr();
+    if (!g_cp) return;
+    show(g_cp, 0);
+    if (g_cp_chat) V1(g_cp_chat, 0x58, "");
+    /* the keyboard focus goes back where it was (the city view), so the next Enter opens the panel again */
+    if (mgr && g_cp_prev && (V1(mgr, 0x2c, g_cp_prev) & 0xff)) V1(mgr, 0x94, g_cp_prev);
+    g_cp_prev = NULL;
+    mp_log("UI> chat panel closed (%s)", why);
+}
+
+static void cp_send(void) {
+    char text[256];
+    input_text(g_cp_chat, text, sizeof(text));
+    if (!text[0]) { cp_close("Enter on an empty chat line"); return; }
+    if (mp_state() == MP_IDLE || mp_state() == MP_ERROR)
+        chat_line("", SC3TR(g_es, "mp.no_session", "No hay sesi\xf3n: el mensaje no se envi\xf3", "No session: the message was not sent"));
+    else {
+        mp_chat(text);
+        mp_log("UI> chat panel: sent (%d chars)", lstrlenA(text));
+    }
+    cp_close("sent");
+}
+
+/* the two replaced slots (thiscall, two stack arguments: __fastcall with an unused edx) */
+typedef BYTE (__fastcall *CHEATCMD)(BYTE *self, void *edx, DWORD cmd, DWORD win);
+static BYTE __fastcall cp_command(BYTE *self, void *edx, DWORD cmd, DWORD win) {
+    (void)edx;
+    if (cmd == 9) {   /* Enter in a line input (comes with no window: the field is the focus window) */
+        void *fw = focus_win();
+        __try {
+            if (g_cp_chat && fw && fw == (void *)V0(g_cp_chat, 0x0c)) { cp_send(); return 1; }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX sending from the chat panel", GetExceptionCode()); return 1; }
+        mp_log("UI> chat panel: Enter in the cheat field -> the game's cheat check");
+    }
+    return ((CHEATCMD)EXE_CHEAT_CMD)(self, NULL, cmd, win);
+}
+static BYTE __fastcall cp_keydown(BYTE *self, void *edx, DWORD key, DWORD flags) {
+    (void)self; (void)edx; (void)flags;
+    if (key == VK_ESCAPE) cp_close("Esc");
+    return 1;   /* as stock: the panel takes every key */
+}
+
+/* body tile repeated, the cheat field's own background on the top band, a 1 px frame (sc3mp window colours) */
+static void cp_compose(int h) {
+    void *gfx = ((void *(__cdecl *)(void))(sui() + SUI_COLORS))(), *R = NULL, *top = *(void **)(g_cp + 0xb4), *tile;
+    BYTE tmp[0xdc];
+    DWORD a[7], fmt[2], *fp;
+    LONG tw, th, x, y, r[4], d[4];
+    if (!gfx) return;
+    memset(tmp, 0, sizeof(tmp));
+    body_bg(tmp);                                            /* loads the window body tile into tmp+0xb4 */
+    tile = *(void **)(tmp + 0xb4);
+    V1(gfx, 0x14, &R);
+    if (!R) { if (tile) V0(tile, 0x08); return; }
+    fp = (DWORD *)V2(gfx, 0x28, fmt, 0);
+    a[0] = CP_W; a[1] = (DWORD)h; a[2] = fp ? fp[0] : 0; a[3] = fp ? fp[1] : 0; a[4] = 0;
+    a[5] = (V1(g_cp, 0xf0, 0x100000) & 0xff) ? 1 : 0; a[6] = 0;
+    if (!fp || !(tc(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) {
+        V0(R, 0x08); if (tile) V0(tile, 0x08); mp_log("UI> chat panel: no raster, stock background kept"); return;
+    }
+    if (tile) {
+        tw = (LONG)V0(tile, 0x38); th = (LONG)V0(tile, 0x3c);
+        for (y = 0; tw > 0 && th > 0 && y < h; y += th)
+            for (x = 0; x < CP_W; x += tw) {
+                r[0] = 0; r[1] = 0; r[2] = tw; r[3] = th; d[0] = x; d[1] = y; d[2] = x + tw; d[3] = y + th;
+                vc(R, 0x118, 4, (DWORD)tile, (DWORD)r, (DWORD)d, 0, 0);
+            }
+        V0(tile, 0x08);
+    } else { r[0] = 0; r[1] = 0; r[2] = CP_W; r[3] = h; vc(R, 0x7c, 3, col(0xc6, 0xc7, 0xff), (DWORD)r, 0, 0, 0); }
+    /* The stock box (312 x 28) is drawn by style 0 from its 72 x 72 tile (logged below): a 4 px bevel, measured in a
+       frame dump of the stock box (verify/newcitydlg/fd/k5_typed.png): 2 px #f80000 + 2 px #f88040 on the top / left,
+       1 px #804000 + 2 px #800000 on the bottom / right. The panel gets the same bevel around all of it, and the same
+       bevel pair as a rule under the cheat field, so it reads as the cheat box grown downwards. */
+    if (top) mp_log("UI> chat panel: stock cheat tile %ldx%ld replaced by the drawn bevel", (LONG)V0(top, 0x38), (LONG)V0(top, 0x3c));
+    {   DWORD c, red = col(0xf8, 0, 0), org = col(0xf8, 0x80, 0x40), brn = col(0x80, 0x40, 0), dkr = col(0x80, 0, 0);
+#define FILL(x0, y0, x1, y1, cc) (c = (cc), r[0] = (x0), r[1] = (y0), r[2] = (x1), r[3] = (y1), vc(R, 0x7c, 3, c, (DWORD)r, 0, 0, 0))
+        FILL(0, 0, CP_W, 2, red); FILL(0, 0, 2, h, red);                         /* outer light edge */
+        FILL(2, 2, CP_W - 2, 4, org); FILL(2, 2, 4, h - 2, org);                 /* inner light edge */
+        FILL(0, h - 2, CP_W, h, dkr); FILL(CP_W - 2, 0, CP_W, h, dkr);           /* outer dark edge */
+        FILL(3, h - 3, CP_W - 2, h - 2, brn); FILL(CP_W - 3, 3, CP_W - 2, h - 2, brn);   /* inner dark edge */
+        FILL(4, 24, CP_W - 3, 25, brn); FILL(4, 25, CP_W - 2, 27, dkr);          /* rule under the cheat field: the */
+        FILL(2, 27, CP_W - 2, 29, red); FILL(4, 29, CP_W - 4, 31, org);          /* box's bottom, then a top edge */
+#undef FILL
+    }
+    *(void **)(g_cp + 0xb4) = R;
+    *(DWORD *)(g_cp + 0xd4) = 1;                             /* style 1: blit +0xb4 once (see compose_bg) */
+    if (top) V0(top, 0x08);
+}
+
+static int cp_build(void) {
+    static const BYTE k_ctor[] = { 0x56, 0x8b, 0xf1, 0x6a, 0x00, 0xe8, 0x1f, 0xc9, 0x01, 0x00, 0x83, 0xa6, 0xd8, 0x00, 0x00, 0x00,
+                                   0x00, 0xc7, 0x06, 0xd0, 0x12, 0x4d, 0x00 };
+    static const BYTE k_cmd[] = { 0xb8, 0x74, 0x40, 0x4c, 0x00, 0xe8 };
+    void *rt = root_win(), *cheat;
+    BYTE *p;
+    LONG *l, y;
+    int i, h;
+    DWORD txt;
+    if (!rt || !sui() || !exe_ok()) { mp_log("UI> chat panel: no root window / SIMUI yet"); return 0; }
+    if (memcmp((void *)EXE_CHEATDLG, k_ctor, sizeof(k_ctor)) || memcmp((void *)EXE_CHEAT_CMD, k_cmd, sizeof(k_cmd))) {
+        mp_log("UI> chat panel: the cheat dialog is not the anchor build's: no panel");
+        return 0;
+    }
+    g_es = !lstrcmpiA(sc3lang_code(0), "es");
+    p = ((BYTE *(__cdecl *)(unsigned))EXE_OPNEW)(0xdc);
+    if (!p) return 0;
+    memset(p, 0, 0xdc);
+    tc(p, (void *)EXE_CHEATDLG, NULL, 0);
+    if (*(DWORD *)p != EXE_CHEATDLG_VT) { mp_log("UI> chat panel: vtable 0x%08lX, expected 0x%08lX", *(DWORD *)p, EXE_CHEATDLG_VT); return 0; }
+    memcpy(g_cp_vt, (void *)EXE_CHEATDLG_VT, sizeof(g_cp_vt));
+    g_cp_vt[0x1ac / 4] = (DWORD)cp_keydown;
+    g_cp_vt[0x1e0 / 4] = (DWORD)cp_command;
+    *(DWORD *)p = (DWORD)g_cp_vt;
+    V4(p, 0xc8, CP_X, CP_Y, CP_X + 312, CP_Y + 28);          /* stock place: the top-left corner (Init sizes it) */
+    if (!(V1(rt, 0x34, p) & 0xff)) { mp_log("UI> chat panel: root refused the cheat dialog"); return 0; }
+    V0(p, 0x04);                                             /* our own reference */
+    g_cp = p;
+    g_cp_root = rt;
+    V2(p, 0xf4, 0x100, 1);                                   /* draggable, as the Multiplayer window */
+    cheat = *(void **)(p + 0xd8);
+    g_par = p;
+    txt = col(0x31, 0x34, 0x7b);
+    add_label(ID_CP_HINT, SC3TR(g_es, "mp.cp_hint", "Esc: cerrar", "Esc: close"), 318, 7, CP_W - 324, col(0x79, 0x7d, 0xb5));
+    y = 34;
+    for (i = 0; i < CP_LINES; i++, y += 15) g_cp_line[i] = add_label(ID_CP_LINE0 + i, "", 8, y, CP_W - 16, txt);
+    y += 4;
+    g_cp_chat = add_input(ID_CP_CHAT, "", 200, 4, y, CP_W - 8);
+    y += 18 + 6;
+    h = (int)y;
+    l = (LONG *)(p + 0x80);
+    V4(p, 0xc8, l[0], l[1], l[0] + CP_W, l[1] + h);
+    cp_compose(h);
+    memset(g_cp_c_line, 0, sizeof(g_cp_c_line));
+    mp_log("UI> chat panel built: 0x%08lX at [%ld %ld %ld %ld], cheat field 0x%08lX, chat line %s", (DWORD)p, l[0], l[1], l[2], l[3],
+           (DWORD)cheat, g_cp_chat ? "ok" : "MISSING");
+    return g_cp_chat != NULL;
+}
+
+/* Enter in a session with the city view focused: open the panel, focus on the chat line. 1 = the key was taken. */
+static int cp_enter(void) {
+    int st = mp_state();
+    void *mgr, *fw, *rt;
+    BYTE *ss;
+    if (!g_cp_key || g_ui_off || st == MP_IDLE || st == MP_ERROR || !exe_ok()) return 0;
+    mgr = win_mgr();
+    fw = focus_win();
+    ss = (BYTE *)GetModuleHandleA("SIMSPR.DLL");
+    if (!mgr || !fw || !ss || IsBadReadPtr(fw, 4) || *(DWORD *)fw != (DWORD)ss + 0x676ac) return 0;   /* not the city view */
+    if (V0(mgr, 0xa4) & 0xff) return 0;                      /* a modal window runs */
+    rt = root_win();
+    if (g_cp && (rt != g_cp_root || !is_child(rt, g_cp))) {  /* the root dropped it (city load): build anew */
+        mp_log("UI> chat panel 0x%08lX no longer in the root: rebuilt", (DWORD)g_cp);
+        V0(g_cp, 0x08);
+        g_cp = NULL; g_cp_chat = NULL;
+    }
+    if (!g_cp && !cp_build()) return 0;
+    g_cp_prev = fw;
+    { void *cheat = *(void **)(g_cp + 0xd8); if (cheat) V1(cheat, 0x58, ""); }
+    V1(g_cp_chat, 0x58, "");
+    cp_lines();
+    show(g_cp, 1);
+    V0(g_cp, 0x50);                                          /* PullToFront */
+    V1(mgr, 0x94, V0(g_cp_chat, 0x0c));                      /* GZSetFocus: the chat line */
+    V0(g_cp, 0x154);
+    mp_log("UI> chat panel opened (Enter in the city, state %d)", st);
+    return 1;
+}
+
+static void cp_timer(void) {
+    __try {
+        if (g_cp && !is_child(root_win(), g_cp)) {           /* a city load dropped the root's children */
+            mp_log("UI> chat panel left the root (city change): rebuilt on the next Enter");
+            V0(g_cp, 0x08);
+            g_cp = NULL; g_cp_chat = NULL; g_cp_prev = NULL;
+        } else if (cp_visible() && (mp_state() == MP_IDLE)) cp_close("the session ended");
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in the chat panel timer", GetExceptionCode()); g_cp = NULL; }
+}
+
+static LRESULT CALLBACK ui_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (m == WM_KEYDOWN && wp == VK_RETURN) {
+        if (g_eat_up) return 0;                              /* auto-repeat of the Enter that opened the panel */
+        if (GetKeyState(VK_MENU) >= 0 && GetKeyState(VK_CONTROL) >= 0 && !(lp & 0x40000000)) {
+            int took = 0;
+            __try { took = cp_enter(); } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX opening the chat panel", GetExceptionCode()); }
+            if (took) { g_eat_char = GetTickCount() | 1; g_eat_up = 1; return 0; }
+        }
+    } else if (m == WM_CHAR && wp == '\r' && g_eat_char) {
+        DWORD t = g_eat_char;
+        g_eat_char = 0;
+        if (GetTickCount() - t < 2000) return 0;             /* the Enter's own character, made by TranslateMessage */
+    } else if (m == WM_KEYUP && wp == VK_RETURN && g_eat_up) {
+        g_eat_up = 0;
+        return 0;
+    } else if (m == WM_GZ_ENDMODAL && g_cp && (BYTE *)wp == g_cp) {
+        __try { cp_close(lp ? "the game took a cheat code" : "the game closed it"); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        return 0;
+    }
+    return CallWindowProcA(g_ui_prev, h, m, wp, lp);
 }
 
 /* ------------------------------------------------------------------ entry points */
@@ -750,8 +1029,14 @@ void mp_ui_attach(HWND game_window) {
     g_es = !lstrcmpiA(sc3lang_code(0), "es");
     if (GetEnvironmentVariableA("SC3MP_UI", v, sizeof(v)) && v[0] == '0') g_ui_off = 1;
     if (GetEnvironmentVariableA("SC3MP_UI_TICKER", v, sizeof(v)) && v[0] == '0') g_ui_ticker = 0;
+    if (GetEnvironmentVariableA("SC3MP_CHATKEY", v, sizeof(v)) && v[0] == '0') g_cp_key = 0;
     if (g_ui_off) { mp_log("UI> off (SC3MP_UI=0)"); return; }
     mp_on_event(on_event);
+    if (g_cp_key && !g_ui_prev) {   /* chat panel: Enter in a session (outermost subclass: sc3mp.c calls this from its own) */
+        g_ui_prev = (WNDPROC)SetWindowLongA(game_window, GWL_WNDPROC, (LONG)ui_wndproc);
+        mp_log("UI> chat key: Enter opens the chat panel in a session (SC3MP_CHATKEY=0 turns it off)%s", g_ui_prev ? "" : ": subclass FAILED");
+        if (!g_ui_prev) g_cp_key = 0;
+    }
     if (!SetTimer(game_window, TIMER_ID, TIMER_MS, ui_timer)) mp_log("UI> SetTimer failed (%lu)", GetLastError());
     g_ui_attached = 1;
     if (GetEnvironmentVariableA("SC3MP_UI_OPEN", v, sizeof(v)) && v[0] == '1') g_ui_open_req = 1;

@@ -458,6 +458,8 @@ mp.chat=Chat
 # sc3mp_ui.c
 mp.close=Close
 # sc3mp_ui.c
+mp.cp_hint=Esc: close
+# sc3mp_ui.c
 mp.e_arg=Check the name, address and port
 # sc3mp_ui.c
 mp.e_disabled=Multiplayer is off (SC3MP=0)
@@ -618,6 +620,8 @@ mp.rj_fhost=%s: the host has it loaded, you do not
 # sc3mp_session.c
 mp.rj_full=the session is full (%d players)
 # sc3mp_session.c
+mp.rj_full1=the session is full (1 player)
+# sc3mp_session.c
 mp.rj_fyou=%s: you have it loaded, the host does not
 # sc3mp_session.c
 mp.rj_more=and %d more (see sc3mp.log on the host)
@@ -634,11 +638,15 @@ mp.rj_syou=switch %s: yours is %s, the host does not set it
 # sc3mp_ui.c
 mp.send=Send
 # sc3mp_session.c
-mp.sending=Sending the city "%s" (%lu KB) to %d player(s)
+mp.sending=Sending the city "%s" (%lu KB) to %d players
+# sc3mp_session.c
+mp.sending_1=Sending the city "%s" (%lu KB) to 1 player
 # sc3mp_ui.c
 mp.st_error=Error: %s
 # sc3mp_ui.c
 mp.st_guest=In the lobby: %d players. Waiting for the host.
+# sc3mp_ui.c
+mp.st_guest1=In the lobby: 1 player. Waiting for the host.
 # sc3mp_ui.c
 mp.st_idle=No session. Host a game or join one.
 # sc3mp_ui.c
@@ -646,9 +654,13 @@ mp.st_joining=Connecting to the host
 # sc3mp_ui.c
 mp.st_lobby=Hosting on port %s (%d players)
 # sc3mp_ui.c
+mp.st_lobby1=Hosting on port %s (1 player)
+# sc3mp_ui.c
 mp.st_resync=Resyncing the city
 # sc3mp_ui.c
 mp.st_running=In game: %d players
+# sc3mp_ui.c
+mp.st_running1=In game: 1 player
 # sc3mp_ui.c
 mp.st_transfer=Sending and loading the city
 # sc3mp_ui.c
@@ -660,7 +672,9 @@ mp.start_nocity=Start failed: no city is loaded
 # sc3mp_session.c
 mp.started=The session has started
 # sc3mp_session.c
-mp.started_n=The session has started (%d player(s))
+mp.started_1=The session has started (1 player)
+# sc3mp_session.c
+mp.started_n=The session has started (%d players)
 # sc3mp_ui.c
 mp.title=Multiplayer
 # sc3mp_cmd.c

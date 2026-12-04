@@ -1230,3 +1230,53 @@ mp.resync_join=%s går med: värdens stad läses in igen
 mp.resync_loop=Städerna går fortfarande isär efter 3 omladdningar: omladdningen stoppad
 # en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
 mp.rj_started=sessionen har redan startat och värden tar inte emot nya spelare (rejoin=0 i sc3mp.ini)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Esc: close
+mp.cp_hint=Esc: stäng
+# en: You were fired: you left the session
+mp.fired_guest=Du blev avskedad: du lämnade sessionen
+# en: You were fired: the session is over for everyone
+mp.fired_host=Du blev avskedad: sessionen är slut för alla
+# en: Budget
+mp.hold_budget=Budget
+# en: %s: You're fired! (the city is in debt)
+mp.hold_fired=%s: Du är avskedad! (staden är skuldsatt)
+# en: You were fired for debt: picking an option leaves the session
+mp.hold_fired_me=Du blev avskedad för skulder: väljer du ett alternativ lämnar du sessionen
+# en: You're fired!
+mp.hold_gameover=Du är avskedad!
+# en: Landmarks / Rewards
+mp.hold_list=Landmärken / Belöningar
+# en: The others wait while you have %s open
+mp.hold_me=De andra väntar medan du har %s öppet
+# en: %s closed %s: the session goes on
+mp.hold_off=%s stängde %s: sessionen fortsätter
+# en: %s: %s (everyone waits)
+mp.hold_on=%s: %s (alla väntar)
+# en: Preferences
+mp.hold_prefs=Inställningar
+# en: Query
+mp.hold_query=Fråga
+# en: a window
+mp.hold_window=ett fönster
+# en: The host was fired: the session is over
+mp.host_fired=Värden blev avskedad: sessionen är slut
+# en: %s was fired and left the session
+mp.left_fired=%s blev avskedad och lämnade sessionen
+# en: the session is full (1 player)
+mp.rj_full1=sessionen är full (1 spelare)
+# en: Sending the city "%s" (%lu KB) to 1 player
+mp.sending_1=Skickar staden "%s" (%lu KB) till 1 spelare
+# en: In the lobby: 1 player. Waiting for the host.
+mp.st_guest1=I lobbyn: 1 spelare. Väntar på värden.
+# en: Hosting on port %s (1 player)
+mp.st_lobby1=Värd på port %s (1 spelare)
+# en: In game: 1 player
+mp.st_running1=I spelet: 1 spelare
+# en: The session has started (1 player)
+mp.started_1=Sessionen har startat (1 spelare)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: ". Waiting for "
+mp.st_wait=". Väntar på "

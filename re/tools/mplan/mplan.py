@@ -218,8 +218,10 @@ def window_close(ctx, g):
         return "no window geometry"
     hwnd, s, l, t = geom
     cx, cy = l + 420 - 120 + 50, t + 8 + 30 + 10 + 54 + 13
-    # LAN run 2 (2026-12-03): on MARIANO-PA one posted Close click in the lobby did not register (cause not known),
-    # so the click is repeated up to 3 times
+    # LAN run 2 (2026-12-03): on MARIANO-PA one posted Close click in the lobby did not register, so the click is
+    # repeated up to 3 times. Cause (mpchat 2026-12-04, verify/mpchat/RESULTS.md): that click landed inside the guest's
+    # city load (the host had already pressed Start); a click posted during the load is lost on any PC
+    # (re/tools/mplan/mpchat_closeload.py), the next one after the load works.
     for i in range(3):
         sc3io.click(hwnd, round(cx * s), round(cy * s))
         if g.wait_log(r"UI> window closed", 4, "Close click %d" % (i + 1)):
