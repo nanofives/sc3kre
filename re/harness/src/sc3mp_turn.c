@@ -173,6 +173,7 @@ static int  g_hostonly, g_hostonly_seen;
 static long g_hostonly_k;
 static DWORD g_hostonly_base;   /* mp_det_instances_created() when the command applied */
 static DWORD g_hostonly_id;
+int turn_hostonly(void) { return g_hostonly; }
 static void host_compare(int pid, long k) {
     HEnt *a = &g_hmine[k % RING], *b = &g_hpeer[pid % MP_MAX_PLAYERS][k % RING];
     char diff[300];
@@ -203,7 +204,7 @@ static void host_compare(int pid, long k) {
     else if (g_cfg_autoresync && g_resync_streak == 3) {
         g_resync_streak++;
         mp_log("HASH> 3 resyncs in a row without one equal boundary: no more automatic resyncs this session");
-        mp_notice(SC3KEY("mp.resync_loop"), "Las ciudades siguen desincronizándose después de 3 recargas: se dejan de recargar",
+        mp_notice(SC3KEY("mp.resync_loop"), "Las ciudades siguen desincroniz\xe1ndose despu\xe9s de 3 recargas: se dejan de recargar",
                   "The cities keep going out of sync after 3 reloads: reloading stopped");
     }
 }
@@ -881,6 +882,7 @@ void turn_on_frame(int from, int type, const BYTE *d, DWORD len) {
         mp_log("TURN> RESYNC from the host: %s", len > 4 ? (const char *)d + 4 : "");
         g_resyncs++;
         turn_stop(0, "resync");
+        if (len <= 9 || strncmp((const char *)d + 4, "join\t", 5))   /* a join has its own line (sc3mp_session.c) */
         mp_notice(SC3KEY("mp.resync"), "Las ciudades se desincronizaron: recargando la del anfitri\xf3n",
                   "The cities went out of sync: reloading the host's");
     }
@@ -892,9 +894,10 @@ static void do_resync(void) {
     Buf keep = { 0 };
     long t;
     BYTE hdr[4];
+    int join = !strncmp(g_resync_why, "join\t", 5);   /* mprejoin: a late player's join, not a desync */
     g_resync_req = 0;
     g_resyncs++;
-    g_resync_streak++;
+    if (!join) g_resync_streak++;
     for (t = g_k + 1; t <= g_k + g_D + 1; t++) {
         const TList *l = turn_list(t);
         if (l && l->n) { buf_add(&keep, l->data, l->len); keep.n += l->n; }
@@ -906,8 +909,8 @@ static void do_resync(void) {
     turn_stop(0, "resync");
     buf_free(&g_pending);
     g_pending = keep;
-    mp_notice(SC3KEY("mp.resync_host"), "Las ciudades se desincronizaron: enviando esta ciudad de nuevo a todos",
-              "The cities went out of sync: sending this city to everyone again");
+    if (!join) mp_notice(SC3KEY("mp.resync_host"), "Las ciudades se desincronizaron: enviando esta ciudad de nuevo a todos",
+                         "The cities went out of sync: sending this city to everyone again");
     mp_host_resync();
 }
 

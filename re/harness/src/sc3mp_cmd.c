@@ -301,9 +301,23 @@ static DWORD __fastcall h_zone(BYTE *zi, void *e, DWORD zt, LONG *rect, LONG *co
     { PASS_BEGIN(); r = ((TC4)orig_of(zi, 0x88))(zi, e, zt, (DWORD)rect, (DWORD)cost, flag); PASS_END(); }
     return r;
 }
+/* mprejoin (mpdet open item): while a host-only disaster runs, the host's tornado / UFO demolish from SIMDSTR.DLL code on
+ * the game thread (sc3_dstr_track_destroy_tile 0x1001dfed -> vt+0x58, sc3_dstr_ufo_execute_attack 0x1001ab55 -> vt+0x5c).
+ * That is the disaster, not a mayor: it runs at once as in stock and the host-only resync carries the result. */
+static int from_disaster(DWORD ra, const char *what) {
+    static int logged;
+    DWORD rva;
+    const char *mn;
+    if (!turn_hostonly()) return 0;
+    mn = modname(ra, &rva);
+    if (logged++ < 8) mp_log("CMD> %s during a host-only disaster, called from %s+0x%lX: %s", what, mn, rva,
+                             lstrcmpiA(mn, "SIMDSTR.DLL") ? "recorded" : "the disaster's, passed through");
+    return !lstrcmpiA(mn, "SIMDSTR.DLL");
+}
 static DWORD __fastcall h_demolish(BYTE *dl, void *e, BYTE *om, LONG *rect, DWORD filter, DWORD priv, DWORD fr, LONG *cost, LONG *box) {
     int g = cmd_gate();
     DWORD r;
+    if (g == G_REC && from_disaster((DWORD)_ReturnAddress(), "demolish")) g = G_PASS;
     if (g == G_REC) {
         rb_begin(2); rb_u32((DWORD)om_index(g_city_c, om)); rb_rect(rect); rb_u32(filter); rb_u8((BYTE)priv); rb_u8((BYTE)fr); rb_end();
         if (cost) *cost = 0;
@@ -316,6 +330,7 @@ static DWORD __fastcall h_demolish(BYTE *dl, void *e, BYTE *om, LONG *rect, DWOR
 static DWORD __fastcall h_demolish_t(BYTE *dl, void *e, DWORD idx, LONG *rect, DWORD a2, DWORD a3, LONG *cost) {
     int g = cmd_gate();
     DWORD r;
+    if (g == G_REC && from_disaster((DWORD)_ReturnAddress(), "demolish_t")) g = G_PASS;
     if (g == G_REC) {
         rb_begin(5); rb_u32(idx); rb_rect(rect); rb_u32(a2); rb_u8((BYTE)a3); rb_press(); rb_end();
         if (cost) *cost = 0;

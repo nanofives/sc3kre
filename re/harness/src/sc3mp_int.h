@@ -26,7 +26,8 @@
 
 enum {
     MPF_HELLO = 1,       /* guest -> host: u16 proto, u16 0, then text "key=value\n" lines (sc3mp_session.c manifest) */
-    MPF_WELCOME = 2,     /* host -> guest: u32 your id, u32 proto, u32 session flags (0) */
+    MPF_WELCOME = 2,     /* host -> guest: u32 your id, u32 proto, u32 session flags (bit 0: the session runs, the city
+                            comes at the next turn: mprejoin) */
     MPF_REJECT = 3,      /* host -> guest: text reason, then the host closes */
     MPF_CITY_BEGIN = 4,  /* host -> guest: u32 total bytes, u32 chunk bytes, text city file base name */
     MPF_CITY_CHUNK = 5,  /* host -> guest: u32 offset, bytes */
@@ -38,7 +39,8 @@ enum {
     MPF_HASH = 11,       /* reserved: sc3mp_hash.c */
     MPF_RESYNC = 12,     /* reserved: sc3mp_hash.c */
     MPF_CHAT = 13,       /* guest -> host: u32 0, text. host -> all: u32 player id, text */
-    MPF_PING = 14,       /* u32 token, u32 sender tick; answered on the net thread */
+    MPF_PING = 14,       /* u32 token, u32 sender clock (microseconds since mprejoin, ms before; only the sender reads
+                            it back); answered on the net thread */
     MPF_PONG = 15,       /* echo of the PING payload */
     MPF_BYE = 16,        /* u8 reason (MPB_*), text; the sender closes after it */
     MPF_PLAYERS = 17,    /* host -> all (added by mpnet, not in the MP_DESIGN list): u32 count, then per player
@@ -88,7 +90,8 @@ void  net_send_file(int conn, const char *path, DWORD total, const BYTE sha[32])
 void  net_close(int conn, int after_flush);    /* after_flush = close once the queued frames are sent */
 void  net_unlisten(void);                      /* host: stop accepting (open connections stay) */
 void  net_stop_all(void);                      /* close the listener and every connection now */
-int   net_rtt(int conn);                       /* last measured round trip in ms, -1 none */
+int   net_rtt(int conn);                       /* last measured round trip in ms (rounded up), -1 none */
+int   net_rtt_us(int conn);                    /* the same in microseconds (QueryPerformanceCounter), -1 none */
 const char *net_peer(int conn);                /* "a.b.c.d:port" */
 mp_in_t *net_take(void);                       /* pop the oldest inbound item (caller frees with free()) */
 int   net_pending_bytes(int conn);             /* bytes queued to send on that connection */
@@ -152,7 +155,8 @@ void  turn_local_cmd(const BYTE *rec, DWORD len);
 DWORD turn_apply_msg(const DWORD *msg, char *out, int cap);
 void  turn_set_config(int delay, int period, int credit, int hash, int autoresync, int hashlog);
 int   turn_cfg_delay(void);
-void  turn_resync_request(const char *why);
+void  turn_resync_request(const char *why);   /* host; "join\t<name>" = a late player's join (mprejoin): no resync streak */
+int   turn_hostonly(void);                     /* 1 while a host-only disaster runs (its resync is pending) */
 
 /* sc3mp_cmd.c */
 int   cmd_install(BYTE *city, BYTE *msgsrv);

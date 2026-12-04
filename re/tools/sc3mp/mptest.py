@@ -39,6 +39,10 @@ class Game:
             e.pop(k)
         if env:
             e.update(env)
+        # sessions require sc3perf (mprejoin): a mod list without it is a stock control run, allowed for the tests
+        lst = e.get("SC3MODS_LIST", "").lower()
+        if lst and "sc3perf.dll" not in lst and "SC3MP_ALLOW_NOPERF" not in e:
+            e["SC3MP_ALLOW_NOPERF"] = "1"
         args = [os.path.join(apps, "SC3U.exe")]
         if city:
             args.append(os.path.join(ctx.tree, "Cities", city))

@@ -1177,8 +1177,6 @@ mp.rj_proto=protocolversie %d, de host gebruikt versie %d: gebruik dezelfde sc3m
 mp.rj_sdiff=schakelaar %s verschilt (host %s, jij %s)
 # en: switch %s: the host has %s, you do not set it
 mp.rj_shost=schakelaar %s: de host heeft %s, jij stelt hem niet in
-# en: the session has already started (joining a running game is not supported yet)
-mp.rj_started=de sessie is al begonnen (meedoen aan een lopend spel wordt nog niet ondersteund)
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=schakelaar %s: jij hebt %s, de host stelt hem niet in
 # en: Sending the city "%s" (%lu KB) to %d player(s)
@@ -1212,3 +1210,23 @@ mp.undo_conflict=Ongedaan maken kan niet: %s heeft erover gebouwd
 mp.undo_none=Niets van jou om ongedaan te maken
 # en: Pause the game to undo or redo
 mp.undo_pause=Pauzeer het spel om ongedaan te maken of opnieuw te doen
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game
+mp.err_noperf=Multiplayer heeft de mod sc3perf nodig: zet hem aan op de modpagina en start het spel opnieuw
+# en: %s joined the running session: everyone reloads the city at the next turn
+mp.joined_late=%s doet mee aan de lopende sessie: iedereen herlaadt de stad bij de volgende beurt
+# en: The session is running: the host sends the city at the next turn
+mp.late_wait=De sessie loopt: de host stuurt de stad bij de volgende beurt
+# en: 4-piece buildings cannot be built in multiplayer yet
+mp.no_multi=Gebouwen uit 4 delen kunnen in multiplayer nog niet gebouwd worden
+# en: The cities went out of sync: reloading the host's
+mp.resync=De steden lopen niet meer gelijk: de stad van de host wordt opnieuw geladen
+# en: The cities went out of sync: sending this city to everyone again
+mp.resync_host=De steden lopen niet meer gelijk: deze stad wordt opnieuw naar iedereen gestuurd
+# en: %s is joining: reloading the host's city
+mp.resync_join=%s doet mee: de stad van de host wordt opnieuw geladen
+# en: The cities keep going out of sync after 3 reloads: reloading stopped
+mp.resync_loop=De steden lopen na 3 keer herladen nog steeds uiteen: herladen gestopt
+# en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
+mp.rj_started=de sessie is al begonnen en de host neemt geen nieuwe spelers aan (rejoin=0 in sc3mp.ini)

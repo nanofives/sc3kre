@@ -61,7 +61,7 @@ enum { ID_NAME_L = ID_BASE + 1, ID_NAME, ID_ADDR_L, ID_ADDR, ID_PORT_L, ID_PORT,
 #define TITLE_H     30
 #define UI_ROWS     MP_MAX_PLAYERS
 #define UI_LINES    6
-#define UI_LINE_CH  64            /* characters per chat line shown in the window (longer lines wrap) */
+#define UI_LINE_CH  52            /* characters per chat line shown in the window (longer lines wrap); the box shows about 53 (mpundo) */
 #define TIMER_ID    0x5C3D
 #define TIMER_MS    250
 

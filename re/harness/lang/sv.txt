@@ -1177,8 +1177,6 @@ mp.rj_proto=protokollversion %d, värden kör version %d: använd samma sc3mp.dl
 mp.rj_sdiff=omkopplaren %s skiljer sig (värd %s, din %s)
 # en: switch %s: the host has %s, you do not set it
 mp.rj_shost=omkopplare %s: värden har %s, du har den inte inställd
-# en: the session has already started (joining a running game is not supported yet)
-mp.rj_started=sessionen har redan startat (att gå med i ett pågående spel stöds inte än)
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=omkopplare %s: du har %s, värden har den inte inställd
 # en: Sending the city "%s" (%lu KB) to %d player(s)
@@ -1212,3 +1210,23 @@ mp.undo_conflict=Kan inte ångra: %s har byggt ovanpå
 mp.undo_none=Inget av ditt att ångra
 # en: Pause the game to undo or redo
 mp.undo_pause=Pausa spelet för att ångra eller göra om
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game
+mp.err_noperf=Flerspelarläget behöver moden sc3perf: slå på den på modsidan och starta om spelet
+# en: %s joined the running session: everyone reloads the city at the next turn
+mp.joined_late=%s gick med i den pågående sessionen: alla läser in staden igen vid nästa tur
+# en: The session is running: the host sends the city at the next turn
+mp.late_wait=Sessionen pågår: värden skickar staden vid nästa tur
+# en: 4-piece buildings cannot be built in multiplayer yet
+mp.no_multi=Byggnader i 4 delar kan inte byggas i flerspelarläge än
+# en: The cities went out of sync: reloading the host's
+mp.resync=Städerna är inte längre synkroniserade: värdens stad läses in igen
+# en: The cities went out of sync: sending this city to everyone again
+mp.resync_host=Städerna är inte längre synkroniserade: den här staden skickas till alla igen
+# en: %s is joining: reloading the host's city
+mp.resync_join=%s går med: värdens stad läses in igen
+# en: The cities keep going out of sync after 3 reloads: reloading stopped
+mp.resync_loop=Städerna går fortfarande isär efter 3 omladdningar: omladdningen stoppad
+# en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
+mp.rj_started=sessionen har redan startat och värden tar inte emot nya spelare (rejoin=0 i sc3mp.ini)

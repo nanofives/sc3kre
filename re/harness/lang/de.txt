@@ -1177,8 +1177,6 @@ mp.rj_proto=Protokollversion %d, der Host verwendet Version %d: dieselbe sc3mp.d
 mp.rj_sdiff=Schalter %s weicht ab (Host %s, bei Ihnen %s)
 # en: switch %s: the host has %s, you do not set it
 mp.rj_shost=Schalter %s: beim Host %s, bei Ihnen nicht gesetzt
-# en: the session has already started (joining a running game is not supported yet)
-mp.rj_started=Die Sitzung hat bereits begonnen (Beitritt zu einem laufenden Spiel wird noch nicht unterstützt)
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=Schalter %s: bei Ihnen %s, beim Host nicht gesetzt
 # en: Sending the city "%s" (%lu KB) to %d player(s)
@@ -1212,3 +1210,23 @@ mp.undo_conflict=Rückgängig nicht möglich: %s hat darüber gebaut
 mp.undo_none=Nichts von dir zum Rückgängigmachen
 # en: Pause the game to undo or redo
 mp.undo_pause=Halte das Spiel an, um etwas rückgängig zu machen oder zu wiederholen
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game
+mp.err_noperf=Der Mehrspielermodus braucht den Mod sc3perf: auf der Mod-Seite einschalten und das Spiel neu starten
+# en: %s joined the running session: everyone reloads the city at the next turn
+mp.joined_late=%s ist der laufenden Sitzung beigetreten: alle laden die Stadt im nächsten Zug neu
+# en: The session is running: the host sends the city at the next turn
+mp.late_wait=Die Sitzung läuft: der Host sendet die Stadt im nächsten Zug
+# en: 4-piece buildings cannot be built in multiplayer yet
+mp.no_multi=Gebäude aus 4 Teilen können im Mehrspielermodus noch nicht gebaut werden
+# en: The cities went out of sync: reloading the host's
+mp.resync=Die Städte sind nicht mehr synchron: die Stadt des Hosts wird neu geladen
+# en: The cities went out of sync: sending this city to everyone again
+mp.resync_host=Die Städte sind nicht mehr synchron: diese Stadt wird erneut an alle gesendet
+# en: %s is joining: reloading the host's city
+mp.resync_join=%s tritt bei: die Stadt des Hosts wird neu geladen
+# en: The cities keep going out of sync after 3 reloads: reloading stopped
+mp.resync_loop=Die Städte laufen nach 3 Neuladungen weiter auseinander: es wird nicht mehr neu geladen
+# en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
+mp.rj_started=Die Sitzung hat bereits begonnen und der Host nimmt keine neuen Spieler auf (rejoin=0 in sc3mp.ini)
