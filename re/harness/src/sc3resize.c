@@ -991,6 +991,9 @@ static int    g_dpiaware = 1;     /* DPIAWARE block: sc3resize.ini [display] dpi
 static LONG   g_rt_p3 = -1;       /* SC3RESIZE_RTP3: pin FUN_10009efb arg p3. -1 = field read-back.
                                      Tested 4: did NOT cure the shear, so p3 is not the pitch control;
                                      left as an A/B hook, default off. */
+/* SIDEOOB (stream mpreload 2026-12-04, verify/mpreload/RESULTS.md): see rz_side_fit_child. 1 = the out-of-bounds
+   obj+0x8c write is skipped (default); SC3RESIZE_SIDEOOB=0 = the old write (tests), logging what it lands on. */
+static int    g_sideoob = 1;
 static int    g_sysmem;           /* SC3RESIZE_SYSMEM: zero obj+0x8c before recreate to force a
                                      system-memory surface (tight width*2 pitch, no shear). */
 static LONG   g_rt_p7 = -1;       /* SC3RESIZE_RTP7: pin FUN_10009efb arg p7 (obj+0x3c) = the memory
@@ -13891,9 +13894,36 @@ static void rz_side_fit_child(int slot, DWORD off, DWORD liveH) {
      * -(param_1[0x23]!=0) & 3), whose software allocator does not fail like the video pool and hands
      * back a tight width*2 pitch. This surface is tiny (96 x <1000 x 2 = <200KB) and only blitted, so
      * system memory costs nothing visible. Done once; the field then stays zero across recreates. */
-    if (!IsBadWritePtr((void *)(obj + 0x8c), 4) && ((DWORD *)obj)[0x8c / 4] != 0) {
-        logf("SIDEFIT> +0x%lx obj+0x8c %lu -> 0 (force SYSTEM memory, video pool was failing)",
-             off, ((DWORD *)obj)[0x8c / 4]);
+    /* SIDEOOB (stream mpreload 2026-12-04, verify/mpreload/RESULTS.md). obj is a GZGraphicD raster: operator new(0x6c)
+     * (GZGraphicD 0x10010995 / 0x10011c88 / 0x10001283), ctor 0x10009db4 writes up to +0x68 [CONFIRMED]. It has NO +0x8c:
+     * the write below landed 0x20 bytes past its end, on +0x14 of the NEXT heap block (the 112-byte LFH class: raster
+     * 0x6c + 8 header = 0x78 stride, witnessed obj + 0x78 = next block in 3 of 3 caught runs), once per game start.
+     * SIMRCI zone developers are 0x70 bytes, the same class; one hit there lost its rule vector end (+0x14 = 0, begin
+     * kept) and the next city load faulted in its Shutdown at SIMRCI+0x2C9F9 (read 0xFFFFFFFC): the host reload crash
+     * of mpjoinfix allmods1. Any other neighbour got a silent dword 0. The write never touched the raster, so skipping
+     * it changes nothing the panel does (the pool field the comment above means lives in the 0x100-byte surface at
+     * raster+0x44, operator new(0x100) in GZGraphicD 0x1001420d). SC3RESIZE_SIDEOOB=0 = the old write (tests). */
+    if (g_sideoob) {
+        static int once;
+        if (!once++) {
+            DWORD nb = obj + 0x78, nvt = 0, n14 = 0;
+            char nm[MAX_PATH] = "?", *bs;
+            HMODULE nh = NULL;
+            if (!IsBadReadPtr((void *)nb, 0x18)) { nvt = *(DWORD *)nb; n14 = *(DWORD *)(nb + 0x14); }
+            if (nvt && GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)nvt, &nh) && nh
+                && GetModuleFileNameA(nh, nm, sizeof(nm)) && (bs = strrchr(nm, 0x5c)) != NULL) memmove(nm, bs + 1, strlen(bs));
+            logf("SIDEOOB> +0x%lx raster 0x%08lX is 0x6c bytes: its +0x8c (the next heap block's +0x14) is not written "
+                 "(next block 0x%08lX: first dword 0x%08lX = %s+0x%lX, +0x14 = 0x%08lX)", off, obj, nb, nvt, nm, nh ? nvt - (DWORD)nh : 0, n14);
+        }
+    } else if (!IsBadWritePtr((void *)(obj + 0x8c), 4) && ((DWORD *)obj)[0x8c / 4] != 0) {
+        DWORD nb = obj + 0x78, nvt = 0;
+        char nm[MAX_PATH] = "?", *bs;
+        HMODULE nh = NULL;
+        if (!IsBadReadPtr((void *)nb, 4)) nvt = *(DWORD *)nb;
+        if (nvt && GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)nvt, &nh) && nh
+            && GetModuleFileNameA(nh, nm, sizeof(nm)) && (bs = strrchr(nm, 0x5c)) != NULL) memmove(nm, bs + 1, strlen(bs));
+        logf("SIDEFIT> +0x%lx obj+0x8c %lu -> 0 (force SYSTEM memory, video pool was failing) [SIDEOOB=0: lands on block 0x%08lX "
+             "+0x14, its first dword 0x%08lX = %s+0x%lX]", off, ((DWORD *)obj)[0x8c / 4], nb, nvt, nm, nh ? nvt - (DWORD)nh : 0);
         ((DWORD *)obj)[0x8c / 4] = 0;
     }
 
@@ -19130,6 +19160,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_RTP3", v, sizeof(v))) g_rt_p3 = (LONG)atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_RTP7", v, sizeof(v))) g_rt_p7 = (LONG)atoi(v);
           g_sysmem = GetEnvironmentVariableA("SC3RESIZE_SYSMEM", v, sizeof(v)) && atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_SIDEOOB", v, sizeof(v))) g_sideoob = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_WALIGN", v, sizeof(v))) g_walign = (LONG)atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_WSNAP", v, sizeof(v))) g_wsnap = (LONG)atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_BARSPAN", v, sizeof(v))) g_bar_span = atoi(v);
