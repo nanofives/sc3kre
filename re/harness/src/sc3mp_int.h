@@ -45,7 +45,9 @@ enum {
     MPF_BYE = 16,        /* u8 reason (MPB_*), text; the sender closes after it */
     MPF_PLAYERS = 17,    /* host -> all (added by mpnet, not in the MP_DESIGN list): u32 count, then per player
                             u32 id, u8 ready, u8 is_host, u16 ping ms (0xFFFF = none), char name[32] */
-    MPF_TYPE_MAX = 17
+    MPF_HOLD = 18,       /* mpmodal. guest -> host: u32 kind (MP_HOLD_*, 0 = closed). host -> all: u32 count, then per
+                            holding player u32 id, u32 kind (the whole list; a player not listed holds nothing) */
+    MPF_TYPE_MAX = 18
 };
 #define MPB_LEAVE    1   /* the player left (mp_leave) */
 #define MPB_HOSTEND  2   /* the host ended the session */
@@ -198,5 +200,17 @@ void  mp_det_report(void);                     /* counters into sc3mp.log */
 void  mp_det_trace_boundary(long k);           /* SC3MP_DET_TRACE=1: one line per boundary */
 void  mp_det_seed_dump(void);                  /* Seed call sites and counts since begin, into sc3mp.log */
 void  mp_ticker_ui(int on);                    /* 1 .. 0 around our own news-ticker lines (their ids stay out of the sim's) */
+
+/* ------------------------------------------------------------------ sc3mp_hold.c (stream mpmodal): holding dialogs */
+void  hold_install(void);                      /* game thread: wrap city vt+0x21c / +0x220 once (SC3MP_HOLD=0: never) */
+void  hold_session_start(void);                /* a session began: report what is open now */
+int   hold_local_kind(void);                   /* MP_HOLD_* open on this PC */
+int   hold_status(char *buf, int cap);         /* status file lines */
+int   hold_ctl(const char *line);              /* test lines: dialog budget, endmodal n, fundsat k n */
+void  hold_at_boundary(long k);                /* sc3mp_turn.c after_apply */
+const char *mp_hold_name_en(int kind);
+/* sc3mp_session.c */
+void  mp_hold_local(int kind);                 /* this PC's holding dialog changed (sc3mp_hold.c) */
+void  mp_gameover_leave(void);                 /* the game-over dialog closed: guest leaves, host ends the session */
 
 #endif

@@ -81,6 +81,8 @@ typedef struct player_t {
     int  ping;
     int  in_transfer;     /* host: this guest got CITY_BEGIN */
     int  late;            /* host: joined a running session, not in the turns until the join resync sends the city */
+    int  hold;            /* mpmodal: MP_HOLD_* this mayor has open (the host's list, MPF_HOLD) */
+    DWORD hold_t;         /* GetTickCount when it opened */
 } player_t;
 
 typedef struct pending_t { int used, conn; DWORD t; char peer[64]; } pending_t;
@@ -765,6 +767,7 @@ static void pl_public(const player_t *p, mp_player_t *o) {
     o->ping_ms = p->is_host ? 0 : p->ping;
     o->ready = p->ready;
     o->is_host = p->is_host;
+    o->hold = p->hold;
 }
 static player_t *pl_add(int id, int conn, const char *name, int is_host) {
     int i;
@@ -797,6 +800,98 @@ static void pl_remove(player_t *p, const char *why) {
     ev(MP_EV_PLAYER_LEFT, &o);
 }
 
+static void holds_broadcast(void);
+/* ------------------------------------------------------------------ holding dialogs (stream mpmodal, sc3mp_hold.c)
+ * MP_DESIGN.md "everyone waits": a mayor's modal window holds that PC's sim, so every peer waits at the next turn
+ * boundary (sc3mp_turn.c can_go) until it closes. Each PC reports its own holding dialog (mp_hold_local), the host keeps
+ * every mayor's in player_t.hold and sends the whole list to all (MPF_HOLD) when it changes and with every PLAYERS. */
+const char *mp_hold_name(int kind) {
+    switch (kind) {
+    case MP_HOLD_WINDOW:   return TRL(SC3KEY("mp.hold_window"), "una ventana", "a window");
+    case MP_HOLD_BUDGET:   return TRL(SC3KEY("mp.hold_budget"), "Presupuesto", "Budget");
+    case MP_HOLD_PREFS:    return TRL(SC3KEY("mp.hold_prefs"), "Preferencias", "Preferences");
+    case MP_HOLD_QUERY:    return TRL(SC3KEY("mp.hold_query"), "Consulta", "Query");
+    case MP_HOLD_LIST:     return TRL(SC3KEY("mp.hold_list"), "Edificios destacados / Recompensas", "Landmarks / Rewards");
+    case MP_HOLD_GAMEOVER: return TRL(SC3KEY("mp.hold_gameover"), "\xa1Quedas despedido!", "You're fired!");
+    }
+    return "";
+}
+/* one player's hold changed (any role): the row, and one line in the chat and the ticker */
+static void hold_set(player_t *p, int kind) {
+    int old = p->hold;
+    DWORD held;
+    if (kind < 0 || kind > MP_HOLD_MAX) kind = MP_HOLD_WINDOW;
+    if (old == kind) return;
+    held = GetTickCount() - p->hold_t;
+    p->hold = kind;
+    p->hold_t = GetTickCount();
+    g_status_dirty = 1;
+    mp_log("HOLD> player %d \"%s\": %s -> %s", p->id, p->name, mp_hold_name_en(old), mp_hold_name_en(kind));
+    if (g_state != MP_RUNNING && g_state != MP_RESYNC && g_state != MP_TRANSFER) return;
+    {   /* the line in the game's language; the log keeps the English names (sc3mp.log reads the same on every PC) */
+        char loc[400], en[400];
+        loc[0] = en[0] = 0;
+        if (kind == MP_HOLD_GAMEOVER) {
+            if (p->id == g_my_id) {
+                _snprintf(en, sizeof(en) - 1, "You were fired for debt: picking an option leaves the session");
+                _snprintf(loc, sizeof(loc) - 1, "%s", TRL(SC3KEY("mp.hold_fired_me"), "Te despidieron por las deudas: al elegir una opci\xf3n dejas la partida",
+                                                          "You were fired for debt: picking an option leaves the session"));
+            } else {
+                _snprintf(en, sizeof(en) - 1, "%s: You're fired! (the city is in debt)", p->name);
+                _snprintf(loc, sizeof(loc) - 1, TRL(SC3KEY("mp.hold_fired"), "%s: \xa1Quedas despedido! (la ciudad est\xe1 en deuda)",
+                                                    "%s: You're fired! (the city is in debt)"), p->name);
+            }
+        } else if (kind) {
+            if (p->id == g_my_id) {
+                _snprintf(en, sizeof(en) - 1, "The others wait while you have %s open", mp_hold_name_en(kind));
+                _snprintf(loc, sizeof(loc) - 1, TRL(SC3KEY("mp.hold_me"), "Los dem\xe1s esperan mientras tienes %s abierto",
+                                                    "The others wait while you have %s open"), mp_hold_name(kind));
+            } else {
+                _snprintf(en, sizeof(en) - 1, "%s: %s (everyone waits)", p->name, mp_hold_name_en(kind));
+                _snprintf(loc, sizeof(loc) - 1, TRL(SC3KEY("mp.hold_on"), "%s: %s (todos esperan)", "%s: %s (everyone waits)"), p->name, mp_hold_name(kind));
+            }
+        } else if (p->id != g_my_id && held >= 2000 && old != MP_HOLD_GAMEOVER) {   /* a fired mayor's pick leaves: its own line */
+            _snprintf(en, sizeof(en) - 1, "%s closed %s: the session goes on", p->name, mp_hold_name_en(old));
+            _snprintf(loc, sizeof(loc) - 1, TRL(SC3KEY("mp.hold_off"), "%s cerr\xf3 %s: la partida sigue", "%s closed %s: the session goes on"),
+                      p->name, mp_hold_name(old));
+        }
+        en[sizeof(en) - 1] = loc[sizeof(loc) - 1] = 0;
+        if (en[0]) notice2(loc, en);
+    }
+}
+/* host: the whole list to every guest */
+static void holds_broadcast(void) {
+    BYTE buf[4 + MP_MAX_PLAYERS * 8];
+    int i, n = 0;
+    if (g_role != 1) return;
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && g_pl[i].hold) {
+        put32(buf + 4 + 8 * n, (DWORD)g_pl[i].id); put32(buf + 8 + 8 * n, (DWORD)g_pl[i].hold); n++;
+    }
+    put32(buf, (DWORD)n);
+    for (i = 0; i < MP_MAX_PLAYERS; i++)
+        if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, MPF_HOLD, buf, 4 + 8 * n, NULL, 0);
+}
+/* guest: the host's list */
+static void holds_apply(const BYTE *d, DWORD len) {
+    int i, j, n, k[MP_MAX_PLAYERS];
+    if (len < 4) return;
+    n = (int)get32(d);
+    if (n < 0 || n > MP_MAX_PLAYERS || len < 4 + 8 * (DWORD)n) return;
+    for (i = 0; i < MP_MAX_PLAYERS; i++) {
+        k[i] = 0;
+        if (!g_pl[i].used) continue;
+        for (j = 0; j < n; j++) if ((int)get32(d + 4 + 8 * j) == g_pl[i].id) k[i] = (int)get32(d + 8 + 8 * j);
+    }
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used) hold_set(&g_pl[i], k[i]);
+}
+/* sc3mp_hold.c: this PC's holding dialog changed (game thread) */
+void mp_hold_local(int kind) {
+    player_t *me = g_my_id >= 0 ? pl_by_id(g_my_id) : NULL;
+    if (g_role == 0 || !me) return;
+    hold_set(me, kind);
+    if (g_role == 1) holds_broadcast();
+    else if (g_host_conn >= 0) { BYTE b[4]; put32(b, (DWORD)kind); net_send(g_host_conn, MPF_HOLD, b, 4, NULL, 0); }
+}
 /* host: PLAYERS to every guest */
 static void players_broadcast(void) {
     BYTE buf[4 + MP_MAX_PLAYERS * 40];
@@ -820,6 +915,7 @@ static void players_broadcast(void) {
     for (i = 0; i < MP_MAX_PLAYERS; i++)
         if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, MPF_PLAYERS, buf, (DWORD)(q - buf), NULL, 0);
     g_last_players = GetTickCount();
+    holds_broadcast();
 }
 
 /* guest: replace the table from PLAYERS, events for the differences */
@@ -883,6 +979,18 @@ static void status_write(void) {
     }
     if (n < 0) n = (int)strlen(buf);
     if (n < (int)sizeof(buf) - 600) { int t = turn_status(buf + n, (int)sizeof(buf) - 1 - n); if (t > 0) n += t; }
+    if (n < (int)sizeof(buf) - 400) {   /* mpmodal: holds=<id>:<kind name>,... (the session's view) + this PC's */
+        int t = _snprintf(buf + n, (int)sizeof(buf) - 1 - n, "holds=");
+        if (t > 0) n += t;
+        for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && g_pl[i].hold && n < (int)sizeof(buf) - 300) {
+            t = _snprintf(buf + n, (int)sizeof(buf) - 1 - n, "%d:%s,", g_pl[i].id, mp_hold_name_en(g_pl[i].hold));
+            if (t > 0) n += t;
+        }
+        t = _snprintf(buf + n, (int)sizeof(buf) - 1 - n, "\r\n");
+        if (t > 0) n += t;
+        t = hold_status(buf + n, (int)sizeof(buf) - 1 - n);
+        if (t > 0) n += t;
+    }
     _snprintf(path, sizeof(path), "%s\\sc3mp_status_%lu.txt", g_mp_dir, GetCurrentProcessId());
     f = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return;
@@ -1407,7 +1515,10 @@ static void host_on_frame(mp_in_t *m) {
         if (m->type == MPF_BYE) net_close(m->conn, 0);
         {   int xfer = p->in_transfer && !p->ready && g_state == MP_TRANSFER;
             char loc[600], en[600];
-            if (m->type == MPF_BYE) {
+            if (m->type == MPF_BYE && m->len > 1 && !strncmp((const char *)m->data + 1, "fired", 5)) {   /* mpmodal */
+                _snprintf(en, sizeof(en) - 1, "%s was fired and left the session", p->name);
+                _snprintf(loc, sizeof(loc) - 1, TRL(SC3KEY("mp.left_fired"), "%s fue despedido y dej\xf3 la partida", "%s was fired and left the session"), p->name);
+            } else if (m->type == MPF_BYE) {
                 _snprintf(en, sizeof(en) - 1, "%s left%s", p->name, xfer ? " during the city transfer" : "");
                 _snprintf(loc, sizeof(loc) - 1, xfer ? TRL(SC3KEY("mp.left_xfer"), "%s se fue durante el env\xedo de la ciudad", "%s left during the city transfer")
                                                      : TRL(SC3KEY("mp.left"), "%s se fue", "%s left"), p->name);
@@ -1428,6 +1539,9 @@ static void host_on_frame(mp_in_t *m) {
         break;
     case MPF_CMD: case MPF_HASH:
         if (p && !p->late) turn_on_frame(p->id, m->type, m->data, m->len);
+        break;
+    case MPF_HOLD:   /* mpmodal: a guest's holding dialog opened / closed */
+        if (p && m->len >= 4) { hold_set(p, (int)get32(m->data)); holds_broadcast(); }
         break;
     default:
         mp_log("FRAME> unexpected type %d (%lu bytes) from conn %d", m->type, m->len, m->conn);
@@ -1569,7 +1683,9 @@ static void guest_on_frame(mp_in_t *m) {
         if (was == MP_ERROR || was == MP_IDLE) break;
         lstrcpynA(reason, (const char *)m->data, sizeof(reason));   /* the net layer's reason, English detail */
         sess_reset();
-        if (m->type == MPF_BYE)
+        if (m->type == MPF_BYE && m->len > 1 && !strncmp((const char *)m->data + 1, "fired", 5))   /* mpmodal */
+            fail_tr(SC3KEY("mp.host_fired"), "El anfitri\xf3n fue despedido: la partida termin\xf3", "The host was fired: the session is over");
+        else if (m->type == MPF_BYE)
             fail_tr(SC3KEY("mp.host_ended"), "El anfitri\xf3n termin\xf3 la partida", "The host ended the session");
         else if (was == MP_JOINING && !welcomed)
             fail_tr(SC3KEY("mp.cant_join_net"), "No se pudo unir: %s", "Could not join: %s", reason);
@@ -1578,9 +1694,12 @@ static void guest_on_frame(mp_in_t *m) {
                     "Lost the connection to the host during the city transfer (%s)", reason);
         else
             fail_tr(SC3KEY("mp.lost_host"), "Se perdi\xf3 la conexi\xf3n con el anfitri\xf3n (%s)", "Lost the connection to the host (%s)", reason);
-        if (was == MP_RUNNING)
+        if (was == MP_RUNNING && !(hold_local_kind() == MP_HOLD_GAMEOVER))
             notice_tr(SC3KEY("mp.play_alone"), "Puedes seguir jugando esta ciudad por tu cuenta", "You can keep playing this city on your own");
         break; }
+    case MPF_HOLD:
+        holds_apply(m->data, m->len);
+        break;
     case MPF_TURN: case MPF_RESYNC:
         if (m->type == MPF_RESYNC && m->len > 9 && !strncmp((const char *)m->data + 4, "join\t", 5))
             notice_tr(SC3KEY("mp.resync_join"), "%s entra a la partida: recargando la ciudad del anfitri\xf3n",
@@ -1636,7 +1755,10 @@ static void auto_actions(void) {
 void sess_tick(void) {
     DWORD now = GetTickCount();
     int i;
+    static int was_running;
     auto_actions();
+    if (g_state != MP_IDLE && city_get()) hold_install();   /* mpmodal: once, chained to what the slots hold */
+    if ((g_state == MP_RUNNING) != was_running) { was_running = g_state == MP_RUNNING; if (was_running) hold_session_start(); }
     turn_tick();
     if (g_role == 1) {
         for (i = 0; i < NET_MAX_CONN; i++)   /* a connection that sends no HELLO in 15 s */
@@ -1748,6 +1870,7 @@ void sess_ctl(const char *line) {
         if (f != INVALID_HANDLE_VALUE) { WriteFile(f, mf, (DWORD)ml, &w, NULL); CloseHandle(f); }
         free(mf);
     }
+    else if (hold_ctl(line)) { }   /* sc3mp_hold.c test lines (dialog budget, endmodal, fundsat) */
     else if (turn_ctl(line)) { }   /* sc3mp_turn.c test lines (saveat, poke, tool, road, funding, ordinance, pause, resume) */
     else mp_log("CTL> unknown command \"%s\"", arg[0]);
     mp_log("CTL> %s -> %d %s", arg[0], rc, rc ? g_err : "");
@@ -1853,4 +1976,18 @@ void mp_notice(const char *key, const char *s_es, const char *s_en, ...) {
     va_start(ap, s_en); _vsnprintf(en, sizeof(en) - 1, s_en, ap); va_end(ap); en[sizeof(en) - 1] = 0;
     va_start(ap, s_en); _vsnprintf(loc, sizeof(loc) - 1, TRL(key, s_es, s_en), ap); va_end(ap); loc[sizeof(loc) - 1] = 0;
     notice2(loc, en);
+}
+
+/* mpmodal GAME OVER: the stock "You're fired!" window (SIMUI FUN_10004077) closed with Cargar / Nueva / Salir. Its
+ * choice is posted and runs after this returns, on a city that is no longer in the session: a guest leaves (the host
+ * and the others go on, and their own dialogs come at the same game day), the host ends the session for everyone. */
+void mp_gameover_leave(void) {
+    int role = g_role;
+    if (g_state == MP_IDLE || g_state == MP_ERROR || !role) return;
+    mp_log("GAMEOVER> the fired window closed in state %s: %s", k_state_name[g_state], role == 1 ? "the host ends the session" : "leaving the session");
+    session_end("fired");
+    g_err[0] = g_err_en[0] = 0;
+    set_state(MP_IDLE);
+    if (role == 1) notice_tr(SC3KEY("mp.fired_host"), "Te despidieron: la partida termin\xf3 para todos", "You were fired: the session is over for everyone");
+    else notice_tr(SC3KEY("mp.fired_guest"), "Te despidieron: dejaste la partida", "You were fired: you left the session");
 }
