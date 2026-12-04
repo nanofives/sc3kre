@@ -20,7 +20,7 @@
 #define MP_JOINING        2   /* guest: connecting / handshake / in the host's lobby waiting for Start */
 #define MP_TRANSFER       3   /* city transfer and load (host: saving + sending + waiting for READY; guest: receiving + loading) */
 #define MP_RUNNING        4   /* START done: every peer runs the received city */
-#define MP_RESYNC         5   /* reserved for the hash / resync stream (not entered by v1) */
+#define MP_RESYNC         5   /* guest: the host resyncs (hash mismatch, host-only disaster over, or a player joining) */
 #define MP_ERROR          6   /* the session ended with an error, mp_last_error() says why; mp_leave() -> MP_IDLE */
 
 /* return codes of mp_host / mp_join / mp_start */
@@ -31,12 +31,14 @@
 #define MP_E_NOCITY      -4   /* mp_start, or mp_join (v1: guests join from a loaded city), without a loaded city */
 #define MP_E_SAVE        -5   /* the game's own save of the city failed */
 #define MP_E_DISABLED    -6   /* SC3MP=0 */
+#define MP_E_NOPERF      -7   /* mp_host / mp_join: sc3perf.dll is not loaded (sessions require it, owner 2026-12-03) */
 
 #define MP_NAME_MAX      32   /* player name bytes including the terminating 0 (longer names are cut) */
 #define MP_MAX_PLAYERS    8   /* host + 7 guests */
 
 typedef struct mp_player_t {
-    int  id;                  /* 0 = host, guests 1.. in join order (never reused in one session) */
+    int  id;                  /* 0 = host, guests 1.. in join order; a mayor who left and joins again under the same
+                                 name gets the same id back (mprejoin); never given to anyone else in one session */
     char name[MP_NAME_MAX];
     int  ping_ms;             /* round trip to the host as the host measured it; -1 = not measured yet; host row 0 */
     int  ready;               /* 1 = has the session's city loaded (host: always 1 in the lobby) */

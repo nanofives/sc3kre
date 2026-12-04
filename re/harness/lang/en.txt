@@ -494,6 +494,8 @@ mp.err_net=network start failed
 # sc3mp_session.c
 mp.err_nocity=load or start a city first
 # sc3mp_session.c
+mp.err_noperf=Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game
+# sc3mp_session.c
 mp.err_onlyhost=only the host can start, from the lobby
 # sc3mp_session.c
 mp.err_port=port must be 1..65535
@@ -521,6 +523,10 @@ mp.join=Join
 mp.joined=%s joined
 # sc3mp_session.c
 mp.joined_as=Joined the session as player %d
+# sc3mp_session.c
+mp.joined_late=%s joined the running session: everyone reloads the city at the next turn
+# sc3mp_session.c
+mp.late_wait=The session is running: the host sends the city at the next turn
 # sc3mp_ui.c
 mp.leave=Leave
 # sc3mp_session.c
@@ -571,6 +577,8 @@ mp.refused=The host refused: %s
 mp.resync=The cities went out of sync: reloading the host's
 # sc3mp_turn.c
 mp.resync_host=The cities went out of sync: sending this city to everyone again
+# sc3mp_session.c
+mp.resync_join=%s is joining: reloading the host's city
 # sc3mp_turn.c
 mp.resync_loop=The cities keep going out of sync after 3 reloads: reloading stopped
 # sc3mp_session.c
@@ -590,7 +598,7 @@ mp.rj_sdiff=switch %s differs (host %s, yours %s)
 # sc3mp_session.c
 mp.rj_shost=switch %s: the host has %s, you do not set it
 # sc3mp_session.c
-mp.rj_started=the session has already started (joining a running game is not supported yet)
+mp.rj_started=the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
 # sc3mp_session.c
 mp.rj_syou=switch %s: yours is %s, the host does not set it
 # sc3mp_ui.c

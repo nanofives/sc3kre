@@ -36,6 +36,9 @@
  *  LOCKMODS SC3MODS_LOCKSTEP for the session without a restart: the four mods that read it latch a flag (sc3perf
  *           TRAFFIC_DET, sc3bigcity LOCKSTEP, sc3netmod AVFSYNC, sc3simrun LOTGROW retry), so each exports
  *           <mod>_lockstep_set(on); begin turns them on before the session load, end puts back what they had.
+ *  TRIPWEEK (mprejoin) SIMTRANSIT's process-wide trip-manipulator index starts at 0 for every session load.
+ *  MODMAPS  (mprejoin) the crime and pollution layers' process-wide type-modifier maps are made equal to the map the
+ *           city file carried, at the layer's SimulationBegin (details at modmaps_install).
  *  DISASTER mp_det_disaster_mode(id): earthquake / fire / toxic cloud run in lockstep with NETSYNC + DSTRORD
  *           (mpquake: identical at +12 / +60); tornado, riot, UFO diverge (sprite / street actors on the game thread)
  *           and whirlpool, locusts, space debris, smite are untested: host-only, then RESYNC.
@@ -877,6 +880,117 @@ static BYTE *det_prefs(void) {
     return pr;
 }
 
+/* ------------------------------------------------------------------ MODMAPS (stream mprejoin, 2026-12-03)
+ * Two layers keep a PROCESS-WIDE std::map<occupant type id, modifier> (STLport _Rb_tree: the global's first dword is the
+ * header node, the next one the count; node = color, parent +4, left +8, right +0xc, key +0x10, value +0x14):
+ *   crime      SIMSERV DAT_10024968 / DAT_1002496c, value 2 bytes   (sc3_serv_stamp_building_modifier 0x10007d35)
+ *   pollution  SIMECO  DAT_10020818 / DAT_1002081c, value 8 bytes   (sc3_pollution_stamp_occupant_footprint 0x100095e7)
+ * StaticInit (once per process, slot 0x14: SIMSERV 0x100062af, SIMECO 0x100046bb) fills them from the tuning INI. An
+ * occupant whose type is not in the map gets an entry derived from the entries present at that moment, inserted for good
+ * (0x10007d35: the entry with the smallest result of a vt+0x20 query over the whole map, then
+ * sc3_simserv_map_subscript). So the map holds every type this
+ * process met, in the order it met them. Save writes the global map (crime 0x100073b0, pollution 0x10006abb); Load reads
+ * it into the layer (crime this+0x90, pollution this+0xc0 of the cISC3CityLayer interface); SimulationBegin (crime
+ * 0x10007635, pollution 0x10007680 via the thunk 0x1000c45e) compares the two and recomputes the layer when they differ.
+ * mprejoin rejoin60: a fresh game joining a host that had run 170 days differed at boundary 0 in exactly these two records
+ * (crime 82,528 vs 82,501 bytes, pollution 395,906 vs 395,870, every differing byte in the map at the record's end), and
+ * again after every resync. While a session is active the hook on SimulationBegin (crime vtable SIMSERV 0x1001e9f0 +0x2c,
+ * pollution vtable SIMECO 0x1001b93c +0x2c) first makes the global map equal to the one the city file carried, through
+ * the DLL's own map code (crime subscript 0x10007f7e / erase 0x100087b2, pollution 0x1000a80b / 0x1000b46e): every peer
+ * goes on with the history of the PC that saved the city (the host), and the comparison finds the maps equal. */
+typedef DWORD (__fastcall *MM_OP)(void *map, void *edx, DWORD *key);
+typedef struct { const char *name, *mod; DWORD vt_slot, fn, glob, sub, era, file_off, vlen; DWORD orig; DWORD syncs; } MMap;
+static MMap g_mm[2] = {
+    { "crime",     "SIMSERV.DLL", 0x1001ea1c, 0x10007635, 0x10024968, 0x10007f7e, 0x100087b2, 0x90, 2, 0, 0 },
+    { "pollution", "SIMECO.DLL",  0x1001b968, 0x1000c45e, 0x10020818, 0x1000a80b, 0x1000b46e, 0xc0, 8, 0, 0 },
+};
+static BYTE *rb_next(BYTE *n) {   /* STLport _Rb_tree_base_iterator::_M_increment */
+    BYTE *y;
+    if (*(BYTE **)(n + 0xc)) {
+        n = *(BYTE **)(n + 0xc);
+        while (*(BYTE **)(n + 8)) n = *(BYTE **)(n + 8);
+        return n;
+    }
+    y = *(BYTE **)(n + 4);
+    while (n == *(BYTE **)(y + 0xc)) { n = y; y = *(BYTE **)(y + 4); }
+    if (*(BYTE **)(n + 0xc) != y) n = y;
+    return n;
+}
+static DWORD mm_va(const MMap *m, DWORD va) { HMODULE h = GetModuleHandleA(m->mod); return h ? (DWORD)h + va - 0x10000000 : 0; }
+static void mm_sync(MMap *m, BYTE *self) {
+    enum { CAP = 4096 };
+    static DWORD fk[CAP], gk[CAP];
+    static BYTE fv[CAP][8];
+    BYTE *glob = (BYTE *)mm_va(m, m->glob), *file = self + m->file_off, *hdr, *n;
+    MM_OP sub = (MM_OP)mm_va(m, m->sub), era = (MM_OP)mm_va(m, m->era);
+    int nf = 0, ng = 0, i, j, erased = 0, changed = 0, before;
+    __try {
+        before = *(int *)(glob + 4);
+        hdr = *(BYTE **)file;
+        for (n = *(BYTE **)(hdr + 8); n != hdr && nf < CAP; n = rb_next(n)) { fk[nf] = *(DWORD *)(n + 0x10); memcpy(fv[nf], n + 0x14, m->vlen); nf++; }
+        hdr = *(BYTE **)glob;
+        for (n = *(BYTE **)(hdr + 8); n != hdr && ng < CAP; n = rb_next(n)) gk[ng++] = *(DWORD *)(n + 0x10);
+        if (nf >= CAP || ng >= CAP) { mp_log("DET> MODMAPS %s: more than %d entries, left as is", m->name, CAP); return; }
+        if (!nf) { mp_log("DET> MODMAPS %s: the city file carried no map (count %d), left as is", m->name, *(int *)(file + 4)); return; }
+        for (i = 0; i < ng; i++) {   /* both lists are in key order */
+            for (j = 0; j < nf && fk[j] != gk[i]; j++) { }
+            if (j == nf) { DWORD k = gk[i]; era(glob, NULL, &k); erased++; }
+        }
+        for (j = 0; j < nf; j++) {
+            DWORD k = fk[j];
+            BYTE *v = (BYTE *)sub(glob, NULL, &k);
+            if (memcmp(v, fv[j], m->vlen)) { memcpy(v, fv[j], m->vlen); changed++; }
+        }
+        m->syncs++;
+        mp_log("DET> MODMAPS %s: process map %d -> %d entries (%d erased, %d added or changed), the city file's %d", m->name,
+               before, *(int *)(glob + 4), erased, changed, nf);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("DET> MODMAPS %s: threw 0x%08lX", m->name, GetExceptionCode()); }
+}
+static DWORD __fastcall mm_crime_begin(BYTE *self, void *edx) {
+    if (g_det_on) mm_sync(&g_mm[0], self);
+    return ((DET_TC0)g_mm[0].orig)(self, edx);
+}
+static DWORD __fastcall mm_poll_begin(BYTE *self, void *edx) {
+    if (g_det_on) mm_sync(&g_mm[1], self);
+    return ((DET_TC0)g_mm[1].orig)(self, edx);
+}
+static void modmaps_install(void) {
+    int i;
+    void *hooks[2] = { (void *)mm_crime_begin, (void *)mm_poll_begin };
+    for (i = 0; i < 2; i++) {
+        MMap *m = &g_mm[i];
+        DWORD slot = mm_va(m, m->vt_slot), fn = mm_va(m, m->fn);
+        int ok = slot && fn && det_patch_ptr((DWORD *)slot, fn, hooks[i]);
+        if (ok) m->orig = fn;
+        mp_log("DET> MODMAPS %s: SimulationBegin slot %s+0x%lX %s", m->name, m->mod, m->vt_slot - 0x10000000,
+               ok ? "hooked" : "NOT hooked (module missing or slot changed)");
+    }
+}
+
+/* ------------------------------------------------------------------ TRIPWEEK (stream mprejoin, 2026-12-03)
+ * SIMTRANSIT cISC3CityLayer::GetManipulator (slot 0x38, 0x10005283) gives each inserted occupant one of four trip
+ * manipulators per kind, round robin on a PROCESS-WIDE index DAT_1001fdbc (0..3, `index = index + 1 & 3` at every call,
+ * never reset by a load). The manipulator keeps its index at +0x10, and sc3_transit_issue_building_trips (0x100097b9)
+ * lets a building issue trips only when day-of-month / 7 equals it. So the week each building travels in depends on how
+ * many occupants this process inserted before. mprejoin: a host that had simulated 3 days before hosting and a fresh
+ * guest differed in the traffic record 206c6e7c:029ca804 a few days into every epoch (diag hdays, 4,266 bytes: changed
+ * on the host, untouched on the guest); data-section dump of both while paused at one boundary: DAT_1001fdbc 2 / 0, the
+ * only SIMTRANSIT difference. Every session load starts it at 0 (begin); after_load logs it, so peers can compare. */
+static void tripweek_reset(void) {
+    HMODULE t = GetModuleHandleA("SIMTRANSIT.DLL");
+    DWORD *ix = t ? (DWORD *)((BYTE *)t + 0x1fdbc) : NULL;
+    __try {
+        if (ix && *ix <= 3) { mp_log("DET> TRIPWEEK manipulator index %lu -> 0 before the load", *ix); *ix = 0; }
+        else mp_log("DET> TRIPWEEK not reset (%s)", ix ? "unexpected value" : "SIMTRANSIT.DLL not loaded");
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("DET> TRIPWEEK threw"); }
+}
+static long tripweek_now(void) {
+    HMODULE t = GetModuleHandleA("SIMTRANSIT.DLL");
+    long v = -1;
+    __try { if (t) v = (long)*(DWORD *)((BYTE *)t + 0x1fdbc); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    return v;
+}
+
 /* ------------------------------------------------------------------ API */
 static int g_det_installed;
 static void det_install(void) {
@@ -894,6 +1008,7 @@ static void det_install(void) {
     netsync_install();
     dstr_install();
     sda_install();
+    modmaps_install();
 }
 void mp_det_begin(DWORD base) {
     det_install();
@@ -918,6 +1033,7 @@ void mp_det_begin(DWORD base) {
     InterlockedExchange(&g_srand_sim, 1);
     InterlockedExchange(&g_gid_reset, 1);
     pin_statics(base);
+    tripweek_reset();
     {   HMODULE g = GetModuleHandleA("SIMGEOM.DLL");
         if (g) memcpy(g_priv_rng, (BYTE *)g + 0x308c0, 12); }
     {   BYTE *pr = det_prefs();
@@ -938,8 +1054,8 @@ void mp_det_after_load(BYTE *city) {
     pin_statics(g_det_base ^ 0x5bd1e995u);
     {   HMODULE g = GetModuleHandleA("SIMGEOM.DLL");
         if (g) memcpy(g_priv_rng, (BYTE *)g + 0x308c0, 12); }
-    mp_log("DET> after load: %lu Seed calls at %d sites since begin, b8 zeroed in ctor %ld / on %d layer(s), %lu instances numbered",
-           g_seed_calls, g_nsites, g_b8_n, n, g_ser_next);
+    mp_log("DET> after load: %lu Seed calls at %d sites since begin, b8 zeroed in ctor %ld / on %d layer(s), %lu instances numbered, trip-week index %ld",
+           g_seed_calls, g_nsites, g_b8_n, n, g_ser_next, tripweek_now());
 }
 void mp_det_report(void) {
     mp_log("DET> report: seeds %lu calls / %d sites, netsync %ld synced / %ld posted on the game thread, dstr loops %lu (%lu reordered), "

@@ -7,6 +7,11 @@
  * Handled here, without the game thread:
  *   - PING every second on every open connection, PONG answered at once. So a guest whose game thread is busy for
  *     minutes (loading a 1024 city) still answers, and the round trip is the network's, not the game's.
+ *     The round trip is timed with QueryPerformanceCounter in microseconds (stream mprejoin, 2026-12-03). mplan saw
+ *     GetTickCount's 15.6 ms steps on a LAN (0 / 16 / 31 ms for a 3.5 ms network). The PING payload's second word is
+ *     the sender's microsecond clock (low 32 bits): only the sender reads it back, so peers of either build interoperate.
+ *     net_rtt reports milliseconds rounded up (a 0.3 ms loopback shows 1, a 3.4 ms LAN shows 4); net_rtt_us the raw
+ *     microseconds.
  *   - Timeout: a connection that sent nothing (not even a PONG) for 20 s is closed ("no answer for 20 s").
  *     SC3MP_TIMEOUT_MS overrides (tests).
  *   - Connect timeout 10 s.
@@ -40,7 +45,8 @@ typedef struct conn_t {
     BYTE  *sb; DWORD soff, slen, scap;   /* queued bytes are sb[soff .. soff+slen) */
     DWORD  last_rx, last_ping, t_open;
     DWORD  ping_token;
-    int    rtt;
+    int    rtt;                 /* ms, rounded up; -1 = not measured yet */
+    int    rtt_us;              /* microseconds, last PONG */
     HANDLE fh; DWORD foff, ftotal; BYTE fsha[32];
 } conn_t;
 
@@ -52,6 +58,15 @@ static HANDLE g_thread;
 static volatile LONG g_quit;
 static int g_inited;
 static DWORD g_timeout_ms = 20000;
+static LARGE_INTEGER g_qpf;
+
+/* microseconds since boot, low 32 bits (wraps every 71 minutes; only differences are used) */
+static DWORD us_now(void) {
+    LARGE_INTEGER t;
+    if (!g_qpf.QuadPart) return GetTickCount() * 1000u;
+    QueryPerformanceCounter(&t);
+    return (DWORD)((unsigned __int64)t.QuadPart * 1000000u / (unsigned __int64)g_qpf.QuadPart);
+}
 
 /* ------------------------------------------------------------------ helpers */
 static int cid_slot(int id) { int s = id & 0xff; return (s >= 0 && s < NET_MAX_CONN) ? s : -1; }
@@ -157,6 +172,7 @@ static int slot_new(void) {   /* under g_ncs */
             c->s = INVALID_SOCKET;
             c->used = 1;
             c->rtt = -1;
+            c->rtt_us = -1;
             c->t_open = c->last_rx = c->last_ping = GetTickCount();
             return i;
         }
@@ -186,7 +202,10 @@ static void c_parse(int slot) {   /* under g_ncs */
             if (len >= 8) {
                 DWORD tok = p[0] | (p[1] << 8) | (p[2] << 16) | ((DWORD)p[3] << 24);
                 DWORD t0 = p[4] | (p[5] << 8) | (p[6] << 16) | ((DWORD)p[7] << 24);
-                if (tok == c->ping_token) c->rtt = (int)(GetTickCount() - t0);
+                if (tok == c->ping_token) {
+                    DWORD us = us_now() - t0;
+                    if (us < 60000000u) { c->rtt_us = (int)us; c->rtt = (int)((us + 999) / 1000); }
+                }
             }
         } else {
             q_push(cid_of(slot), type, flags, p, len);
@@ -389,9 +408,11 @@ static DWORD WINAPI net_thread(LPVOID unused) {
             for (i = 0; i < NET_MAX_CONN; i++) {
                 conn_t *c = &g_c[i];
                 BYTE pl[8];
+                DWORD t_us;
                 if (!c->used || c->s == INVALID_SOCKET || c->connecting || c->closing) continue;
                 c->ping_token++;
-                memcpy(pl, &c->ping_token, 4); memcpy(pl + 4, &now, 4);
+                t_us = us_now();
+                memcpy(pl, &c->ping_token, 4); memcpy(pl + 4, &t_us, 4);
                 c_queue(c, MPF_PING, 0, pl, 8, NULL, 0);
                 c->last_ping = now;
             }
@@ -412,6 +433,7 @@ int net_init(void) {
     InitializeCriticalSection(&g_qcs);
     for (i = 0; i < NET_MAX_CONN; i++) g_c[i].s = INVALID_SOCKET;
     if (GetEnvironmentVariableA("SC3MP_TIMEOUT_MS", v, sizeof(v)) && atoi(v) >= 1000) g_timeout_ms = (DWORD)atoi(v);
+    if (!QueryPerformanceFrequency(&g_qpf)) g_qpf.QuadPart = 0;
     g_thread = CreateThread(NULL, 0, net_thread, NULL, 0, NULL);
     g_inited = 1;
     mp_log("NET> ready (Winsock %d.%d, timeout %lu ms)", LOBYTE(w.wVersion), HIBYTE(w.wVersion), g_timeout_ms);
@@ -531,6 +553,17 @@ int net_rtt(int conn) {
     EnterCriticalSection(&g_ncs);
     c = cid_get(conn);
     if (c) r = c->rtt;
+    LeaveCriticalSection(&g_ncs);
+    return r;
+}
+
+int net_rtt_us(int conn) {
+    conn_t *c;
+    int r = -1;
+    if (!g_inited) return -1;
+    EnterCriticalSection(&g_ncs);
+    c = cid_get(conn);
+    if (c) r = c->rtt_us;
     LeaveCriticalSection(&g_ncs);
     return r;
 }

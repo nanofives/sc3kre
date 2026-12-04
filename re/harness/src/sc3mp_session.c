@@ -19,8 +19,19 @@
  *                        goes on and START waits only for the guests still connected. The host leaving (BYE or lost)
  *                        ends the session on every guest with MP_ERROR and a readable reason; their city keeps
  *                        running single-player.
- * Not in v1: joining after mp_start (REJECT "the session has already started"), CMD / TURN / HASH / RESYNC (types
- * reserved, logged and ignored).
+ *   late join            (stream mprejoin) a HELLO while the session runs (RUNNING or a transfer) is accepted like one in
+ *                        the lobby: WELCOME (flags bit 0 = MPW_LATE: the city comes at the next turn), PLAYERS, chat. The
+ *                        player is "late": no TURN frames, not waited for at a boundary (mp_guest_ids / mp_broadcast skip
+ *                        it). Once the host is RUNNING (and no host-only disaster runs) it asks the turn engine for a
+ *                        resync with the reason "join\t<name>": at the next boundary, held and drained, every peer
+ *                        reloads the host's save (RESYNC + CITY_* to everyone, the newcomer included) and START opens the
+ *                        next epoch, so all PCs run on from the same bytes and the same seed base. A join while a
+ *                        transfer runs waits for that transfer's START and then asks. A mayor who comes back under the
+ *                        name they had gets their old player id back (g_gone), so their own actions stay theirs.
+ *                        [mp] rejoin=0 restores v1's refusal ("the session has already started").
+ * SC3PERF REQUIRED (owner decision 2026-12-03, MP_DESIGN "after the LAN test"): Host and Join are refused with a readable
+ *                        message when sc3perf.dll is not loaded (the system-memory switch keeps loads under the open
+ *                        window at 1-4 s instead of 26-86 s). SC3MP_ALLOW_NOPERF=1 lifts it for stock control tests.
  *
  * MANIFEST (HELLO, the mod-set check). Text lines, compared key by key:
  *   file <NAME>=<sha256> <size> <file version>   SC3U.EXE and every module the process has mapped from the exe folder
@@ -69,6 +80,7 @@ typedef struct player_t {
     int  is_host;
     int  ping;
     int  in_transfer;     /* host: this guest got CITY_BEGIN */
+    int  late;            /* host: joined a running session, not in the turns until the join resync sends the city */
 } player_t;
 
 typedef struct pending_t { int used, conn; DWORD t; char peer[64]; } pending_t;
@@ -109,7 +121,14 @@ static int   g_rx_loading;
 static int   g_cfg_port = MP_DEFAULT_PORT;
 static char  g_cfg_name[MP_NAME_MAX];
 static int   g_turn_days = 1, g_start_unpause = 1;
+static int   g_cfg_rejoin = 1;             /* [mp] rejoin: 1 = a HELLO during a running session joins it (mprejoin) */
+/* host: players who left this session, by name, so a returning mayor gets their id back (mprejoin) */
+typedef struct gone_t { int used, id; char name[MP_NAME_MAX]; } gone_t;
+static gone_t g_gone[16];
+static DWORD g_late_req_t;                 /* host: when the last join resync was asked for (log throttle) */
+#define MPW_LATE 1                         /* WELCOME flags: the session runs, the city comes at the next turn */
 static int   g_resync;                     /* host: the transfer under way is a resync (state RUNNING -> TRANSFER) */
+static int   g_resync_paused;              /* host: the session was paused when that resync began (mprejoin) */
 static char  g_compare_ini[512] = "simrun.ini,bigcity.ini,landfill.ini,perf.ini";
 static char  g_ignore_files[512], g_ignore_env[512];
 static char  g_ignore_ini[512] = "perf.ini/perf/overlay,perf.ini/perf/profile,perf.ini/perf/busy_show,perf.ini/perf/rc_trace";
@@ -685,8 +704,8 @@ static void reject_text(const char *payload, int loc, char *out, int cap) {
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_proto"), "versi\xf3n de protocolo %d, el anfitri\xf3n usa la %d: usen el mismo sc3mp.dll",
                           "protocol version %d, the host runs version %d: use the same sc3mp.dll"), atoi(f[1]), atoi(f[2]));
             else if (!strcmp(f[0], "started"))
-                _snprintf(piece, sizeof(piece), "%s", RT(SC3KEY("mp.rj_started"), "la partida ya empez\xf3 (todav\xed" "a no se puede entrar a una partida en curso)",
-                          "the session has already started (joining a running game is not supported yet)"));
+                _snprintf(piece, sizeof(piece), "%s", RT(SC3KEY("mp.rj_started"), "la partida ya empez\xf3 y el anfitri\xf3n no acepta jugadores nuevos (rejoin=0 en sc3mp.ini)",
+                          "the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)"));
             else if (!strcmp(f[0], "full"))
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_full"), "la partida est\xe1 llena (%d jugadores)", "the session is full (%d players)"), atoi(f[1]));
             else if (!strcmp(f[0], "mismatch")) { total = atoi(f[1]); continue; }
@@ -764,6 +783,14 @@ static player_t *pl_add(int id, int conn, const char *name, int is_host) {
 static void pl_remove(player_t *p, const char *why) {
     mp_player_t o;
     pl_public(p, &o);
+    if (g_role == 1 && !p->is_host) {   /* mprejoin: keep the id for a mayor who comes back under the same name */
+        int i, slot = -1;
+        for (i = 0; i < 16; i++) if (g_gone[i].used && !lstrcmpiA(g_gone[i].name, p->name)) slot = i;
+        for (i = 0; i < 16 && slot < 0; i++) if (!g_gone[i].used) slot = i;
+        if (slot < 0) slot = p->id % 16;
+        g_gone[slot].used = 1; g_gone[slot].id = p->id;
+        lstrcpynA(g_gone[slot].name, p->name, MP_NAME_MAX);
+    }
     p->used = 0;
     g_status_dirty = 1;
     mp_log("PLAYER> %d \"%s\" left: %s", o.id, o.name, why);
@@ -850,8 +877,9 @@ static void status_write(void) {
     for (i = 0; i < MP_MAX_PLAYERS && n > 0 && n < (int)sizeof(buf) - 200; i++) {
         player_t *p = &g_pl[i];
         if (!p->used) continue;
-        n += _snprintf(buf + n, sizeof(buf) - 1 - n, "player=%d|%s|ping=%d|ready=%d|host=%d\r\n", p->id, p->name,
-                       p->is_host ? 0 : p->ping, p->ready, p->is_host);
+        n += _snprintf(buf + n, sizeof(buf) - 1 - n, "player=%d|%s|ping=%d|ready=%d|host=%d|late=%d|ping_us=%d\r\n", p->id, p->name,
+                       p->is_host ? 0 : p->ping, p->ready, p->is_host, p->late,
+                       g_role == 1 && !p->is_host ? net_rtt_us(p->conn) : -1);
     }
     if (n < 0) n = (int)strlen(buf);
     if (n < (int)sizeof(buf) - 600) { int t = turn_status(buf + n, (int)sizeof(buf) - 1 - n); if (t > 0) n += t; }
@@ -880,6 +908,8 @@ static void sess_reset(void) {
     if (g_send_file[0]) { DeleteFileA(g_send_file); g_send_file[0] = 0; }
     for (i = 0; i < MP_MAX_PLAYERS; i++) g_pl[i].used = 0;
     for (i = 0; i < NET_MAX_CONN; i++) g_pend[i].used = 0;
+    for (i = 0; i < 16; i++) g_gone[i].used = 0;
+    g_late_req_t = 0;
     g_role = 0; g_my_id = -1; g_next_id = 1; g_host_conn = -1;
     g_host_loaded = 0; g_start_queued = 0; g_rx_loading = 0;
     if (g_host_mf) { free(g_host_mf); g_host_mf = NULL; }
@@ -903,11 +933,26 @@ int mp_players(mp_player_t *out, int max) {
     return n;
 }
 
+/* SC3PERF REQUIRED (see the top): 1 = sc3perf.dll is loaded, or the test override is set */
+static int perf_ok(void) {
+    char v[8];
+    if (GetModuleHandleA("sc3perf.dll")) return 1;
+    if (GetEnvironmentVariableA("SC3MP_ALLOW_NOPERF", v, sizeof(v)) && v[0] == '1') {
+        mp_log("PERF> sc3perf.dll is not loaded; allowed by SC3MP_ALLOW_NOPERF=1 (tests only)");
+        return 1;
+    }
+    err_tr(SC3KEY("mp.err_noperf"), "El multijugador necesita el mod sc3perf: act\xedvalo en la p\xe1gina de mods y reinicia el juego",
+           "Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game");
+    mp_log("PERF> refused: %s", g_err_en);
+    return 0;
+}
+
 int mp_host(int port, const char *player_name) {
     char err[200];
     player_t *me;
     if (mp_disabled()) return MP_E_DISABLED;
     if (g_state != MP_IDLE && g_state != MP_ERROR) { err_tr(SC3KEY("mp.err_busy"), "Ya est\xe1s en una partida", "already in a session"); return MP_E_STATE; }
+    if (!perf_ok()) return MP_E_NOPERF;
     if (port <= 0 || port > 65535) { err_tr(SC3KEY("mp.err_port"), "El puerto tiene que ser de 1 a 65535", "port must be 1..65535"); return MP_E_ARG; }
     sess_reset();
     g_err[0] = g_err_en[0] = 0;
@@ -936,6 +981,7 @@ int mp_join(const char *host, int port, const char *player_name) {
     if (g_state != MP_IDLE && g_state != MP_ERROR) { err_tr(SC3KEY("mp.err_busy"), "Ya est\xe1s en una partida", "already in a session"); return MP_E_STATE; }
     if (!host || !*host) { err_tr(SC3KEY("mp.err_addr"), "Escribe la direcci\xf3n del anfitri\xf3n", "type the host's address"); return MP_E_ARG; }
     if (port <= 0 || port > 65535) { err_tr(SC3KEY("mp.err_port"), "El puerto tiene que ser de 1 a 65535", "port must be 1..65535"); return MP_E_ARG; }
+    if (!perf_ok()) return MP_E_NOPERF;
     /* v1: a guest joins from a loaded city. At the main menu the game's Load command did not return within 200 s
      * (verify/mpnet/menu.log, run3: the process kept responding; cause not investigated), so the join is refused there. */
     if (!city_get()) { err_tr(SC3KEY("mp.err_joincity"), "Primero carga o empieza una ciudad, despu\xe9s \xfanete", "load or start a city first, then join"); return MP_E_NOCITY; }
@@ -1050,7 +1096,8 @@ static void host_send_start_if_ready(void) {
     day = city ? city_day(city) : -1;
     put32(pl, seed); put32(pl + 4, (DWORD)day); put32(pl + 8, (DWORD)g_turn_days);
     put32(pl + 12, (DWORD)turn_cfg_delay()); put32(pl + 16, g_epoch);
-    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, MPF_START, pl, 20, NULL, 0);
+    /* a late player (joined during this transfer) has not loaded this epoch's city: no START, its join resync follows */
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && !g_pl[i].late) net_send(g_pl[i].conn, MPF_START, pl, 20, NULL, 0);
     mp_log("START> everyone ready after %lu ms: seed 0x%08lX, day %ld, turn %d day(s), %d guest(s)",
            GetTickCount() - g_transfer_t0, seed, day, g_turn_days, pl_count(1));
     set_state(MP_RUNNING);
@@ -1061,6 +1108,18 @@ static void host_send_start_if_ready(void) {
         mp_log("START> unpause: depth was %ld", d);
     }
     turn_on_start(seed, day, g_turn_days, turn_cfg_delay(), g_epoch);
+    /* mprejoin: a resync (a join, a mismatch) while the mayors had paused keeps the pause. START above runs every peer
+     * again, so the host queues the stock pause as its own command: every PC stops at the same boundary (input delay). */
+    if (g_resync && g_resync_paused) {
+        BYTE rec[12 + 17];
+        DWORD msg[4] = { MPM_PAUSE, 0, 0, 0 };
+        memset(rec, 0, sizeof(rec));
+        rec[0] = 21; rec[2] = 17;                 /* class msg, body = 4 dwords + the post sync byte 0 (sc3mp_cmd.c h_post) */
+        memcpy(rec + 12, msg, 16);
+        turn_local_cmd(rec, sizeof(rec));
+        mp_log("START> the session was paused before the resync: pause queued again");
+    }
+    g_resync_paused = 0;
     players_broadcast();
 }
 
@@ -1077,8 +1136,10 @@ void sess_do_start(void) {
  * as the start, then START with the next epoch. The file names carry the epoch ("r2", "r3", ...): the files of the
  * earlier epoch were loaded by the game and are not overwritten. */
 void mp_host_resync(void) {
+    BYTE *c = city_get();
     if (g_role != 1 || g_state != MP_RUNNING) return;
     g_resync = 1;
+    g_resync_paused = c && city_pause_depth(c) > 0;
     host_transfer();
 }
 /* RELOAD GUARD (mpdet, mplan #3): mplan saw the host's reload of its own save FAIL about 600 ms after the previous
@@ -1157,6 +1218,8 @@ static void host_transfer(void) {
         if (!p->used || p->is_host) continue;
         p->in_transfer = 1;
         p->ready = 0;
+        if (p->late) mp_log("JOIN> player %d \"%s\" gets the city with epoch %lu", p->id, p->name, g_epoch);
+        p->late = 0;
         if (g_epoch > 1) _snprintf(nm, sizeof(nm), "%s r%lu", g_city_base, g_epoch); else lstrcpynA(nm, g_city_base, sizeof(nm));
         net_send(p->conn, MPF_CITY_BEGIN, hdr, 8, nm, (DWORD)strlen(nm));
         net_send_file(p->conn, g_send_file, g_city_size, g_city_sha);
@@ -1230,7 +1293,7 @@ static void host_on_hello(int conn, const BYTE *d, DWORD len) {
     reason[0] = 0;
     if (proto != MP_PROTO_VERSION)
         _snprintf(reason, sizeof(reason), "proto\t%d\t%d", proto, MP_PROTO_VERSION);
-    else if (g_state != MP_HOSTING_LOBBY)
+    else if (g_state != MP_HOSTING_LOBBY && !(g_cfg_rejoin && (g_state == MP_RUNNING || g_state == MP_TRANSFER)))
         _snprintf(reason, sizeof(reason), "started");
     else if (pl_count(0) >= MP_MAX_PLAYERS)
         _snprintf(reason, sizeof(reason), "full\t%d", MP_MAX_PLAYERS);
@@ -1264,13 +1327,21 @@ static void host_on_hello(int conn, const BYTE *d, DWORD len) {
             if (!clash) break;
             _snprintf(name, sizeof(name), "%s (%d)", base, k++);
         } }
-    p = pl_add(g_next_id++, conn, name, 0);
-    if (!p) { net_close(conn, 0); return; }
-    put32(w, (DWORD)p->id); put32(w + 4, MP_PROTO_VERSION); put32(w + 8, 0);
-    net_send(conn, MPF_WELCOME, w, 12, NULL, 0);
-    mp_log("HELLO> \"%s\" from %s accepted as player %d", name, net_peer(conn), p->id);
-    {   mp_player_t o; pl_public(p, &o); ev(MP_EV_PLAYER_JOINED, &o); }
-    notice_tr(SC3KEY("mp.joined"), "%s se uni\xf3", "%s joined", name);
+    {   int id = -1, late = g_state != MP_HOSTING_LOBBY;
+        for (i = 0; i < 16; i++)   /* a mayor who comes back under the same name gets their id back */
+            if (g_gone[i].used && !lstrcmpiA(g_gone[i].name, name) && !pl_by_id(g_gone[i].id)) { id = g_gone[i].id; g_gone[i].used = 0; }
+        p = pl_add(id >= 0 ? id : g_next_id++, conn, name, 0);
+        if (!p) { net_close(conn, 0); return; }
+        p->late = late;
+        put32(w, (DWORD)p->id); put32(w + 4, MP_PROTO_VERSION); put32(w + 8, late ? MPW_LATE : 0);
+        net_send(conn, MPF_WELCOME, w, 12, NULL, 0);
+        mp_log("HELLO> \"%s\" from %s accepted as player %d%s%s", name, net_peer(conn), p->id, id >= 0 ? " (returning, same id)" : "",
+               late ? " (late: the session runs, the city comes at the next turn)" : "");
+        {   mp_player_t o; pl_public(p, &o); ev(MP_EV_PLAYER_JOINED, &o); }
+        if (late) notice_tr(SC3KEY("mp.joined_late"), "%s se uni\xf3 a la partida en curso: todos recargan la ciudad en el pr\xf3ximo turno",
+                            "%s joined the running session: everyone reloads the city at the next turn", name);
+        else notice_tr(SC3KEY("mp.joined"), "%s se uni\xf3", "%s joined", name);
+    }
     players_broadcast();
 }
 
@@ -1356,7 +1427,7 @@ static void host_on_frame(mp_in_t *m) {
         if (p) mp_log("XFER> city sent to player %d \"%s\" (%lu ms after start)", p->id, p->name, GetTickCount() - g_transfer_t0);
         break;
     case MPF_CMD: case MPF_HASH:
-        if (p) turn_on_frame(p->id, m->type, m->data, m->len);
+        if (p && !p->late) turn_on_frame(p->id, m->type, m->data, m->len);
         break;
     default:
         mp_log("FRAME> unexpected type %d (%lu bytes) from conn %d", m->type, m->len, m->conn);
@@ -1384,8 +1455,11 @@ static void guest_on_frame(mp_in_t *m) {
         break; }
     case MPF_WELCOME:
         if (m->len >= 4) g_my_id = (int)get32(m->data);
-        mp_log("JOIN> welcomed as player %d", g_my_id);
+        mp_log("JOIN> welcomed as player %d%s", g_my_id, m->len >= 12 && (get32(m->data + 8) & MPW_LATE) ? " (the session runs: the city comes at the next turn)" : "");
         notice_tr(SC3KEY("mp.joined_as"), "Te uniste a la partida como jugador %d", "Joined the session as player %d", g_my_id);
+        if (m->len >= 12 && (get32(m->data + 8) & MPW_LATE))
+            notice_tr(SC3KEY("mp.late_wait"), "La partida est\xe1 en curso: el anfitri\xf3n env\xed" "a la ciudad en el pr\xf3ximo turno",
+                      "The session is running: the host sends the city at the next turn");
         g_status_dirty = 1;
         break;
     case MPF_REJECT:
@@ -1508,6 +1582,9 @@ static void guest_on_frame(mp_in_t *m) {
             notice_tr(SC3KEY("mp.play_alone"), "Puedes seguir jugando esta ciudad por tu cuenta", "You can keep playing this city on your own");
         break; }
     case MPF_TURN: case MPF_RESYNC:
+        if (m->type == MPF_RESYNC && m->len > 9 && !strncmp((const char *)m->data + 4, "join\t", 5))
+            notice_tr(SC3KEY("mp.resync_join"), "%s entra a la partida: recargando la ciudad del anfitri\xf3n",
+                      "%s is joining: reloading the host's city", (const char *)m->data + 9);
         if (m->type == MPF_RESYNC && g_state == MP_RUNNING) set_state(MP_RESYNC);
         turn_on_frame(0, m->type, m->data, m->len);
         break;
@@ -1569,6 +1646,23 @@ void sess_tick(void) {
                 g_pend[i].used = 0;
             }
         if (pl_count(1) && (LONG)(now - g_last_players) >= 2000) players_broadcast();
+        if (g_state == MP_RUNNING && turn_active()) {   /* mprejoin: late players get the city at the next boundary */
+            player_t *late = NULL;
+            for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && g_pl[i].late) late = &g_pl[i];
+            if (late && turn_hostonly()) {
+                if (!g_late_req_t || now - g_late_req_t > 10000) {
+                    g_late_req_t = now;
+                    mp_log("JOIN> player %d \"%s\" waits: a host-only disaster runs, its resync brings the city", late->id, late->name);
+                }
+            } else if (late) {
+                char why[MP_NAME_MAX + 8];
+                _snprintf(why, sizeof(why), "join\t%s", late->name);
+                why[sizeof(why) - 1] = 0;
+                if (!g_late_req_t || now - g_late_req_t > 10000) mp_log("JOIN> asking for the join resync (player %d \"%s\")", late->id, late->name);
+                g_late_req_t = now;
+                turn_resync_request(why);   /* idempotent while one is pending */
+            }
+        }
     }
     {   /* idle games write the file again when their city changes (loaded / replaced), not only once at start */
         static BYTE *seen_city;
@@ -1576,6 +1670,49 @@ void sess_tick(void) {
         if (c != seen_city) { seen_city = c; g_status_dirty = 1; }
     }
     if (g_status_dirty || (g_state != MP_IDLE && now - g_last_status >= 1000)) status_write();
+}
+
+/* tests (mprejoin): every writable section of every module mapped from the game's Apps folder or the mods folder, one file each
+ * <dir>\<pid>_<MODULE>_<section>_<va>.bin, so two peers paused at the same boundary can be compared offline for state
+ * that the city file does not carry (process history) */
+static void data_dump(const char *dir) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    MODULEENTRY32 me;
+    char exedir[MAX_PATH], *s;
+    int files = 0;
+    GetModuleFileNameA(NULL, exedir, sizeof(exedir));
+    if ((s = strrchr(exedir, '\\')) != NULL) *s = 0;
+    CreateDirectoryA(dir, NULL);
+    me.dwSize = sizeof(me);
+    if (snap != INVALID_HANDLE_VALUE && Module32First(snap, &me)) {
+        do {
+            BYTE *b = me.modBaseAddr;
+            IMAGE_NT_HEADERS *nt;
+            IMAGE_SECTION_HEADER *sh;
+            int i;
+            if (!same_dir(me.szExePath, exedir) && !same_dir(me.szExePath, g_mp_dir)) continue;   /* game DLLs + mods */
+            __try {
+                nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
+                sh = IMAGE_FIRST_SECTION(nt);
+                for (i = 0; i < nt->FileHeader.NumberOfSections; i++, sh++) {
+                    char path[MAX_PATH], nm[9];
+                    HANDLE f;
+                    DWORD w;
+                    if (!(sh->Characteristics & IMAGE_SCN_MEM_WRITE)) continue;
+                    memcpy(nm, sh->Name, 8); nm[8] = 0;
+                    _snprintf(path, sizeof(path), "%s\\%lu_%s_%s_%08lX.bin", dir, GetCurrentProcessId(), me.szModule,
+                              nm[0] == '.' ? nm + 1 : nm, (DWORD)b + sh->VirtualAddress);
+                    f = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+                    if (f == INVALID_HANDLE_VALUE) continue;
+                    WriteFile(f, b + sh->VirtualAddress, sh->Misc.VirtualSize, &w, NULL);
+                    CloseHandle(f);
+                    files++;
+                }
+            } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        } while (Module32Next(snap, &me));
+    }
+    if (snap != INVALID_HANDLE_VALUE) CloseHandle(snap);
+    mp_log("CTL> datadump: %d section(s) written to %s", files, dir);
 }
 
 void sess_ctl(const char *line) {
@@ -1596,6 +1733,11 @@ void sess_ctl(const char *line) {
     else if (!_stricmp(arg[0], "chat")) mp_chat(arg[1] ? arg[1] : "");
     else if (!_stricmp(arg[0], "leave")) mp_leave();
     else if (!_stricmp(arg[0], "status")) g_status_dirty = 1;
+    else if (!_stricmp(arg[0], "datadump") && arg[1]) data_dump(line + (arg[1] - a));   /* tests (mprejoin) */
+    else if (!_stricmp(arg[0], "load") && arg[1] && g_state == MP_IDLE) {   /* tests (mprejoin): the game's own Load, outside a session */
+        rc = game_cmd(1, line + (arg[1] - a)) ? 0 : 1;
+        mp_log("CTL> load \"%s\": %s", line + (arg[1] - a), rc ? "FAILED" : "ok");
+    }
     else if (!_stricmp(arg[0], "manifest")) {   /* tests: <dir>\sc3mp_manifest_<pid>.txt = what this game sends in HELLO */
         int ml;
         char *mf = manifest_build(&ml), path[MAX_PATH];
@@ -1626,6 +1768,7 @@ void sess_init(void) {
     g_turn_days = GetPrivateProfileIntA("mp", "turn_days", 1, g_mp_ini);
     if (g_turn_days < 1) g_turn_days = 1;
     g_start_unpause = GetPrivateProfileIntA("mp", "start_unpause", 1, g_mp_ini) ? 1 : 0;
+    g_cfg_rejoin = GetPrivateProfileIntA("mp", "rejoin", 1, g_mp_ini) ? 1 : 0;
     /* turn engine (stream mpturn): input delay in turns, clock timer period, credit pacing, hash per turn, resync on a
      * hash mismatch, a log line per boundary */
     turn_set_config(GetPrivateProfileIntA("mp", "delay", 2, g_mp_ini), GetPrivateProfileIntA("mp", "period_ms", 10, g_mp_ini),
@@ -1696,11 +1839,12 @@ void mp_send_host(int type, const void *a, DWORD alen, const void *b, DWORD blen
 void mp_broadcast(int type, const void *a, DWORD alen, const void *b, DWORD blen) {
     int i;
     if (g_role != 1) return;
-    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host) net_send(g_pl[i].conn, type, a, alen, b, blen);
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && !g_pl[i].late) net_send(g_pl[i].conn, type, a, alen, b, blen);
 }
+/* host: the guests in the turns (a late player is not, until the join resync sends it the city) */
 int mp_guest_ids(int *ids, int max) {
     int i, n = 0;
-    for (i = 0; i < MP_MAX_PLAYERS && n < max; i++) if (g_pl[i].used && !g_pl[i].is_host) ids[n++] = g_pl[i].id;
+    for (i = 0; i < MP_MAX_PLAYERS && n < max; i++) if (g_pl[i].used && !g_pl[i].is_host && !g_pl[i].late) ids[n++] = g_pl[i].id;
     return n;
 }
 void mp_notice(const char *key, const char *s_es, const char *s_en, ...) {
