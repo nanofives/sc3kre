@@ -713,7 +713,11 @@ static void reject_text(const char *payload, int loc, char *out, int cap) {
                 _snprintf(piece, sizeof(piece), "%s", RT(SC3KEY("mp.rj_started"), "la partida ya empez\xf3 y el anfitri\xf3n no acepta jugadores nuevos (rejoin=0 en sc3mp.ini)",
                           "the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)"));
             else if (!strcmp(f[0], "full"))
-                _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_full"), "la partida est\xe1 llena (%d jugadores)", "the session is full (%d players)"), atoi(f[1]));
+            {   /* mpchat: "1 jugador / 1 player" (the count is the host's max players, set in sc3mp.ini) */
+                int nf = atoi(f[1]);
+                if (nf == 1) _snprintf(piece, sizeof(piece), "%s", RT(SC3KEY("mp.rj_full1"), "la partida est\xe1 llena (1 jugador)", "the session is full (1 player)"));
+                else _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_full"), "la partida est\xe1 llena (%d jugadores)", "the session is full (%d players)"), nf);
+            }
             else if (!strcmp(f[0], "mismatch")) { total = atoi(f[1]); continue; }
             else _snprintf(piece, sizeof(piece), "%s", f[0]);   /* a reason this build does not know: as it came */
         } else {
@@ -1213,7 +1217,8 @@ static void host_send_start_if_ready(void) {
     mp_log("START> everyone ready after %lu ms: seed 0x%08lX, day %ld, turn %d day(s), %d guest(s)",
            GetTickCount() - g_transfer_t0, seed, day, g_turn_days, pl_count(1));
     set_state(MP_RUNNING);
-    notice_tr(SC3KEY("mp.started_n"), "La partida empez\xf3 (%d jugadores)", "The session has started (%d player(s))", pl_count(0));
+    if (pl_count(0) == 1) notice_tr(SC3KEY("mp.started_1"), "La partida empez\xf3 (1 jugador)", "The session has started (1 player)");
+    else notice_tr(SC3KEY("mp.started_n"), "La partida empez\xf3 (%d jugadores)", "The session has started (%d players)", pl_count(0));
     if (g_start_unpause && city) {
         long d = city_pause_depth(city), k;
         for (k = 0; k < d && k < 8; k++) city_post(0xc2a35d80, 0);
@@ -1345,8 +1350,11 @@ static void host_transfer(void) {
     }
     g_host_loaded = 0;
     players_broadcast();
-    notice_tr(SC3KEY("mp.sending"), "Enviando la ciudad \"%s\" (%lu KB) a %d jugadores", "Sending the city \"%s\" (%lu KB) to %d player(s)",
-              g_city_base, g_city_size >> 10, pl_count(1));
+    if (pl_count(1) == 1)
+        notice_tr(SC3KEY("mp.sending_1"), "Enviando la ciudad \"%s\" (%lu KB) a 1 jugador", "Sending the city \"%s\" (%lu KB) to 1 player",
+                  g_city_base, g_city_size >> 10);
+    else notice_tr(SC3KEY("mp.sending"), "Enviando la ciudad \"%s\" (%lu KB) a %d jugadores", "Sending the city \"%s\" (%lu KB) to %d players",
+                   g_city_base, g_city_size >> 10, pl_count(1));
     /* the host loads the same file, so every PC starts from the same bytes */
     t0 = GetTickCount();
     mp_det_begin(get32(g_city_sha));
@@ -1848,6 +1856,11 @@ static void data_dump(const char *dir) {
     mp_log("CTL> datadump: %d section(s) written to %s", files, dir);
 }
 
+/* tests (mpchat): "uiopen" opens the Multiplayer window as the globe button does. sc3mp_ui.c is linked weakly (sc3mp.c) */
+void __cdecl mp_ui_open_none(void) { mp_log("CTL> uiopen: no ui part linked"); }
+void __cdecl mp_ui_open(void);
+#pragma comment(linker, "/alternatename:_mp_ui_open=_mp_ui_open_none")
+
 void sess_ctl(const char *line) {
     char a[512], *arg[4] = { 0 }, *p;
     int n = 0, rc = 0;
@@ -1866,6 +1879,7 @@ void sess_ctl(const char *line) {
     else if (!_stricmp(arg[0], "chat")) mp_chat(arg[1] ? arg[1] : "");
     else if (!_stricmp(arg[0], "leave")) mp_leave();
     else if (!_stricmp(arg[0], "status")) g_status_dirty = 1;
+    else if (!_stricmp(arg[0], "uiopen")) mp_ui_open();
     else if (!_stricmp(arg[0], "datadump") && arg[1]) data_dump(line + (arg[1] - a));   /* tests (mprejoin) */
     else if (!_stricmp(arg[0], "load") && arg[1] && g_state == MP_IDLE) {   /* tests (mprejoin): the game's own Load, outside a session */
         rc = game_cmd(1, line + (arg[1] - a)) ? 0 : 1;

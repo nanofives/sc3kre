@@ -1180,13 +1180,13 @@ mp.rj_shost=option %s : l'hôte a %s, pas vous
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=option %s : vous avez %s, pas l'hôte
 # en: Sending the city "%s" (%lu KB) to %d player(s)
-mp.sending=Envoi de la ville "%s" (%lu Ko) à %d joueur(s)
+mp.sending=Envoi de la ville "%s" (%lu Ko) à %d joueurs
 # en: Start failed: no city is loaded
 mp.start_nocity=Échec du lancement : aucune ville chargée
 # en: The session has started
 mp.started=La session a commencé
 # en: The session has started (%d player(s))
-mp.started_n=La session a commencé (%d joueur(s))
+mp.started_n=La session a commencé (%d joueurs)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: On-ramps cannot be built in multiplayer yet
@@ -1230,3 +1230,53 @@ mp.resync_join=%s rejoint la session : rechargement de la ville de l'hôte
 mp.resync_loop=Les villes se désynchronisent encore après 3 rechargements : rechargement arrêté
 # en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
 mp.rj_started=la session a déjà commencé et l'hôte n'accepte pas de nouveaux joueurs (rejoin=0 dans sc3mp.ini)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Esc: close
+mp.cp_hint=Échap : fermer
+# en: You were fired: you left the session
+mp.fired_guest=Vous avez été viré : vous avez quitté la session
+# en: You were fired: the session is over for everyone
+mp.fired_host=Vous avez été viré : la session est terminée pour tout le monde
+# en: Budget
+mp.hold_budget=Budget
+# en: %s: You're fired! (the city is in debt)
+mp.hold_fired=%s : Vous êtes viré ! (la ville est endettée)
+# en: You were fired for debt: picking an option leaves the session
+mp.hold_fired_me=Vous avez été viré pour dettes : choisir une option quitte la session
+# en: You're fired!
+mp.hold_gameover=Vous êtes viré !
+# en: Landmarks / Rewards
+mp.hold_list=Monuments / Récompenses
+# en: The others wait while you have %s open
+mp.hold_me=Les autres attendent tant que %s est ouvert chez vous
+# en: %s closed %s: the session goes on
+mp.hold_off=%s a fermé %s : la session continue
+# en: %s: %s (everyone waits)
+mp.hold_on=%s : %s (tout le monde attend)
+# en: Preferences
+mp.hold_prefs=Préférences
+# en: Query
+mp.hold_query=Requête
+# en: a window
+mp.hold_window=une fenêtre
+# en: The host was fired: the session is over
+mp.host_fired=L'hôte a été viré : la session est terminée
+# en: %s was fired and left the session
+mp.left_fired=%s a été viré et a quitté la session
+# en: the session is full (1 player)
+mp.rj_full1=la session est pleine (1 joueur)
+# en: Sending the city "%s" (%lu KB) to 1 player
+mp.sending_1=Envoi de la ville "%s" (%lu Ko) à 1 joueur
+# en: In the lobby: 1 player. Waiting for the host.
+mp.st_guest1=Dans le salon : 1 joueur. En attente de l'hôte.
+# en: Hosting on port %s (1 player)
+mp.st_lobby1=Hébergement sur le port %s (1 joueur)
+# en: In game: 1 player
+mp.st_running1=En partie : 1 joueur
+# en: The session has started (1 player)
+mp.started_1=La session a commencé (1 joueur)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: ". Waiting for "
+mp.st_wait=". En attente de "
