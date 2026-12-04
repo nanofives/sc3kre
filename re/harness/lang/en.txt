@@ -539,17 +539,13 @@ mp.lost_p=%s lost the connection (%s)
 mp.lost_p_xfer=%s lost the connection during the city transfer (%s)
 # sc3mp_ui.c
 mp.name=Name:
-# sc3mp_session.c
-mp.no_lockstep=Warning: this game was not started with SC3MODS_LOCKSTEP=1; with the mods on the cities can go out of sync
 # sc3mp_cmd.c
 mp.no_multi=4-piece buildings cannot be built in multiplayer yet
 # sc3mp_cmd.c
 mp.no_ramp=On-ramps cannot be built in multiplayer yet
 # sc3mp_ui.c
 mp.no_session=No session: the message was not sent
-# sc3mp_cmd.c
-mp.no_undo=Undo is not available in multiplayer
-# sc3landfill.c, sc3resize_restore.c, sc3restore.c
+# sc3landfill.c, sc3mp_cmd.c, sc3resize_restore.c, sc3restore.c
 mp.not_now=Not now (between turns)
 # sc3mp_session.c
 mp.play_alone=You can keep playing this city on your own
@@ -563,6 +559,12 @@ mp.queued=Queued: next turn
 mp.ready=ready
 # sc3mp_session.c
 mp.receiving=Receiving the city "%s" (%lu KB)
+# sc3mp_cmd.c
+mp.redo_conflict=Cannot redo: %s has changed the same cells
+# sc3mp_cmd.c
+mp.redo_funds=Not enough funds to redo
+# sc3mp_cmd.c
+mp.redo_none=Nothing of yours to redo
 # sc3mp_session.c
 mp.refused=The host refused: %s
 # sc3mp_turn.c
@@ -621,6 +623,12 @@ mp.started=The session has started
 mp.started_n=The session has started (%d player(s))
 # sc3mp_ui.c
 mp.title=Multiplayer
+# sc3mp_cmd.c
+mp.undo_conflict=Cannot undo: %s has built over it
+# sc3mp_cmd.c
+mp.undo_none=Nothing of yours to undo
+# sc3mp_cmd.c
+mp.undo_pause=Pause the game to undo or redo
 # sc3mp_ui.c
 mp.waiting=waiting
 

@@ -30,7 +30,7 @@
 #define SC3MP_C_RESTORE  23   /* body: u8 op (1 one, 2 all, 3 rebuild), i32 x0, i32 z0, u32 type, i32 max_cost         */
 #define SC3MP_C_SALT     24   /* body: none                                           SALTFIX "Recalcular agua salada" */
 #define SC3MP_C_TMPL     25   /* body: u16 index, u8 rot, i32 x, i32 z, u32 name_hash  sc3netmod TMPL template         */
-#define SC3MP_C_UNDO     26   /* body: u8 redo. Refused in a session (v1), never sent                                   */
+#define SC3MP_C_UNDO     26   /* body: u8 redo. Own actions only, while the session is paused (mpundo): sc3undo_mp_undo */
 
 #pragma pack(push, 1)
 typedef struct { LONG x, z; } SC3MP_B_LANDFILL;

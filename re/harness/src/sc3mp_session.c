@@ -1663,6 +1663,7 @@ void sess_exit(void) {
 
 /* ------------------------------------------------------------------ helpers for the turn parts (stream mpturn) */
 BYTE *mp_city(void) { return city_get(); }
+int mp_my_id(void) { return g_my_id; }   /* mpundo: sc3mp_cmd.c (whose undo refusal to show) */
 int   mp_city_post(DWORD id, DWORD arg) { return city_post(id, arg); }
 int   mp_role(void) { return g_role; }
 /* the GZ message server (vtable GZServiceD+0x14618), as city_post finds it */

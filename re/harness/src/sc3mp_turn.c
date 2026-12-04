@@ -101,6 +101,7 @@ long turn_day(void) {
     __try { return g_clk ? *(long *)(g_clk + 0x4c) - g_d0 : -1; } __except (1) { return -1; }
 }
 int turn_active(void) { return g_ts != TS_OFF; }
+int turn_paused(void) { return g_ts != TS_OFF && g_paused; }   /* mpundo: sc3undo's journal lives only while paused */
 
 /* ------------------------------------------------------------------ turn lists */
 typedef struct { long k; int sub; int n; DWORD len; BYTE *data; } TList;
@@ -515,7 +516,7 @@ static void host_take_cmd(const BYTE *rec, DWORD len, int from) {
     BYTE tmp[65536 + 16];
     if (len < 12 || len > sizeof(tmp)) return;
     memcpy(tmp, rec, len);
-    put32(tmp + 4, g_host_seq++);
+    put32(tmp + 4, (g_host_seq++ & 0x00ffffffu) | ((DWORD)(from & 0xff) << 24));   /* mpundo: the player in the top byte */
     if (g_paused && g_ts != TS_OFF) {                    /* paused at g_k: relay at once as a sub-turn */
         int sub = ++g_host_sub;
         put32(tmp + 8, (DWORD)g_k);
