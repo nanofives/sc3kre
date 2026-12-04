@@ -22,6 +22,10 @@ Copies, per copy at offset (ox, oy) = (i*256, j*256), from the source save:
     u8 enacted, u8 available}), budget/taxes (SIMMISC budget layer 0xa11bcc54), and the neighbor deals
     (0x82937b60, neighbor_layer.py) with their edge connection cells moved to the big map's edges and the
     per-side connection counts recounted, keeping only cells where the network really reaches the edge.
+  - DERIVED LAYERS (stream bigtax 2026-12-04): the land value grid and the water coverage bitmap, k x k, and the
+    R/C/I valve states (demand layers 0xc106c4f5 / 0x20ec9849 / 0xa106cf3d) verbatim (tile_derived_layers). Without them every building reads land value 0 and no water until those layers
+    recompute, and a third of the city is abandoned in the first month. --patch-layers does only this to an
+    existing clone.
   - DATE: the city header record {0xfa1, 0x617e198d} (outside the compressed body: day of year, year,
     founding year) and the load-dialog preview {0xe2f42628, 0x62f42635} (+0x1c day, +0x20 year) are set to
     --year (default 2100) day 1. Year-gated buildings unlock from that on load (SIMADV 0x1001a3ec etc.).
@@ -87,6 +91,69 @@ def copy_section(src_city, dst_city, group):
             o, nxt = nxt, nxt + 1
         dst_city.sections.append(city_write.Section(s.type, s.group, s.instance, bytearray(s.data), o))
     return len(got)
+
+
+LANDVALUE_GROUP = 0xC0AB8A88       # SIMRCI land value layer, load 0x1001ce51 / save 0x1001cfb8
+WATER_GROUP = 0x02BF0033           # SIMUTIL water (plumbing) layer, LayerType 0x02bf0033
+# R / C / I demand layers (SIMRCI loaders 0x10021cf3 / 0x1000e9e4 / 0x10015b1b): valves 3000 / 5000 / 8000 state,
+# supply and demand included. The land value curve reads valve 3000 (SIMRCI 0x1001d2fa), so with the empty city's
+# copy (supply 0) the first land value cycle after load runs with the 0-population curve value = its floor.
+RCI_GROUPS = (0xC106C4F5, 0x20EC9849, 0xA106CF3D)
+LV_TRAILER = 154                   # bytes after the grid, the same for 256 and 1024 saves (measured)
+
+
+def _tile_rows(src, rows, row_len, k):
+    """A k x k repeat of a row-major block of `rows` rows of `row_len` bytes."""
+    out = bytearray()
+    for _ in range(k):
+        for r in range(rows):
+            out += src[r * row_len:(r + 1) * row_len] * k
+    return out
+
+
+def tile_derived_layers(src_city, dst_city, k, src_n=SRC_N):
+    """Copy the land value grid and the water coverage bitmap k x k, and the R/C/I valve states verbatim (stream
+    bigtax, 2026-12-04).
+
+    Without them a clone loads with land value 0 and no watered cell everywhere until those layers recompute, and
+    the R/C/I evaluators abandon what they reach first: low land value (branch d, SIMRCI res post 0x1002942a /
+    com 0x10010262, no roll) and no water (branch b). Measured on Europolis 1024: 41% of R buildings abandoned in the
+    first month (verify/bigtax/RESULTS.md).
+      land value 0xc0ab8a88: 8-byte frame, (N/2) x (N/2) bytes (one per 2x2 cells), 154-byte trailer (city-wide
+        state: kept from the source, like the budget).
+      water 0x02bf0033: 8-byte frame, u32 first non-zero dword, u32 dword count, the trimmed N*N-bit bitmap, rest
+        (SIMUTIL 0x1000d9ec). Written untrimmed (first 0, all N*N/32 dwords); the rest is kept from the destination.
+    A k x k repeat of identical copies is a translation, so the row/column orientation of either grid does not
+    matter. Returns what was done."""
+    done = {}
+    s = src_city.section(LANDVALUE_GROUP, 0, city_write.SECTION_TYPE)
+    d = dst_city.section(LANDVALUE_GROUP, 0, city_write.SECTION_TYPE)
+    h = src_n // 2
+    if s is not None and d is not None and len(s.data) == 8 + h * h + LV_TRAILER \
+            and len(d.data) == 8 + (h * k) ** 2 + LV_TRAILER:
+        grid = bytes(s.data[8:8 + h * h])
+        d.data = bytearray(d.data[:8]) + _tile_rows(grid, h, h, k) + bytearray(s.data[8 + h * h:])
+        done["landvalue"] = len(d.data)
+    else:
+        done["landvalue"] = "skipped (layout)"
+    s = src_city.section(WATER_GROUP, 0, city_write.SECTION_TYPE)
+    d = dst_city.section(WATER_GROUP, 0, city_write.SECTION_TYPE)
+    if s is not None and d is not None:
+        # SIMUTIL sc3_waterlayer_save 0x1000d9ec: u32 first non-zero dword, u32 count, count dwords (the N*N-bit
+        # bitmap trimmed of its leading and trailing zero dwords), then the rest of the layer
+        first, nd = struct.unpack_from("<II", s.data, 8)
+        dfirst, ndd = struct.unpack_from("<II", d.data, 8)
+        full = src_n * src_n // 32
+        if first + nd <= full and ndd == 0:
+            bits = bytearray(full * 4)
+            bits[first * 4:(first + nd) * 4] = s.data[16:16 + nd * 4]
+            tiled = _tile_rows(bytes(bits), src_n, src_n // 8, k)
+            d.data = bytearray(d.data[:8]) + struct.pack("<II", 0, full * k * k) + tiled + bytearray(d.data[16:])
+            done["water"] = len(d.data)
+        else:
+            done["water"] = "skipped (first %d count %d / dest count %d)" % (first, nd, ndd)
+    done["rci_valves"] = sum(copy_section(src_city, dst_city, g) for g in RCI_GROUPS)
+    return done
 
 
 def date_field_at(rec):
@@ -321,6 +388,7 @@ def build(src, dst_in, out, ponds=(), year=2100, extra_plants=4):
 
     # city-wide sections
     copied = {name: copy_section(s.city, c, g) for name, g in (("ordinances", ORDINANCE_GROUP), ("budget", BUDGET_GROUP))}
+    copied["derived"] = tile_derived_layers(s.city, c, k)
     nsec = s.city.section(neighbor_layer.GROUP, 0, neighbor_layer.TYPE)
     deals = None
     if nsec is not None:
@@ -368,6 +436,13 @@ if __name__ == "__main__":
     ap.add_argument("--ponds", help="JSON list of [x, y, w, h] rectangles in source coordinates")
     ap.add_argument("--year", type=int, default=2100)
     ap.add_argument("--extra-plants", type=int, default=4, help="max extra power plants per row end")
+    ap.add_argument("--patch-layers", action="store_true",
+                    help="only the derived layers (land value, water, R/C/I valves) of src into an EXISTING clone (target) -> out")
     a = ap.parse_args()
+    if a.patch_layers:
+        sc, tc = city_write.City.load(a.src), city_write.City.load(a.target)
+        print(tile_derived_layers(sc, tc, tc.n // SRC_N))
+        tc.save(a.out)
+        raise SystemExit(0)
     ponds = json.load(open(a.ponds)) if a.ponds else []
     print(build(a.src, a.target, a.out, ponds, a.year, a.extra_plants))
