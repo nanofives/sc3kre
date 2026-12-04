@@ -200,6 +200,21 @@ static void avf_classify(BYTE *mgr, int x0, int z0, int x1, int z1, int load) {
    SC3MODS_LOCKSTEP=1 (or SC3NETMOD_AVF_SYNC=1) the edit pass re-reads the whole grid at once instead: a 1024 map is one
    pass of 1M cell reads on the game thread, inside the command's clock hold. */
 static int g_avf_lockstep = -1;
+/* LIVELOCK (mpdet 2026-12-03): a multiplayer session starts in a running game. sc3mp.dll calls
+   sc3netmod_lockstep_set(1) before the session load and sc3netmod_lockstep_set(<what it returned>) when it ends.
+   Returns the setting from the environment (SC3MODS_LOCKSTEP / SC3NETMOD_AVF_SYNC). Nothing changes unless called. */
+static int avf_lockstep_env(void) {
+    char v[8];
+    int on = GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v)) && v[0] == '1';
+    if (GetEnvironmentVariableA("SC3NETMOD_AVF_SYNC", v, sizeof(v))) on = v[0] == '1';
+    return on;
+}
+__declspec(dllexport) int sc3netmod_lockstep_set(int on) {
+    int was = avf_lockstep_env();
+    g_avf_lockstep = on ? 1 : 0;
+    logf("avflow: LIVELOCK lockstep %s (class sweep %s)", on ? "on" : "off", on ? "whole, in the edit pass" : "as configured");
+    return was;
+}
 /* called by rb_pass (box + 3, "edit") and rb_load_pass (whole map, "load"), after every other road block */
 static void avf_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
     LONG a0 = g_avf_ncls[1], b0 = g_avf_ncls[2];

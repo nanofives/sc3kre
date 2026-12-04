@@ -1491,15 +1491,14 @@ static DWORD WINAPI mt_worker(LPVOID p) {
     int me = (int)(INT_PTR)p;
     if (g_mt_pool[me]) TlsSetValue(g_tls_pool_fwd(), g_mt_pool[me]);
     if (g_tls_worker_fwd() != TLS_OUT_OF_INDEXES) TlsSetValue(g_tls_worker_fwd(), (void *)1);
-    if (g_smooth) {                            /* background drain */
-        for (;;) {
-            smooth_work(me);
-            WaitForSingleObject(g_sq_evt, 2);
-        }
-    }
     for (;;) {
         LONG i;
-        WaitForSingleObject(g_mt_go[me], INFINITE);
+        if (g_smooth) {                        /* background drain */
+            smooth_work(me);
+            WaitForSingleObject(g_sq_evt, 2);
+            continue;                          /* LIVELOCK (mpdet): a live switch can turn smooth off and on again */
+        }
+        if (WaitForSingleObject(g_mt_go[me], 100) != WAIT_OBJECT_0) continue;
         while ((i = InterlockedIncrement(&g_mtq_next) - 1) < g_fly_n) {
             if (g_det) det_run_job(me, i);
             else mt_run_job(g_mt_shadow[me], &g_mtq_fly[i]);
@@ -1598,12 +1597,58 @@ static void mt_flush_locked(int sync) {
         for (k = 0; k < g_mt_threads; k++) SetEvent(g_mt_go[k]);
     }
 }
+/* LIVELOCK (mpdet 2026-12-03, multiplayer sessions): SC3MODS_LOCKSTEP=1 is read once at start, but a multiplayer
+   session starts in a running game. sc3mp.dll calls sc3perf_lockstep_set(1) before the session load and
+   sc3perf_lockstep_set(<what it returned>) when the session ends. The switch is applied on the SIM thread at its next
+   trip or flush (lock_apply, g_mtcs held): the smooth queue is drained there (finished trips' references go back on the
+   sim thread, as smooth_settle requires), a batch in flight is finished, then TRAFFIC_DET goes on with smooth and async
+   off and the batch number restarting at the next batch (as for a new traffic layer). Off puts back the configured
+   traffic_det / smooth / async. The workers re-check smooth every loop (mt_worker), so they follow either way. DETALT
+   (traffic_det_alt) already flipped g_det live at batch boundaries in mpmods' bench runs. Returns the configured
+   traffic_det (perf.ini / SC3MODS_LOCKSTEP at start), so the caller can put it back. Nothing changes unless called. */
+static volatile LONG g_lock_req = -1;
+static int g_lock_live, g_lock_smooth, g_lock_async, g_det_conf;
+static void det_init(void);
+static void lock_apply(void) {
+    LONG r = InterlockedExchange(&g_lock_req, -1);
+    if (r < 0 || !g_mt_st) return;
+    EnterCriticalSection(&g_mtcs);
+    if (r) {
+        if (!g_lock_live && !g_det) {
+            if (g_smooth) smooth_drain();
+            if (g_fly_active) mt_finish_locked();
+            if (g_mtq_n) mt_flush_locked(1);
+            g_lock_smooth = g_smooth; g_lock_async = g_mt_async;
+            g_smooth = 0; g_mt_async = 0; g_sq_layer = NULL;
+            if (g_det_tls == TLS_OUT_OF_INDEXES) det_init();
+            if (g_mt) g_det = 1;
+            g_lock_live = 1;
+            logf("LIVELOCK> lockstep on: TRAFFIC_DET %s (smooth was %d, async was %d)", g_det ? "on" : "could not start, serial routing",
+                 g_lock_smooth, g_lock_async);
+        }
+        g_det_layer = NULL;                       /* batch number restarts at the next batch */
+    } else if (g_lock_live) {
+        if (g_fly_active) mt_finish_locked();
+        if (g_mtq_n) mt_flush_locked(1);
+        g_det = 0; g_smooth = g_lock_smooth; g_mt_async = g_lock_async;
+        g_lock_live = 0;
+        logf("LIVELOCK> lockstep off: TRAFFIC_DET off, smooth %d, async %d again", g_smooth, g_mt_async);
+    }
+    LeaveCriticalSection(&g_mtcs);
+}
+__declspec(dllexport) int sc3perf_lockstep_set(int on) {
+    InterlockedExchange(&g_lock_req, on ? 1 : 0);
+    logf("LIVELOCK> lockstep %s requested (applied at the next trip on the sim thread)", on ? "on" : "off");
+    return g_det_conf;
+}
+
 /* Smooth mode: callers that want a trip result now (FUN_1000706a, ~17/s on Europolis 1024 - zone development; other
    callers of FUN_10006fe3, e.g. SIMECO+0x423c) route at once on the sim thread, on the real layer and its own marker
    grid, alongside the workers (shared writes are atomic or lock-free). They see congestion without the still-queued
    trips - the same lag the queued trips have. Draining every backlog for them cost 8,871 waits in 10 minutes. Only the
    monthly stats pass (mt_flush_stats) and the layer's last Release drain. */
 static void __cdecl mt_flush(void) {
+    if (g_lock_req >= 0) lock_apply();         /* LIVELOCK (mpdet) */
     if (g_mt && g_smooth) {                    /* no wait; but give finished trips' references back promptly */
         if (g_sq && g_sd_head != g_sd_tail) {
             EnterCriticalSection(&g_mtcs);
@@ -1622,6 +1667,7 @@ static void __cdecl mt_flush(void) {
 static DWORD __fastcall mt_trip(BYTE *layer, void *edx, DWORD occ, DWORD kind, DWORD len, DWORD flag,
                                 DWORD p5, DWORD p6, DWORD p7) {
     DWORD ret = (DWORD)_ReturnAddress();
+    if (g_lock_req >= 0) lock_apply();         /* LIVELOCK (mpdet): a pending lockstep switch, on the sim thread */
     if (g_mt && layer == mt_layer() && !layer[0x11] && ret >= g_mt_st + 0x97b9 && ret < g_mt_st + 0x99f1 && occ) {
         TJOB *j;
         EnterCriticalSection(&g_mtcs);
@@ -4205,6 +4251,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID r) {
                 g_smooth = 0; g_mt_async = 0;
             }
             if (g_mt <= 0) g_det = g_det_alt = 0;
+            g_det_conf = g_det;                  /* LIVELOCK (mpdet) */
         }
         if (g_mt_batch < 64) g_mt_batch = 64;
         InitializeCriticalSection(&g_busycs);

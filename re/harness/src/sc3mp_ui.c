@@ -307,7 +307,7 @@ static void ticker(const char *text) {
         *(DWORD *)(tick + 8) = gs ? (vc(gs, 0x84, 3, 0, 0, 0, 0, 0) & 0xffff) : 0;          /* colBkg */
         *(DWORD *)(tick + 12) = 1;                           /* maxRepeat */
         msg[0] = MSG_TICKER; msg[1] = (DWORD)news; msg[2] = (DWORD)tick; msg[3] = 0;
-        mp_ticker_ui(1);   /* its id from the ui range (sc3mp_turn.c TICKER IDS) */
+        mp_ticker_ui(1);   /* its id from the ui range (sc3mp_det.c TICKER) */
         V1(ms, 0x0c, msg);
         mp_ticker_ui(0);
         V0(s, 0x08);

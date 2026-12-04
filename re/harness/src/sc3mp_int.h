@@ -144,8 +144,6 @@ void  turn_stop(int release, const char *why);
 void  turn_pump(void);                         /* WM_MP_TURN */
 void  turn_tick(void);                         /* WM_MP_TICK (250 ms) */
 void  turn_on_frame(int from_id, int type, const BYTE *d, DWORD len);
-void  turn_pin_seeds(DWORD base);              /* before a session load */
-void  turn_unpin(void);
 int   turn_status(char *buf, int cap);
 int   turn_ctl(const char *line);              /* test control lines; 1 = handled */
 int   turn_active(void);
@@ -174,5 +172,27 @@ int   cmd_test_ctl(BYTE *city, int n, char a[][64]);   /* mpmodcmd: mod-action t
 /* sc3mp_hash.c */
 int   hash_now(BYTE *city, DWORD out[2], BYTE *recs, int cap, int *nrec, DWORD *us);
 void  hash_dump_dir(const char *dir);   /* non-NULL: the next hashes write every record's bytes there */
+
+/* ------------------------------------------------------------------ sc3mp_det.c (stream mpdet): determinism
+ * Stock behaviour until mp_det_begin; every part is listed at the top of sc3mp_det.c. */
+#define MP_DET_CLOCK      1
+#define MP_DET_SIM        2
+#define MP_DET_NONE       0                    /* not a disaster id */
+#define MP_DET_LOCKSTEP   1                    /* mp_det_disaster_mode: runs on every peer from the command */
+#define MP_DET_HOST_ONLY  2                    /* only the host runs it, then RESYNC */
+void  mp_det_begin(DWORD base);                /* game thread, before every session load (host reload, guest load, resync) */
+void  mp_det_after_load(BYTE *city);           /* game thread, after the load, before the clock runs */
+void  mp_det_end(void);                        /* game thread, the session is over: stock behaviour again */
+void  mp_det_thread(int which);                /* MP_DET_CLOCK / MP_DET_SIM: first thing in a clock / sim-thread hook */
+void  mp_det_applying(int on);                 /* 1 .. 0 around applying a turn's commands */
+int   mp_det_disaster_mode(DWORD id);          /* disaster type id (message 0x6373D4E2 word 1) -> MP_DET_* */
+DWORD mp_det_instances_created(void);         /* disaster instances created since begin */
+int   mp_det_disaster_busy(void);           /* live SIMDSTR disaster instances, -1 none seen; sim held */
+int   mp_det_active(void);
+DWORD mp_det_seed_calls(void);                 /* Seed calls pinned since the last begin */
+void  mp_det_report(void);                     /* counters into sc3mp.log */
+void  mp_det_trace_boundary(long k);           /* SC3MP_DET_TRACE=1: one line per boundary */
+void  mp_det_seed_dump(void);                  /* Seed call sites and counts since begin, into sc3mp.log */
+void  mp_ticker_ui(int on);                    /* 1 .. 0 around our own news-ticker lines (their ids stay out of the sim's) */
 
 #endif
