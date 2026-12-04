@@ -29,8 +29,16 @@
  * OUR MODS (stream mpmodcmd, MP_COMMANDS.md section 5, sc3mp_mod.h): the zone / net / building records carry a tail with
  * what sc3resize's tool context decided (ZONEDEMO, ROADOVER, PLOPOVER, ROTPLACE rotation, the Mover's building), handed
  * back to sc3resize around the apply (sc3resize_mp_begin / _end). The mods' own actions call sc3mp_mod_cmd (export) at
- * their commit point and become classes landfill 22, restore 23 (restore one / all, rebuild), salt 24, tmpl 25; undo 26
- * is refused while a session runs. Bridge / tunnel questions at apply are answered yes (owner decision).
+ * their commit point and become classes landfill 22, restore 23 (restore one / all, rebuild), salt 24, tmpl 25. Bridge /
+ * tunnel questions at apply are answered yes (owner decision).
+ *
+ * UNDO (stream mpundo, MP_DESIGN "Undo in sessions": own actions only). sc3undo journals at THIS file's apply: cmd_apply
+ * calls sc3undo_mp_begin(player, class, press, paused) before each record and sc3undo_mp_end after it, so every PC holds
+ * the same journal, each entry tagged with the mayor whose record it was (the host stamps the player id into the high byte
+ * of the record's seq, sc3mp_turn.c host_take_cmd). Ctrl+Z / Ctrl+Y record class 26 (sc3mp_mod_cmd), sent only while the
+ * session is paused; at its boundary every PC calls sc3undo_mp_undo(player, redo), which undoes that mayor's latest entry
+ * or refuses (another mayor's later entry touched the same cells, nothing to undo, not paused); the refusal is shown on
+ * that mayor's screen only. Terrain-tool records carry the press id (u32 tail) so one press is one entry.
  */
 #include "sc3mp_int.h"
 #include "sc3mp_mod.h"
@@ -38,6 +46,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <intrin.h>
+
+int turn_paused(void);   /* sc3mp_turn.c: 1 while the session is paused (the pause command applied, same on every PC) */
+int mp_my_id(void);      /* sc3mp_session.c: this PC's player id (host 0), -1 outside a session */
 
 typedef DWORD (__fastcall *TC0)(void *, void *);
 typedef DWORD (__fastcall *TC1)(void *, void *, DWORD);
@@ -258,6 +269,17 @@ static void ctx_init(SC3MP_CTX *c, int kind, int plopover) {
     memset(c, 0, sizeof(*c));
     c->size = sizeof(*c); c->kind = kind; c->plopover = plopover;
 }
+/* MPUNDO: terrain-tool records (classes 5..11) end with u32 press: sc3undo's id of the mouse press under way on the
+   recording PC (0 none), so the records of one press become one undo entry on every PC */
+typedef DWORD (__cdecl *PFN_upress)(void);
+static void rb_press(void) {
+    PFN_upress f = (PFN_upress)modfn("sc3undo.dll", "sc3undo_mp_press");
+    if (f) rb_u32(f());
+}
+static DWORD rec_press(int cls, const BYTE *b, DWORD blen) {
+    static const DWORD base[12] = { 0, 0, 0, 0, 0, 33, 49, 49, 49, 50, 9, 12 };   /* body bytes before the tail */
+    return cls >= 5 && cls <= 11 && blen >= base[cls] + 4 ? *(const DWORD *)(b + base[cls]) : 0;
+}
 
 /* ------------------------------------------------------------------ hooks */
 static DWORD __fastcall h_zone(BYTE *zi, void *e, DWORD zt, LONG *rect, LONG *cost, DWORD flag) {
@@ -295,7 +317,7 @@ static DWORD __fastcall h_demolish_t(BYTE *dl, void *e, DWORD idx, LONG *rect, D
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC) {
-        rb_begin(5); rb_u32(idx); rb_rect(rect); rb_u32(a2); rb_u8((BYTE)a3); rb_end();
+        rb_begin(5); rb_u32(idx); rb_rect(rect); rb_u32(a2); rb_u8((BYTE)a3); rb_press(); rb_end();
         if (cost) *cost = 0;
         return 1;
     }
@@ -368,7 +390,7 @@ static DWORD dirt_common(int cls, unsigned slot, BYTE *db, void *e, LONG *bounds
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC) {
-        rb_begin(cls); rb_rect(bounds); rb_rect(out); rb_u8((BYTE)flag); rb_end();
+        rb_begin(cls); rb_rect(bounds); rb_rect(out); rb_u8((BYTE)flag); rb_press(); rb_end();
         if (cost) *cost = 0;
         return 1;
     }
@@ -383,7 +405,7 @@ static DWORD __fastcall h_level(BYTE *db, void *e, LONG *bounds, DWORD h, LONG *
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC) {
-        rb_begin(9); rb_rect(bounds); rb_u8((BYTE)h); rb_rect(out); rb_u8((BYTE)flag); rb_end();
+        rb_begin(9); rb_rect(bounds); rb_u8((BYTE)h); rb_rect(out); rb_u8((BYTE)flag); rb_press(); rb_end();
         if (cost) *cost = 0;
         return 1;
     }
@@ -400,7 +422,7 @@ static DWORD zonecell_common(BYTE *z, void *e, unsigned slot, LONG x, LONG zz, B
     DWORD r;
     if (g != G_PASS && water_tool_active()) {
         if (g == G_REF) { g_refused++; return 0; }
-        rb_begin(10); rb_u32((DWORD)x); rb_u32((DWORD)zz); rb_u8(v ? *v : 0); rb_end();
+        rb_begin(10); rb_u32((DWORD)x); rb_u32((DWORD)zz); rb_u8(v ? *v : 0); rb_press(); rb_end();
         return 1;
     }
     { PASS_BEGIN(); r = ((TC3)orig_of(z, slot))(z, e, (DWORD)x, (DWORD)zz, (DWORD)v); PASS_END(); }
@@ -410,7 +432,7 @@ static DWORD __fastcall h_zonecell(BYTE *z, void *e, LONG x, LONG zz, BYTE *v) {
 static DWORD __fastcall h_trees(BYTE *f, void *e, LONG *coord) {
     int g = cmd_gate();
     DWORD r;
-    if (g == G_REC) { rb_begin(11); rb_put(coord, 12); rb_end(); return 1; }
+    if (g == G_REC) { rb_begin(11); rb_put(coord, 12); rb_press(); rb_end(); return 1; }
     if (g == G_REF) { g_refused++; return 0; }
     { PASS_BEGIN(); r = ((TC1)orig_of(f, 0x58))(f, e, (DWORD)coord); PASS_END(); }
     return r;
@@ -542,15 +564,23 @@ static DWORD __fastcall h_ramp(BYTE *mgr, void *e, DWORD sel, DWORD cost, DWORD 
 __declspec(dllexport) int __cdecl sc3mp_mod_cmd(int cls, const void *body, int len) {
     int g;
     if (cls == SC3MP_C_UNDO) {
-        /* undo / redo in a session (v1, verify/mpmodcmd/RESULTS.md "Undo"): sc3undo's journal holds this PC's own
-           occupant pointers and only actions made while paused; a commit made here is swallowed and applied later outside
-           any tool scope, so the journal never holds a session action, and an undo would run on this PC only. Refused. */
+        /* MPUNDO: undo / redo of the mayor's own actions, a session command sent only while the session is paused (the
+           journal lives only then, sc3undo.c "multiplayer session"). Never run locally while a session runs. */
+        BYTE redo = (BYTE)(len > 0 && body && *(const BYTE *)body);
         if (g_mode == CMD_PASS) return SC3MP_RUN;
-        g_refused++;
-        if (GetCurrentThreadId() == g_game_tid)
-            mp_notice(SC3KEY("mp.no_undo"), "Deshacer no est\xe1 disponible en multijugador", "Undo is not available in multiplayer");
-        mp_log("CMD> %s refused: undo is local and blocked in a session", len > 0 && body && *(const BYTE *)body ? "redo" : "undo");
-        return SC3MP_REFUSED;
+        g = cmd_gate();
+        if (g != G_REC || !turn_paused()) {
+            g_refused++;
+            if (GetCurrentThreadId() == g_game_tid) {
+                if (g == G_REC) mp_notice(SC3KEY("mp.undo_pause"), "Pausa la partida para deshacer o rehacer", "Pause the game to undo or redo");
+                else mp_notice(SC3KEY("mp.not_now"), "Ahora no (entre turnos)", "Not now (between turns)");
+            }
+            mp_log("CMD> %s refused: %s", redo ? "redo" : "undo", g == G_REC ? "the session is not paused" : "between turns");
+            return SC3MP_REFUSED;
+        }
+        rb_begin(cls); rb_u8(redo); rb_end();
+        mp_log("CMD> %s recorded (own actions, applied at the next sub-turn on every PC)", redo ? "redo" : "undo");
+        return SC3MP_RECORDED;
     }
     g = cmd_gate();
     if (g == G_PASS) return SC3MP_RUN;
@@ -561,6 +591,9 @@ __declspec(dllexport) int __cdecl sc3mp_mod_cmd(int cls, const void *body, int l
 }
 /* 1 while a session's turns run (commands are recorded or refused), 0 otherwise */
 __declspec(dllexport) int __cdecl sc3mp_session_running(void) { return g_mode != CMD_PASS; }
+/* MPUNDO (sc3undo's buttons): this PC's player id (-1 none) and whether the session is paused */
+__declspec(dllexport) int __cdecl sc3mp_my_id(void) { return g_mode != CMD_PASS ? mp_my_id() : -1; }
+__declspec(dllexport) int __cdecl sc3mp_session_paused(void) { return g_mode != CMD_PASS && turn_paused(); }
 
 /* ------------------------------------------------------------------ install (game thread, a city loaded) */
 void cmd_set_game_tid(DWORD tid) { g_game_tid = tid; }
@@ -683,14 +716,55 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
     return r;
 }
 
+/* MPUNDO: sc3undo's session journal around each applied record, and the undo record itself */
+typedef int  (__cdecl *PFN_ubegin)(int player, int cls, DWORD press, int paused);
+typedef void (__cdecl *PFN_uend)(void);
+typedef int  (__cdecl *PFN_uundo)(int player, int redo, int paused, int *other, char *msg, int cap);
+static int journal_cls(int cls) { return (cls >= 1 && cls <= 11) || cls == SC3MP_C_TMPL; }   /* city edits sc3undo can replay */
+static const char *player_name(int id, char *buf, int cap) {
+    mp_player_t pl[MP_MAX_PLAYERS];
+    int n = mp_players(pl, MP_MAX_PLAYERS), i;
+    for (i = 0; i < n; i++) if (pl[i].id == id && pl[i].name[0]) { lstrcpynA(buf, pl[i].name, cap); return buf; }
+    _snprintf(buf, cap, "%d", id); buf[cap - 1] = 0;
+    return buf;
+}
+static DWORD undo_apply(int player, const BYTE *b, DWORD blen, char *out, int cap) {
+    PFN_uundo f = (PFN_uundo)modfn("sc3undo.dll", "sc3undo_mp_undo");
+    int redo = blen >= 1 && b[0], other = -1, res;
+    char m[400], nm[MP_NAME_MAX + 8];
+    m[0] = 0;
+    if (!f) { _snprintf(out, cap, "%s by player %d: sc3undo.dll has no sc3undo_mp_undo", redo ? "redo" : "undo", player); return 0; }
+    res = f(player, redo, turn_paused(), &other, m, sizeof(m));
+    _snprintf(out, cap, "%s by player %d: %s", redo ? "redo" : "undo", player, m);
+    if (res != 1 && player == mp_my_id()) {   /* the refusal on that mayor's screen only (the city is unchanged everywhere) */
+        if (res == -1 && !redo)
+            mp_notice(SC3KEY("mp.undo_conflict"), "No se puede deshacer: %s construy\xf3 encima",
+                      "Cannot undo: %s has built over it", player_name(other, nm, sizeof(nm)));
+        else if (res == -1)
+            mp_notice(SC3KEY("mp.redo_conflict"), "No se puede rehacer: %s cambi\xf3 las mismas celdas",
+                      "Cannot redo: %s has changed the same cells", player_name(other, nm, sizeof(nm)));
+        else if (res == -2) mp_notice(SC3KEY("mp.undo_pause"), "Pausa la partida para deshacer o rehacer", "Pause the game to undo or redo");
+        else if (res == -3) mp_notice(SC3KEY("mp.redo_funds"), "No hay fondos para rehacer", "Not enough funds to redo");
+        else if (redo) mp_notice(SC3KEY("mp.redo_none"), "No hay nada tuyo para rehacer", "Nothing of yours to redo");
+        else mp_notice(SC3KEY("mp.undo_none"), "No hay nada tuyo para deshacer", "Nothing of yours to undo");
+    }
+    return res == 1;
+}
+
 /* apply one record; out gets a one-line description. Returns the commit's low byte (or 1). */
 DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
     int cls = *(const WORD *)rec;
     const BYTE *b = rec + 12;
     DWORD blen = len - 12, r = 0;
     LONG rb[6], rb2[6], cost = 0;
+    int player = (int)(*(const DWORD *)(rec + 4) >> 24);   /* stamped by the host (sc3mp_turn.c host_take_cmd) */
+    PFN_ubegin ub = (PFN_ubegin)modfn("sc3undo.dll", "sc3undo_mp_begin");
+    PFN_uend ue = (PFN_uend)modfn("sc3undo.dll", "sc3undo_mp_end");
     out[0] = 0;
     g_applying = 1;
+    /* every record goes through begin (it also closes the previous entry and clears the journal while the session runs);
+       only city edits open a journal scope */
+    if (ub && ue && cls != SC3MP_C_UNDO) ub(player, journal_cls(cls) ? cls : 0, rec_press(cls, b, blen), turn_paused());
     __try {
         switch (cls) {
         case 1: {   /* zone: city vt+0x21c, iface vt+0x88(zt, rect6, &cost, flag), city vt+0x220 */
@@ -813,7 +887,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             break; }
         case 19: ((TC1)vslot(city, 0x94))(city, NULL, b[0]); r = 1; _snprintf(out, cap, "autobudget %u", b[0]); break;
         case 20: ((TC1)vslot(city, 0x9c))(city, NULL, b[0]); r = 1; _snprintf(out, cap, "disasters %u", b[0]); break;
-        case 21: r = turn_apply_msg((const DWORD *)b, out, cap); break;
+        case 21: r = turn_apply_msg((const DWORD *)b, out, cap); break;   /* a resume: sc3undo clears at the next record */
         case SC3MP_C_LANDFILL: {   /* sc3landfill "Vaciar": the empty itself, now (clock held, sim drained = the paused path) */
             typedef int (__cdecl *F)(int, int, int, char *, int);
             F f = (F)modfn("sc3landfill.dll", "sc3landfill_empty_now");
@@ -850,6 +924,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             r = n >= 0;
             _snprintf(out, cap, "salt water recomputed: %ld salt cells", n);
             break; }
+        case SC3MP_C_UNDO: r = undo_apply(player, b, blen, out, cap); break;
         case SC3MP_C_TMPL: {       /* sc3netmod TMPL template placement */
             typedef int (__cdecl *F)(void *, int, int, int, int, DWORD, char *, int);
             F f = (F)modfn("sc3netmod.dll", "sc3netmod_tmpl_apply");
@@ -866,6 +941,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
         _snprintf(out, cap, "%s threw 0x%08lX", cmd_class_name(cls), GetExceptionCode());
         r = 0;
     }
+    if (ub && ue && cls != SC3MP_C_UNDO) ue();
     out[cap - 1] = 0;
     g_applying = 0;
     return r;

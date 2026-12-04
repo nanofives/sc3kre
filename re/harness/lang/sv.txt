@@ -1194,8 +1194,21 @@ mp.started_n=Sessionen har startat (%d spelare)
 # en: On-ramps cannot be built in multiplayer yet
 mp.no_ramp=Påfarter kan inte byggas i flerspelarläge än
 # en: Undo is not available in multiplayer
-mp.no_undo=Ångra är inte tillgängligt i flerspelarläge
 # en: Not now (between turns)
 mp.not_now=Inte nu (mellan turer)
 # en: Queued: next turn
 mp.queued=I kö: nästa tur
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot redo: %s has changed the same cells
+mp.redo_conflict=Kan inte göra om: %s har ändrat samma rutor
+# en: Not enough funds to redo
+mp.redo_funds=Inte tillräckligt med pengar för att göra om
+# en: Nothing of yours to redo
+mp.redo_none=Inget av ditt att göra om
+# en: Cannot undo: %s has built on the same cells since
+mp.undo_conflict=Kan inte ångra: %s har byggt ovanpå
+# en: Nothing of yours to undo
+mp.undo_none=Inget av ditt att ångra
+# en: Pause the game to undo or redo
+mp.undo_pause=Pausa spelet för att ångra eller göra om

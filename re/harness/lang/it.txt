@@ -1194,8 +1194,21 @@ mp.started_n=La sessione è iniziata (%d giocatore/i)
 # en: On-ramps cannot be built in multiplayer yet
 mp.no_ramp=Le rampe di accesso non si possono ancora costruire in multigiocatore
 # en: Undo is not available in multiplayer
-mp.no_undo=Annulla non è disponibile in multigiocatore
 # en: Not now (between turns)
 mp.not_now=Non ora (tra due turni)
 # en: Queued: next turn
 mp.queued=In coda: prossimo turno
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot redo: %s has changed the same cells
+mp.redo_conflict=Impossibile ripetere: %s ha modificato le stesse celle
+# en: Not enough funds to redo
+mp.redo_funds=Fondi insufficienti per ripetere
+# en: Nothing of yours to redo
+mp.redo_none=Niente di tuo da ripetere
+# en: Cannot undo: %s has built on the same cells since
+mp.undo_conflict=Impossibile annullare: %s ci ha costruito sopra
+# en: Nothing of yours to undo
+mp.undo_none=Niente di tuo da annullare
+# en: Pause the game to undo or redo
+mp.undo_pause=Metti in pausa la partita per annullare o ripetere

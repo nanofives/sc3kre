@@ -124,7 +124,7 @@ thread (p2: 4 records at day -1). mpcmds.py drops records with `day < 0` from `r
 | RELOCATE "Mover" | tool made through layer +0x70 (key, one-shot, free 1); its Place wrapper calls DemolishOccupant 0x1001408d and Withdraw (sc3resize.c:10607, 10691) | **done (mpmodcmd):** `building` tail (move flag, moved building's cell rect, type, key, price %, clearing switch), section 5. Proven (one mayor moved the other's building) |
 | PLOPOVER / ROADOVER / ZONEDEMO | run inside building Place / vt+0xf0 / PlaceZone (DemolishOccupant, Withdraw) | **done (mpmodcmd):** `building` / `net` / `zone` tails carry the recording PC's switch and (zone) that the call came from the zone tool. Without them the apply ran stock and refused the spot. Proven |
 | CIVVAR / CIVDLG / CIVSTYLE | rewrite the civic tool's key in the tool ctor (sc3resize_civic.c:282-303) | none: `building` already records the key that reached Place |
-| sc3undo Undo / Redo | replays its own journal (sc3undo.c:1305-1354), with writes outside any stock entry | **mpmodcmd: refused while a session runs** (class 26 is never sent). Measured: left local, the journal never holds a session action (verify/mpmodcmd/RESULTS.md "Undo"). Undo as a command: options in that file, owner's call |
+| sc3undo Undo / Redo | replays its own journal (sc3undo.c j_apply), with writes outside any stock entry | **done (mpundo): class `undo` 26**, own actions only, while the session is paused; the journal is written at sc3mp's apply on every PC, section 5.4. Proven (verify/mpundo/RESULTS.md) |
 | sc3landfill "Vaciar vertedero" | sc3landfill_empty(x, z), queued to the next UpdateCell (sc3landfill.c:810-829) | **done (mpmodcmd): class `landfill` 22**, applied at the boundary with `sc3landfill_empty_now` (the paused path). Proven |
 | sc3restore "Restaurar", REBUILD "Reconstruir" | sc3restore_apply / _apply_at / _apply_all (sc3restore.c:512-640); rb_rebuild in sc3resize_restore.c calls the layer's stock slots directly (no sc3mp hook saw it) | **done (mpmodcmd): class `restore` 23** (op 1 one, 2 all, 3 rebuild). Restore one and rebuild proven |
 | SALTFIX "Recalcular agua salada" | SetIsSaltWater over the whole map (sc3resize_saltfix.c:355-365) | **done (mpmodcmd): class `salt` 24**. Path proven (Frankfurt has no sea: 0 salt cells on both) |
@@ -204,7 +204,7 @@ At the boundary sc3mp applies the record by calling the mod's apply export on ev
 | restore | 23 | u8 op, i32 x0, i32 z0, u32 type, i32 max_cost | op 1: sc3restore_apply / _apply_at (dialog "Restaurar", Vida util row); op 2: sc3restore_apply_all; op 3: rb_rebuild ("Reconstruir", dialog and row) | op 1 sc3restore_apply_at, op 2 sc3restore_apply_all, op 3 sc3resize_mp_rebuild (this PC's pending Mover is set aside for the call: rb_rebuild refuses while one is pending) |
 | salt | 24 | none | salt_recalc (mods page, on OK) | sc3resize_mp_salt (salt_recalc_now) |
 | tmpl | 25 | u16 index, u8 rot, i32 x, i32 z, u32 name_hash (FNV-1a of the template name) | tm_place from tm_build (the On-ramp tool's build in template mode) | sc3netmod_tmpl_apply(mgr, ...): checks the name hash, then check, funds, pieces, Withdraw, retile |
-| undo | 26 | u8 redo | j_undo / j_redo | never sent: refused while a session runs (chat line "Deshacer no esta disponible en multijugador") |
+| undo | 26 | u8 redo | j_undo / j_redo (Ctrl+Z / Ctrl+Y, the undo buttons), sent only while the session is paused | sc3undo_mp_undo(player, redo): that mayor's latest applied entry (redo: earliest undone), or refused (section 5.4) |
 
 ### 5.2 Tool context tails on stock records
 
@@ -228,4 +228,33 @@ The tail exports are `sc3resize_mp_bctx` (record time), `sc3resize_mp_flags` (bi
 |---|---|
 | stock on-ramps (network manager vt+0xac outside netmod template mode) | the selection point list is not in a record yet (3.3); before, an on-ramp ran on one PC only |
 | 4-piece plops (Theme Park, Military Base, University) | 3.3, unchanged from mpturn |
-| sc3undo undo / redo | 5.1 |
+
+### 5.4 Undo / redo in a session (stream mpundo, 2026-12-03; MP_DESIGN "Undo in sessions")
+
+Evidence: `verify/mpundo/RESULTS.md`. Code: sc3undo.c section "multiplayer session", sc3mp_cmd.c `cmd_apply` / `undo_apply`.
+
+- **Mayor of a record.** The host stamps the sender's player id (host 0) into the top byte of every record's `seq` when it
+  takes the record (sc3mp_turn.c `host_take_cmd`); the low 24 bits stay the host order. Every PC reads the same id.
+- **Journal at the apply.** `cmd_apply` calls `sc3undo_mp_begin(player, cls, press, paused)` before every record and
+  `sc3undo_mp_end()` after it. City edits (classes 1..11 and `tmpl` 25) open a journal scope that records what a tool scope
+  records in single player (occupant Insert / Remove, zone cells, altitude and water vertices, blocked cells, retiles,
+  traffic bytes, funds); the other classes only close the previous entry. Same records in the same order = the same
+  journal on every PC (each PC holds its own occupant pointers).
+- **Paused only.** `paused` is the session's own pause (sc3mp_turn.c `turn_paused`, set when the pause command applies, the
+  same boundary on every PC), not city+0x140 (a modal window raises that on one PC only). The first record applied while
+  the session runs clears the journal, and an undo applied while it runs is refused. Why: the journal replays raw writes
+  that are only right against the city the action left; the sim grows buildings on new zones, rewrites the traffic grids
+  and removes occupants between turns.
+- **Own actions, cells rule.** Undo takes the mayor's latest applied entry, redo the earliest undone one; a new entry by a
+  mayor drops that mayor's undone entries. Refused when another entry made after it and still applied (undo), or for redo
+  also an earlier one it was built on that is now undone, shares a cell: zone / blocked cells, the 4 cells around each
+  altitude or water vertex, each inserted or removed occupant's cell rect (vt+0xd0). A road joining or crossing another
+  mayor's road retiles its pieces, so it touches them.
+- **Terrain presses.** Records of classes 5..11 end with `u32 press` (sc3undo_mp_press: the mouse press under way on the
+  recording PC, 0 none); consecutive records of one press by one mayor are merged into one entry, as one press is one
+  entry in single player. Static only: the test driver cannot press a terrain tool.
+- **Not changed by an undo in a session:** the SIMSERV / SIMECO lookup caches (per process, not per city). Ring: 40
+  entries across all mayors (a constant: undo.ini `steps` may differ between PCs).
+- **Messages** (on the refused mayor's screen only, sc3mp_cmd.c `undo_apply`): mp.undo_conflict / mp.redo_conflict (name
+  of the other mayor), mp.undo_none / mp.redo_none, mp.undo_pause (also when Ctrl+Z is pressed while the session runs:
+  nothing is sent), mp.redo_funds.

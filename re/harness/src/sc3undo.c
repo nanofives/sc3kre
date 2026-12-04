@@ -23,11 +23,13 @@
  *         SC3UNDO_OPLOG=1: log every op of an entry when it is replayed
  *         SC3UNDO_TFIX=0: a network terrain fix inside an action clears the history again (the pre-2026-10-21 rule)
  * Build:  re/harness/build_undo.ps1. Ships via mods_launch.exe.
+ * Multiplayer (stream mpundo 2026-12-03): in a session the journal is written at sc3mp's apply, per mayor, and undo / redo
+ * are session commands; section "multiplayer session" below.
  */
 #include <windows.h>
 #include "sc3mods_guard.h"
 #include "sc3lang.h"   /* modlang: SC3TR, mod text from the per-language tables */
-#include "sc3mp_mod.h"   /* MPMODCMD: undo / redo are refused in a multiplayer session (v1) */
+#include "sc3mp_mod.h"   /* MPUNDO: in a multiplayer session undo / redo are session commands */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -719,7 +721,8 @@ typedef struct { void *mgr; LONG box[6]; DWORD mask; } JRetile;
 typedef struct { BYTE *p; BYTE old, neu; } JByte;
 typedef struct { BYTE mod; DWORD key; BYTE val[8]; } JCache;   /* a lookup-cache key the action added (caches below) */
 typedef struct { int n, cap; JOp *ops; DWORD money; void *budget; const char *tool;
-                 int nrt; JRetile *rt; int ntb; JByte *tb; int ncache; JCache *cache; } JEntry;
+                 int nrt; JRetile *rt; int ntb; JByte *tb; int ncache; JCache *cache;
+                 int player; int undone; DWORD group; } JEntry;   /* MPUNDO: session entries only (see "multiplayer session") */
 static JEntry g_j[MAXSTEPS];
 static int g_jn, g_jcur;              /* entries 0..g_jn-1; the first g_jcur are applied */
 static BYTE *g_jcity;
@@ -827,7 +830,7 @@ static void tr_snapshot(BYTE *city) {
 /* the bytes that changed since tr_snapshot, into e->tb */
 static void tr_diff(JEntry *e) {
     BYTE *src = g_tr_copy;
-    int r, cap = 0;
+    int r, cap = e->ntb;   /* MPUNDO: a merged session entry is diffed more than once; growing from ntb keeps it in bounds */
     DWORD i;
     if (!g_tr_copy || !g_tr_nrows) return;
     for (r = 0; r < g_tr_nrows; src += g_tr_rowlen[r], r++) {
@@ -955,10 +958,11 @@ static int cache_apply(JEntry *e, int forward) {
     }
     return done;
 }
+static int g_jmp;                     /* MPUNDO: the journal holds session entries (section "multiplayer session") */
 static void tr_finalize(void) {
     if (g_pend >= 0 && g_pend < g_jn) {
         tr_diff(&g_j[g_pend]);
-        cache_diff(&g_j[g_pend]);
+        if (!g_jmp) cache_diff(&g_j[g_pend]);   /* MPUNDO: the caches are process-wide, not per city: left alone in a session */
         logf("PENDING> entry %d (%s): %d op(s) in all, %d traffic byte(s), %d retile(s), %d new cache key(s)", g_pend + 1,
              g_j[g_pend].tool, g_j[g_pend].n, g_j[g_pend].ntb, g_j[g_pend].nrt, g_j[g_pend].ncache);
     }
@@ -1130,7 +1134,7 @@ static int scope_open(const char *name) {
     BYTE *city;
     void *bu;
     if (g_recording) return 0;
-    if (sc3mp_running()) return 0;   /* MPMODCMD: no journal in a multiplayer session (undo is refused there) */
+    if (sc3mp_running()) return 0;   /* in a session the tool's commit is swallowed: the journal is written at sc3mp's apply */
     city = city_get();
     if (!city_paused(city) || (bu = budget_of(city)) == NULL) return 0;
     tr_finalize();
@@ -1215,12 +1219,15 @@ static PressHook *press_of(void *tool) {
     }
     return NULL;
 }
+static DWORD g_press_id;              /* MPUNDO: one id per terrain-tool press in a session (sc3undo_mp_press) */
+static int   g_press_open;
 static DWORD __fastcall press_down(void *tool, void *edx, DWORD x, DWORD y, DWORD flags) {
     PressHook *ph = press_of(tool);
     DWORD a[3];
     (void)edx;
     if (!ph) { logf("PRESS> unknown tool vtable 0x%08lX", tool ? *(DWORD *)tool : 0); return 0; }
     if (g_recording) scope_close();               /* a press whose release never reached the tool */
+    if (sc3mp_running()) { g_press_id++; g_press_open = 1; }   /* its records carry the id: one undo entry per press */
     scope_open(ph->name);
     a[0] = x; a[1] = y; a[2] = flags;
     return tc(tool, ph->odown, a, 3);
@@ -1233,6 +1240,7 @@ static DWORD __fastcall press_up(void *tool, void *edx, DWORD x, DWORD y, DWORD 
     a[0] = x; a[1] = y; a[2] = flags;
     __try { r = tc(tool, ph->oup, a, 3); }
     __except (EXCEPTION_EXECUTE_HANDLER) { logf("PRESS> %s up threw 0x%08lX", ph->name, GetExceptionCode()); r = 0; }
+    g_press_open = 0;
     scope_close();
     return r;
 }
@@ -1349,7 +1357,9 @@ static int j_apply(int i, int forward) {
         __try { vc(e->rt[k].mgr, 0xb0, 2, (DWORD)e->rt[k].box, e->rt[k].mask, 0, 0, 0); }
         __except (EXCEPTION_EXECUTE_HANDLER) { bad++; }
     }
-    for (k = 0; k < e->ntb; k++) *e->tb[k].p = forward ? e->tb[k].neu : e->tb[k].old;
+    /* undo walks the bytes backwards: a merged session entry (one terrain press over several records) can hold the same
+       byte twice, and the first record's old value must win */
+    for (k = 0; k < e->ntb; k++) { JByte *t = &e->tb[forward ? k : e->ntb - 1 - k]; *t->p = forward ? t->neu : t->old; }
     if (e->ncache) logf("CACHE> %d of %d lookup-cache key(s) %s", cache_apply(e, forward), e->ncache, forward ? "put back" : "erased");
     city_hold(0);
     g_replaying = 0;
@@ -1358,17 +1368,242 @@ static int j_apply(int i, int forward) {
          e->money, forward ? "charged" : "refunded", GetTickCount() - t0);
     return 1;
 }
-/* MPMODCMD (verify/mpmodcmd/RESULTS.md "Undo"): in a multiplayer session undo / redo would change this PC only (the
-   journal holds this PC's own occupant pointers, and a session's actions are applied by sc3mp outside any tool scope),
-   so sc3mp refuses them and says so in the chat. 1 = refused. */
+/* ------------------------------------------------------------------ multiplayer session (stream mpundo, 2026-12-03;
+ * MP_DESIGN "Undo in sessions": own actions only; verify/mpundo/RESULTS.md)
+ * In a session no tool commits on this PC: sc3mp swallows the commit, sends it, and applies everyone's records at the turn
+ * boundary on every PC (sc3mp_cmd.c cmd_apply). So the journal is written THERE: sc3mp calls sc3undo_mp_begin before
+ * each applied record and sc3undo_mp_end after it, and the scope records the same primitives as a tool scope (occupant
+ * Insert / Remove, zone cells, terrain vertices, water table, blocked cells, retiles, traffic bytes, funds). Every PC
+ * applies the same records in the same order, so every PC holds the same journal (its own occupant pointers, the same
+ * logical entries). Each entry is tagged with the mayor whose record it was (the host stamps the player id into the
+ * record's seq, sc3mp_turn.c host_take_cmd).
+ * Undo / Redo are records too (class 26, SC3MP_C_UNDO): Ctrl+Z / Ctrl+Y / the buttons call sc3mp_gate, sc3mp sends the
+ * record, and at its boundary sc3mp calls sc3undo_mp_undo(player, redo) on every PC. Rules, decided the same on every PC:
+ *   - PAUSED ONLY (the session's own pause, which every PC applies at the same boundary). Entries are made only while the
+ *     session is paused, and the journal is cleared by the first record applied while it runs. Why: the journal replays raw
+ *     writes (Remove / Insert of the same occupant objects, old zone / altitude bytes, traffic grid bytes) that are only
+ *     right against the city the action left; once the sim runs it grows buildings on new zones, rewrites the traffic
+ *     grids every day and can remove the occupants an entry holds, so a replay would put back stale bytes or remove what is
+ *     not there. Single-player sc3undo has the same rule (journal cleared on unpause). The city's own pause counter
+ *     (city+0x140) is NOT used in a session: a modal window raises it on one PC only (SimHiddenPause), so it differs
+ *     between peers.
+ *   - OWN ACTIONS: undo takes the mayor's latest applied entry, redo the mayor's earliest undone one. A new entry by a
+ *     mayor drops that mayor's undone entries (ends their redo branch), as a new action does in single player.
+ *   - CELLS: refused (message on that mayor's screen only, the city unchanged on every PC) when another mayor's entry made
+ *     AFTER it, still applied, touched a cell it touched (undo), or for redo also when an earlier entry it was built on is
+ *     undone. Cells of an entry: zone cells and blocked cells, the 4 cells around each altitude / water vertex, the cell
+ *     rect (occupant vt+0xd0, GetBoundingRectInCellCoords, inclusive) of each inserted or removed occupant; a road next to
+ *     another mayor's road retiles its pieces (occupant swaps journaled in the newer entry), so it counts as touching.
+ *   - The lookup caches (SIMSERV / SIMECO std::map, "module-global lookup caches" above) are not erased on undo in a
+ *     session: they live per process, not per city, so peers with different histories hold different keys.
+ *   - The ring is MP_STEPS entries across all mayors, a constant (undo.ini steps may differ between PCs). */
+#define MP_STEPS 40
+static int g_mp_open;
+static const char *mp_cls_name(int cls) {
+    static const char *const n[] = { "?", "zone", "demolish", "network", "building", "terrain clear", "raise terrain",
+        "lower terrain", "water", "level terrain", "water margin", "trees" };
+    if (cls >= 1 && cls <= 11) return n[cls];
+    return cls == 25 ? "template" : "action";
+}
+static void mp_mode(int on) {
+    if (on == g_jmp) return;
+    if (g_recording) { g_recording = 0; j_entry_free(&g_rec); }
+    j_clear(on ? "a multiplayer session started" : "the multiplayer session ended");
+    g_jmp = on;
+}
+static void mp_drop(int i) {
+    j_entry_free(&g_j[i]);
+    memmove(&g_j[i], &g_j[i + 1], (g_jn - 1 - i) * sizeof(JEntry));
+    g_jn--;
+    memset(&g_j[g_jn], 0, sizeof(JEntry));
+    if (g_pend == i) g_pend = -1; else if (g_pend > i) g_pend--;
+}
+/* the sorted cells (x << 16 | z) an entry touched; returns the count (caller frees *out) */
+static int cmp_dw(const void *a, const void *b) { DWORD x = *(const DWORD *)a, y = *(const DWORD *)b; return x < y ? -1 : x > y; }
+static int mp_cells(JEntry *e, DWORD **out) {
+    int cap = 256, n = 0, k, m;
+    DWORD *c = (DWORD *)HeapAlloc(GetProcessHeap(), 0, cap * sizeof(DWORD));
+    LONG x, z, r[4];
+#define ADDC(X, Z) do { if ((X) >= 0 && (Z) >= 0 && (X) < 4096 && (Z) < 4096) { \
+        if (n == cap) { DWORD *nc = (DWORD *)HeapReAlloc(GetProcessHeap(), 0, c, cap * 2 * sizeof(DWORD)); if (!nc) goto done; c = nc; cap *= 2; } \
+        c[n++] = ((DWORD)(X) << 16) | (DWORD)(Z); } } while (0)
+    if (!c) { *out = NULL; return 0; }
+    for (k = 0; k < e->n; k++) {
+        JOp *o = &e->ops[k];
+        if (g_oplog && o->op != OP_INS && o->op != OP_REM)
+            logf("CELLS> %s op %d kind %d (%d,%d) %02X -> %02X", e->tool, k, o->op, o->x, o->z, o->old, o->neu);
+        if (o->op == OP_CELL || o->op == OP_BLOCK) ADDC(o->x, o->z);
+        else if (o->op == OP_ALT || o->op == OP_WATER) { ADDC(o->x - 1, o->z - 1); ADDC(o->x - 1, o->z); ADDC(o->x, o->z - 1); ADDC(o->x, o->z); }
+        else if (o->occ) {
+            memset(r, 0, sizeof(r));
+            __try { vc(o->occ, 0xd0, 1, (DWORD)r, 0, 0, 0, 0); } __except (EXCEPTION_EXECUTE_HANDLER) { continue; }
+            if (g_oplog) {
+                DWORD t = 0;
+                __try { t = vc(o->occ, 0x88, 0, 0, 0, 0, 0, 0); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+                logf("CELLS> %s op %d %s occupant 0x%08lX type %lu cells [%ld %ld %ld %ld]", e->tool, k, o->op == OP_INS ? "insert" : "remove",
+                     (DWORD)o->occ, t, r[0], r[1], r[2], r[3]);
+            }
+            if (r[2] < r[0] || r[3] < r[1] || r[2] - r[0] > 64 || r[3] - r[1] > 64) continue;
+            for (x = r[0]; x <= r[2]; x++) for (z = r[1]; z <= r[3]; z++) ADDC(x, z);
+        }
+    }
+done:
+#undef ADDC
+    qsort(c, n, sizeof(DWORD), cmp_dw);
+    for (k = 0, m = 0; k < n; k++) if (!m || c[m - 1] != c[k]) c[m++] = c[k];
+    *out = c;
+    return m;
+}
+/* a cell both sorted sets hold, or -1 */
+static LONG mp_common(const DWORD *a, int na, const DWORD *b, int nb) {
+    int i = 0, j = 0;
+    while (i < na && j < nb) { if (a[i] == b[j]) return (LONG)a[i]; if (a[i] < b[j]) i++; else j++; }
+    return -1;
+}
+
+/* sc3mp calls these on the game thread, around every record it applies (clock held, sim drained) */
+__declspec(dllexport) void __cdecl sc3undo_mp_end(void);
+__declspec(dllexport) int __cdecl sc3undo_mp_begin(int player, int cls, DWORD group, int paused) {
+    BYTE *city = city_get();
+    void *bu;
+    if (g_mp_open) sc3undo_mp_end();
+    mp_mode(1);
+    tr_finalize();
+    if (g_jcity && city != g_jcity) j_clear("city changed (session load or resync)");
+    if (!paused) { if (g_jn) j_clear("the session runs (the journal lives only while the session is paused)"); return 0; }
+    if (!cls || !g_journal_ready || !city || (bu = budget_of(city)) == NULL) return 0;
+    memset(&g_rec, 0, sizeof(g_rec));
+    g_rec.tool = mp_cls_name(cls);
+    g_rec.player = player;
+    g_rec.group = group;
+    g_rec_barrier = 0;
+    g_rec_tfix = 0;
+    g_scope_budget = bu;
+    g_scope_f0 = funds_of(bu);
+    tr_snapshot(city);
+    g_recording = 1;
+    g_mp_open = 1;
+    return 1;
+}
+__declspec(dllexport) void __cdecl sc3undo_mp_end(void) {
+    __int64 f1;
+    JEntry *last;
+    int i;
+    if (!g_mp_open) return;
+    g_mp_open = 0;
+    f1 = funds_of(g_scope_budget);
+    g_recording = 0;
+    g_rec.budget = g_scope_budget;
+    g_rec.money = g_scope_f0 > f1 ? (DWORD)(g_scope_f0 - f1) : 0;
+    if (g_rec_barrier) {
+        logf("MP> player %d %s: terrain changed by a network drag (not journaled): journal cleared", g_rec.player, g_rec.tool);
+        j_entry_free(&g_rec);
+        j_clear("terrain changed by a network drag");
+        return;
+    }
+    if (!g_rec.n) { j_entry_free(&g_rec); return; }
+    last = g_jn ? &g_j[g_jn - 1] : NULL;
+    if (last && g_rec.group && last->group == g_rec.group && last->player == g_rec.player && !last->undone) {
+        /* the next record of the same terrain press by the same mayor: one entry, as one press is in single player */
+        int ok = 1;
+        if (g_rec.n) {
+            JOp *n = (JOp *)HeapReAlloc(GetProcessHeap(), 0, last->ops, (last->n + g_rec.n) * sizeof(JOp));
+            if (n) { memcpy(n + last->n, g_rec.ops, g_rec.n * sizeof(JOp)); last->ops = n; last->n += g_rec.n; last->cap = last->n; }
+            else ok = 0;
+        }
+        if (ok && g_rec.nrt) {
+            JRetile *n = last->rt ? (JRetile *)HeapReAlloc(GetProcessHeap(), 0, last->rt, ((last->nrt + g_rec.nrt + 15) / 16) * 16 * sizeof(JRetile))
+                                  : (JRetile *)HeapAlloc(GetProcessHeap(), 0, ((g_rec.nrt + 15) / 16) * 16 * sizeof(JRetile));
+            if (n) { memcpy(n + last->nrt, g_rec.rt, g_rec.nrt * sizeof(JRetile)); last->rt = n; last->nrt += g_rec.nrt; } else ok = 0;
+        }
+        if (!ok) { j_entry_free(&g_rec); j_clear("out of memory merging a press"); return; }
+        last->money += g_rec.money;
+        HeapFree(GetProcessHeap(), 0, g_rec.ops);            /* the occupant references moved into last */
+        if (g_rec.rt) HeapFree(GetProcessHeap(), 0, g_rec.rt);
+        memset(&g_rec, 0, sizeof(g_rec));
+        g_pend = g_jn - 1;
+        logf("MP> player %d %s (press %lu): merged into entry %d, %d op(s), $%lu", last->player, last->tool, last->group, g_jn,
+             last->n, last->money);
+        return;
+    }
+    for (i = g_jn - 1; i >= 0; i--) if (g_j[i].player == g_rec.player && g_j[i].undone) mp_drop(i);   /* ends the redo branch */
+    if (g_jn >= MP_STEPS) mp_drop(0);
+    g_j[g_jn++] = g_rec;
+    g_jcur = g_jn;
+    g_jcity = city_get();
+    g_pend = g_jn - 1;
+    logf("MP> player %d %s: %d op(s), $%lu -> entry %d of %d", g_rec.player, g_rec.tool, g_rec.n, g_rec.money, g_jn, g_jn);
+    memset(&g_rec, 0, sizeof(g_rec));
+}
+/* an undo / redo record by `player`, applied on every PC. 1 done; 0 nothing to do; -1 another mayor's entry blocks it
+   (*other = that mayor); -2 the session is not paused; -3 not enough funds to redo. msg: one line for the log. */
+__declspec(dllexport) int __cdecl sc3undo_mp_undo(int player, int redo, int paused, int *other, char *msg, int cap) {
+    BYTE *city = city_get();
+    DWORD *ci = NULL, *cj = NULL;
+    int i, j, ni, nj, blk = -1;
+    LONG cell = -1;
+    if (other) *other = -1;
+    if (g_mp_open) sc3undo_mp_end();
+    mp_mode(1);
+    tr_finalize();
+    if (g_jcity && city != g_jcity) j_clear("city changed (session load or resync)");
+    if (!paused) {
+        if (g_jn) j_clear("the session runs");
+        _snprintf(msg, cap, "refused: the session is not paused");
+        return -2;
+    }
+    i = -1;
+    if (!redo) { for (j = g_jn - 1; j >= 0; j--) if (g_j[j].player == player && !g_j[j].undone) { i = j; break; } }
+    else       { for (j = 0; j < g_jn; j++)      if (g_j[j].player == player && g_j[j].undone)  { i = j; break; } }
+    if (i < 0) { _snprintf(msg, cap, "nothing of player %d to %s", player, redo ? "redo" : "undo"); return 0; }
+    ni = mp_cells(&g_j[i], &ci);
+    for (j = 0; j < g_jn && blk < 0; j++) {
+        /* undo: a later entry still applied. redo: a later entry applied, or an earlier one undone (it was built on it). */
+        if (j == i || !(j > i ? !g_j[j].undone : (redo && g_j[j].undone))) continue;
+        nj = mp_cells(&g_j[j], &cj);
+        if ((cell = mp_common(ci, ni, cj, nj)) >= 0) blk = j;
+        if (cj) HeapFree(GetProcessHeap(), 0, cj);
+        cj = NULL;
+    }
+    if (ci) HeapFree(GetProcessHeap(), 0, ci);
+    if (blk >= 0) {
+        if (other) *other = g_j[blk].player;
+        _snprintf(msg, cap, "refused: entry %d (player %d %s, %d cells) shares cell (%ld,%ld) with entry %d (player %d %s, %s)",
+                  i + 1, player, g_j[i].tool, ni, cell >> 16, cell & 0xffff, blk + 1, g_j[blk].player, g_j[blk].tool,
+                  g_j[blk].undone ? "undone" : "applied");
+        return -1;
+    }
+    if (!j_apply(i, redo)) { _snprintf(msg, cap, "refused: not enough funds to redo entry %d ($%lu)", i + 1, g_j[i].money); return -3; }
+    g_j[i].undone = !redo;
+    _snprintf(msg, cap, "%s entry %d of %d (player %d %s, %d op(s), %d cells, $%lu)", redo ? "redid" : "undid", i + 1, g_jn,
+              player, g_j[i].tool, g_j[i].n, ni, g_j[i].money);
+    return 1;
+}
+/* the terrain-tool press under way on this PC (its records carry it), 0 none */
+__declspec(dllexport) DWORD __cdecl sc3undo_mp_press(void) { return g_press_open ? g_press_id : 0; }
+
+/* buttons in a session: what THIS mayor could undo / redo now */
+static void mp_can(int *cu, int *cr) {
+    HMODULE m = GetModuleHandleA("sc3mp.dll");
+    typedef int (__cdecl *PFN_I)(void);
+    PFN_I me = m ? (PFN_I)GetProcAddress(m, "sc3mp_my_id") : NULL, pz = m ? (PFN_I)GetProcAddress(m, "sc3mp_session_paused") : NULL;
+    int id = me ? me() : -1, j;
+    *cu = *cr = 0;
+    if (id < 0 || !pz || !pz()) return;
+    for (j = 0; j < g_jn; j++) if (g_j[j].player == id) { if (g_j[j].undone) *cr = 1; else *cu = 1; }
+}
+
+/* Ctrl+Z / Ctrl+Y / the buttons in a session: sc3mp records the undo (or refuses it with a message). 1 = not for here. */
 static int mp_refused(BYTE redo) {
-    if (sc3mp_gate(SC3MP_C_UNDO, &redo, 1) == SC3MP_RUN) return 0;
-    logf("%s> refused: a multiplayer session is running", redo ? "REDO" : "UNDO");
+    int g = sc3mp_gate(SC3MP_C_UNDO, &redo, 1);
+    if (g == SC3MP_RUN) return 0;
+    logf("%s> %s", redo ? "REDO" : "UNDO", g == SC3MP_RECORDED ? "sent as a session command" : "refused by the session");
     return 1;
 }
 static void j_undo(void) {
     BYTE *city = city_get();
     if (mp_refused(0)) return;
+    mp_mode(0);                                   /* MPUNDO: entries of an ended session are not single-player history */
     if (g_recording) scope_close();
     tr_finalize();
     if (!city_paused(city)) { logf("UNDO> ignored: not paused"); return; }
@@ -1379,6 +1614,7 @@ static void j_undo(void) {
 static void j_redo(void) {
     BYTE *city = city_get();
     if (mp_refused(1)) return;
+    mp_mode(0);                                   /* MPUNDO: entries of an ended session are not single-player history */
     if (g_recording) scope_close();
     tr_finalize();
     if (!city_paused(city)) { logf("REDO> ignored: not paused"); return; }
@@ -1419,9 +1655,11 @@ static LRESULT CALLBACK undo_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         if (wp == 5) { journal_install(); InterlockedExchange(&g_busy, 0); return 0; }
         if (wp == 1) j_undo();
         else if (wp == 2) j_redo();
-        else if (wp == 3) j_clear("unpaused");
+        else if (wp == 3) { if (!g_jmp) j_clear("unpaused"); }   /* MPUNDO: a session clears at sc3mp's apply instead */
         if (wp <= 4) { BYTE *c = city_get(); int p = city_paused(c) && c == g_jcity;
-            buttons_refresh(p && g_jcur > 0, p && g_jcur < g_jn); }
+            if (g_jmp && !sc3mp_running()) mp_mode(0);   /* MPUNDO: the session ended */
+            if (g_jmp) { int cu, cr; mp_can(&cu, &cr); buttons_refresh(cu, cr); }
+            else buttons_refresh(p && g_jcur > 0, p && g_jcur < g_jn); }
         else if (g_test && wp == 12) {
             long mode = tool_mode(city_view());
             g_td_x = (int)(short)LOWORD(lp); g_td_y = (int)(short)HIWORD(lp);
@@ -1489,7 +1727,7 @@ static DWORD WINAPI watcher(LPVOID unused) {
         if (g_busy) continue;
         city = city_get();
         if (!g_journal_ready && city) PostMessageA(h, WM_UNDO_CMD, 5, 0);   /* install on the game thread */
-        if (g_jn && !city_paused(city)) PostMessageA(h, WM_UNDO_CMD, 3, 0);
+        if (g_jn && !g_jmp && !city_paused(city)) PostMessageA(h, WM_UNDO_CMD, 3, 0);
         else if (city) PostMessageA(h, WM_UNDO_CMD, 4, 0);   /* keep the buttons' greyed state current */
     }
 }

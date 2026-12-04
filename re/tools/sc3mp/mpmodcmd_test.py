@@ -6,7 +6,7 @@ takes (sc3mp test lines in sc3mp_cmd.c cmd_test_ctl), recorded, sent, and applie
 
 Checks: every boundary hash equal (host compare), saves at boundary 60 equal, the APPLY lines of both games equal entry for
 entry, every action class applied with the expected result in both games, the cells the actions touched read the same in
-both games, undo / redo refused in the session. Prints one "[N/M] name PASS|FAIL" line per test.
+both games, undo / redo applied as session commands (nothing to undo here; mpundo_test.py covers undo). Prints one "[N/M] name PASS|FAIL" line per test.
 
 The tree needs the test template tree/mods/netmod/tables/zz_mpmodcmd_test.txt (verify/mpmodcmd/RESULTS.md).
 """
@@ -81,7 +81,7 @@ def t_modcmd(ctx):
     time.sleep(2)
     a.ctl("landfill -1 -1")                          # sc3landfill "Vaciar" by A, applied as a sub-turn while paused
     time.sleep(4)
-    a.ctl("undo")                                    # sc3undo: refused in a session
+    a.ctl("undo")                                    # sc3undo: a session command since mpundo (nothing of A's journaled)
     b.ctl("redo")
     time.sleep(3)
     a.ctl("resume")
@@ -132,8 +132,10 @@ def t_modcmd(ctx):
     qb = test_lines(b, r"network question [^\r\n]*")
     ctx.say("bridge / tunnel questions A: %s | B: %s" % (qa, qb))
     ctx.check(qa == qb and all("answered 1 (yes)" in q for q in qa), "questions answered yes, the same in both games (%d)" % len(qa))
-    ctx.check(bool(test_lines(a, r"CMD> undo refused[^\r\n]*")), "undo refused in A (session running)")
-    ctx.check(bool(test_lines(b, r"CMD> redo refused[^\r\n]*")), "redo refused in B (session running)")
+    # mpundo: undo / redo are session commands now (mpundo_test.py proves them); A's only paused action here is the landfill
+    # empty, which is not journaled, and B made none: nothing to undo / redo, applied the same on both
+    ctx.check(any(re.search(r"undo by player 0: nothing", l) for l in la), "undo by A applied on both: nothing to undo")
+    ctx.check(any(re.search(r"redo by player 1: nothing", l) for l in la), "redo by B applied on both: nothing to redo")
 
 
 def t_undo(ctx):
