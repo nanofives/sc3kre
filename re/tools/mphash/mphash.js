@@ -37,8 +37,12 @@ function mphLoad() {
   MPH.fn.dump = f('mph_dump', 'void', ['pointer']);
   MPH.fn.recs = f('mph_records', 'int', ['pointer', 'int']);
   MPH.fn.report = f('mph_report', 'pointer', []);
+  try { MPH.fn.fast = f('mph_fast', 'void', ['int']); } catch (e) { MPH.fn.fast = null; }
+  try { const par = f('mph_par', 'void', ['int']); if (c.par !== undefined) { par(c.par ? 1 : 0); log('MPH par ' + (c.par ? 1 : 0)); } } catch (e) {}
+  try { MPH.fn.probe = f('mph_probe', 'int', ['pointer', 'pointer', 'int']); } catch (e) { MPH.fn.probe = null; }
+  if (MPH.fn.fast && c.fast !== undefined) { MPH.fn.fast(c.fast | 0); log('MPH fast mode ' + (c.fast | 0)); }
   try { MPH.fn.wait = f('mph_wait', 'int', ['pointer', 'int', 'pointer', 'int', 'uint32']); } catch (e) { MPH.fn.wait = null; log('MPH no mph_wait in this dll: no barrier'); }
-  MPH.out = Memory.alloc(64);
+  MPH.out = Memory.alloc(128);
   MPH.recBuf = Memory.alloc(256 * 36);
   for (const g of (c.exclude || ['0x620edfce'])) { MPH.fn.excl(parseInt(g, 16) >>> 0); log('MPH exclude group ' + g); }
   for (const a of MPH.pendingMasks) { MPH.fn.mask(a); MPH.maskAt.push(modOf(a)); log('MPH mask ' + modOf(a)); }
@@ -98,6 +102,7 @@ function mphOnModule(m) {
           }
           if (c.barrier !== false) mphBarrier(k);
           mphHash(k, 'sim', dir);
+          if (c.pokeDay && k === c.pokeDay) mphPoke(k);
         }
       }
     });
@@ -151,6 +156,18 @@ function mphMkdirs(dir) {
   const parts = dir.replace(/\\/g, '/').split('/');
   for (let i = 1; i <= parts.length; i++) { try { mk(Memory.allocAnsiString(parts.slice(0, i).join('/')), NULL); } catch (e) {} }
 }
+// mphash1024 poke test (mph_poketest): flip one byte the fast path reads in each of the three walked layers, hash with
+// the fast and the stock path, restore. cfg.pokeTest = at the stop (twin.js doSave, game thread; not on --mods runs,
+// which save natively), cfg.pokeDay = N right after the day +N sim-thread hash.
+function mphPoke(k) {
+  try {
+    const pt = new NativeFunction(MPH.lib.getExportByName('mph_poketest'), 'int', ['pointer', 'pointer', 'pointer', 'pointer', 'int'], 'mscdecl', { exceptions: 'propagate' });
+    const pb = Memory.alloc(8192);
+    const pn = pt(getCity(), MPH.g1, MPH.g2, pb, 8192);
+    MPH.poke = (pn > 0 ? pb.readCString() : String(pn));
+    log('MPH POKE +' + k + ' ' + MPH.poke);
+  } catch (e) { log('MPH poke failed ' + e); }
+}
 function hx(v) { return ('0000000' + (v >>> 0).toString(16)).slice(-8); }
 function mphHash(k, where, dumpDir) {
   const city = getCity();
@@ -163,7 +180,8 @@ function mphHash(k, where, dumpDir) {
   const o = MPH.out;
   const r = { k: k, where: where, h: hx(o.add(4).readU32()) + hx(o.readU32()), us: o.add(24).readU32(),
               n: o.add(8).readU32(), bytes: o.add(12).readU32(), masked: o.add(16).readU32(), layers: o.add(20).readU32(),
-              unexp: o.add(28).readU32(), rc: rc, cpu: o.add(32).readU32(), tscms: o.add(44).readU32() };
+              unexp: o.add(28).readU32(), rc: rc, cpu: o.add(32).readU32(), tscms: o.add(44).readU32(),
+              fus: o.add(48).readU32(), focc: o.add(52).readU32(), fdiff: o.add(56).readU32() >>> 0, scpu: o.add(60).readU32(), wcpu: o.add(64).readU32() };
   if (clock) { r.clk = clock.add(0x4c).readU32() - d0; r.pause = clock.add(0x54).readU32(); }
   try { r.q = simQueue(); } catch (e) {}
   r.tid = Process.getCurrentThreadId(); r.ms = Date.now() - T0; r.n5 = MPH.n5;
@@ -178,7 +196,11 @@ function mphHash(k, where, dumpDir) {
   r.lus = recs.map(x => x[8]);
   r.mrec = recs.map(x => x[6]);
   if (MPH.days.length < 5000) MPH.days.push(r);
-  if (k <= 3 || k % 10 === 0 || where !== 'sim') log('MPH +' + k + ' ' + where + ' ' + r.h + ' ' + (r.us / 1000).toFixed(2) + ' ms (cpu ' + (r.cpu / 1000).toFixed(2) + ') ' + r.n + ' rec ' + r.bytes + ' B masked ' + r.masked + (r.unexp ? ' UNEXPECTED ' + r.unexp : ''));
+  if (mphCfg().probe && MPH.fn.probe && (k === 2 || k === 5)) { const pb = Memory.alloc(8192); const pn = MPH.fn.probe(city, pb, 8192); log('MPH PROBE +' + k + ' ' + (pn > 0 ? pb.readCString() : pn)); }
+  if (mphCfg().reportEvery) log('MPH rep +' + k + ' ' + MPH.fn.report().readCString());
+  if (k <= 3 || k % 10 === 0 || where !== 'sim') log('MPH +' + k + ' ' + where + ' ' + r.h + ' ' + (r.us / 1000).toFixed(2) + ' ms (cpu ' + (r.cpu / 1000).toFixed(2) + ') ' + r.n + ' rec ' + r.bytes + ' B masked ' + r.masked + (r.unexp ? ' UNEXPECTED ' + r.unexp : '') +
+      (r.focc ? ' fast ' + r.focc + ' occ list ' + (r.fus / 1000).toFixed(2) + ' ms' : '') + (r.scpu ? ' slow cpu ' + (r.scpu / 1000).toFixed(2) + ' diff ' + r.fdiff.toString(16) : ''));
+  if (r.scpu && r.fdiff) log('MPH FASTDIFF +' + k + ' ' + r.fdiff.toString(16));
   return r;
 }
 // stop hash right before the stop save (same game-thread call as the save, clock held)
@@ -196,6 +218,7 @@ doSave = function (path) {
         try { new NativeFunction(Process.getModuleByName('kernel32.dll').getExportByName('CreateDirectoryA'), 'int', ['pointer', 'pointer'])(Memory.allocAnsiString(dir), NULL); } catch (e) {}
       }
       mphHash(k, 'stop', dir);
+      if (c.pokeTest) mphPoke(k);
     }
   } catch (e) { log('MPH stop hash failed ' + e); }
   return mphSaveOrig(path);
@@ -206,7 +229,7 @@ onModule = function (m) { mphOnModuleTwin(m); try { mphOnModule(m); } catch (e) 
 const mphReportTwin = rpc.exports.report;
 rpc.exports.report = function () {
   const r = mphReportTwin();
-  r.mphash = { keys: MPH.keys, days: MPH.days, n5: MPH.n5, err: MPH.err, masks: MPH.maskAt, firstDay: MPH.firstDay, lv: MPH.lv, waits: MPH.waits, markOff: MPH.markOff,
+  r.mphash = { poke: MPH.poke || null, keys: MPH.keys, days: MPH.days, n5: MPH.n5, err: MPH.err, masks: MPH.maskAt, firstDay: MPH.firstDay, lv: MPH.lv, waits: MPH.waits, markOff: MPH.markOff,
                dll: MPH.fn.report ? MPH.fn.report().readCString() : null };
   return r;
 };

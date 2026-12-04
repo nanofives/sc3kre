@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mptest as T  # noqa: E402
 
-CITY = "Frankfurt, Germany.sc3"
+CITY = os.environ.get("MPTURN_CITY", "Frankfurt, Germany.sc3")   # mphash1024: e.g. "Europolis 1024.sc3"
 BASE = "Frankfurt, Germany"
 ENV = {"SC3MODS_LOCKSTEP": "1", "SC3MP_TEST": "1", "SC3MP_HASHDUMP": ""}
 CMPSEC = os.path.join(HERE, "..", "mpe1", "cmpsec.py")
