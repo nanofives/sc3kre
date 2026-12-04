@@ -393,6 +393,9 @@ static void addarg(void *cmd, void *v) {
 }
 /* exception filter: note where it happened (module+offset), then handle */
 static char g_fault_where[96];
+void reload_fault_diag(EXCEPTION_POINTERS *ep);   /* sc3mp_reload.c (mpreload): where every thread was */
+void reload_probe(const char *when);               /* sc3mp_reload.c (mpreload): the zone developers */
+void reload_window(int on);                        /* sc3mp_reload.c (mpreload): census window around the Load */
 static int fault_note(EXCEPTION_POINTERS *ep) {
     MEMORY_BASIC_INFORMATION mbi;
     char path[MAX_PATH], *b;
@@ -404,6 +407,7 @@ static int fault_note(EXCEPTION_POINTERS *ep) {
               ep->ExceptionRecord->NumberParameters >= 2 && ep->ExceptionRecord->ExceptionInformation[0] ? "write" : "read",
               ep->ExceptionRecord->NumberParameters >= 2 ? (DWORD)ep->ExceptionRecord->ExceptionInformation[1] : 0);
     g_fault_where[sizeof(g_fault_where) - 1] = 0;
+    reload_fault_diag(ep);
     return EXCEPTION_EXECUTE_HANDLER;
 }
 static int game_cmd(int is_load, const char *path) {
@@ -1166,8 +1170,15 @@ static int host_reload(const char *path) {
         mp_log("START> reload guard: the previous load ended %lu ms ago, waiting %lu ms", since, 1500 - since);
         pump_for(1500 - since);
     }
+    reload_probe("before the reload");
+    reload_window(1);
+    g_fault_where[0] = 0;
     ok = game_cmd(1, path);
-    if (!ok && city_get() && g_state == MP_TRANSFER) {
+    reload_window(0);
+    /* mpreload: a Load that threw left the old city half torn down; mpjoinfix allmods1's retry then faulted in
+     * SIMUTIL+0x33F5 (a layer's raster already gone). Only a Load that failed without a fault is retried. */
+    if (!ok && g_fault_where[0]) mp_log("START> host reload threw at %s: not retried (the game should be restarted)", g_fault_where);
+    else if (!ok && city_get() && g_state == MP_TRANSFER) {
         mp_log("START> host reload FAILED once, retrying after 1 s");
         pump_for(1000);
         ok = game_cmd(1, path);
