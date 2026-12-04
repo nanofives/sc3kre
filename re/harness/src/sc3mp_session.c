@@ -873,7 +873,7 @@ static void rx_abort(void) {
 static void sess_reset(void) {
     int i;
     turn_stop(1, "session end");
-    turn_unpin();
+    mp_det_end();
     g_epoch = 0; g_resync = 0;
     net_stop_all();
     rx_abort();
@@ -924,13 +924,8 @@ int mp_host(int port, const char *player_name) {
     me = pl_add(0, -1, g_my_name, 1);
     me->ready = 1; me->ping = 0;
     mp_log("HOST> hosting on port %d as \"%s\"", port, g_my_name);
-    {   /* mpmods: with the mods on, lockstep needs SC3MODS_LOCKSTEP=1 in every game, set before the game starts (the
-         * mods read it at load). The HELLO manifest makes the guests match the host; this line tells the host. */
-        char v[8];
-        if (GetModuleHandleA("sc3perf.dll") && !(GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v)) && v[0] == '1'))
-            notice_tr(SC3KEY("mp.no_lockstep"), "Aviso: este juego no arranc\xf3 con SC3MODS_LOCKSTEP=1; con los mods activos las ciudades pueden desincronizarse",
-                      "Warning: this game was not started with SC3MODS_LOCKSTEP=1; with the mods on the cities can go out of sync");
-    }
+    /* mpdet: no SC3MODS_LOCKSTEP warning any more. mp_det_begin turns the mods' lockstep on live before every session
+     * load (<mod>_lockstep_set, sc3mp_det.c LOCKMODS), whatever the game was started with. */
     set_state(MP_HOSTING_LOBBY);
     { mp_player_t o; pl_public(me, &o); ev(MP_EV_PLAYER_JOINED, &o); }
     return MP_OK;
@@ -1051,7 +1046,7 @@ static void host_send_start_if_ready(void) {
     if (g_role != 1 || g_state != MP_TRANSFER || !g_host_loaded) return;
     for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && g_pl[i].in_transfer && !g_pl[i].ready) return;
     city = city_get();
-    seed = get32(g_city_sha);   /* the seed pin base every peer used for the load (turn_pin_seeds) */
+    seed = get32(g_city_sha);   /* the seed pin base every peer used for the load (mp_det_begin) */
     day = city ? city_day(city) : -1;
     put32(pl, seed); put32(pl + 4, (DWORD)day); put32(pl + 8, (DWORD)g_turn_days);
     put32(pl + 12, (DWORD)turn_cfg_delay()); put32(pl + 16, g_epoch);
@@ -1085,6 +1080,39 @@ void mp_host_resync(void) {
     if (g_role != 1 || g_state != MP_RUNNING) return;
     g_resync = 1;
     host_transfer();
+}
+/* RELOAD GUARD (mpdet, mplan #3): mplan saw the host's reload of its own save FAIL about 600 ms after the previous
+ * load (a stale resync request, fixed by mplan, fired a second RESYNC at boundary 1). Not reproduced here (two
+ * resyncs about 5 s apart reloaded fine, verify/mpdet resync2); the guard keeps 1.5 s between the end of a load and the
+ * host's next reload, pumping the game's own messages meanwhile (what the load left posted runs first), and retries a
+ * failed reload once after another second. */
+static DWORD g_last_load_end;
+static void pump_for(DWORD ms) {
+    DWORD t0 = GetTickCount();
+    MSG m;
+    while (GetTickCount() - t0 < ms) {
+        while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) {
+            if (m.message == WM_QUIT) { PostQuitMessage((int)m.wParam); return; }
+            TranslateMessage(&m); DispatchMessageA(&m);
+        }
+        Sleep(10);
+    }
+}
+static int host_reload(const char *path) {
+    int ok;
+    DWORD since = GetTickCount() - g_last_load_end;
+    if (g_last_load_end && since < 1500) {
+        mp_log("START> reload guard: the previous load ended %lu ms ago, waiting %lu ms", since, 1500 - since);
+        pump_for(1500 - since);
+    }
+    ok = game_cmd(1, path);
+    if (!ok && city_get() && g_state == MP_TRANSFER) {
+        mp_log("START> host reload FAILED once, retrying after 1 s");
+        pump_for(1000);
+        ok = game_cmd(1, path);
+    }
+    g_last_load_end = GetTickCount();
+    return ok;
 }
 static void host_transfer(void) {
     BYTE *city = city_get();
@@ -1139,8 +1167,8 @@ static void host_transfer(void) {
               g_city_base, g_city_size >> 10, pl_count(1));
     /* the host loads the same file, so every PC starts from the same bytes */
     t0 = GetTickCount();
-    turn_pin_seeds(get32(g_city_sha));
-    ok = game_cmd(1, g_city_file);
+    mp_det_begin(get32(g_city_sha));
+    ok = host_reload(g_city_file);
     mp_log("START> host reload of its own save: %s in %lu ms", ok ? "ok" : "FAILED", GetTickCount() - t0);
     if (!ok || !city_get()) {
         host_abort(SC3KEY("mp.err_hostload"), "El anfitri\xf3n no pudo cargar la ciudad de la partida %s", "The host could not load the session city %s", g_city_file);
@@ -1168,8 +1196,9 @@ void sess_do_load(void) {
         return;
     }
     mp_log("LOAD> loading \"%s\"", g_rx_final);
-    turn_pin_seeds(get32(g_rx_sha));
+    mp_det_begin(get32(g_rx_sha));
     ok = game_cmd(1, g_rx_final);
+    g_last_load_end = GetTickCount();
     c = city_get();
     g_rx_loading = 0;
     mp_log("LOAD> %s in %lu ms, day %ld, pause depth %ld", ok && c ? "ok" : "FAILED", GetTickCount() - t0,

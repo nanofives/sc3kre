@@ -71,7 +71,7 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
  * (prefix its lines "UI> " so they stand apart from the session's). */
 void mp_log(const char *fmt, ...);
 
-/* sc3mp_turn.c (stream mpturn): the ui brackets each line it puts in the news ticker with mp_ticker_ui(1) / (0), so the
+/* sc3mp_det.c (TICKER, moved from mpturn by mpdet): the ui brackets each line it puts in the news ticker with mp_ticker_ui(1) / (0), so the
  * line takes its id from the ui range and not from the counter the sim keeps in saved records. */
 void mp_ticker_ui(int on);
 

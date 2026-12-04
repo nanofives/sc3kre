@@ -28,11 +28,9 @@
  * PAUSE is a command like any other (equal mayors). Applied at boundary k it posts the stock pause message and the
  * engine keeps its hold: every PC stops at the same boundary. While paused, the host relays each command at once as a
  * sub-turn (k, s) and every PC paused at k applies it on arrival. A resume command releases the hold.
- * SEEDS: a TEMPORARY copy of E1's hook (re/tools/mpe1/twin.js) until stream mpdet lands the det part. Every
- * cRZRandom::Seed body (27-byte pattern) in the exe and the sim DLLs jumps to seed_stub; while a session loads and runs
- * it replaces the seed by fnv1a("<MODULE>+0x<site>#<n>") ^ base, base from the session city's SHA-256, n = how many
- * times that call site seeded since the pin started (reset before every session load). Outside a session it does what
- * the stock body does.
+ * DETERMINISM (seeds, static RNGs, CRT rand, ticker ids, SIMGEOM occupant picks, SIMDSTR +0xb8, disasters, mods in
+ * lockstep): sc3mp_det.c (stream mpdet). This file calls mp_det_thread from its clock / sim hooks, mp_det_after_load at
+ * prestart and mp_det_applying around a turn's commands; the session calls mp_det_begin before every load.
  */
 #include "sc3mp_int.h"
 #include <tlhelp32.h>
@@ -165,6 +163,15 @@ static void hashes_clear(void) {
 void turn_resync_request(const char *why);
 static int g_resync_streak;   /* resyncs since the last equal boundary */
 static int g_resync_req;      /* tentative definition, also below; used by the turn start (mplan 2026-12-03) */
+/* HOST-ONLY DISASTERS (mpdet, mp_det_disaster_mode): tornado, riot, UFO and the untested ones run on the host only
+ * (turn_apply_msg). Until they are over the peers differ by design: mismatches are logged, not resynced. The host
+ * resyncs once the SIMDSTR layer has no live instance (mp_det_disaster_busy at a boundary) after one was created, or
+ * after 5 boundaries if none ever appeared. stock6: the host's tornado destroyed through the bulldozer Apply on the game
+ * thread, so the command recorder relayed its demolitions to the guest as host commands before the resync. */
+static int  g_hostonly, g_hostonly_seen;
+static long g_hostonly_k;
+static DWORD g_hostonly_base;   /* mp_det_instances_created() when the command applied */
+static DWORD g_hostonly_id;
 static void host_compare(int pid, long k) {
     HEnt *a = &g_hmine[k % RING], *b = &g_hpeer[pid % MP_MAX_PLAYERS][k % RING];
     char diff[300];
@@ -189,6 +196,7 @@ static void host_compare(int pid, long k) {
     _snprintf(g_last_mismatch, sizeof(g_last_mismatch), "boundary %ld player %d: %08lX%08lX vs %08lX%08lX, %d record(s) differ:%s",
               k, pid, a->hi, a->lo, b->hi, b->lo, nd, diff);
     g_last_mismatch[sizeof(g_last_mismatch) - 1] = 0;
+    if (g_hostonly) { mp_log("HASH> mismatch during the host-only disaster 0x%08lX (expected): %s", g_hostonly_id, g_last_mismatch); return; }
     mp_log("HASH> MISMATCH %s", g_last_mismatch);
     if (g_cfg_autoresync && g_resync_streak < 3) turn_resync_request(g_last_mismatch);
     else if (g_cfg_autoresync && g_resync_streak == 3) {
@@ -199,281 +207,8 @@ static void host_compare(int pid, long k) {
     }
 }
 
-/* ------------------------------------------------------------------ seeds (E1 pin, temporary) */
-static const BYTE k_seed_pat[27] = { 0x8b, 0x44, 0x24, 0x04, 0x56, 0x83, 0xf8, 0xff, 0x8b, 0xf1, 0x75, 0x06, 0xff, 0x15, 0, 0, 0, 0,
-                                     0x89, 0x06, 0x89, 0x46, 0x04, 0x5e, 0xc2, 0x04, 0x00 };
-static volatile LONG g_pin;
-static volatile LONG g_gid_reset;
-static void gid_install(void);
-static DWORD g_pin_base;
-static DWORD (WINAPI *g_tgt)(void);
-static CRITICAL_SECTION g_seedcs;
-typedef struct { DWORD site; DWORD n; } SeedSite;
-static SeedSite g_sites[1024];
-static int g_nsites, g_seed_hooks;
-static DWORD g_seed_calls;
-static int g_seed_probe, g_seed_logged;
-static DWORD fnv1a(const char *s) {
-    DWORD h = 0x811c9dc5;
-    for (; *s; s++) { h ^= (BYTE)*s; h *= 0x01000193; }
-    return h;
-}
-static DWORD __stdcall seed_value(DWORD arg, DWORD *at) {
-    DWORD site = at[0], n = 0, v, rva;
-    char key[96], path[MAX_PATH], *s;
-    HMODULE m = NULL;
-    int i;
-    if (!g_pin) return arg == 0xffffffff ? g_tgt() : arg;
-    __try { if (*(DWORD *)site == 0x00086683) site = at[3]; } __except (1) { }
-    EnterCriticalSection(&g_seedcs);
-    for (i = 0; i < g_nsites; i++) if (g_sites[i].site == site) break;
-    if (i == g_nsites && g_nsites < 1024) { g_sites[i].site = site; g_sites[i].n = 0; g_nsites++; }
-    if (i < 1024) n = g_sites[i].n++;
-    g_seed_calls++;
-    LeaveCriticalSection(&g_seedcs);
-    path[0] = 0;
-    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)site, &m) && m)
-        GetModuleFileNameA(m, path, sizeof(path));
-    s = strrchr(path, '\\');
-    s = s ? s + 1 : path;
-    CharUpperA(s);
-    rva = m ? site - (DWORD)m : site;
-    _snprintf(key, sizeof(key), "%s+0x%lx#%lu", s, rva, n);
-    key[sizeof(key) - 1] = 0;
-    v = fnv1a(key) ^ g_pin_base;
-    if (v == 0xffffffff) v = 0x12345678;
-    if (g_seed_probe && g_ts != TS_OFF && g_ts != TS_PRESTART && g_seed_logged < 300) {
-        DWORD tid = GetCurrentThreadId();
-        g_seed_logged++;
-        mp_log("PROBE> seed %s on %s thread, day +%ld, state %s", key, tid == g_tid_sim ? "sim" : tid == g_game_tid ? "game" : tid == g_tid_clock ? "clock" : "other",
-               turn_day(), k_ts[g_ts]);
-    }
-    return v;
-}
-static __declspec(naked) void seed_stub(void) {
-    __asm {
-        push ecx
-        lea eax, [esp + 4]
-        push eax
-        push dword ptr [esp + 12]
-        call seed_value
-        pop ecx
-        mov [ecx], eax
-        mov [ecx + 4], eax
-        ret 4
-    }
-}
-static int seed_module_wanted(const char *n) {
-    char u[MAX_PATH];
-    lstrcpynA(u, n, sizeof(u));
-    CharUpperA(u);
-    return !strncmp(u, "SIM", 3) || !strncmp(u, "STRTSIM", 7) || !strcmp(u, "AUDIO.DLL") || !strcmp(u, "SCENARIO.DLL") ||
-           !strcmp(u, "SC3U.EXE");
-}
-static void seed_hook_module(BYTE *base, const char *name) {
-    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
-    IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
-    int i, found = 0;
-    for (i = 0; i < nt->FileHeader.NumberOfSections; i++, sh++) {
-        BYTE *p, *e;
-        if (!(sh->Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
-        p = base + sh->VirtualAddress;
-        e = p + sh->Misc.VirtualSize - sizeof(k_seed_pat);
-        for (; p < e; p++) {
-            int j;
-            DWORD old;
-            if (p[0] != 0x8b || p[1] != 0x44) continue;
-            for (j = 0; j < 27; j++) if ((j < 14 || j > 17) && p[j] != k_seed_pat[j]) break;
-            if (j < 27) continue;
-            if (VirtualProtect(p, 5, PAGE_EXECUTE_READWRITE, &old)) {
-                p[0] = 0xE9;
-                *(LONG *)(p + 1) = (LONG)((BYTE *)seed_stub - (p + 5));
-                VirtualProtect(p, 5, old, &old);
-                FlushInstructionCache(GetCurrentProcess(), p, 5);
-                found++; g_seed_hooks++;
-            }
-        }
-    }
-    if (found) mp_log("SEED> %s: %d Seed bod%s hooked", name, found, found == 1 ? "y" : "ies");
-}
-static void seed_install(void) {
-    static int done;
-    HANDLE snap;
-    MODULEENTRY32 me;
-    char exedir[MAX_PATH], *s;
-    if (done) return;
-    done = 1;
-    InitializeCriticalSection(&g_seedcs);
-    g_tgt = (DWORD (WINAPI *)(void))GetProcAddress(LoadLibraryA("winmm.dll"), "timeGetTime");
-    GetModuleFileNameA(NULL, exedir, sizeof(exedir));
-    if ((s = strrchr(exedir, '\\')) != NULL) *s = 0;
-    snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
-    me.dwSize = sizeof(me);
-    if (snap != INVALID_HANDLE_VALUE && Module32First(snap, &me)) {
-        do {
-            char d[MAX_PATH];
-            lstrcpynA(d, me.szExePath, sizeof(d));
-            if ((s = strrchr(d, '\\')) != NULL) *s = 0;
-            if (lstrcmpiA(d, exedir) || !seed_module_wanted(me.szModule)) continue;
-            __try { seed_hook_module(me.modBaseAddr, me.szModule); } __except (1) { mp_log("SEED> %s: scan threw", me.szModule); }
-        } while (Module32Next(snap, &me));
-    }
-    if (snap != INVALID_HANDLE_VALUE) CloseHandle(snap);
-    mp_log("SEED> %d Seed bodies hooked (stock behaviour until a session pins them)", g_seed_hooks);
-}
-/* static RNGs (mpquake, re/sessions/STATUS_mpquake.md): every sim DLL has global cRZRandom objects built by a static
- * initializer `push -1 / mov ecx, G / call ctor / ret` (SIMGEOM 0x1000428d -> 0x100308c0, ...), seeded with
- * timeGetTime() when the DLL initialized and advanced by every draw since. Before a session load their state words +0
- * and +4 (what Seed writes) are set to fnv1a("<MODULE>+0x<init>#static") ^ base and +8 to 0 (what the ctor leaves). */
-static const BYTE k_rz_ctor[22] = { 0x56, 0x8b, 0xf1, 0xff, 0x74, 0x24, 0x08, 0xe8, 0x0a, 0x00, 0x00, 0x00, 0x83, 0x66, 0x08, 0x00,
-                                    0x8b, 0xc6, 0x5e, 0xc2, 0x04, 0x00 };
-static int pin_statics_module(BYTE *base, const char *name, DWORD pbase) {
-    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
-    IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
-    int i, n = 0;
-    char up[64];
-    lstrcpynA(up, name, sizeof(up));
-    CharUpperA(up);
-    for (i = 0; i < nt->FileHeader.NumberOfSections; i++, sh++) {
-        BYTE *p, *e;
-        if (!(sh->Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
-        p = base + sh->VirtualAddress;
-        e = p + sh->Misc.VirtualSize - 13;
-        for (; p < e; p++) {
-            BYTE *tgt;
-            DWORD *g, v;
-            char key[96];
-            /* heap RNGs held by a global pointer (run 16): `push -1 / call ctor / ... / mov [G], eax` within 20 bytes,
-             * built once per process by cISC3CityLayer::StaticInit (SIMGEOM 0x100022e1 -> [0x10030934], 0x1000ba5e ->
-             * [0x1003099c], SIMTRANSIT 0x10003b3b -> [0x1001fd6c]) */
-            if (p[0] == 0x6a && p[1] == 0xff && p[2] == 0xe8) {
-                BYTE *ct = p + 7 + *(LONG *)(p + 3);
-                int j;
-                if (!IsBadReadPtr(ct, 22) && !memcmp(ct, k_rz_ctor, 22)) {
-                    for (j = 7; j < 27; j++) if (p[j] == 0xa3) break;
-                    if (j < 27) {
-                        DWORD **gp = *(DWORD ***)(p + j + 1), *obj;
-                        char key[96];
-                        if (!IsBadReadPtr(gp, 4) && (obj = *gp) != NULL && !IsBadWritePtr(obj, 12)) {
-                            DWORD v;
-                            _snprintf(key, sizeof(key), "%s+0x%lx#heap", up, (DWORD)(p - base));
-                            key[sizeof(key) - 1] = 0;
-                            v = fnv1a(key) ^ pbase;
-                            if (v == 0xffffffff) v = 0x12345678;
-                            obj[0] = v; obj[1] = v; obj[2] = 0;
-                            n++;
-                        }
-                    }
-                }
-                continue;
-            }
-            if (p[0] != 0x6a || p[1] != 0xff || p[2] != 0xb9 || p[7] != 0xe8 || p[12] != 0xc3) continue;
-            tgt = p + 12 + *(LONG *)(p + 8);
-            if (IsBadReadPtr(tgt, 22) || memcmp(tgt, k_rz_ctor, 22)) continue;
-            g = *(DWORD **)(p + 3);
-            if (IsBadWritePtr(g, 12)) continue;
-            _snprintf(key, sizeof(key), "%s+0x%lx#static", up, (DWORD)(p - base));
-            key[sizeof(key) - 1] = 0;
-            v = fnv1a(key) ^ pbase;
-            if (v == 0xffffffff) v = 0x12345678;
-            g[0] = v; g[1] = v; g[2] = 0;
-            n++;
-        }
-    }
-    return n;
-}
-static void pin_statics(DWORD pbase) {
-    HANDLE snap;
-    MODULEENTRY32 me;
-    char exedir[MAX_PATH], *s;
-    int total = 0, mods = 0;
-    GetModuleFileNameA(NULL, exedir, sizeof(exedir));
-    if ((s = strrchr(exedir, '\\')) != NULL) *s = 0;
-    snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
-    me.dwSize = sizeof(me);
-    if (snap != INVALID_HANDLE_VALUE && Module32First(snap, &me)) {
-        do {
-            char d[MAX_PATH];
-            int n = 0;
-            lstrcpynA(d, me.szExePath, sizeof(d));
-            if ((s = strrchr(d, '\\')) != NULL) *s = 0;
-            if (lstrcmpiA(d, exedir) || !seed_module_wanted(me.szModule)) continue;
-            __try { n = pin_statics_module(me.modBaseAddr, me.szModule, pbase); } __except (1) { n = 0; }
-            if (n) { total += n; mods++; }
-        } while (Module32Next(snap, &me));
-    }
-    if (snap != INVALID_HANDLE_VALUE) CloseHandle(snap);
-    mp_log("SEED> %d global cRZRandom objects in %d modules pinned (static initializers + heap objects held by globals)", total, mods);
-}
-/* E1 finding 2 (twin.js fixB8): the SIMDSTR disaster layer's constructor 0x10007978 leaves obj+0xb8 unset; Save
- * 0x10008de8 writes it ([edi+0xb4], edi = the layer pointer the city's layer vector holds, call at 0x10008ec6) and the
- * load never reads it back. Run 22: the only difference between the two saves at boundary 60 (21f6abca +0x16, 2 bytes).
- * Zeroed at prestart on every PC, so the saves match; the hash mask stays for v1 peers. */
-static void fix_dstr_b8(BYTE *city) {
-    HMODULE ds = GetModuleHandleA("SIMDSTR.DLL");
-    BYTE **lb, **le, **p;
-    int n = 0;
-    if (!ds || !city) return;
-    __try {
-        lb = *(BYTE ***)(city + 0x94); le = *(BYTE ***)(city + 0x98);
-        for (p = lb; p < le; p++) {
-            BYTE *l = *p;
-            if (l && !IsBadReadPtr(l, 0xb8) && vslot(l, 0x28) == (void *)((BYTE *)ds + 0x8de8)) { *(DWORD *)(l + 0xb4) = 0; n++; }
-        }
-    } __except (1) { }
-    mp_log("TURN> SIMDSTR disaster layer +0xb4 zeroed on %d layer(s) (E1 finding 2)", n);
-}
-void turn_seed_dump(void) {
-    char line[1500];
-    int i, l = 0;
-    EnterCriticalSection(&g_seedcs);
-    for (i = 0; i < g_nsites; i++) {
-        DWORD rva = g_sites[i].site;
-        HMODULE m = NULL;
-        char path[MAX_PATH], *s;
-        path[0] = 0;
-        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)g_sites[i].site, &m) && m) {
-            GetModuleFileNameA(m, path, sizeof(path));
-            rva -= (DWORD)m;
-        }
-        s = strrchr(path, '\\');
-        l += _snprintf(line + l, sizeof(line) - l, " %s+0x%lx=%lu", s ? s + 1 : path, rva, g_sites[i].n);
-        if (l > (int)sizeof(line) - 120 || i == g_nsites - 1) { line[sizeof(line) - 1] = 0; mp_log("SEED> sites:%s", line); l = 0; }
-    }
-    LeaveCriticalSection(&g_seedcs);
-}
-/* CRT rand() (MSVCRT.DLL, the game's VC6 runtime): per-thread state, seeded 1 when a thread starts and advanced by every
- * rand() since, so it depends on each process's history. SIMSERV draws from it (FUN_10006efd, sc3_dstr_shuffle_tile_buffer).
- * Pinned at every session load: srand(base) now on the game thread, and on the clock and sim threads at their first
- * call after this (tick_hook / sched_hook). */
-static volatile LONG g_srand_clock, g_srand_sim;
-static void crt_srand(DWORD v) {
-    static void (__cdecl *f)(unsigned);
-    if (!f) f = (void (__cdecl *)(unsigned))GetProcAddress(GetModuleHandleA("MSVCRT.DLL"), "srand");
-    if (f) f(v);
-}
-void turn_pin_seeds(DWORD base) {
-    char pv[8];
-    seed_install();
-    g_seed_probe = GetEnvironmentVariableA("SC3MP_HASHDUMP", pv, sizeof(pv)) > 0;
-    {   static int gid_done;
-        if (!gid_done) { gid_done = 1; gid_install(); } }
-    InterlockedExchange(&g_gid_reset, 1);
-    crt_srand(base ^ 0x6a09e667u);
-    InterlockedExchange(&g_srand_clock, 1);
-    InterlockedExchange(&g_srand_sim, 1);
-    pin_statics(base);
-    EnterCriticalSection(&g_seedcs);
-    g_nsites = 0; g_seed_calls = 0;
-    LeaveCriticalSection(&g_seedcs);
-    g_pin_base = base;
-    InterlockedExchange(&g_pin, 1);
-    mp_log("SEED> pinned, base 0x%08lX, site counters reset", base);
-}
-void turn_unpin(void) {
-    if (g_pin) mp_log("SEED> unpinned after %lu Seed calls at %d sites", g_seed_calls, g_nsites);
-    InterlockedExchange(&g_pin, 0);
-}
+/* Seeds, static RNGs, CRT rand, ticker ids, the SIMGEOM occupant-pick RNG split and SIMDSTR +0xb8: sc3mp_det.c
+ * (stream mpdet), called through mp_det_begin / mp_det_after_load / mp_det_end / mp_det_thread / mp_det_applying. */
 
 /* ------------------------------------------------------------------ sim queue + clock */
 static DWORD queue_count(void) {
@@ -510,7 +245,7 @@ static void park_until(LONG target) {
 static void __fastcall tick_hook(BYTE *clk) {
     long k;
     g_tid_clock = GetCurrentThreadId();
-    if (g_srand_clock && InterlockedExchange(&g_srand_clock, 0)) crt_srand(g_pin_base ^ 0xbb67ae85u);
+    mp_det_thread(MP_DET_CLOCK);
     if (g_ts == TS_RUN && clk == g_clk && *(long *)(clk + 0x4c) + 1 - g_d0 >= g_next)
         InterlockedCompareExchange(&g_ts, TS_PREHOLD, TS_RUN);   /* before tick_day queues the day's commands */
     g_tick_orig(clk);
@@ -521,6 +256,13 @@ static void __fastcall tick_hook(BYTE *clk) {
     g_next = k + g_L;
     *(long *)(clk + 0x54) += 1;                              /* hold (inside the clock lock, as mpstep / twin.js) */
     *(DWORD *)(clk + 0x5c) = *(DWORD *)(clk + 0x60);
+    /* MINUTE MODE (mpdet): while a disaster runs its loops sit in the clock's minute buckets (+0x04 / +0x08 lists not
+     * empty), and the catch-up loop is `while acc >= +0x68: tier1(); acc -= +0x68` (SIMCITY 0x1000a8ea..0x1000a8fa), with
+     * no pause check inside. tick_day is then reached from tier 2 (call site 0x1000aa2e) in the middle of that loop, and
+     * acc = ms per day would run ~1,439 more game minutes past the boundary. One minute's worth ends the loop after this
+     * minute's subtract, as acc = ms per day does for the day loop (0x1000a8ce..0x1000a8de). */
+    {   BYTE **l1 = (BYTE **)(clk + 4), **l2 = (BYTE **)(clk + 8);
+        if ((*l1 && *(BYTE **)*l1 != *l1) || (*l2 && *(BYTE **)*l2 != *l2)) *(DWORD *)(clk + 0x5c) = *(DWORD *)(clk + 0x68); }
     g_k = k;
     g_hold_t = now_ms();
     if (g_sched) { set_ts(TS_DRAIN); push_marker(); }        /* mpstep --mark clock */
@@ -531,7 +273,7 @@ static DWORD __fastcall sched_hook(BYTE *s, void *e, DWORD *cmd) {
     DWORD code = 0, id = 0, r;
     LONG st;
     g_tid_sim = GetCurrentThreadId();
-    if (g_srand_sim && InterlockedExchange(&g_srand_sim, 0)) crt_srand(g_pin_base ^ 0x3c6ef372u);
+    mp_det_thread(MP_DET_SIM);
     g_sched = s;   /* always: a session load makes a new scheduler */
     st = g_ts;
     if (g_cfg_park && g_park_evt && (st == TS_PREHOLD || st == TS_DRAIN || st == TS_MARKPEND || st == TS_DRAIN2)) {
@@ -569,19 +311,7 @@ static DWORD __fastcall flamsim_hook(BYTE *t, void *e, DWORD phase) {
                                     w == 0 ? "sim" : w == 1 ? "clock" : "OTHER", tid, turn_day(), k_ts[g_ts]);
     return ((TC1)g_flamsim_orig)(t, e, phase);
 }
-/* OCCUPANT PICKS (run 12, mpquake's finding): sc3_building_query_occupant (SIMGEOM 0x100048a1) picks among the occupants
- * of a tile with the global cRZRandom DAT_100308c0 (RandomUint32Uniform 0x100161a6, called at 0x10004998, 0x10004aaa,
- * 0x10004b48). The sim thread (the flammability pass asks for the occupant of every tile) and the game thread (the
- * city view, hover queries, tools) draw from the same object, so how many draws the UI made decides the sim's picks.
- * In a session the game thread draws from a private copy, except while the turn engine applies commands at a boundary
- * (sim drained, the same calls on every PC); the global is pinned again when the clock starts (prestart end). */
-static BYTE  g_priv_rng[16];
-static int   g_apply_det;
-static void *g_rng_orig;
-static DWORD __fastcall geom_rng_hook(BYTE *rng, void *e, DWORD n) {
-    if (g_ts != TS_OFF && !g_apply_det && GetCurrentThreadId() == g_game_tid) rng = g_priv_rng;
-    return ((TC1)g_rng_orig)(rng, e, n);
-}
+/* OCCUPANT PICKS (run 12): the SIMGEOM occupant-pick RNG split lives in sc3mp_det.c (GEOMRNG). */
 /* probe (SC3MP_HASHDUMP): every sc3_flam_compute_tile call in the divergent area (tiles 60..110 x 185..200, both
  * orientations) on days 0..2: thread, call site, tile, result */
 typedef BYTE (__fastcall *FLAMC)(void *, void *, DWORD, DWORD);
@@ -628,43 +358,7 @@ static void flamc_report(void) {
 static BYTE __fastcall flamc_inc(void *t, void *e, DWORD x, DWORD z) { return flamc_common(t, e, x, z, 0); }
 static BYTE __fastcall flamc_lazy(void *t, void *e, DWORD x, DWORD z) { return flamc_common(t, e, x, z, 1); }
 static BYTE __fastcall flamc_msg(void *t, void *e, DWORD x, DWORD z) { return flamc_common(t, e, x, z, 2); }
-/* TICKER IDS (run 17, E1 finding 1 generalized): cGZWinTextTicker::GetNewMessageID (SC3U 0x00444b7c, ticker+0xf8 += 1)
- * numbers every news line, and the sim keeps those numbers in saved records (petitions 02619041, advisors
- * 013dee82:*:b, crime 20a7ae7f: epoch 2 boundary 0 differed by exactly 1 in each). The counter is process-wide and the
- * filler news (cSC3Newscast::CreateRandomMessage, calls at 0x00422d48 / 0x00422de2), cheat lines (0x004218f1) and our
- * own chat lines (sc3mp_ui ticker(), flagged by mp_ticker_ui) advance it at wall-clock moments. In a session those take
- * ids from a separate range (0x40000000 up), and the sim's counter is set to 0x1000 at its first use after every
- * session pin, so both PCs number the sim's news the same. Seven call sites patched (all the exe has). */
-static void *g_gid_orig;
-static volatile LONG g_ui_ticker_depth, g_gid_ui = 0x40000000;
-void mp_ticker_ui(int on) { if (on) InterlockedIncrement(&g_ui_ticker_depth); else InterlockedDecrement(&g_ui_ticker_depth); }
-static DWORD __fastcall gid_hook(BYTE *tk, void *e) {
-    DWORD ra = (DWORD)_ReturnAddress() - (DWORD)GetModuleHandleA(NULL);
-    if (g_pin && (g_ui_ticker_depth > 0 || ra == 0x22d4d || ra == 0x22de7 || ra == 0x218f6))
-        return (DWORD)InterlockedIncrement(&g_gid_ui);
-    if (g_pin && InterlockedExchange(&g_gid_reset, 0)) *(DWORD *)(tk + 0xf8) = 0x1000;
-    return ((TC0)g_gid_orig)(tk, e);
-}
-static int patch_e8(BYTE *site, void *fn, void **orig_out);
-static void gid_install(void) {
-    static const DWORD sites[7] = { 0x215a2, 0x218f1, 0x21cf8, 0x22d48, 0x22de2, 0x447b5, 0x4483e };
-    BYTE *exe = (BYTE *)GetModuleHandleA(NULL);
-    int i, ok = 1;
-    for (i = 0; i < 7; i++) ok &= patch_e8(exe + sites[i], (void *)gid_hook, &g_gid_orig);
-    if (g_gid_orig != (void *)(exe + 0x44b7c)) ok = 0;
-    mp_log("SEED> ticker id split (filler / cheat / our lines in their own range, sim ids reset per load): %s", ok ? "ok" : "FAILED");
-}
-static void geom_rng_install(void) {
-    HMODULE g = GetModuleHandleA("SIMGEOM.DLL");
-    int ok = 1;
-    if (!g) return;
-    ok &= patch_e8((BYTE *)g + 0x4998, (void *)geom_rng_hook, &g_rng_orig);
-    ok &= patch_e8((BYTE *)g + 0x4aaa, (void *)geom_rng_hook, &g_rng_orig);
-    ok &= patch_e8((BYTE *)g + 0x4b48, (void *)geom_rng_hook, &g_rng_orig);
-    if (g_rng_orig != (void *)((BYTE *)g + 0x161a6)) ok = 0;
-    memcpy(g_priv_rng, (BYTE *)g + 0x308c0, 12);
-    mp_log("TURN> SIMGEOM occupant-pick RNG split (game thread private, sim thread global): %s", ok ? "ok" : "FAILED");
-}
+/* TICKER IDS (run 17): sc3mp_det.c (TICKER), mp_ticker_ui is there too. */
 static int patch_e8(BYTE *site, void *fn, void **orig_out) {
     DWORD old, tgt;
     if (site[0] != 0xE8) return 0;
@@ -701,7 +395,6 @@ static int engine_install(void) {
     if ((DWORD)g_tick_orig != (DWORD)sc + 0xaa4d) { mp_log("TURN> tick_day call sites do not go to SIMCITY+0xaa4d"); ok = 0; }
     ok &= patch_slot((DWORD *)(sc + 0x1315c), (void *)sched_hook, &g_sched_orig);
     ok &= patch_slot((DWORD *)((BYTE *)gz + 0x14624), (void *)send_hook, &g_send_orig);
-    geom_rng_install();
     {   HMODULE sv = GetModuleHandleA("SIMSERV.DLL");
         char pv[8];
         if (sv && GetEnvironmentVariableA("SC3MP_HASHDUMP", pv, sizeof(pv))) {
@@ -750,6 +443,7 @@ void turn_on_start(DWORD seed, long start_day, int turn_days, int delay, DWORD e
     g_sched = NULL;   /* the load made a new scheduler: the first run_command after this sets it (TS_MARKPEND) */
     g_next = g_L; g_k = 0;
     g_paused = 0; g_sub_applied = 0; g_host_sub = 0; g_pause_k = -1;
+    g_hostonly = 0;   /* a new epoch (START / resync): every peer has the same city again */
     g_hash_ok = g_hash_bad = 0; g_turns = 0; g_cmds_applied = 0;   /* per epoch (status file); resyncs keep counting */
     lists_clear();
     hashes_clear();
@@ -770,7 +464,7 @@ void turn_on_start(DWORD seed, long start_day, int turn_days, int delay, DWORD e
     mp_log("TURN> prestart hold: city+0x12c %u, clock pause %ld, user pause %ld, hidden %ld, speed %ld, ms/day %lu",
            city[0x12c], *(long *)(g_clk + 0x54), *(long *)(city + 0x140), *(long *)(city + 0x144), *(long *)(g_clk + 0x50),
            *(DWORD *)(g_clk + 0x60));
-    turn_seed_dump();
+    mp_det_seed_dump();
     mp_log("TURN> START epoch %lu: day %ld, turn %d day(s), input delay %d turn(s), credit %d, hash %d, seed 0x%08lX",
            epoch, start_day, g_L, g_D, g_cfg_credit, g_cfg_hash, seed);
 }
@@ -851,6 +545,30 @@ static void host_close(long k) {
 }
 /* message commands (class 21): pause and resume are the engine's; the rest are posted as the player posted them */
 DWORD turn_apply_msg(const DWORD *m, char *out, int cap) {
+    if (m[0] == 0x6373D4E2u && mp_det_disaster_mode(m[1]) == MP_DET_HOST_ONLY) {
+        g_hostonly = 1; g_hostonly_seen = 0; g_hostonly_k = g_k; g_hostonly_id = m[1]; g_hostonly_base = mp_det_instances_created();
+        if (mp_role() != 1) {
+            _snprintf(out, cap, "disaster 0x%08lX: host only, this PC waits for the resync", m[1]);
+            return 1;
+        }
+        mp_city_post4(m);
+        _snprintf(out, cap, "disaster 0x%08lX: host only (resync once it is over)", m[1]);
+        return 1;
+    }
+    if (m[0] == 0x6373D4E2u) {
+        /* mpdet: the disaster (or parade) starts NOW, at the held boundary, on every PC: delivered with MessageSend
+         * (message server vt+0x0c). Posted, it ran whenever the next frame drained the queue, after the clock was
+         * released, so each PC started it at another game minute (stock1 quake: 19 sections differed one day later). */
+        typedef BYTE (__fastcall *SEND)(void *self, void *edx, DWORD *msg);
+        BYTE *srv = mp_msg_server();
+        DWORD mm[4];
+        int ok = 0;
+        memcpy(mm, m, 16);
+        if (srv) { __try { ((SEND)(*(DWORD **)srv)[0x0c / 4])(srv, NULL, mm); ok = 1; } __except (EXCEPTION_EXECUTE_HANDLER) { } }
+        _snprintf(out, cap, "message 0x%08lX %lu %lu %lu (sent now: %s, mode %d)", m[0], m[1], m[2], m[3], ok ? "ok" : "FAILED",
+                  mp_det_disaster_mode(m[1]));
+        return 1;
+    }
     if (m[0] == MPM_PAUSE) {
         if (!g_paused) { g_paused = 1; mp_city_post(MPM_PAUSE, m[1]); }
         _snprintf(out, cap, "pause (held at boundary %ld)", g_k);
@@ -869,7 +587,7 @@ static int apply_list(const BYTE *d, DWORD len, int n, long k, int sub) {
     DWORD off = 0;
     int i = 0;
     BYTE *city = mp_city();
-    g_apply_det = 1;
+    mp_det_applying(1);
     while (off + 12 <= len && i < n) {
         WORD l = *(const WORD *)(d + off + 2);
         char desc[300];
@@ -881,7 +599,7 @@ static int apply_list(const BYTE *d, DWORD len, int n, long k, int sub) {
         off += 12 + l; i++;
         g_cmds_applied++;
     }
-    g_apply_det = 0;
+    mp_det_applying(0);
     return i;
 }
 
@@ -933,6 +651,7 @@ static void probe_registry(void) {
     }
 }
 static void boundary_report(void) {
+    mp_det_trace_boundary(g_k);
     flamc_report();
     probe_registry();
     probe_plumbing();
@@ -1009,6 +728,17 @@ static void after_apply(void) {
         g_saveat = -1;
         set_ts(TS_STOPPED);
         return;
+    }
+    if (g_hostonly && mp_role() == 1 && !g_resync_req) {
+        int busy = mp_det_disaster_busy();
+        if (busy > 0 || mp_det_instances_created() != g_hostonly_base) g_hostonly_seen = 1;   /* a short one can start and end within a turn */
+        if ((g_hostonly_seen && busy <= 0) || (!g_hostonly_seen && g_k - g_hostonly_k >= 5)) {
+            char why[96];
+            _snprintf(why, sizeof(why), "host-only disaster 0x%08lX over at boundary %ld (%s)", g_hostonly_id, g_k,
+                      g_hostonly_seen ? "no live instance" : "none started in 5 boundaries");
+            g_hostonly = 0;
+            turn_resync_request(why);
+        }
     }
     if (g_resync_req && mp_role() == 1) { do_resync(); return; }
     if (g_paused) {
@@ -1092,8 +822,7 @@ void turn_pump(void) {
             mp_log("TURN> prestart done after %.0f ms (city+0x12c %u): clock released, recording on; clock pause %ld, user pause %ld, hidden %ld",
                    w, c[0x12c], *(long *)(g_clk + 0x54), *(long *)(c + 0x140), *(long *)(c + 0x144));
             g_k = 0;
-            fix_dstr_b8(c);
-            pin_statics(g_pin_base ^ 0x5bd1e995u);   /* whatever the load and the UI drew from the global RNGs: gone */
+            mp_det_after_load(c);   /* SIMDSTR +0xb8, global RNGs re-seeded (whatever the load and the UI drew: gone) */
             boundary_report();   /* boundary 0: the state every PC starts the clock from (hashed, compared by the host) */
             set_ts(TS_RUN);
             ((RESUMEF)((BYTE *)g_sc + 0xa145))(g_clk);
@@ -1190,7 +919,7 @@ int turn_status(char *buf, int cap) {
                      "paused=%d\r\nhold_ms_max=%lu\r\nseed_calls=%lu\r\nmismatch=%s\r\n",
                      k_ts[g_ts], g_epoch, g_k, turn_day(), g_turns, rec, ref, g_cmds_applied, g_hash_ok, g_hash_bad, g_last_hi, g_last_lo,
                      g_turns ? g_hash_us_sum / 1000.0 / (double)(g_turns ? g_turns : 1) : 0.0, g_resyncs, g_paused, g_wait_ms_max,
-                     g_seed_calls, g_last_mismatch);
+                     mp_det_seed_calls(), g_last_mismatch);
 }
 int turn_ctl(const char *line) {
     char a[16][64];
@@ -1213,7 +942,19 @@ int turn_ctl(const char *line) {
         mp_log("TEST> save at boundary %ld to %s", g_saveat, g_savepath);
         return 1;
     }
+    if (!_stricmp(a[0], "detreport")) { mp_det_report(); return 1; }   /* mpdet */
+    if (!_stricmp(a[0], "disflag") && n >= 2) {   /* mpdet: SimPrefs bEnableDisasters (app +0x30 +0xc8 -> prefs, +0x84 +2 [CV]) */
+        BYTE *app = *(BYTE **)((BYTE *)GetModuleHandleA(NULL) + 0xfa86c), *pr = app ? *(BYTE **)(app + 0x30 + 0xc8) : NULL;
+        if (pr) { BYTE was = pr[0x86]; pr[0x86] = (BYTE)atoi(a[1]); mp_log("TEST> bEnableDisasters %u -> %u", was, pr[0x86]); }
+        return 1;
+    }
     if (!city) return 0;
+    if (!_stricmp(a[0], "disaster") && n >= 2) {   /* mpdet: the disaster menu's message, recorded as a command like a click */
+        DWORD m[4];
+        m[0] = 0x6373D4E2u; m[1] = strtoul(a[1], NULL, 16); m[2] = 0; m[3] = 0;
+        mp_log("TEST> disaster 0x%08lX (mode %d) posted: %d", m[1], mp_det_disaster_mode(m[1]), mp_city_post4(m));
+        return 1;
+    }
     if (!_stricmp(a[0], "poke")) {   /* desync on purpose: funds (budget+0x38, __int64) += 1000 in this game only */
         BYTE *bud = (BYTE *)((TC0)vslot(city, 0x15c))(city, NULL);
         *(__int64 *)(bud + 0x38) += 1000;

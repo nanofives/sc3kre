@@ -93,6 +93,16 @@ static DWORD g_lg_lr_next;
    wall-clock retry window either: it checks on every call until LOTRECT is found (a few reads), so the answer does
    not depend on when in real time a member first came up. */
 static int g_lg_lr_have = 0, g_lg_tick = -1, g_lg_lockstep = 0;
+/* LIVELOCK (mpdet 2026-12-03): a multiplayer session starts in a running game. sc3mp.dll calls
+   sc3simrun_lockstep_set(1) before the session load and sc3simrun_lockstep_set(<what it returned>) when it ends.
+   Returns the setting from the environment (SC3MODS_LOCKSTEP). Nothing changes unless called. */
+__declspec(dllexport) int sc3simrun_lockstep_set(int on) {
+    char e[8];
+    int was = GetEnvironmentVariableA("SC3MODS_LOCKSTEP", e, sizeof(e)) && e[0] == '1';
+    if (g_lg_tick < 0) g_lg_tick = !(GetEnvironmentVariableA("SC3SIMRUN_LGTICK", e, sizeof(e)) && e[0] == '0');
+    g_lg_lockstep = on ? 1 : 0;
+    return was;
+}
 static int lg_lotrect_on(void) {
     BYTE *spr, *perf, *t;
     DWORD now;

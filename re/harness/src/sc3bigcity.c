@@ -1151,6 +1151,19 @@ static unsigned g_trav_offset;
 static int g_lockstep = 0;
 static unsigned g_trav_pass;
 static volatile LONG g_trav_logged;
+/* LIVELOCK (mpdet 2026-12-03): a multiplayer session starts in a running game, after the start-time read below.
+   sc3mp.dll calls sc3bigcity_lockstep_set(1) before the session load and again after it (so both peers count from the
+   load), and sc3bigcity_lockstep_set(<what it returned>) when the session ends. On = LOCKSTEP with the pass counter and
+   the ECOCURSOR state back to their process-start values. Returns the start-time setting. Nothing changes unless called. */
+static int g_lockstep_conf = -1;
+static DWORD g_eco_rng;
+__declspec(dllexport) int sc3bigcity_lockstep_set(int on) {
+    if (g_lockstep_conf < 0) g_lockstep_conf = g_lockstep;
+    if (on) { g_trav_pass = 0; g_eco_rng = 0x9e3779b9u; }
+    g_lockstep = on ? 1 : 0;
+    logf("--- LIVELOCK: lockstep %s%s", on ? "on" : "off", on ? " (TRAVERSE pass counter and ECOCURSOR state reset)" : "");
+    return g_lockstep_conf;
+}
 
 static unsigned gcd_u(unsigned a, unsigned b) { while (b) { unsigned t = a % b; a = b; b = t; } return a; }
 
@@ -1380,7 +1393,7 @@ static int g_ecocursor = 1;
 static BYTE *g_eco_tramp;
 typedef struct { void *cur; DWORD n, cap; DWORD *xz; } ECOLIST;
 static ECOLIST g_eco[4];
-static DWORD g_eco_rng = 0x9e3779b9u;
+static DWORD g_eco_rng = 0x9e3779b9u;   /* declared earlier for LIVELOCK */
 
 static DWORD eco_rand(void) { g_eco_rng ^= g_eco_rng << 13; g_eco_rng ^= g_eco_rng >> 17; g_eco_rng ^= g_eco_rng << 5; return g_eco_rng; }
 
@@ -1596,7 +1609,8 @@ static DWORD WINAPI watcher(LPVOID param) {
         if (GetEnvironmentVariableA("SC3BIGCITY_GRIDCAP", v, sizeof(v))) g_gridcap = atoi(v);
         if (GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v))) g_lockstep = v[0] == '1';
         if (GetEnvironmentVariableA("SC3BIGCITY_LOCKSTEP", v, sizeof(v))) g_lockstep = atoi(v);
-        if (g_lockstep) logf("--- LOCKSTEP: TRAVERSE pass start and ECOCURSOR shuffle without the wall clock"); }
+        if (g_lockstep) logf("--- LOCKSTEP: TRAVERSE pass start and ECOCURSOR shuffle without the wall clock");
+        if (g_lockstep_conf < 0) g_lockstep_conf = g_lockstep; }
 
     /* Patch each module the moment it maps. Windowed mode must land before GZGraphicD's Init
        (~250 ms); SIMDIRT's buffer singleton is created lazily at first terrain use, much later. */
