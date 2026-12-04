@@ -63,8 +63,7 @@ Clock pacing found on the way:
 
 ## 3. Turn lengths measured (matrix 1, 60 or 63 days, 2 games, game days per real second, rate over +10..end)
 
-Taken before the PC load rose (the test-slot gate passed at once). Matrix 2 (clock-thread marker, 1 ms period, hash
-cost) waits for the orchestrator's timing window: its first runs met 96-100% CPU from other sessions.
+Taken before the PC load rose (the test-slot gate passed at once). Matrix 2 is below this table.
 
 | run | days/s A / B | turn ms: run / mark / drain / wait | notes |
 |---|---|---|---|
@@ -86,6 +85,41 @@ cost) waits for the orchestrator's timing window: its first runs met 96-100% CPU
 | window 4, 1-day turns, turbo | 25.6 / 53.8 | | grants per 'day' message: RPC-heavy, A lags |
 
 Controller RPC per release: 1.2-18 ms mean (two sync RPCs, one per game).
+
+### Matrix 2 (2026-12-04 06:45-06:52, orchestrator's timing window, LIVING-PC)
+
+Clock-thread marker (`--mark clock`), 1 ms timer period, and the cost of an mphash per boundary. Load: CPU 3% at the
+start, 10% at the end. 30 s samples during the batch ranged from 3% to 83%, with at most 2 SC3U processes running, both
+mine (`verify/mpstep/matrix2.cpu_samples.txt`). This measures the **Frida prototype** (step.js + lockstep.py, the
+child/mpstep sources run from `dev/mpstep/proto`, twin.js without mpquake's pinStatics), not the C engine now in
+sc3mp.dll on main. mphash: the `dev/mpstep/mphash_snap` snapshot. Rates are game days per real second from the sim's
+command-5 completions, over +10..end. The turn ms columns are game A means per turn.
+
+| run | days/s A / B | turn ms: run / drain / hash / wait / total | A = B, hashes |
+|---|---|---|---|
+| free turbo, period 1 | **47.8 / 50.5** | - | A = B |
+| 1-day turns, turbo, period 10, clock mark | 31.3 / 31.3 | 8 / 23 / - / 1 / 32 | A = B |
+| 1-day turns, turbo, period 1, clock mark | **32.6 / 32.7** | 7 / 20 / - / 4 / 31 | A = B |
+| 1-day turns, turbo, period 1, clock mark, hash | 21.9 / 21.9 | 7 / 22 / 16 / 16 / 46 | A = B, 60 / 60 hashes equal |
+| 7-day turns, turbo, period 1, clock mark | **41.3 / 41.1** | 15 / 151 / - / 1 / 167 | A = B |
+| 7-day turns, turbo, period 1, clock mark, hash | 23.9 / 37.9 | 21 / 146 / 15 / 135 / 302 | A = B, 9 / 9 hashes equal |
+| 1-day turns, speed 4, period 10, credit, clock mark | **5.79 / 5.79** | 72 / 21 / - / 80 / 173 | A = B |
+| the same + hash every day | **5.78 / 5.78** | 71 / 23 / 16 / 79 / 173 | A = B, 60 / 60 hashes equal |
+| 1-day turns, speed 3, period 10, credit, clock mark | **1.49 / 1.49** | 92 / 23 / - / 557 / 672 | A = B, save = a58b5fc0 |
+
+Read with matrix 1:
+- Speeds 3 and 4: 1-day turns cost nothing against free play, with or without a hash every day. Speed 4: 5.79 (5.78
+  hashed), against free speed 4 at 5.50 and free speed 4 with a 10 ms period at 5.75 (matrix 1). Speed 3: 1.49,
+  against free speed 3 at 1.46. The hash (15-16 ms) and the drain (20-23 ms) fit inside the 164 ms or 666 ms day.
+- Turbo is sim-bound. Free play ran 48-51 days/s, 7-day turns 41, 1-day turns 31-33. A turn costs about 10 ms of
+  fixed work: wake, marker, report and release. A hash every turn costs 15-16 ms plus the wait for the slower game, so
+  1-day hashed turns ran 21.9 days/s.
+- Clock mark: the marker push is 0 ms against 6-22 ms from the game thread, but turbo 1-day turns ran 31-33 here against
+  34 in matrix 1 (game mark). The sim needed 20-23 ms per day in this batch and 15-18 ms in matrix 1, so turbo rates
+  compare only within one batch (`project-perf-between-game-noise`: games land in fast or slow states). Period 1
+  against period 10 at turbo: 32.6 against 31.3, within that noise.
+- 7-day turns with a hash: A 23.9 against B 37.9 days/s over only 7 turns in the window. A's mean wait is 135 ms
+  against a 146 ms drain. Not investigated.
 
 ## 4. Where the time goes
 
@@ -119,6 +153,8 @@ Controller RPC per release: 1.2-18 ms mean (two sync RPCs, one per game).
 |---|---|---|
 | smoke1 / smoke2 | 1-day turns, speed 4, stock / 10 ms period, 20 / 30 days | A = B |
 | matrix/ | 17 timing runs (table above) | A = B in all 17 |
+| matrix2/ | 9 timing runs, clock mark, period 1, hash cost (2026-12-04 timing window) | A = B in all 9, 129 / 129 boundary hashes equal |
+| matrix2_loaded_20261203/ | first 2 matrix 2 runs under 96-100% CPU from other sessions, superseded | A = B, timings not used |
 | msgsync100 | turbo, 1-day turns, hash every day, message sync, 100 days | 100 / 100 hashes equal, A = B |
 | y365_hash | turbo, 1-day turns, hash every day, message sync, 365 days | 365 / 365 equal, A = B at +60 / +180 / +365 |
 | y365_t1 | speed 4, credit, 1-day turns, 17 commands (hash void: mphash agent mid-edit) | = at +60 / +180, petition ids at +365 |
