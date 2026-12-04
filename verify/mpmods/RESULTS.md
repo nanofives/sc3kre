@@ -15,9 +15,10 @@ c9d7ad60 plus the changes below, shipped `perf.ini`.
   identical or differ only in the stock petition ticker byte (E1 finding 1), and sc3perf alone differs in 18 sections
   (threaded traffic).
 - **sc3perf traffic can be made deterministic without going back to one thread**: TRAFFIC_DET (fixed batches, per-trip
-  seed, writes merged in queue order) keeps the 8 workers. In one game, alternating every 30 s on Europolis 1024 with
-  the PC at 85-100% CPU: synchronous threaded routing 90.3, TRAFFIC_DET 84.6 game days per 100 s (bench1, 12
-  windows). The clean timing (serial / threaded / TRAFFIC_DET, quiet PC) waits for the orchestrator's timing window.
+  seed, writes merged in queue order) keeps the 8 workers. Timing window 2026-12-04, quiet PC, Europolis 1024, main's
+  sc3perf.dll: inside one game TRAFFIC_DET runs as fast as synchronous threaded routing (122.3 against 122.4 game days
+  per 100 s in bench_ab, 117.9 against 115.9 in bench3), serial routing is 96.0 / 98.2. Against the shipped
+  TRAFFIC_SMOOTH, game against game: 118.4 against 131.1 days per 100 s (two games each), TRAFFIC_DET is 9.7% slower.
 - **The "Save fault" seen in lockstep runs was the harness**: the game's Save called from JavaScript inside a Frida
   hook. Native saves of the same games never failed (as1: 6 of 6; big8 / r5 / big9: 20 of 20).
 - **A real bug found on the way**: sc3simrun LOTGROW refused every non-square growable on a PC up 24.9 to 49.7 days
@@ -82,8 +83,8 @@ writes inside a trip go through the export `sc3perf_det_defer` (sc3netmod AVDEPO
 every game; they are not the serial ones (a trip does not see the congestion of earlier trips in its batch, the serial
 rand stream is not reproduced). Merge cost: about 1 ms per 1000 trips (bench1).
 
-Speed so far (one game, sc3perf `traffic_det_alt=30` A/B windows, Europolis 1024, PC at 85-100% CPU from other sessions,
-so indicative only):
+Earlier speed runs (one game, sc3perf `traffic_det_alt=30` A/B windows, Europolis 1024, PC at 85-100% CPU from other
+sessions, so indicative only):
 
 | bench | mode | windows | game days per 100 s | routing ms per trip |
 |---|---|---|---|---|
@@ -92,8 +93,53 @@ so indicative only):
 | bench2 (stopped early) | synchronous / TRAFFIC_DET / serial | 2 / 1 / 2 | 80.4 / 66.1 / 44.3 | |
 
 The shipped TRAFFIC_SMOOTH mode cannot be switched inside one game; PERFORMANCE.md Finding 24 measured it at 849-853
-against 754 game days per 10 min for synchronous batches. **Pending the timing window:** bench3, 3-way in one game on a
-quiet PC (re/tools/mpmods/detalt_summary.py).
+against 754 game days per 10 min for synchronous batches.
+
+### 3a. Timing window (2026-12-04, LIVING-PC 5800X, quiet PC, one game at a time)
+
+Build: sc3perf.dll and every other mod DLL copied from `dev/mpbuild2/inst` (current main, mpmods merged), main's
+`sc3mods.dll` loader, shipped `perf.ini` (traffic_mt 8, smooth on). Europolis 1024, pinned seeds, `--fix-b8`, disasters
+off, speed 3, `SC3AUTOSAVE_SECONDS=100000` (no autosave pause inside a measurement). Days are from twin.js's DAY lines.
+
+**In one game, 3-way** (`SC3PERF_TRAFFIC_DET_ALT=30`, `SC3PERF_TRAFFIC_DET_ALT_SERIAL=1`: the mode changes every 30 s at a
+batch boundary, in the order DET / serial / sync). Windows 2-10 (window 1 holds the load; from window 11 on the sim had
+stopped, see the +367 stall below), so 3 windows per mode per game:
+
+| game | mode | game days per 100 s | routing ms per trip | sim thread waited, ms per 1000 trips | merge, ms per 1000 trips |
+|---|---|---|---|---|---|
+| bench_ab | synchronous TRAFFIC_MT | 122.4 | 0.0405 | 40.4 | |
+| bench_ab | TRAFFIC_DET | 122.3 | 0.0371 | 36.5 | 0.48 |
+| bench_ab | serial (traffic_mt off) | 96.0 (108.7 without window 2) | | | |
+| bench3 | synchronous TRAFFIC_MT | 115.9 | 0.0487 | 48.5 | |
+| bench3 | TRAFFIC_DET | 117.9 | 0.0436 | 43.1 | 0.43 |
+| bench3 | serial (traffic_mt off) | 98.2 (110.2 without window 2) | | | |
+
+Window 2 is always a serial window and is the slowest window of every mode position (21-23 days against 30-39), so the
+serial figure is given with and without it.
+
+**Whole games, shipped smooth against TRAFFIC_DET** (smooth cannot switch inside a game; days +30 to +300, games run
+alternately, `detalt_summary.py --rate`):
+
+| game | mode | game days per 100 s | +300 save |
+|---|---|---|---|
+| smooth2 | shipped TRAFFIC_SMOOTH | 129.6 | ok |
+| smooth3 | shipped TRAFFIC_SMOOTH | 132.6 | ok |
+| det1 | TRAFFIC_DET (`SC3PERF_TRAFFIC_DET=1`) | 119.6 | ok |
+| det2 | TRAFFIC_DET | 117.1 | ok |
+
+Mean 131.1 smooth against 118.4 TRAFFIC_DET: the lockstep traffic costs 9.7% of game speed against the shipped mode on
+this map, and nothing against synchronous threaded batches. smooth1 is not counted: twin.js logged no DAY line in it and
+missed its +300 stop (the game ran on to +368), so it was rerun as smooth3.
+
+CPU load (Win32_Processor LoadPercentage, one sample before the game starts and one after it exits, SC3U count 0 at every
+sample, so the figure is the rest of the PC): bench3 1% at start (14% and 3% mid-run with the bench game running),
+bench_ab 6% / 8%, smooth1 20% / 24%, det1 25% / 63%, smooth2 5% / 5%, det2 7% / 5%, smooth3 6% / 4%. det1 ended with
+other load on the PC; its rate is within 2.5 days of det2.
+
+**+367 stall (open, not investigated):** every timing game that ran past a year (bench3, bench_ab, smooth1) stopped
+advancing at day +367 / +368 (from d0 2488070) with the twin.js pause count at 3 and the game still drawing at 60 fps,
+until the 3000 s timeout. Lockstep runs past +365 on Frankfurt (r5) did not show it. A 1024 run that needs more than a
+year should look at what holds the pause there first.
 
 ## 3b. The Save fault (closed: harness)
 
@@ -189,7 +235,8 @@ off unless `SC3MODS_LOCKSTEP=1` or its own switch is set. With `SC3MODS_LOCKSTEP
 - Open, not fixed: LMBUFF retypes landmarks at load after a polling heuristic (the count, 103 in every game logged here,
   should be compared in the session handshake); WEATHER with `[weather] rain=1` calls SetWeather 3 s after a weather
   layer appears (off by default: keep it off); netmod retiles on stock retile messages run at the stock's timing.
-- Timing of TRAFFIC_DET against the shipped smooth mode and serial routing: pending the timing window.
+- TRAFFIC_DET costs 9.7% game speed against the shipped TRAFFIC_SMOOTH on Europolis 1024 (section 3a); a faster
+  deterministic mode would have to overlap routing with the sim at fixed sim points, not done.
 
 ## 7. Harness traps found
 
@@ -200,6 +247,7 @@ off unless `SC3MODS_LOCKSTEP=1` or its own switch is set. With `SC3MODS_LOCKSTEP
   DAY lines.
 - Frida 17 has no static `Module.findExportByName` (big7).
 - sc3autosave writes `<city> (auto 5 min).sc3` into the tree's Cities during runs longer than 5 min.
+- Europolis 1024 under twin stops advancing at +367 (section 3a): keep 1024 runs at or under +360.
 
 ## Reproduce
 
@@ -209,11 +257,16 @@ DAYS=60,180,365 bash re/tools/mpmods/permod.sh ../tree ../inst verify/<name>/r5 
 CITY="Europolis 1024.sc3" DAYS=30,60,90 bash re/tools/mpmods/permod.sh ../tree ../inst verify/<name>/big 1 \
     "big_lockstep:all:SC3MODS_LOCKSTEP=1" "big_mt0:all:SC3PERF_TRAFFIC_MT=0" "big_mt0_bigfix:all:SC3PERF_TRAFFIC_MT=0,SC3BIGCITY_LOCKSTEP=1"
 # one mod: "perf:sc3winonly.dll;sc3perf.dll"  (inst needs perf.ini and sc3winonly.dll)
-# speed A/B in one game (needs the timing window):
+# timing (one game at a time, quiet PC): bench_ab + smooth/det whole games, CPU noted in <out>/cpu.txt
+bash re/tools/mpmods/timing.sh ../tree ../inst verify/<name>/timing
+py -3.12 re/tools/mpmods/detalt_summary.py verify/<name>/timing/bench_ab/A/sc3perf.log --skip 1 --last 10     --agent verify/<name>/timing/bench_ab/A/agent.log
+py -3.12 re/tools/mpmods/detalt_summary.py --rate verify/<name>/timing/{smooth,det}*/A/agent.log
+# speed A/B in one game by hand:
 test-slot py -3.12 re/tools/mpe1/twin.py --tree ../tree --inst ../inst --city <copy of Europolis 1024> --out verify/<name>/bench \
     --days 450 --games 1 --mods --pin --fix-b8 --disasters 0 --speed 3 --timeout 3000 \
     --env SC3PERF_TRAFFIC_DET_ALT=30 --env SC3PERF_TRAFFIC_DET_ALT_SERIAL=1
 py -3.12 re/tools/mpmods/detalt_summary.py verify/<name>/bench/A/sc3perf.log --agent verify/<name>/bench/A/agent.log
 ```
 
-Result folders (saves and logs gitignored): r1, det1, r2s, r4, r5, big2, big5, big6, big8, big9, as1, bench1, bench2.
+Result folders (saves and logs gitignored): r1, det1, r2s, r4, r5, big2, big5, big6, big8, big9, as1, bench1, bench2, bench3, timing
+(bench_ab, smooth1-3, det1-2).
