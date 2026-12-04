@@ -167,9 +167,11 @@ def t_third(ctx):
     a, b = MT.session_up(ctx)
     if not (a and b) or a.status().get("state") != "RUNNING":
         return
+    pre = int(os.environ.get("MPJOIN_PRE", "8"))      # mpjoinfix: days the two players run before D starts (D's start
+    post = int(os.environ.get("MPJOIN_POST", "30"))   # takes ~20 s more, ~120 days at speed 4); boundary of the save
     script1 = [("A", 2, "speed 4"), ("A", 3, "tool SIMRCI.DLL b7d0 10003101 166 5 171 9"), ("B", 5, "road 1 166 10 171 10")]
-    ok = MT.run_script(ctx, {"A": a, "B": b}, script1, 8, 600)
-    ctx.check(ok, "third: two players ran to day 8")
+    ok = MT.run_script(ctx, {"A": a, "B": b}, script1, pre, 600)
+    ctx.check(ok, "third: two players ran to day %d" % pre)
     ctx.gap()
     d = T.guest_up(ctx, "D", "Caro", env=MT.ENV, city=CITY2)   # its start takes ~20 s: A and B run on meanwhile
     ctx.check(d and d.wait(lambda st: st.get("my_id") not in (None, "-1"), 120, "D welcomed"), "third: D welcomed")
@@ -182,17 +184,18 @@ def t_third(ctx):
     ctx.check(all(len(s.get("players_list", [])) == 3 for s in sts.values()), "third: every list shows 3 players")
     p = save_paths(ctx, "third", ["A", "B", "D"])
     for t, g in (("A", a), ("B", b), ("D", d)):
-        g.ctl("saveat 30 %s" % p[t])
+        g.ctl("saveat %d %s" % (post, p[t]))
     script2 = [("A", 2, "speed 4"), ("D", 4, "tool SIMGEOM.DLL 970f 10006201 131 7"), ("B", 6, "funding a2963983 80"),
                ("D", 9, "road 1 144 23 150 23"), ("A", 12, "tool SIMRCI.DLL b7d0 10003201 174 24 178 28")]
-    ok = MT.run_script(ctx, {"A": a, "B": b, "D": d}, script2, 30, 900)
-    ctx.check(ok, "third: epoch 2 ran to 30 with commands from all three")
-    wait_saved(ctx, {"A": a, "B": b, "D": d}, "third", 30)
-    sa, sb = MT.final_checks(ctx, a, b, 30, "third A/B")
+    ok = MT.run_script(ctx, {"A": a, "B": b, "D": d}, script2, post, 900)
+    ctx.check(ok, "third: epoch 2 ran to %d with commands from all three" % post)
+    wait_saved(ctx, {"A": a, "B": b, "D": d}, "third", post)
+    sa, sb = MT.final_checks(ctx, a, b, post, "third A/B")
     sd = MT.say_status(ctx, d)
     ctx.check(sd.get("hash_last") == sa.get("hash_last") and sd.get("cmds_applied") == sa.get("cmds_applied"),
               "third: D's last hash and command count equal the host's (%s %s / %s %s)" % (sd.get("hash_last"), sd.get("cmds_applied"), sa.get("hash_last"), sa.get("cmds_applied")))
-    ctx.check(int(sa.get("hash_ok", "0")) >= 2 * 28, "third: host compared >= 56 guest boundaries equal in epoch 2 (%s)" % sa.get("hash_ok"))
+    ctx.check(int(sa.get("hash_ok", "0")) >= 2 * (post - 2), "third: host compared >= %d guest boundaries equal in the last epoch (%s)" % (2 * (post - 2), sa.get("hash_ok")))
+    ctx.say("third: epochs %s (2 = the join resync only), resyncs A %s B %s D %s" % (sa.get("epoch"), sa.get("resyncs"), sb.get("resyncs"), sd.get("resyncs")))
     for t in ("B", "D"):   # MT.compare_saves: byte-identical, or only the camera record 620edfce (view state) differs
         res = MT.compare_saves(ctx, p["A"], p[t], "third A/%s" % t)
         ctx.check(res and res[0], "third: A and %s saves equal (byte-identical: %s)" % (t, T.same_bytes(p["A"], p[t])))

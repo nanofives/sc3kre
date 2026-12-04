@@ -39,6 +39,12 @@
  *  TRIPWEEK (mprejoin) SIMTRANSIT's process-wide trip-manipulator index starts at 0 for every session load.
  *  MODMAPS  (mprejoin) the crime and pollution layers' process-wide type-modifier maps are made equal to the map the
  *           city file carried, at the layer's SimulationBegin (details at modmaps_install).
+ *  THREADSEED (mpjoinfix) CRT seeds per clock / sim thread at each thread's own first hook call after begin (a load
+ *           replaces the sim thread; the old one-shot seed missed the new thread on PCs that were running).
+ *  LOADDROP (mpjoinfix) sc3perf's queued, not yet routed trips are dropped before every session load
+ *           (sc3perf_drop_queued), so the old city's trips are not routed into the loaded one.
+ *  PROBE    (mpjoinfix, tests only) SC3MP_DET_PROBE=1: crime tile walk + rand() draws per thread role per boundary;
+ *           SC3MP_DET_DUMP=<dir> + SC3MP_DET_DUMP_K=<lo>-<hi>: record bytes of those boundaries.
  *  DISASTER mp_det_disaster_mode(id): earthquake / fire / toxic cloud run in lockstep with NETSYNC + DSTRORD
  *           (mpquake: identical at +12 / +60); tornado, riot, UFO diverge (sprite / street actors on the game thread)
  *           and whirlpool, locusts, space debris, smite are untested: host-only, then RESYNC.
@@ -68,6 +74,7 @@ static int   g_det_cfg_mods = 1, g_det_cfg_netsync = 1, g_det_cfg_order = 1, g_d
 static int   g_tr, g_tr_max = 60;
 static volatile LONG g_tr_ins, g_tr_loop, g_tr_ns, g_tr_sda;
 static BYTE *g_det_city;
+static DWORD g_rnd_tid_clock, g_rnd_tid_sim;   /* PROBE: the clock / sim thread ids (mp_det_thread) */
 static const char *det_tname(void) {
     DWORD t = GetCurrentThreadId();
     return t == g_det_game_tid ? "game" : "other";
@@ -350,17 +357,42 @@ static void pin_statics(DWORD pbase) {
     reseed_dstr_types(pbase ^ 0x2545f491u);
 }
 
-/* ------------------------------------------------------------------ CRT rand() per thread */
-static volatile LONG g_srand_clock, g_srand_sim;
+/* ------------------------------------------------------------------ CRT rand() per thread
+ * THREADSEED (stream mpjoinfix): msvcrt keeps rand()'s state per thread, and a session load replaces the sim thread (a new
+ * scheduler, a new thread: msvcrt starts it at seed 1). The one-shot "first call after begin" seed then landed on the
+ * thread of the city being replaced whenever that thread still ran commands after begin (a PC whose city was running:
+ * the host and the guests already in the session), and on the new thread only on a PC whose old city was idle (a late
+ * joiner). mpjoinfix base2: in the join epoch the sim thread drew the same 27 values by boundary 5 on all three PCs with a
+ * different stream on the newcomer, and SIMSERV's crime tile walk (iterator at layer +0x58, reshuffled with rand() by
+ * FUN_10006efd at the end of each 40-day pass, called from FUN_10007b4e) took a different order there: crime record
+ * 206c6e7c:20a7ae7f differed at the pass end (boundary 14 / 15). Now every clock / sim thread is seeded at its own first
+ * hook call after begin (keyed by thread id), so the new thread starts from the same seed on every peer.
+ * SC3MP_DET_THREADSEED=0 = the old one-shot (tests only). */
+static volatile LONG g_srand_clock, g_srand_sim;   /* SC3MP_DET_THREADSEED=0: the old one-shot flags */
+static DWORD g_tls_seed[2] = { TLS_OUT_OF_INDEXES, TLS_OUT_OF_INDEXES };   /* per thread: the begin # it was seeded in */
+static int   g_det_cfg_thrseed = 1;
+static volatile LONG g_thrseed_n;
+static LONG  g_det_begins;
 static void crt_srand(DWORD v) {
     static void (__cdecl *f)(unsigned);
     if (!f) f = (void (__cdecl *)(unsigned))GetProcAddress(GetModuleHandleA("MSVCRT.DLL"), "srand");
     if (f) f(v);
 }
+static void thr_seed(int role, volatile LONG *pending, DWORD v, const char *what) {
+    DWORD t = GetCurrentThreadId();
+    if (g_det_cfg_thrseed && g_tls_seed[role] != TLS_OUT_OF_INDEXES) {
+        LONG gen = g_det_begins;
+        if ((LONG)(LONG_PTR)TlsGetValue(g_tls_seed[role]) == gen) return;
+        TlsSetValue(g_tls_seed[role], (void *)(LONG_PTR)gen);
+    } else if (!*pending || !InterlockedExchange(pending, 0)) return;
+    crt_srand(v);
+    if (InterlockedIncrement(&g_thrseed_n) <= 64) mp_log("DET> THREADSEED %s thread %04lx seeded for begin #%ld", what, t, g_det_begins);
+}
 void mp_det_thread(int which) {
+    if (which == MP_DET_CLOCK) g_rnd_tid_clock = GetCurrentThreadId(); else if (which == MP_DET_SIM) g_rnd_tid_sim = GetCurrentThreadId();
     if (!g_det_on) return;
-    if (which == MP_DET_CLOCK) { if (g_srand_clock && InterlockedExchange(&g_srand_clock, 0)) crt_srand(g_det_base ^ 0xbb67ae85u); }
-    else if (which == MP_DET_SIM) { if (g_srand_sim && InterlockedExchange(&g_srand_sim, 0)) crt_srand(g_det_base ^ 0x3c6ef372u); }
+    if (which == MP_DET_CLOCK) thr_seed(0, &g_srand_clock, g_det_base ^ 0xbb67ae85u, "clock");
+    else if (which == MP_DET_SIM) thr_seed(1, &g_srand_sim, g_det_base ^ 0x3c6ef372u, "sim");
 }
 
 /* ------------------------------------------------------------------ TICKER ids (mpturn run 17, E1 finding 1) */
@@ -992,6 +1024,11 @@ static long tripweek_now(void) {
 }
 
 /* ------------------------------------------------------------------ API */
+static void probe_cfg(void);
+static void probe_crime(long k);
+static void probe_rand_install(void);
+static void probe_rand_reset(void);
+static int  g_probe;
 static int g_det_installed;
 static void det_install(void) {
     char v[16];
@@ -1002,6 +1039,8 @@ static void det_install(void) {
     if (GetEnvironmentVariableA("SC3MP_DET_ORDER", v, sizeof(v))) g_det_cfg_order = v[0] != '0';
     if (GetEnvironmentVariableA("SC3MP_DET_TRACE", v, sizeof(v))) g_tr = v[0] != '0';
     if (GetEnvironmentVariableA("SC3MP_DET_SAVELOCK", v, sizeof(v))) g_det_cfg_savelock = v[0] != '0';   /* test A/B only */
+    if (GetEnvironmentVariableA("SC3MP_DET_THREADSEED", v, sizeof(v))) g_det_cfg_thrseed = v[0] != '0';   /* test A/B only */
+    if (g_det_cfg_thrseed) { g_tls_seed[0] = TlsAlloc(); g_tls_seed[1] = TlsAlloc(); }
     seed_install();
     gid_install();
     geom_rng_install();
@@ -1009,6 +1048,8 @@ static void det_install(void) {
     dstr_install();
     sda_install();
     modmaps_install();
+    probe_cfg();
+    if (g_probe) probe_rand_install();
 }
 void mp_det_begin(DWORD base) {
     det_install();
@@ -1016,7 +1057,16 @@ void mp_det_begin(DWORD base) {
     g_tr_ins = g_tr_loop = g_tr_ns = g_tr_sda = 0;
     g_det_game_tid = GetCurrentThreadId();
     g_det_base = base;
+    g_det_begins++;
+    probe_rand_reset();
     if (g_det_cfg_mods && !g_det_on) lockmods(1);
+    {   /* LOADDROP (mpjoinfix): sc3perf's synchronous trip queue would be routed into the city loaded next */
+        HMODULE pm = GetModuleHandleA("sc3perf.dll");
+        int (__cdecl *drop)(void) = pm ? (int (__cdecl *)(void))GetProcAddress(pm, "sc3perf_drop_queued") : NULL;
+        int n = -2;
+        if (drop) { __try { n = drop(); } __except (1) { n = -3; } }
+        mp_log("DET> LOADDROP sc3perf queued trips before the load: %s%d", !pm ? "sc3perf absent " : !drop ? "NO EXPORT " : "", n);
+    }
     /* everything below restarts per session load, so every peer counts from the same point */
     EnterCriticalSection(&g_seedcs);
     g_nsites = 0; g_seed_calls = 0;
@@ -1056,6 +1106,8 @@ void mp_det_after_load(BYTE *city) {
         if (g) memcpy(g_priv_rng, (BYTE *)g + 0x308c0, 12); }
     mp_log("DET> after load: %lu Seed calls at %d sites since begin, b8 zeroed in ctor %ld / on %d layer(s), %lu instances numbered, trip-week index %ld",
            g_seed_calls, g_nsites, g_b8_n, n, g_ser_next, tripweek_now());
+    probe_cfg();
+    if (g_probe) probe_crime(-1);
 }
 void mp_det_report(void) {
     mp_log("DET> report: seeds %lu calls / %d sites, netsync %ld synced / %ld posted on the game thread, dstr loops %lu (%lu reordered), "
@@ -1096,9 +1148,129 @@ void mp_det_end(void) {
 int mp_det_active(void) { return g_det_on != 0; }
 DWORD mp_det_seed_calls(void) { return g_seed_calls; }
 DWORD mp_det_instances_created(void) { return g_ser_next; }   /* disaster instances numbered since begin */
+/* ------------------------------------------------------------------ PROBE (stream mpjoinfix, tests only)
+ * SC3MP_DET_DUMP=<dir> with SC3MP_DET_DUMP_K=<lo>-<hi>: every record's bytes at boundaries lo..hi of every epoch, into
+ * <dir>\<pid>_b<begin #>_k<k>\ (mphash dump format; one extra hash per dumped boundary, no state change).
+ * SC3MP_DET_PROBE=1: per boundary, the crime layer's tile walk (iterator state, cursor, order digest, x/y). */
+static int   g_probe = -1;
+static long  g_dump_lo = -1, g_dump_hi = -1;
+static char  g_dump_dir[MAX_PATH];
+static BYTE *probe_layer(BYTE *city, const char *mod, DWORD vt_rva, int iface_off) {
+    BYTE *m = (BYTE *)GetModuleHandleA(mod), **lb, **le, **p;
+    if (!m || !city) return NULL;
+    __try {
+        lb = *(BYTE ***)(city + 0x94); le = *(BYTE ***)(city + 0x98);
+        for (p = lb; p < le; p++) if (*p && *(DWORD *)*p == (DWORD)m + vt_rva) return *p - iface_off;
+    } __except (1) { }
+    return NULL;
+}
+static DWORD fnv_bytes(const BYTE *b, DWORD n, DWORD h) {
+    DWORD i;
+    for (i = 0; i < n; i++) { h ^= b[i]; h *= 0x01000193; }
+    return h;
+}
+static void probe_cfg(void) {
+    char v[MAX_PATH];
+    if (g_probe >= 0) return;
+    g_probe = GetEnvironmentVariableA("SC3MP_DET_PROBE", v, sizeof(v)) && v[0] != '0';
+    if (GetEnvironmentVariableA("SC3MP_DET_DUMP", g_dump_dir, sizeof(g_dump_dir)) && g_dump_dir[0] &&
+        GetEnvironmentVariableA("SC3MP_DET_DUMP_K", v, sizeof(v)) && sscanf(v, "%ld-%ld", &g_dump_lo, &g_dump_hi) == 2) {
+        char *s;
+        for (s = g_dump_dir + 3; *s; s++) if (*s == '/' || *s == '\\') { char c = *s; *s = 0; CreateDirectoryA(g_dump_dir, NULL); *s = c; }
+        CreateDirectoryA(g_dump_dir, NULL);
+    } else g_dump_lo = g_dump_hi = -1;
+}
+/* crime layer (SIMSERV, object; cISC3CityLayer at +0x20 = vtable 0x1001e9f0): tile walk iterator at +0x58 (FUN_100060c2
+ * ctor, FUN_10006efd reset + shuffle, FUN_1000708d next), its serializer at +0x54 (0x10017933), current x/y +0x4c/+0x50 */
+static void probe_crime(long k) {
+    BYTE *o = probe_layer(g_det_city, "SIMSERV.DLL", 0x1e9f0, 0x20);
+    DWORD h = 0x811c9dc5, n = 0;
+    if (!o) { mp_log("PROBE> k %ld crime layer not found", k); return; }
+    __try {
+        BYTE *vb = *(BYTE **)(o + 0x78), *ve = *(BYTE **)(o + 0x7c);
+        n = vb && ve > vb ? (DWORD)(ve - vb) / 2 : 0;
+        if (n) h = fnv_bytes(vb, n * 2, h);
+        mp_log("PROBE> k %ld crime walk: state %u mode %lu fill %u count %lu cursor %lu (+0x88 %lu +0x8c %lu) order %lu fnv %08lX, x %ld y %ld, "
+               "per step %lu, acc %lu/%lu avg %u", k, o[0x58], *(DWORD *)(o + 0x5c), o[0x60], *(DWORD *)(o + 0x74), *(DWORD *)(o + 0x84),
+               *(DWORD *)(o + 0x88), *(DWORD *)(o + 0x8c), n, h, *(long *)(o + 0x4c), *(long *)(o + 0x50), *(DWORD *)(o + 0x48),
+               *(DWORD *)(o + 0xbc), *(DWORD *)(o + 0xc0), o[0xc4]);
+    } __except (1) { mp_log("PROBE> k %ld crime walk threw", k); }
+}
+/* rand() draws of the sim modules by thread role (IAT wrap, installed with SC3MP_DET_PROBE=1): count + digest of the
+ * values since begin; "other" = any thread that is not the game / clock / sim thread (first 4 tids kept) */
+static volatile LONG g_rnd_n[4], g_rnd_apply;
+static DWORD g_rnd_h[4], g_rnd_other[4];
+static int (__cdecl *g_rand_real)(void);
+static int __cdecl rand_probe(void) {
+    int v = g_rand_real(), r;
+    DWORD t = GetCurrentThreadId();
+    r = t == g_det_game_tid ? 0 : t == g_rnd_tid_clock ? 1 : t == g_rnd_tid_sim ? 2 : 3;
+    if (r == 3) { int i; for (i = 0; i < 4 && g_rnd_other[i] && g_rnd_other[i] != t; i++) { } if (i < 4 && !g_rnd_other[i]) g_rnd_other[i] = t; }
+    InterlockedIncrement(&g_rnd_n[r]);
+    if (r == 0 && g_det_apply) InterlockedIncrement(&g_rnd_apply);
+    g_rnd_h[r] = (g_rnd_h[r] ^ (DWORD)v) * 0x01000193;
+    return v;
+}
+static int iat_patch_cb(BYTE *base, const char *name, DWORD unused) {
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
+    IMAGE_DATA_DIRECTORY *dd = &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    IMAGE_IMPORT_DESCRIPTOR *d;
+    int n = 0;
+    (void)unused; (void)name;
+    if (!dd->VirtualAddress) return 0;
+    for (d = (IMAGE_IMPORT_DESCRIPTOR *)(base + dd->VirtualAddress); d->Name; d++) {
+        IMAGE_THUNK_DATA *on, *ft;
+        if (lstrcmpiA((char *)(base + d->Name), "MSVCRT.dll") || !d->OriginalFirstThunk) continue;
+        on = (IMAGE_THUNK_DATA *)(base + d->OriginalFirstThunk); ft = (IMAGE_THUNK_DATA *)(base + d->FirstThunk);
+        for (; on->u1.AddressOfData; on++, ft++) {
+            DWORD old;
+            if (on->u1.Ordinal & IMAGE_ORDINAL_FLAG) continue;
+            if (strcmp((char *)((IMAGE_IMPORT_BY_NAME *)(base + on->u1.AddressOfData))->Name, "rand")) continue;
+            if (!g_rand_real) g_rand_real = (int (__cdecl *)(void))ft->u1.Function;
+            if (VirtualProtect(&ft->u1.Function, 4, PAGE_READWRITE, &old)) { ft->u1.Function = (DWORD)rand_probe; VirtualProtect(&ft->u1.Function, 4, old, &old); n++; }
+        }
+    }
+    return n;
+}
+static void probe_rand_install(void) {
+    static int done;
+    int mods = 0, n;
+    if (done) return;
+    done = 1;
+    n = det_for_modules(iat_patch_cb, 0, &mods);
+    mp_log("PROBE> rand() import wrapped in %d module(s) (%d entries)", mods, n);
+}
+static void probe_rand_reset(void) {
+    int i;
+    for (i = 0; i < 4; i++) { g_rnd_n[i] = 0; g_rnd_h[i] = 0x811c9dc5; g_rnd_other[i] = 0; }
+    g_rnd_apply = 0;
+}
+static void probe_rand_log(long k) {
+    mp_log("PROBE> k %ld rand draws since begin: game %ld %08lX (%ld inside applies), clock %ld %08lX (tid %04lx), sim %ld %08lX (tid %04lx), other %ld %08lX (tids %04lx %04lx %04lx %04lx)",
+           k, g_rnd_n[0], g_rnd_h[0], g_rnd_apply, g_rnd_n[1], g_rnd_h[1], g_rnd_tid_clock, g_rnd_n[2], g_rnd_h[2], g_rnd_tid_sim, g_rnd_n[3], g_rnd_h[3],
+           g_rnd_other[0], g_rnd_other[1], g_rnd_other[2], g_rnd_other[3]);
+}
+static void probe_boundary(long k) {
+    probe_cfg();
+    if (g_probe) { probe_crime(k); probe_rand_log(k); }
+    if (g_dump_lo >= 0 && k >= g_dump_lo && k <= g_dump_hi && g_det_city) {
+        char dir[MAX_PATH];
+        DWORD h[2], us = 0;
+        int nr = 0;
+        _snprintf(dir, sizeof(dir), "%s\\%lu_b%ld_k%ld", g_dump_dir, GetCurrentProcessId(), g_det_begins, k);
+        dir[sizeof(dir) - 1] = 0;
+        CreateDirectoryA(dir, NULL);
+        hash_dump_dir(dir);
+        hash_now(g_det_city, h, NULL, 0, &nr, &us);
+        hash_dump_dir(NULL);
+        mp_log("PROBE> k %ld records dumped (begin #%ld): hash %08lX%08lX", k, g_det_begins, h[1], h[0]);
+    }
+}
+
 /* TRACE: one line per turn boundary (called by the turn engine with the sim held) */
 void mp_det_trace_boundary(long k) {
     long sp = -1, mm = -1;
+    if (g_det_on) probe_boundary(k);
     if (!g_tr || !g_det_on) return;
     __try { BYTE *clk = *(BYTE **)(g_det_city + 0x130); sp = *(long *)(clk + 0x50); mm = *(long *)(clk + 0x68); } __except (1) { }
     mp_log("DETTR> boundary %ld: day %ld, live instances %d, numbered %lu, loops %lu (%lu reordered), netsync %ld / posted %ld, speed %ld, ms/min %ld, "

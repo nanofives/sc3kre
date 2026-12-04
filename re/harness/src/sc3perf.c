@@ -1641,6 +1641,31 @@ __declspec(dllexport) int sc3perf_lockstep_set(int on) {
     logf("LIVELOCK> lockstep %s requested (applied at the next trip on the sim thread)", on ? "on" : "off");
     return g_det_conf;
 }
+/* LOADDROP (mpjoinfix 2026-12-04, multiplayer sessions): synchronous batches keep up to traffic_mt_batch - 1 queued
+   trips between flush points, and a city load does not empty that queue (only the TRAFFIC_SMOOTH queue drains when the
+   traffic layer goes). mt_flush_locked then routes them into mt_layer(), which is by then the NEW city's traffic layer:
+   the old city's trips deposit congestion into the loaded city. In a session that differs per PC (a guest that was
+   running when the resync came had a queue, the host or a late joiner did not): mpjoinfix fix1, traffic record
+   206c6e7c:029ca804 differed on one guest at boundary 1 of the join epoch, 4,409 bytes changed on it in that day against
+   51 on the host and the newcomer. sc3mp.dll calls this right before every session load, on the game thread with the sim
+   held at a boundary: the batch in flight is finished on the old layer, the queued trips are dropped (their references
+   given back, as after a run), and the batch number restarts. Returns the number dropped, -1 when traffic_mt is off.
+   SC3PERF_LOADDROP=0 (or perf.ini loaddrop=0): nothing is dropped. */
+static int cfg(const char *key, int def);
+__declspec(dllexport) int sc3perf_drop_queued(void) {
+    LONG i, n;
+    if (!g_mt_tramp_6fe3 || !g_mtq) return -1;
+    if (!cfg("loaddrop", 1)) { logf("LOADDROP> off: %ld queued trip(s) kept", g_mtq_n); return 0; }
+    EnterCriticalSection(&g_mtcs);
+    if (g_fly_active) mt_finish_locked();
+    n = g_mtq_n;
+    for (i = 0; i < n; i++) { DWORD o = g_mtq[i].occ; ((THIS0F)(*(DWORD **)o)[2])(o, NULL); }
+    g_mtq_n = 0;
+    g_det_layer = NULL;
+    LeaveCriticalSection(&g_mtcs);
+    logf("LOADDROP> %ld queued trip(s) of the city being replaced dropped before the session load", n);
+    return n;
+}
 
 /* Smooth mode: callers that want a trip result now (FUN_1000706a, ~17/s on Europolis 1024 - zone development; other
    callers of FUN_10006fe3, e.g. SIMECO+0x423c) route at once on the sim thread, on the real layer and its own marker
