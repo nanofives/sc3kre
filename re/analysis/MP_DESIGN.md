@@ -89,3 +89,4 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
 | A dialog that holds the sim on one PC (game-over, budget, any SimHiddenPause window) | **Everyone waits**: lockstep is kept, all mayors wait while one has a holding dialog open, and the Multiplayer window / ticker says who is holding and which dialog |
 | Chat hotkey (2026-12-04) | **Enter** opens the chat line in a session, Enter sends, Esc cancels |
 | Where chat lives (2026-12-04) | **The cheat-code panel with a chat line underneath** (owner idea); messages also scroll in the news ticker |
+| Chat panel details (mpchat, verify/mpchat/RESULTS.md) | Top-left like the stock cheat box, cheat field on top, last 6 chat lines, chat line at the bottom; not modal; `SC3MP_CHATKEY=0` turns the Enter key off; outside sessions Enter is unchanged (the game binds nothing to it in the city) |
