@@ -131,8 +131,8 @@ static int rp_key(UINT m, WPARAM wp, LPARAM lp) {
 static void rp_commit(DWORD *vec, BYTE *tool, int mine) {
     void **p, **e;
     int rot, n = 0;
-    if (!g_rp || !vec || IsBadReadPtr(vec, 8)) return;
-    rot = rp_rot_of(tool, NULL);
+    if ((!g_rp && !g_mpc) || !vec || IsBadReadPtr(vec, 8)) return;
+    rot = g_mpc && g_mpc->kind == 1 ? (g_mpc->rot & 3) : rp_rot_of(tool, NULL);   /* MPMODCMD: the recorded rotation */
     if (!rot && !mine) return;   /* stock: the occupant is made with rotation 0 */
     p = (void **)vec[0]; e = (void **)vec[1];
     if (!p || e < p || e - p > 16) return;

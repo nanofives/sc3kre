@@ -33,6 +33,7 @@
 #include <windows.h>
 #include "sc3mods_guard.h"
 #include "sc3lang.h"   /* modlang: SC3TR, mod text from the per-language tables */
+#include "sc3mp_mod.h"   /* MPMODCMD: restore as a multiplayer session command */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -484,6 +485,20 @@ static void fmt_money(char *out, int cap, LONG v) {    /* 1234567 -> "1,234,567"
     out[j] = 0;
 }
 
+/* MPMODCMD (sc3mp_mod.h): in a multiplayer session a restore is a command, sent here and applied at the next turn on
+   every PC (sc3mp calls sc3restore_apply_at / sc3restore_apply_all, where this gate says run). 1 = not now: msg set. */
+static int mp_gate_restore(BYTE op, LONG x0, LONG z0, DWORD type, LONG max_cost, int es, char *msg, int cap) {
+    SC3MP_B_RESTORE q;
+    int g;
+    q.op = op; q.x0 = x0; q.z0 = z0; q.type = type; q.max_cost = max_cost;
+    g = sc3mp_gate(SC3MP_C_RESTORE, &q, sizeof(q));
+    if (g == SC3MP_RUN) return 0;
+    if (g == SC3MP_RECORDED) _snprintf(msg, cap, SC3TR(es, "mp.queued", "En cola: pr\xf3ximo turno", "Queued: next turn"));
+    else _snprintf(msg, cap, SC3TR(es, "mp.not_now", "Ahora no (entre turnos)", "Not now (between turns)"));
+    logf("APPLY> op %u at (%ld, %ld) type %lu: %s", op, x0, z0, type, g == SC3MP_RECORDED ? "sent to the multiplayer session" : "refused (between turns)");
+    return 1;
+}
+
 /* ============================================================ exports */
 
 /* 1 = the occupant has a lifespan and is alive (the button applies). out may be NULL. */
@@ -526,6 +541,7 @@ __declspec(dllexport) int __cdecl sc3restore_apply(void *occ, int es, char *msg,
         logf("APPLY> refused, funds %ld < cost %ld (%s)", f0, i.cost, i.name);
         return 0;
     }
+    if (mp_gate_restore(1, i.x0, i.z0, i.type, -1, es, msg, cap)) return 0;   /* MPMODCMD: queued / not now */
     log_output(occ, "before the restore");
     if (!restore_one(occ, &i)) { _snprintf(msg, cap, SC3TR(es, "restore.could_not_restore", "No se pudo restaurar", "Could not restore")); return 0; }
     if (i.cost > 0) vc(bud, 0x14, 1, (DWORD)i.cost, 0, 0, 0);           /* Withdraw */
@@ -622,6 +638,7 @@ __declspec(dllexport) int __cdecl sc3restore_apply_at(LONG x0, LONG z0, DWORD ty
     if (!g_on) return 0;
     o = occ_at((DWORD)x0, (DWORD)z0, type);
     if (!o) { _snprintf(msg, cap, SC3TR(es, "restore.building_gone", "El edificio ya no est\xe1", "The building is gone")); return 0; }
+    if (mp_gate_restore(1, x0, z0, type, max_cost, es, msg, cap)) { rel(o); return 0; }   /* MPMODCMD */
     if (max_cost >= 0 && info_of(o, &i) && i.cost > max_cost) {
         char a[32];
         fmt_money(a, sizeof(a), i.cost);
@@ -645,6 +662,7 @@ __declspec(dllexport) int __cdecl sc3restore_apply_all(LONG max_total, int es, c
     char a[32], b[32];
     msg[0] = 0;
     if (!g_on || !bud) return 0;
+    if (mp_gate_restore(2, 0, 0, 0, max_total, es, msg, cap)) return 0;   /* MPMODCMD */
     rows[0].size = sizeof(SC3R_INFO);
     n = sc3restore_list(rows, 512, &total);
     f0 = funds_get(bud);
@@ -673,6 +691,21 @@ __declspec(dllexport) int __cdecl sc3restore_apply_all(LONG max_total, int es, c
     logf("ALL> %d of %d restored, paid %ld; funds %ld -> %ld", done, n, paid, f0, funds_get(bud));
     _snprintf(msg, cap, SC3TR(es, "restore.restored_for_2", "%d restaurado(s) por $%s", "%d restored for $%s"), done, a);
     return done;
+}
+
+/* TEST ONLY (sc3mp test driver, verify/mpmodcmd): the alive building with a lifespan that has aged the most (age > 0) */
+__declspec(dllexport) int __cdecl sc3restore_test_pick(LONG *x0, LONG *z0, DWORD *type, LONG *cost) {
+    static SC3R_INFO rows[512];
+    LONG total = 0;
+    int n, k, best = -1;
+    rows[0].size = sizeof(SC3R_INFO);
+    n = sc3restore_list(rows, 512, &total);
+    for (k = 0; k < n; k++)
+        if (!(rows[k].flags & (SC3R_DEAD | SC3R_BADDATE)) && !rows[k].defunct && rows[k].age > 0 &&
+            (best < 0 || rows[k].age > rows[best].age)) best = k;
+    if (best < 0) return 0;
+    *x0 = rows[best].x0; *z0 = rows[best].z0; *type = rows[best].type; *cost = rows[best].cost;
+    return 1;
 }
 
 /* TEST ONLY (restore_lab, WM_RZ_RESTORE 5): set the building at (x, z) to `left` months before its MaxAge, so a lab can

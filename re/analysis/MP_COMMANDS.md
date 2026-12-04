@@ -116,18 +116,18 @@ thread (p2: 4 records at day -1). mpcmds.py drops records with `day < 0` from `r
 | mod / feature | what reaches the game | extra record needed |
 |---|---|---|
 | netmod RBT / DAV / DBV / AVX / BV / BVX / AVL / SLE / AVP, highway passes, CROSS / INHERIT / XCROSS / RAMPS / OVERLAY | runs automatically inside the stock retile `FUN_1001547b`, which `net`, `demolish` and on-ramps call | none, as long as every peer has the same tables, overlay files and `SC3NETMOD_*` switches (mod-set check in HELLO) |
-| netmod HWASK (interchange or bridge?) | asks manager vt+0x140 from inside the pass, on the game thread only (sc3netmod_hwask.c:110-132) | the answer, in the same `asks` field as `net` (recorded at 0x10006018, whoever asks) |
+| netmod HWASK (interchange or bridge?) | asks manager vt+0x140 from inside the pass, on the game thread only (sc3netmod_hwask.c:110-132) | **done (mpmodcmd):** no record. A session answers every vt+0x140 question at apply with yes on every PC (owner decision for bridges / tunnels; HWASK's questions use the same slot) |
 | netmod post-load pass | posted to the game window after a load (sc3netmod_rbt.c:512-527); writes over the full map outside any command | a "post-load pass done" barrier before the first turn |
 | netmod AVFLOW class grid | refilled by posted sweep messages (sc3netmod_avflow.c:211-241), not saved | **not recordable.** It must become synchronous, or run at a day boundary, before lockstep works with avenues |
-| netmod TMPL templates | replaces the on-ramp vt+0xac body: piece writer FUN_10008919 per cell, Withdraw, retile (sc3netmod_tmpl.c:250-297) | template index, rotation, anchor (`g_tm_sel`, `g_tm_rot`, `g_tm_hx/hz`). Needs its own class |
-| ROTPLACE (TAB) | sets the rotation in its detour of commit 0x10007760 (sc3resize_rotplace.c:131-160) | rotation 0..3, added to `building` (stock is always 0) |
-| RELOCATE "Mover" | tool made through layer +0x70 (key, one-shot, free 1); its Place wrapper calls DemolishOccupant 0x1001408d and Withdraw (sc3resize.c:10607, 10691) | the moved building (cell rect, key) and the price %. Needs its own class |
-| PLOPOVER / ROADOVER / ZONEDEMO | run inside building Place / vt+0xf0 / PlaceZone (DemolishOccupant, Withdraw) | none, but `g_plopover` must match on every peer (it is a live switch) |
+| netmod TMPL templates | replaces the on-ramp vt+0xac body: piece writer FUN_10008919 per cell, Withdraw, retile (sc3netmod_tmpl.c:250-297) | **done (mpmodcmd): class `tmpl` 25**, section 5. Proven in a session |
+| ROTPLACE (TAB) | sets the rotation in its detour of commit 0x10007760 (sc3resize_rotplace.c:131-160) | **done (mpmodcmd):** `building` tail (rotation), section 5. Proven |
+| RELOCATE "Mover" | tool made through layer +0x70 (key, one-shot, free 1); its Place wrapper calls DemolishOccupant 0x1001408d and Withdraw (sc3resize.c:10607, 10691) | **done (mpmodcmd):** `building` tail (move flag, moved building's cell rect, type, key, price %, clearing switch), section 5. Proven (one mayor moved the other's building) |
+| PLOPOVER / ROADOVER / ZONEDEMO | run inside building Place / vt+0xf0 / PlaceZone (DemolishOccupant, Withdraw) | **done (mpmodcmd):** `building` / `net` / `zone` tails carry the recording PC's switch and (zone) that the call came from the zone tool. Without them the apply ran stock and refused the spot. Proven |
 | CIVVAR / CIVDLG / CIVSTYLE | rewrite the civic tool's key in the tool ctor (sc3resize_civic.c:282-303) | none: `building` already records the key that reached Place |
-| sc3undo Undo / Redo | replays its own journal (sc3undo.c:1305-1354), with writes outside any stock entry | its own UNDO/REDO + step class, and every PC needs the same journal. Simplest for v1: disable undo during a session |
-| sc3landfill "Vaciar vertedero" | sc3landfill_empty(x, z), queued to the next UpdateCell (sc3landfill.c:810-829) | its own class (x, z), applied at the boundary |
-| sc3restore "Restaurar" | sc3restore_apply / _apply_at / _apply_all (sc3restore.c:512-640) | its own class (cell, type or all, max cost) |
-| SALTFIX "Recalcular agua salada" | SetIsSaltWater over the whole map (sc3resize_saltfix.c:355-365) | its own class (no args) |
+| sc3undo Undo / Redo | replays its own journal (sc3undo.c:1305-1354), with writes outside any stock entry | **mpmodcmd: refused while a session runs** (class 26 is never sent). Measured: left local, the journal never holds a session action (verify/mpmodcmd/RESULTS.md "Undo"). Undo as a command: options in that file, owner's call |
+| sc3landfill "Vaciar vertedero" | sc3landfill_empty(x, z), queued to the next UpdateCell (sc3landfill.c:810-829) | **done (mpmodcmd): class `landfill` 22**, applied at the boundary with `sc3landfill_empty_now` (the paused path). Proven |
+| sc3restore "Restaurar", REBUILD "Reconstruir" | sc3restore_apply / _apply_at / _apply_all (sc3restore.c:512-640); rb_rebuild in sc3resize_restore.c calls the layer's stock slots directly (no sc3mp hook saw it) | **done (mpmodcmd): class `restore` 23** (op 1 one, 2 all, 3 rebuild). Restore one and rebuild proven |
+| SALTFIX "Recalcular agua salada" | SetIsSaltWater over the whole map (sc3resize_saltfix.c:355-365) | **done (mpmodcmd): class `salt` 24**. Path proven (Frankfurt has no sea: 0 salt cells on both) |
 | FORESTTOOL, CHEATFIX | third-party cheat paths (Civic Deals, ExtraCheats) | one class per cheat, or turn them off during a session |
 | STYLEPICK | wraps SetCityScheme (sc3netmod_stylepick.c:165, 293) | (landscape, flora, set, mix), recorded with the City Properties class |
 | NEWREWARD, LMLOCK, LMBUFF, LOTGROW, CHURN, LVWRAP, SANDBOX, LANEDENSITY, RAMPFIRST, LOT_RECT / LOT_BIG, landfill INDEPENDENT / HEAL | sim-side, no player command | switches must match on every peer (HELLO) |
@@ -180,3 +180,52 @@ Notes for the C side:
   the UI action (p7).
 - Classes resolved at run time (`trees`, `funding`) hook the targets read from the live objects: flora layer vt+0x58,
   each department's vt+0x20.
+
+## 5. Our mods' actions (stream mpmodcmd, 2026-12-03)
+
+Evidence: `verify/mpmodcmd/RESULTS.md`. Shared header for the mods: `re/harness/src/sc3mp_mod.h`.
+
+### 5.1 How a mod action becomes a command
+
+A mod calls the sc3mp export `sc3mp_mod_cmd(cls, body, len)` at its commit point, after its own checks (the stock rule of
+section 2). Same gate as the stock hooks (game thread, top level, not applying, session recording):
+
+| return | meaning | the mod then |
+|---|---|---|
+| 0 `SC3MP_RUN` | no session, or this call is sc3mp's own apply | runs the action now (as without sc3mp) |
+| 1 `SC3MP_RECORDED` | sent to the host for the next turn | does nothing now, shows "En cola: proximo turno" |
+| 2 `SC3MP_REFUSED` | the session is between turns (prestart, resync), or the class is not allowed | does nothing, shows "Ahora no (entre turnos)" |
+
+At the boundary sc3mp applies the record by calling the mod's apply export on every PC (the recording PC included):
+
+| cls | id | body | recorded in | applied by |
+|---|---|---|---|---|
+| landfill | 22 | i32 x, i32 z | sc3landfill_empty (the "?" dialog's "Vaciar") | sc3landfill_empty_now(x, z): the paused path (do_empty), legal at a boundary (clock held, sim drained) |
+| restore | 23 | u8 op, i32 x0, i32 z0, u32 type, i32 max_cost | op 1: sc3restore_apply / _apply_at (dialog "Restaurar", Vida util row); op 2: sc3restore_apply_all; op 3: rb_rebuild ("Reconstruir", dialog and row) | op 1 sc3restore_apply_at, op 2 sc3restore_apply_all, op 3 sc3resize_mp_rebuild (this PC's pending Mover is set aside for the call: rb_rebuild refuses while one is pending) |
+| salt | 24 | none | salt_recalc (mods page, on OK) | sc3resize_mp_salt (salt_recalc_now) |
+| tmpl | 25 | u16 index, u8 rot, i32 x, i32 z, u32 name_hash (FNV-1a of the template name) | tm_place from tm_build (the On-ramp tool's build in template mode) | sc3netmod_tmpl_apply(mgr, ...): checks the name hash, then check, funds, pieces, Withdraw, retile |
+| undo | 26 | u8 redo | j_undo / j_redo | never sent: refused while a session runs (chat line "Deshacer no esta disponible en multijugador") |
+
+### 5.2 Tool context tails on stock records
+
+sc3resize's RELOCATE (Mover), PLOPOVER, ROTPLACE, ZONEDEMO and ROADOVER act only on a call the game's own tool makes, or
+read the live "Construir sobre zonas" switch of the PC they run on. A session applies a recorded commit from sc3mp, so the
+record carries what that context decided, as a tail after the section 4 body (written only when sc3resize.dll is loaded;
+a record without a tail applies as before):
+
+| cls | tail | apply |
+|---|---|---|
+| zone 1 | u8 xf: 0x80, 1 = the call came from the zone tool's Apply (SIMRCI 0x1000b7d0..0x1000b9d2), 2 = build over zones | when 0x81: sc3resize_mp_begin(kind 2), so zd_from_tool accepts sc3mp's call (ZONEDEMO) with the recorder's switch |
+| net 3 | u8 xf after the asks: 0x80, 2 = build over zones | the commit goes through the manager's vt+0xf0 slot (sc3mp passes through while applying), so ROADOVER and sc3netmod's wrappers run; was SIMNTWRK 0x10014a23 directly |
+| building 4 | u8 xf: 0x80, 1 = a building tool's call (key pointer - 0x108 is a tool), 2 = build over zones, 4 = Mover; u8 rotation; for a move also i32 cell[4] (moved building), u32 type, u32 key[3], i32 price_pct, u8 clearcost | when 0x81: through the layer's Place slot (vt+0x38 + 4 * kind) with sc3resize_mp_begin(kind 1): rl_layer takes the context, rp_commit sets the recorded rotation, a move finds the building at its cells again (refused on every PC when it is gone) |
+
+The tail exports are `sc3resize_mp_bctx` (record time), `sc3resize_mp_flags` (bit 0 = build over zones),
+`sc3resize_mp_begin` / `sc3resize_mp_end` (around one apply call).
+
+### 5.3 Refused in a session
+
+| action | why |
+|---|---|
+| stock on-ramps (network manager vt+0xac outside netmod template mode) | the selection point list is not in a record yet (3.3); before, an on-ramp ran on one PC only |
+| 4-piece plops (Theme Park, Military Base, University) | 3.3, unchanged from mpturn |
+| sc3undo undo / redo | 5.1 |

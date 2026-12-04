@@ -43,6 +43,7 @@
 #include <windows.h>
 #include "sc3mods_guard.h"
 #include "sc3lang.h"   /* modlang: SC3TR, mod text from the per-language tables */
+#include "sc3mp_mod.h"   /* MPMODCMD: "Vaciar" as a multiplayer session command */
 #include <stdio.h>
 #include <string.h>
 #include <intrin.h>
@@ -814,6 +815,13 @@ __declspec(dllexport) int __cdecl sc3landfill_empty(int x, int z, int es, char *
     if (!g_on) return 0;
     if (!g_empty) { _snprintf(msg, cap, SC3TR(es, "landfill.emptying_off_landfill_ini", "Vaciar est\xe1 apagado (landfill.ini)", "Emptying is off (landfill.ini)")); return 0; }
     if (!c) return 0;
+    {   SC3MP_B_LANDFILL q;   /* MPMODCMD: in a multiplayer session the empty is a command, applied at the next turn */
+        int g;
+        q.x = x; q.z = z;
+        g = sc3mp_gate(SC3MP_C_LANDFILL, &q, sizeof(q));
+        if (g == SC3MP_RECORDED) { _snprintf(msg, cap, SC3TR(es, "mp.queued", "En cola: pr\xf3ximo turno", "Queued: next turn")); logf("EMPTY> (%d, %d): sent to the multiplayer session", x, z); return 2; }
+        if (g == SC3MP_REFUSED) { _snprintf(msg, cap, SC3TR(es, "mp.not_now", "Ahora no (entre turnos)", "Not now (between turns)")); return 0; }
+    }
     if (city_paused(c)) return do_empty(x, z, es, msg, cap);
     if (!g_dev) { _snprintf(msg, cap, SC3TR(es, "landfill.not_ready_yet_let", "No disponible todav\xed" "a: reanud\xe1 la simulaci\xf3n un momento", "Not ready yet: let the game run for a moment")); return 0; }
     if (g_req == 1) { _snprintf(msg, cap, SC3TR(es, "landfill.already_emptying_one", "Ya hay un vaciado en curso", "Already emptying one")); return 0; }
@@ -827,6 +835,45 @@ __declspec(dllexport) int __cdecl sc3landfill_empty(int x, int z, int es, char *
     }
     _snprintf(msg, cap, SC3TR(es, "landfill.emptying_in_few_seconds", "Se vac\xed" "a en unos segundos", "Emptying in a few seconds"));
     return 2;
+}
+
+/* MPMODCMD: a recorded "Vaciar" applied by sc3mp at a turn boundary (clock held, sim queue drained: the state the paused
+   path empties in, on the game thread). Same result as sc3landfill_empty; 1 done, 0 refused (msg says why). */
+__declspec(dllexport) int __cdecl sc3landfill_empty_now(int x, int z, int es, char *msg, int cap) {
+    msg[0] = 0;
+    if (!g_on || !g_empty || !city_get()) return 0;
+    return do_empty(x, z, es, msg, cap);
+}
+
+/* TEST ONLY (sc3mp test driver, verify/mpmodcmd): the landfill cell (zone 17) holding the most fill. 1 found. */
+__declspec(dllexport) int __cdecl sc3landfill_test_full(int *x, int *z, DWORD *fill) {
+    Layers L;
+    int cx, cz, n = 0;
+    DWORD best = 0, f;
+    *x = *z = -1; *fill = 0;
+    if (!g_on || !layers_get(&L)) return 0;
+    __try {
+        for (cz = 0; cz < L.nz; cz++) for (cx = 0; cx < L.nx; cx++)
+            if (zone_at(L.zl, cx, cz) == 17) { n++; f = fill_at(L.pl, cx, cz); if (f > best) { best = f; *x = cx; *z = cz; } }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    *fill = best;
+    logf("TEST> %d landfill cell(s), most fill %lu at (%d, %d)", n, best, *x, *z);
+    return best > 0;
+}
+/* TEST ONLY: set the fill of the landfill cell (x, z) (x < 0: the first zone-17 cell), as garbage would. A session test
+   does it in every game while they are paused at the same boundary, so the state stays equal. 1 done. */
+__declspec(dllexport) int __cdecl sc3landfill_test_fill(int x, int z, DWORD v) {
+    Layers L;
+    int cx, cz;
+    if (!g_on || !layers_get(&L)) return 0;
+    __try {
+        if (x < 0)
+            for (cz = 0; cz < L.nz && x < 0; cz++) for (cx = 0; cx < L.nx; cx++) if (zone_at(L.zl, cx, cz) == 17) { x = cx; z = cz; break; }
+        if (x < 0 || zone_at(L.zl, x, z) != 17) return 0;
+        fill_set(L.pl, x, z, v);
+        logf("TEST> landfill cell (%d, %d) fill set to %lu (now %lu)", x, z, v, fill_at(L.pl, x, z));
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return 1;
 }
 
 /* ============================================================ install */

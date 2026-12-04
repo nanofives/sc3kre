@@ -23,9 +23,17 @@
  * netmod's post-load pass, are automatic and run on every PC anyway), trees 11, ordinance 14, funding 15, bond 16, tax 17,
  * petition 18, autobudget 19, disasters_on 20, msg 21 (pause / resume / speed / disasters / dispatch / emergency).
  * Not recorded (pass through): withdraw / deposit at top level (mods only, MP_COMMANDS 3.1). Refused during a session
- * (return 0, nothing happens): 4-piece plops (building layer +0x48 PlaceMulti, MP_COMMANDS 3.3 static only).
+ * (return 0, nothing happens): 4-piece plops (building layer +0x48 PlaceMulti, MP_COMMANDS 3.3 static only) and stock
+ * on-ramps (network manager +0xac; a netmod template goes through, see below).
+ *
+ * OUR MODS (stream mpmodcmd, MP_COMMANDS.md section 5, sc3mp_mod.h): the zone / net / building records carry a tail with
+ * what sc3resize's tool context decided (ZONEDEMO, ROADOVER, PLOPOVER, ROTPLACE rotation, the Mover's building), handed
+ * back to sc3resize around the apply (sc3resize_mp_begin / _end). The mods' own actions call sc3mp_mod_cmd (export) at
+ * their commit point and become classes landfill 22, restore 23 (restore one / all, rebuild), salt 24, tmpl 25; undo 26
+ * is refused while a session runs. Bridge / tunnel questions at apply are answered yes (owner decision).
  */
 #include "sc3mp_int.h"
+#include "sc3mp_mod.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -145,8 +153,8 @@ static void rb_end(void) {
 
 static const char *const k_cls[] = { "?", "zone", "demolish", "net", "building", "demolish_t", "raise", "lower", "water",
     "level", "zonecell", "trees", "withdraw", "deposit", "ordinance", "funding", "bond", "tax", "petition", "autobudget",
-    "disasters_on", "msg" };
-const char *cmd_class_name(int cls) { return cls > 0 && cls <= 21 ? k_cls[cls] : "?"; }
+    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo" };
+const char *cmd_class_name(int cls) { return cls > 0 && cls <= 26 ? k_cls[cls] : "?"; }
 
 /* ------------------------------------------------------------------ gate */
 #define G_PASS 0
@@ -220,12 +228,50 @@ static BYTE *hl_g(BYTE ***rows) {
     return g;
 }
 
+/* ------------------------------------------------------------------ mods (stream mpmodcmd, sc3mp_mod.h)
+ * Record tails. sc3resize's RELOCATE / PLOPOVER / ROTPLACE, ZONEDEMO and ROADOVER act only on calls the game's own tool
+ * makes (or follow the live "Construir sobre zonas" switch). A recorded commit is applied from here, not from the tool,
+ * so the record carries what that context decided, appended after the stock body (MP_COMMANDS.md section 5):
+ *   zone     + u8 xf   0x80 | 1 call came from the zone tool's Apply (SIMRCI 0x1000b7d0..0x1000b9d2) | 2 plopover
+ *   net      + u8 xf   0x80 | 2 plopover                                   (after the asks)
+ *   building + u8 xf   0x80 | 1 building-tool context | 2 plopover | 4 move, u8 rot,
+ *              and for a move: i32 cell[4], u32 type, u32 key[3], i32 price_pct, u8 clearcost
+ * Without sc3resize.dll no tail is written and the apply is the stock call, as before. */
+static FARPROC modfn(const char *dll, const char *name) { HMODULE m = M(dll); return m ? GetProcAddress(m, name) : NULL; }
+typedef int  (__cdecl *PFN_bctx)(DWORD keyp, SC3MP_CTX *out);
+typedef int  (__cdecl *PFN_mpflags)(void);
+typedef int  (__cdecl *PFN_mpbegin)(const SC3MP_CTX *c);
+typedef void (__cdecl *PFN_mpend)(int placed);
+static int resize_flags(void) {   /* -1 = sc3resize.dll not loaded; bit 0 = plopover */
+    PFN_mpflags f = (PFN_mpflags)modfn("sc3resize.dll", "sc3resize_mp_flags");
+    return f ? f() : -1;
+}
+static int ctx_begin(const SC3MP_CTX *c) {
+    PFN_mpbegin f = (PFN_mpbegin)modfn("sc3resize.dll", "sc3resize_mp_begin");
+    return f ? f(c) : 0;
+}
+static void ctx_end(int placed) {
+    PFN_mpend f = (PFN_mpend)modfn("sc3resize.dll", "sc3resize_mp_end");
+    if (f) f(placed);
+}
+static void ctx_init(SC3MP_CTX *c, int kind, int plopover) {
+    memset(c, 0, sizeof(*c));
+    c->size = sizeof(*c); c->kind = kind; c->plopover = plopover;
+}
+
 /* ------------------------------------------------------------------ hooks */
 static DWORD __fastcall h_zone(BYTE *zi, void *e, DWORD zt, LONG *rect, LONG *cost, DWORD flag) {
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC) {
-        rb_begin(1); rb_u32(zt); rb_rect(rect); rb_u8((BYTE)flag); rb_end();
+        int rf = resize_flags();
+        rb_begin(1); rb_u32(zt); rb_rect(rect); rb_u8((BYTE)flag);
+        if (rf >= 0) {
+            DWORD ra = (DWORD)_ReturnAddress(), rci = (DWORD)M("SIMRCI.DLL");
+            int tool = rci && ra - rci >= 0xb7d0 && ra - rci < 0xb9d2;
+            rb_u8((BYTE)(0x80 | (tool ? 1 : 0) | ((rf & 1) ? 2 : 0)));
+        }
+        rb_end();
         if (cost) *cost = 0;
         return 1;
     }
@@ -272,6 +318,7 @@ static DWORD __fastcall h_net(BYTE *mgr, void *e, DWORD layer, DWORD a1, DWORD n
             rb_u32((DWORD)x); rb_u32((DWORD)z); rb_u32((DWORD)cells[3 * k + 2]); rb_u8((BYTE)hl);
         }
         rb_u16(0);   /* asks: the swallowed commit never asked (bridge questions are answered at apply, see cmd_apply) */
+        {   int rf = resize_flags(); if (rf >= 0) rb_u8((BYTE)(0x80 | ((rf & 1) ? 2 : 0))); }
         rb_end();
         return 1;
     }
@@ -283,7 +330,17 @@ static DWORD place_common(BYTE *bl, void *e, unsigned slot, int kind, LONG *coor
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC) {
-        rb_begin(4); rb_put(coord, 12); rb_put(key, 12); rb_u8((BYTE)fr); rb_u32((DWORD)kind); rb_end();
+        PFN_bctx bf = (PFN_bctx)modfn("sc3resize.dll", "sc3resize_mp_bctx");
+        SC3MP_CTX c;
+        rb_begin(4); rb_put(coord, 12); rb_put(key, 12); rb_u8((BYTE)fr); rb_u32((DWORD)kind);
+        ctx_init(&c, 1, 0);
+        if (bf && bf((DWORD)key, &c)) {
+            rb_u8((BYTE)(0x81 | (c.plopover ? 2 : 0) | (c.move ? 4 : 0))); rb_u8((BYTE)(c.rot & 3));
+            if (c.move) { rb_put(c.cell, 16); rb_u32(c.type); rb_put(c.key, 12); rb_u32((DWORD)c.price_pct); rb_u8((BYTE)c.clearcost); }
+            mp_log("CMD> building tool context: rotation %d, build over zones %d%s", c.rot, c.plopover,
+                   c.move ? " (Mover)" : "");
+        } else if (bf) rb_u8(0x80);   /* sc3resize loaded, not a building tool's call (script, mod): stock apply */
+        rb_end();
         if (cost) *cost = 0;
         return 1;
     }
@@ -460,6 +517,51 @@ static DWORD __fastcall h_post(BYTE *srv, void *e, DWORD *msg, DWORD sync) {
     return r;
 }
 
+/* network manager vt+0xac (FUN_1000abde, the On-ramp build; sc3netmod TMPL wraps it for templates). A stock on-ramp is
+ * not a recorded class yet (MP_COMMANDS 3.3: its selection point list is not in a record), so in a session it is refused
+ * like the 4-piece plops. A netmod template goes through: tm_build records it itself (sc3mp_gate, class tmpl). */
+static DWORD __fastcall h_ramp(BYTE *mgr, void *e, DWORD sel, DWORD cost, DWORD a3, DWORD a4) {
+    int g = cmd_gate();
+    DWORD r;
+    if (g != G_PASS) {
+        typedef int (__cdecl *PFN_ta)(void);
+        PFN_ta ta = (PFN_ta)modfn("sc3netmod.dll", "sc3netmod_tmpl_active");
+        if (ta && ta()) return ((TC4)orig_of(mgr, 0xac))(mgr, e, sel, cost, a3, a4);   /* no depth: tm_build records */
+        g_refused++;
+        mp_notice(SC3KEY("mp.no_ramp"), "Las rampas de acceso todav\xed" "a no se pueden construir en multijugador",
+                  "On-ramps cannot be built in multiplayer yet");
+        if (cost && !IsBadWritePtr((void *)cost, 4)) *(DWORD *)cost = 0;
+        return 0;
+    }
+    { PASS_BEGIN(); r = ((TC4)orig_of(mgr, 0xac))(mgr, e, sel, cost, a3, a4); PASS_END(); }
+    return r;
+}
+
+/* mods: one of our mods' actions at its commit point (sc3mp_mod.h). Same gate as the stock hooks: game thread, top level,
+ * not applying, session recording. SC3MP_RUN = do it now, SC3MP_RECORDED = sent for the turn, SC3MP_REFUSED = not now. */
+__declspec(dllexport) int __cdecl sc3mp_mod_cmd(int cls, const void *body, int len) {
+    int g;
+    if (cls == SC3MP_C_UNDO) {
+        /* undo / redo in a session (v1, verify/mpmodcmd/RESULTS.md "Undo"): sc3undo's journal holds this PC's own
+           occupant pointers and only actions made while paused; a commit made here is swallowed and applied later outside
+           any tool scope, so the journal never holds a session action, and an undo would run on this PC only. Refused. */
+        if (g_mode == CMD_PASS) return SC3MP_RUN;
+        g_refused++;
+        if (GetCurrentThreadId() == g_game_tid)
+            mp_notice(SC3KEY("mp.no_undo"), "Deshacer no est\xe1 disponible en multijugador", "Undo is not available in multiplayer");
+        mp_log("CMD> %s refused: undo is local and blocked in a session", len > 0 && body && *(const BYTE *)body ? "redo" : "undo");
+        return SC3MP_REFUSED;
+    }
+    g = cmd_gate();
+    if (g == G_PASS) return SC3MP_RUN;
+    if (g == G_REF || len < 0 || len > 4096 || (len && !body)) { g_refused++; return SC3MP_REFUSED; }
+    rb_begin(cls); rb_put(body, (DWORD)len); rb_end();
+    mp_log("CMD> mod action %s recorded (%d bytes)", cmd_class_name(cls), len);
+    return SC3MP_RECORDED;
+}
+/* 1 while a session's turns run (commands are recorded or refused), 0 otherwise */
+__declspec(dllexport) int __cdecl sc3mp_session_running(void) { return g_mode != CMD_PASS; }
+
 /* ------------------------------------------------------------------ install (game thread, a city loaded) */
 void cmd_set_game_tid(DWORD tid) { g_game_tid = tid; }
 void cmd_set_mode(int mode) {
@@ -479,6 +581,7 @@ int cmd_install(BYTE *city, BYTE *msgsrv) {
         ok &= vhook(o, 0x58, (void *)h_demolish, "demolish");
         ok &= vhook(o, 0x5c, (void *)h_demolish_t, "demolish_t");
         ok &= vhook(net_manager(city), 0xf0, (void *)h_net, "net");
+        ok &= vhook(net_manager(city), 0xac, (void *)h_ramp, "on-ramp");
         o = cget(city, 0x138);
         if (o && *(DWORD *)o != VA("SIMGEOM.DLL", 0x100292c0)) mp_log("CMD> building layer vtable 0x%08lX, not SIMGEOM 0x100292c0", *(DWORD *)o);
         ok &= vhook(o, 0x38, (void *)h_place0, "place k0");
@@ -514,11 +617,13 @@ int cmd_install(BYTE *city, BYTE *msgsrv) {
 /* ------------------------------------------------------------------ apply (game thread, clock held, sim drained) */
 static LONG *rect_of(const BYTE *p, LONG *buf) { memcpy(buf, p, 24); return buf; }
 static int g_asks;
+/* owner decision 2026-12-03 (MP_DESIGN "after mpturn"): in a session the bridge and tunnel questions are answered "yes" on
+   every peer, no prompt. The same slot carries sc3netmod HWASK's questions (interchange / crossing), answered the same. */
 static DWORD __fastcall ask_answer(void *mgr, void *e, DWORD msg, LONG cost) {
     (void)mgr; (void)e;
     g_asks++;
-    mp_log("CMD> network question 0x%lX (cost %ld) answered 0 (no) at apply", msg, cost);
-    return 0;
+    mp_log("CMD> network question 0x%lX (cost %ld) answered 1 (yes) at apply", msg, cost);
+    return 1;
 }
 static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap) {
     BYTE *mgr = net_manager(city), *hg, **rows = NULL;
@@ -528,9 +633,14 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
     LONG *cells, box[6];
     BYTE *saved;
     DWORD code, r = 0, *slot, old, orig;
+    SC3MP_CTX nc;
+    int hasctx = 0;
     LONG hb[6] = { 0x7fffffff, 0x7fffffff, 0x7fffffff, (LONG)0x80000000, (LONG)0x80000000, 0x7fffffff };
     if (!mgr) { _snprintf(out, cap, "no network manager"); return 0; }
     if (22 + (DWORD)n * 13 + 2 > len) { _snprintf(out, cap, "short record"); return 0; }
+    {   DWORD at = 22 + (DWORD)n * 13, nask = *(WORD *)(b + at);
+        at += 2 + nask * 9;
+        if (at < len && (b[at] & 0x80)) { ctx_init(&nc, 3, (b[at] & 2) != 0); hasctx = -1; } }
     cells = (LONG *)malloc(12 * (n ? n : 1));
     saved = (BYTE *)malloc(n ? n : 1);
     hg = hl_g(&rows);
@@ -553,9 +663,12 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
     VirtualProtect(slot, 4, PAGE_EXECUTE_READWRITE, &old);
     *slot = (DWORD)ask_answer;
     g_asks = 0;
+    if (hasctx) hasctx = ctx_begin(&nc);   /* ROADOVER: the recording PC's build-over switch */
     __try {
-        r = ((TC8)VA("SIMNTWRK.DLL", 0x10014a23))(mgr, NULL, *(DWORD *)(mgr + 0x3c), a1, net, cost, (DWORD)box, (DWORD)cells, n, a7) & 0xff;
+        /* through the slot (sc3mp passes through while applying): ROADOVER and sc3netmod's wrappers run as for the tool */
+        r = ((TC8)vslot(mgr, 0xf0))(mgr, NULL, *(DWORD *)(mgr + 0x3c), a1, net, cost, (DWORD)box, (DWORD)cells, n, a7) & 0xff;
     } __finally {
+        if (hasctx) ctx_end((int)r);
         *slot = orig;
         VirtualProtect(slot, 4, old, &old);
         for (k = n; k-- > 0;) {
@@ -566,7 +679,7 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
         if (n) ((TC1)vslot(hg, 0x58))(hg, NULL, (DWORD)hb);
         free(cells); free(saved);
     }
-    _snprintf(out, cap, "net %lu, %u cells, ret %lu, %d question(s)", net, n, r, g_asks);
+    _snprintf(out, cap, "net %lu, %u cells, ret %lu, %d question(s)%s", net, n, r, g_asks, hasctx ? (nc.plopover ? ", build over zones" : ", ctx") : "");
     return r;
 }
 
@@ -582,10 +695,14 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
         switch (cls) {
         case 1: {   /* zone: city vt+0x21c, iface vt+0x88(zt, rect6, &cost, flag), city vt+0x220 */
             BYTE *zi = zone_iface(city);
+            int xf = blen > 29 ? b[29] : 0, zc = 0;
+            SC3MP_CTX c;
+            if ((xf & 0x81) == 0x81) { ctx_init(&c, 2, (xf & 2) != 0); zc = ctx_begin(&c); }   /* ZONEDEMO acts on tool calls */
             ((TC0)vslot(city, 0x21c))(city, NULL);
             __try { r = ((TC4)vslot(zi, 0x88))(zi, NULL, *(DWORD *)b, (DWORD)rect_of(b + 4, rb), (DWORD)&cost, b[28]) & 0xff; }
-            __finally { ((TC0)vslot(city, 0x220))(city, NULL); }
-            _snprintf(out, cap, "zone %lu [%ld,%ld..%ld,%ld] ret %lu cost %ld", *(DWORD *)b, rb[0] >> 8, rb[1] >> 8, rb[3] >> 8, rb[4] >> 8, r, cost);
+            __finally { ((TC0)vslot(city, 0x220))(city, NULL); if (zc) ctx_end((int)r); }
+            _snprintf(out, cap, "zone %lu [%ld,%ld..%ld,%ld] ret %lu cost %ld%s", *(DWORD *)b, rb[0] >> 8, rb[1] >> 8, rb[3] >> 8, rb[4] >> 8, r, cost,
+                      zc ? (c.plopover ? " (tool, build over zones)" : " (tool)") : "");
             break; }
         case 2: {   /* demolish: demolition layer vt+0x58(om, rect6, filter, priv, free, &cost, box) */
             BYTE *dl = cget(city, 0x194), *om;
@@ -602,10 +719,35 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             LONG co[3], bo[6];
             DWORD key[3];
             int i;
+            DWORD kind = *(DWORD *)(b + 25);
+            int xf = blen > 29 ? b[29] : 0;
+            SC3MP_CTX c;
             memcpy(co, b, 12); memcpy(key, b + 12, 12);
             for (i = 0; i < 6; i++) bo[i] = 0x7fffffff;
-            r = ((TC7)VA("SIMGEOM.DLL", 0x10006ba6))(bl, NULL, (DWORD)co, (DWORD)key, (DWORD)bo, (DWORD)&cost, b[24], *(DWORD *)(b + 25), 1) & 0xff;
-            _snprintf(out, cap, "building %08lX:%08lX:%08lX at %ld,%ld kind %lu ret %lu cost %ld", key[0], key[1], key[2], co[0] >> 8, co[1] >> 8, *(DWORD *)(b + 25), r, cost);
+            if ((xf & 0x81) == 0x81 && kind <= 3 && blen >= 31) {
+                /* a building tool's placement: through the layer slot, with the tool context sc3resize decided on the
+                   recording PC (rotation, build over zones, Mover), so RELOCATE / PLOPOVER / ROTPLACE act the same here */
+                ctx_init(&c, 1, (xf & 2) != 0);
+                c.rot = b[30] & 3; c.move = (xf & 4) != 0;
+                if (c.move && blen >= 68) {
+                    memcpy(c.cell, b + 31, 16); c.type = *(DWORD *)(b + 47); memcpy(c.key, b + 51, 12);
+                    c.price_pct = *(LONG *)(b + 63); c.clearcost = b[67];
+                }
+                if (!ctx_begin(&c)) {
+                    _snprintf(out, cap, "building %08lX:%08lX:%08lX at %ld,%ld: %s", key[0], key[1], key[2], co[0] >> 8, co[1] >> 8,
+                              c.move ? "the building to move is not there any more: refused" : "no sc3resize context: refused");
+                    r = 0;
+                } else {
+                    __try { r = ((TC5)vslot(bl, 0x38 + 4 * kind))(bl, NULL, (DWORD)co, (DWORD)key, (DWORD)bo, (DWORD)&cost, b[24]) & 0xff; }
+                    __finally { ctx_end((int)r); }
+                    _snprintf(out, cap, "building %08lX:%08lX:%08lX at %ld,%ld kind %lu ret %lu cost %ld (tool: rotation %d%s%s)", key[0], key[1],
+                              key[2], co[0] >> 8, co[1] >> 8, kind, r, cost, c.rot, c.plopover ? ", build over zones" : "",
+                              c.move ? ", Mover" : "");
+                }
+            } else {
+                r = ((TC7)VA("SIMGEOM.DLL", 0x10006ba6))(bl, NULL, (DWORD)co, (DWORD)key, (DWORD)bo, (DWORD)&cost, b[24], kind, 1) & 0xff;
+                _snprintf(out, cap, "building %08lX:%08lX:%08lX at %ld,%ld kind %lu ret %lu cost %ld", key[0], key[1], key[2], co[0] >> 8, co[1] >> 8, kind, r, cost);
+            }
             break; }
         case 5: {
             BYTE *dl = cget(city, 0x194);
@@ -672,6 +814,52 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
         case 19: ((TC1)vslot(city, 0x94))(city, NULL, b[0]); r = 1; _snprintf(out, cap, "autobudget %u", b[0]); break;
         case 20: ((TC1)vslot(city, 0x9c))(city, NULL, b[0]); r = 1; _snprintf(out, cap, "disasters %u", b[0]); break;
         case 21: r = turn_apply_msg((const DWORD *)b, out, cap); break;
+        case SC3MP_C_LANDFILL: {   /* sc3landfill "Vaciar": the empty itself, now (clock held, sim drained = the paused path) */
+            typedef int (__cdecl *F)(int, int, int, char *, int);
+            F f = (F)modfn("sc3landfill.dll", "sc3landfill_empty_now");
+            char m[200];
+            m[0] = 0;
+            if (blen < 8 || !f) { _snprintf(out, cap, "landfill: %s", f ? "short record" : "sc3landfill.dll has no sc3landfill_empty_now"); break; }
+            r = (DWORD)f(*(LONG *)b, *(LONG *)(b + 4), 0, m, sizeof(m));
+            _snprintf(out, cap, "landfill empty at (%ld,%ld): %lu \"%s\"", *(LONG *)b, *(LONG *)(b + 4), r, m);
+            break; }
+        case SC3MP_C_RESTORE: {    /* sc3restore one / all, sc3resize REBUILD */
+            const SC3MP_B_RESTORE *q = (const SC3MP_B_RESTORE *)b;
+            char m[200];
+            m[0] = 0;
+            if (blen < sizeof(SC3MP_B_RESTORE)) { _snprintf(out, cap, "restore: short record"); break; }
+            if (q->op == 1 || q->op == 2) {
+                typedef int (__cdecl *FA)(LONG, LONG, DWORD, LONG, int, char *, int);
+                typedef int (__cdecl *FL)(LONG, int, char *, int);
+                FA fa = (FA)modfn("sc3restore.dll", "sc3restore_apply_at");
+                FL fl = (FL)modfn("sc3restore.dll", "sc3restore_apply_all");
+                if (q->op == 1 && fa) r = (DWORD)fa(q->x0, q->z0, q->type, q->max_cost, 0, m, sizeof(m));
+                else if (q->op == 2 && fl) r = (DWORD)fl(q->max_cost, 0, m, sizeof(m));
+                else lstrcpynA(m, "sc3restore.dll export missing", sizeof(m));
+            } else if (q->op == 3) {
+                typedef int (__cdecl *FR)(LONG, LONG, DWORD, char *, int);
+                FR fr = (FR)modfn("sc3resize.dll", "sc3resize_mp_rebuild");
+                if (fr) r = (DWORD)fr(q->x0, q->z0, q->type, m, sizeof(m)); else lstrcpynA(m, "sc3resize_mp_rebuild missing", sizeof(m));
+            }
+            _snprintf(out, cap, "restore op %u at (%ld,%ld) type %lu max %ld: %ld \"%s\"", q->op, q->x0, q->z0, q->type, q->max_cost, (LONG)r, m);
+            break; }
+        case SC3MP_C_SALT: {       /* SALTFIX "Recalcular agua salada" */
+            typedef int (__cdecl *F)(void);
+            F f = (F)modfn("sc3resize.dll", "sc3resize_mp_salt");
+            LONG n = f ? f() : -2;
+            r = n >= 0;
+            _snprintf(out, cap, "salt water recomputed: %ld salt cells", n);
+            break; }
+        case SC3MP_C_TMPL: {       /* sc3netmod TMPL template placement */
+            typedef int (__cdecl *F)(void *, int, int, int, int, DWORD, char *, int);
+            F f = (F)modfn("sc3netmod.dll", "sc3netmod_tmpl_apply");
+            const SC3MP_B_TMPL *q = (const SC3MP_B_TMPL *)b;
+            char m[200];
+            m[0] = 0;
+            if (blen < sizeof(SC3MP_B_TMPL) || !f) { _snprintf(out, cap, "tmpl: %s", f ? "short record" : "sc3netmod_tmpl_apply missing"); break; }
+            r = (DWORD)f(net_manager(city), q->index, q->rot, q->x, q->z, q->name_hash, m, sizeof(m));
+            _snprintf(out, cap, "template %u rot %u at (%ld,%ld): %lu \"%s\"", q->index, q->rot, q->x, q->z, r, m);
+            break; }
         default: _snprintf(out, cap, "unknown class %d", cls); break;
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -689,7 +877,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
  * press flags +0x38..+0x3a as the mouse-up does and call Apply(rect6) (mpcmd.js mcUiTool). Roads: the commit call the
  * road tool's drag makes (network manager vt+0xf0, through its vtable, with the cells marked in the drag highlighter as
  * the drag leaves them, nb_drive.py). Budget: the department slot the funding slider calls. */
-typedef struct { int on; char mod[32]; DWORD apply, cmd; LONG r[4]; int coord; DWORD t0; } UiTool;
+typedef struct { int on; char mod[32]; DWORD apply, cmd; LONG r[4]; int coord; DWORD t0; int tabs, tabbed; } UiTool;
 static UiTool g_uiq[8];   /* FIFO: the head is installed and applied, the rest wait */
 static int g_uin;
 int cmd_test_tool(const char *mod, DWORD apply_rva, DWORD cmdid, LONG x0, LONG z0, LONG x1, LONG z1, int coord) {
@@ -699,13 +887,57 @@ int cmd_test_tool(const char *mod, DWORD apply_rva, DWORD cmdid, LONG x0, LONG z
     memset(u, 0, sizeof(*u));
     lstrcpynA(u->mod, mod, sizeof(u->mod));
     u->apply = apply_rva; u->cmd = cmdid; u->r[0] = x0; u->r[1] = z0; u->r[2] = x1; u->r[3] = z1; u->coord = coord;
-    if (g_uin == 1) { u->t0 = GetTickCount(); mp_city_post(0x025F0A91, cmdid); u->on = 1; }
+    if (g_uin == 1) { u->t0 = GetTickCount(); if (cmdid) mp_city_post(0x025F0A91, cmdid); u->on = 1; }
     return 1;
 }
 static void uiq_pop(void) {
     memmove(&g_uiq[0], &g_uiq[1], (g_uin - 1) * sizeof(UiTool));
     g_uin--;
-    if (g_uin) { g_uiq[0].t0 = GetTickCount(); mp_city_post(0x025F0A91, g_uiq[0].cmd); g_uiq[0].on = 1; }
+    if (g_uin) { g_uiq[0].t0 = GetTickCount(); if (g_uiq[0].cmd) mp_city_post(0x025F0A91, g_uiq[0].cmd); g_uiq[0].on = 1; }
+}
+/* the slot as the DLL FILE holds it (a VA at the file's ImageBase). With all mods on, sc3undo replaces the Apply slot of
+   every tool vtable in memory (tool_apply), so the live slot is never the stock Apply: the reason the posted menu command
+   "did not install the tool" with all mods (mpturn known limit 1; the tool WAS installed, the check failed). */
+static DWORD pe_file_dword(HMODULE m, DWORD rva) {
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)((BYTE *)m + ((IMAGE_DOS_HEADER *)m)->e_lfanew);
+    IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
+    char path[MAX_PATH];
+    HANDLE f;
+    DWORD v = 0, rd = 0;
+    int i;
+    for (i = 0; i < nt->FileHeader.NumberOfSections; i++, sh++)
+        if (rva >= sh->VirtualAddress && rva + 4 <= sh->VirtualAddress + sh->SizeOfRawData) break;
+    if (i == nt->FileHeader.NumberOfSections || !GetModuleFileNameA(m, path, sizeof(path))) return 0;
+    f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    if (SetFilePointer(f, sh->PointerToRawData + (rva - sh->VirtualAddress), NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER ||
+        !ReadFile(f, &v, 4, &rd, NULL) || rd != 4) v = 0;
+    CloseHandle(f);
+    return v;
+}
+/* is t the tool whose stock Apply (vt+0x48) is m+apply? apply 0 = any SIMGEOM building tool (the Mover's tool) */
+static int tool_is(BYTE *t, HMODULE m, DWORD apply) {
+    static DWORD c_vt, c_apply, c_res;
+    IMAGE_NT_HEADERS *nt;
+    DWORD vt;
+    if (!t || !m || IsBadReadPtr(t, 0x40)) return 0;
+    vt = *(DWORD *)t;
+    if (!apply) {
+        static const DWORD bvt[4] = { 0x29504, 0x295e4, 0x2968c, 0x29734 };
+        int i;
+        for (i = 0; i < 4; i++) if (vt == (DWORD)m + bvt[i]) return !IsBadReadPtr(t, 0x118) && t[0x114];   /* free = the Mover's */
+        return 0;
+    }
+    if (vslot(t, 0x48) == (void *)((BYTE *)m + apply)) return 1;
+    nt = (IMAGE_NT_HEADERS *)((BYTE *)m + ((IMAGE_DOS_HEADER *)m)->e_lfanew);
+    if (vt < (DWORD)m || vt >= (DWORD)m + nt->OptionalHeader.SizeOfImage) return 0;
+    if (vt != c_vt || apply != c_apply) {
+        c_vt = vt; c_apply = apply;
+        c_res = pe_file_dword(m, vt - (DWORD)m + 0x48) == nt->OptionalHeader.ImageBase + apply;
+        if (c_res) mp_log("TEST> tool vtable 0x%08lX: live Apply slot is 0x%08lX (wrapped), the file's is the stock Apply +0x%lX",
+                          vt, (DWORD)vslot(t, 0x48), apply);
+    }
+    return (int)c_res;
 }
 void cmd_test_tick(void) {
     HMODULE m;
@@ -716,13 +948,23 @@ void cmd_test_tick(void) {
     if (!g_uin || !u->on) return;
     m = M(u->mod);
     t = cmd_cur_tool();
-    if (!m || !t || IsBadReadPtr(t, 0x40) || vslot(t, 0x48) != (void *)((BYTE *)m + u->apply)) {
+    if (!m || !t || !tool_is(t, m, u->apply)) {
         if (GetTickCount() - u->t0 > 10000) {
             mp_log("TEST> tool %s+0x%lX never installed (current tool %08lX vtable %08lX)", u->mod, u->apply, (DWORD)t,
                    t && !IsBadReadPtr(t, 4) ? *(DWORD *)t : 0);
             uiq_pop();
         }
         return;
+    }
+    if (u->tabs > 0 && !u->tabbed) {   /* ROTPLACE: TAB presses to the game window, as the keyboard sends them */
+        int i;
+        for (i = 0; i < u->tabs; i++) {
+            PostMessageA(g_mp_hwnd, WM_KEYDOWN, VK_TAB, 0x000F0001);
+            PostMessageA(g_mp_hwnd, WM_KEYUP, VK_TAB, 0xC00F0001);
+        }
+        u->tabbed = 1;
+        mp_log("TEST> %d TAB key(s) posted to the game window for tool 0x%08lX", u->tabs, (DWORD)t);
+        return;   /* Apply on the next tick, after the keys ran */
     }
     t[0x38] = t[0x39] = t[0x3a] = 0;
     if (u->coord) { rr[0] = u->r[0] << 8; rr[1] = u->r[1] << 8; rr[2] = 0x7fffffff; rr[3] = rr[4] = rr[5] = 0; }
@@ -774,3 +1016,168 @@ int cmd_test_ordinance(BYTE *city, DWORD id, DWORD on) {
     return (int)r;
 }
 void cmd_stats(DWORD *rec, DWORD *ref) { *rec = g_recorded; *ref = g_refused; }
+
+/* ------------------------------------------------------------------ test driver, mod actions (stream mpmodcmd)
+ * Each line reaches the mod through the same function its UI calls (the button's handler), so the session gate inside
+ * the mod decides as for a player's click:
+ *   rottool MOD apply cmd x z tabs   a building tool (menu command), `tabs` TAB keys posted, then Apply at (x, z)
+ *   move x z dx dz                   sc3resize_test_move = the "Mover" button on the building at (x, z), then the Mover's
+ *                                    tool (the game's own building tool) Apply at (dx, dz)
+ *   landfill x z                     sc3landfill_empty, the query dialog's "Vaciar" (x < 0: the first zone-17 cell)
+ *   restore x z                      sc3restore_apply on the building at (x, z), the query dialog's "Restaurar"
+ *                                    (x < 0: sc3restore_test_pick, the oldest building with a lifespan)
+ *   rebuild x z                      sc3resize_test_rebuild, the "Reconstruir" of the rubble at (x, z)
+ *   salt                             sc3resize_test_salt, the mods page's "Recalcular agua salada" on OK
+ *   tmpl index rot x z               sc3netmod_test_tmpl, a template click (T / R keys' state, then the On-ramp build)
+ *   undo | redo                      sc3undo's own WM_UNDO_CMD (what Ctrl+Z / Ctrl+Y and its buttons post)
+ *   findzoned x0 z0 x1 z1            log the zoned buildings (GeomFlag 0x100, zone 1..11) in the rect
+ *   occ x z                          log the occupant at a cell (type, cell rect, rotation)
+ */
+static void *occ_at(BYTE *city, LONG x, LONG z) {   /* AddRef'd */
+    BYTE *om = cget(city, 0x11c);
+    void *o = NULL;
+    TC3 f = (TC3)vslot(om, 0x7c);
+    if (!f || !(f(om, NULL, (DWORD)x, (DWORD)z, (DWORD)&o) & 0xff)) return NULL;
+    return o;
+}
+static void occ_rel(void *o) { if (o) ((TC0)vslot(o, 0x08))(o, NULL); }
+static int zone_at(BYTE *city, LONG x, LONG z) {
+    BYTE *zl = cget(city, 0x14c), v = 0xff;
+    TC3 f = (TC3)vslot(zl, 0x34);
+    if (!f) return -1;
+    f(zl, NULL, (DWORD)x, (DWORD)z, (DWORD)&v);
+    return v;
+}
+static void occ_log(BYTE *city, LONG x, LONG z, const char *what) {
+    void *o = occ_at(city, x, z);
+    LONG r[4] = { 0, 0, 0, 0 };
+    DWORD rot = 0xff, type = 0;
+    if (!o) { mp_log("TEST> %s (%ld,%ld): no occupant, zone %d", what, x, z, zone_at(city, x, z)); return; }
+    __try {
+        type = ((TC0)vslot(o, 0x88))(o, NULL);
+        ((TC1)vslot(o, 0xd0))(o, NULL, (DWORD)r);
+        ((TC1)vslot(o, 0xb4))(o, NULL, (DWORD)&rot);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    mp_log("TEST> %s (%ld,%ld): occupant type %lu cells [%ld %ld %ld %ld] rotation %lu, zone %d", what, x, z, type, r[0], r[1],
+           r[2], r[3], rot & 3, zone_at(city, x, z));
+    occ_rel(o);
+}
+int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
+    char msg[256];
+    msg[0] = 0;
+    if (!_stricmp(a[0], "rottool") && n >= 7) {
+        if (!cmd_test_tool(a[1], strtoul(a[2], NULL, 16), strtoul(a[3], NULL, 16), atol(a[4]), atol(a[5]), 0, 0, 1)) return 1;
+        g_uiq[g_uin - 1].tabs = atoi(a[6]);
+        return 1;
+    }
+    if (!_stricmp(a[0], "move") && n >= 5) {
+        typedef int (__cdecl *F)(LONG, LONG);
+        F f = (F)modfn("sc3resize.dll", "sc3resize_test_move");
+        int r = f ? f(atol(a[1]), atol(a[2])) : -1;
+        mp_log("TEST> Mover on (%s,%s): %d", a[1], a[2], r);
+        if (r > 0) cmd_test_tool("SIMGEOM.DLL", 0, 0, atol(a[3]), atol(a[4]), 0, 0, 1);
+        return 1;
+    }
+    if (!_stricmp(a[0], "landfill") && n >= 3) {
+        typedef int (__cdecl *F)(int, int, int, char *, int);
+        F f = (F)modfn("sc3landfill.dll", "sc3landfill_empty");
+        LONG x = atol(a[1]), z = atol(a[2]), nx, nz;
+        int r;
+        {   typedef int (__cdecl *FF)(int *, int *, DWORD *);
+            FF ff = (FF)modfn("sc3landfill.dll", "sc3landfill_test_full");
+            int fx, fz;
+            DWORD fill = 0;
+            if (x < 0 && ff && ff(&fx, &fz, &fill)) { x = fx; z = fz; mp_log("TEST> landfill: fullest cell (%d,%d) fill %lu", fx, fz, fill); }
+        }
+        if (x < 0) {   /* the first landfill cell (zone 17) */
+            BYTE *om = cget(city, 0x11c);
+            nx = (LONG)((TC0)vslot(om, 0x14))(om, NULL); nz = (LONG)((TC0)vslot(om, 0x18))(om, NULL);
+            for (x = 0; x < nx; x++) { for (z = 0; z < nz; z++) if (zone_at(city, x, z) == 17) break; if (z < nz) break; }
+            if (x >= nx) { mp_log("TEST> landfill: no zone-17 cell in the city"); return 1; }
+        }
+        r = f ? f((int)x, (int)z, 0, msg, sizeof(msg)) : -1;
+        mp_log("TEST> landfill Vaciar on (%ld,%ld): %d \"%s\", recorded %lu", x, z, r, msg, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "restore") && n >= 3) {
+        typedef int (__cdecl *FA)(void *, int, char *, int);
+        typedef int (__cdecl *FP)(LONG *, LONG *, DWORD *, LONG *);
+        FA fa = (FA)modfn("sc3restore.dll", "sc3restore_apply");
+        FP fp = (FP)modfn("sc3restore.dll", "sc3restore_test_pick");
+        LONG x = atol(a[1]), z = atol(a[2]), cost = 0;
+        DWORD type = 0;
+        void *o;
+        int r;
+        if (x < 0 && (!fp || !fp(&x, &z, &type, &cost))) { mp_log("TEST> restore: no building with a lifespan to restore"); return 1; }
+        o = occ_at(city, x, z);
+        r = fa && o ? fa(o, 0, msg, sizeof(msg)) : -1;
+        occ_rel(o);
+        mp_log("TEST> restore Restaurar on (%ld,%ld) type %lu (cost %ld): %d \"%s\", recorded %lu", x, z, type, cost, r, msg, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "rebuild") && n >= 3) {
+        typedef int (__cdecl *F)(LONG, LONG, char *, int);
+        F f = (F)modfn("sc3resize.dll", "sc3resize_test_rebuild");
+        int r = f ? f(atol(a[1]), atol(a[2]), msg, sizeof(msg)) : -1;
+        mp_log("TEST> Reconstruir on (%s,%s): %d \"%s\", recorded %lu", a[1], a[2], r, msg, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "salt")) {
+        typedef int (__cdecl *F)(void);
+        F f = (F)modfn("sc3resize.dll", "sc3resize_test_salt");
+        mp_log("TEST> Recalcular agua salada: %d, recorded %lu", f ? f() : -9, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "tmpl") && n >= 5) {
+        typedef int (__cdecl *F)(void *, int, int, int, int);
+        F f = (F)modfn("sc3netmod.dll", "sc3netmod_test_tmpl");
+        int r = f ? f(net_manager(city), atoi(a[1]), atoi(a[2]), atoi(a[3]), atoi(a[4])) : -9;
+        mp_log("TEST> template %s rot %s at (%s,%s): %d, recorded %lu", a[1], a[2], a[3], a[4], r, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "undo") || !_stricmp(a[0], "redo")) {
+        BOOL ok = PostMessageA(g_mp_hwnd, WM_APP + 0x5d0, !_stricmp(a[0], "redo") ? 2 : 1, 0);   /* sc3undo WM_UNDO_CMD */
+        mp_log("TEST> %s posted to sc3undo: %d", a[0], ok);
+        return 1;
+    }
+    if (!_stricmp(a[0], "findzoned") && n >= 5) {
+        LONG x, z, x0 = atol(a[1]), z0 = atol(a[2]), x1 = atol(a[3]), z1 = atol(a[4]);
+        int found = 0;
+        for (x = x0; x <= x1 && found < 12; x++) for (z = z0; z <= z1 && found < 12; z++) {
+            void *o = occ_at(city, x, z);
+            LONG r[4] = { 0, 0, 0, 0 };
+            int zv;
+            if (!o) continue;
+            __try {
+                if ((((TC1)vslot(o, 0x3c))(o, NULL, 0x100) & 0xff)) {
+                    ((TC1)vslot(o, 0xd0))(o, NULL, (DWORD)r);
+                    zv = zone_at(city, r[0], r[1]);
+                    if (r[0] == x && r[1] == z && zv >= 1 && zv <= 11) {
+                        mp_log("TEST> zoned building type %lu cells [%ld %ld %ld %ld] zone %d", ((TC0)vslot(o, 0x88))(o, NULL),
+                               r[0], r[1], r[2], r[3], zv);
+                        found++;
+                    }
+                }
+            } __except (EXCEPTION_EXECUTE_HANDLER) { }
+            occ_rel(o);
+        }
+        mp_log("TEST> findzoned [%ld %ld %ld %ld]: %d", x0, z0, x1, z1, found);
+        return 1;
+    }
+    if (!_stricmp(a[0], "occ") && n >= 3) { occ_log(city, atol(a[1]), atol(a[2]), "cell"); return 1; }
+    if (!_stricmp(a[0], "lfpoke") && n >= 4) {   /* test setup, both games while paused: landfill fill */
+        typedef int (__cdecl *F)(int, int, DWORD);
+        F f = (F)modfn("sc3landfill.dll", "sc3landfill_test_fill");
+        mp_log("TEST> landfill fill poke (%s,%s) = %s: %d (this game only: do it in every game while paused)", a[1], a[2], a[3],
+               f ? f(atoi(a[1]), atoi(a[2]), strtoul(a[3], NULL, 10)) : -9);
+        return 1;
+    }
+    if (!_stricmp(a[0], "lifeleft") && n >= 4) {   /* test setup, both games while paused: months of life left */
+        typedef int (__cdecl *F)(LONG, LONG, LONG);
+        F f = (F)modfn("sc3restore.dll", "sc3restore_test_left");
+        mp_log("TEST> life left (%s,%s) = %s months: %d (this game only: do it in every game while paused)", a[1], a[2], a[3],
+               f ? f(atol(a[1]), atol(a[2]), atol(a[3])) : -9);
+        return 1;
+    }
+    return 0;
+}

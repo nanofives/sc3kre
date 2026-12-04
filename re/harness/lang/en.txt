@@ -539,20 +539,38 @@ mp.lost_p=%s lost the connection (%s)
 mp.lost_p_xfer=%s lost the connection during the city transfer (%s)
 # sc3mp_ui.c
 mp.name=Name:
+# sc3mp_session.c
+mp.no_lockstep=Warning: this game was not started with SC3MODS_LOCKSTEP=1; with the mods on the cities can go out of sync
+# sc3mp_cmd.c
+mp.no_multi=4-piece buildings cannot be built in multiplayer yet
+# sc3mp_cmd.c
+mp.no_ramp=On-ramps cannot be built in multiplayer yet
 # sc3mp_ui.c
 mp.no_session=No session: the message was not sent
+# sc3mp_cmd.c
+mp.no_undo=Undo is not available in multiplayer
+# sc3landfill.c, sc3resize_restore.c, sc3restore.c
+mp.not_now=Not now (between turns)
 # sc3mp_session.c
 mp.play_alone=You can keep playing this city on your own
 # sc3mp_ui.c
 mp.players=Players
 # sc3mp_ui.c
 mp.port=Port:
+# sc3landfill.c, sc3resize_restore.c, sc3restore.c
+mp.queued=Queued: next turn
 # sc3mp_ui.c
 mp.ready=ready
 # sc3mp_session.c
 mp.receiving=Receiving the city "%s" (%lu KB)
 # sc3mp_session.c
 mp.refused=The host refused: %s
+# sc3mp_turn.c
+mp.resync=The cities went out of sync: reloading the host's
+# sc3mp_turn.c
+mp.resync_host=The cities went out of sync: sending this city to everyone again
+# sc3mp_turn.c
+mp.resync_loop=The cities keep going out of sync after 3 reloads: reloading stopped
 # sc3mp_session.c
 mp.rj_fdiff=%s differs from the host's (host %s, yours %s)
 # sc3mp_session.c

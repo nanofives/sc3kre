@@ -169,6 +169,7 @@ void  cmd_test_tick(void);
 int   cmd_test_road(BYTE *city, DWORD net, LONG x0, LONG z0, LONG x1, LONG z1);
 int   cmd_test_funding(BYTE *city, DWORD dept, DWORD pct);
 int   cmd_test_ordinance(BYTE *city, DWORD id, DWORD on);
+int   cmd_test_ctl(BYTE *city, int n, char a[][64]);   /* mpmodcmd: mod-action test lines; 1 = handled */
 
 /* sc3mp_hash.c */
 int   hash_now(BYTE *city, DWORD out[2], BYTE *recs, int cap, int *nrec, DWORD *us);

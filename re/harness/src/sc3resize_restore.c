@@ -218,6 +218,17 @@ static int rb_rebuild(void *occ, const RS_INFO *i, int es, char *msg, int cap, L
     char c1[32], c2[32];
     msg[0] = 0; *paid = 0;
     if (!g_rs_rebuild) return 0;
+    {   SC3MP_B_RESTORE q;   /* MPMODCMD: in a multiplayer session the rebuild is a command, applied at the next turn */
+        int g;
+        q.op = 3; q.x0 = i->x0; q.z0 = i->z0; q.type = i->type; q.max_cost = -1;
+        g = sc3mp_gate(SC3MP_C_RESTORE, &q, sizeof(q));
+        if (g != SC3MP_RUN) {
+            if (g == SC3MP_RECORDED) _snprintf(msg, cap, SC3TR(es, "mp.queued", "En cola: pr\xf3ximo turno", "Queued: next turn"));
+            else _snprintf(msg, cap, SC3TR(es, "mp.not_now", "Ahora no (entre turnos)", "Not now (between turns)"));
+            logf("REBUILD> %s at (%ld, %ld): %s", i->name, i->x0, i->z0, g == SC3MP_RECORDED ? "sent to the session" : "refused (between turns)");
+            return 0;
+        }
+    }
     if (!city || !g_rl_geom || !g_rl_orig[0] || !g_rl_7760_ret) {
         _snprintf(msg, cap, SC3TR(es, "lifespan.not_available_mover_off", "No disponible (Mover desactivado)", "Not available (Mover is off)"));
         logf("REBUILD> refused: the RELOCATE hooks are not in (SC3RESIZE_RELOCATE=0 and SC3RESIZE_PLOPOVER=0?)");
@@ -357,6 +368,7 @@ static void rs_click(void *win, BYTE *qo) {
         r = rb_rebuild(occ, &i, es, msg, sizeof(msg), &paid);
         logf("REBUILD> click on %s at (%ld, %ld): %d \"%s\"", i.name, i.x0, i.z0, r, msg);
         rs_money(c, sizeof(c), r ? paid : i.price);
+        if (!r && msg[0] && sc3mp_running()) { lf_caption(win, RS_BTN, msg); return; }   /* MPMODCMD: queued / not now */
         if (!r) {
             LONG f = 0;
             PFN_rs_funds ff = (PFN_rs_funds)rs_fn("sc3restore_funds");
@@ -380,6 +392,7 @@ static void rs_click(void *win, BYTE *qo) {
     logf("RESTORE> click on %s at (%ld, %ld): %d \"%s\"", i.name, i.x0, i.z0, r, msg);
     rs_money(c, sizeof(c), i.cost);
     if (r && (i.flags & RS_BADDATE)) lstrcpynA(c, "0", sizeof(c));
+    if (!r && msg[0] && sc3mp_running()) { lf_caption(win, RS_BTN, msg); return; }   /* MPMODCMD: queued / not now */
     if (!r) {                                          /* refused: say so on the button, the dialog stays */
         LONG f = 0;
         PFN_rs_funds ff = (PFN_rs_funds)rs_fn("sc3restore_funds");

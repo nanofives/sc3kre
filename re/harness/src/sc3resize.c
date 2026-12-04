@@ -77,6 +77,7 @@
 #include <windows.h>
 #include "sc3mods_guard.h"
 #include "sc3lang.h"   /* modlang: SC3TR, mod text from the per-language tables */
+#include "sc3mp_mod.h"   /* MPMODCMD: our actions as multiplayer session commands (sc3resize_mpcmd.c) */
 #include <intrin.h>   /* _ReturnAddress - exact Blt caller, replaces the failed stack scans */
 #include <stdio.h>
 #include <stdlib.h>
@@ -10476,6 +10477,7 @@ static void gx_install(HMODULE sui) {
  * zoned buildings refuse the spot again. Both 0: nothing installed. */
 #define RL_BW  80
 static int   g_rp = 1;                        /* ROTPLACE (sc3resize_rotplace.c): TAB turns a plopped building */
+static SC3MP_CTX *g_mpc;                      /* MPMODCMD (sc3resize_mpcmd.c): the tool context of a session apply */
 static DWORD g_rl_rot0;                       /* the moved building's own rotation (GetRotationFlag at the click) */
 static void  rp_commit(DWORD *vec, BYTE *tool, int mine);
 static DWORD   g_rl_orig[8];                   /* layer slots +0x24..+0x30, +0x38..+0x44 */
@@ -10688,7 +10690,8 @@ static DWORD rl_layer(int idx, void *self, DWORD *v) {
     LONG clr = 0, zon = 0, f0 = 0;
     RLCost k;
     static int logged;
-    tool = (g_relocate || g_plopover || g_rp) && rl_tool(v[1], &mine);
+    if (g_mpc && g_mpc->kind == 1 && place) { tool = 1; mine = g_mpc->move; }   /* MPMODCMD: a recorded tool placement */
+    else tool = (g_relocate || g_plopover || g_rp) && rl_tool(v[1], &mine);
     if (!tool || (g_rl.on && g_rl.tid == GetCurrentThreadId()))
         return rz_thiscall_ret(self, (void *)g_rl_orig[idx], v, place ? 5 : 4);
     if (mine && !rl_occ_at_is((DWORD)g_rl_cell[0], (DWORD)g_rl_cell[1], g_rl_occ)) {
@@ -10696,7 +10699,7 @@ static DWORD rl_layer(int idx, void *self, DWORD *v) {
         if (v[3]) *(DWORD *)v[3] = 0;
         return 0;
     }
-    g_rl.on = 1; g_rl.reloc = mine; g_rl.tool = (BYTE *)v[1] - 0x108; g_rl.n = 0; g_rl.clr = g_rl.zon = 0; g_rl.tid = GetCurrentThreadId();
+    g_rl.on = 1; g_rl.reloc = mine; g_rl.tool = g_mpc ? NULL : (BYTE *)v[1] - 0x108; g_rl.n = 0; g_rl.clr = g_rl.zon = 0; g_rl.tid = GetCurrentThreadId();
     if (mine && place) f0 = (LONG)ho_v(*(void **)((BYTE *)self + 0x30), 0x10, 0, 0, 0, 0, 0, 0);   /* funds, low dword */
     __try {
         if (mine && !place) {   /* the stock CanPlace hard-codes free = 0: ask as the free tool will place */
@@ -11221,7 +11224,11 @@ typedef struct { int n, cells; LONG bull; void *occ[ZD_MAX]; LONG rect[ZD_MAX][4
 static int zd_class(int z) {
     return z >= 1 && z <= 3 ? 1 : z >= 5 && z <= 7 ? 2 : z >= 9 && z <= 11 ? 3 : z == 12 && zone12_on() ? 4 : 0;
 }
-static int zd_from_tool(DWORD ra) { DWORD o = ra - (DWORD)g_zd_rci; return o >= 0xb7d0 && o < 0xb9d2; }
+static int zd_from_tool(DWORD ra) {
+    DWORD o = ra - (DWORD)g_zd_rci;
+    if (g_mpc && g_mpc->kind == 2) return 1;   /* MPMODCMD: a zone tool's PlaceZone recorded in a session, applied by sc3mp */
+    return o >= 0xb7d0 && o < 0xb9d2;
+}
 
 /* the tool's unit price: CanZone's category map {0:6, 1/5/9:0, 2/6/10:1, 3/7/11:2, 17:3, 14:4, 15:5}, budget vt+0x58 */
 static LONG zd_unit(void *bu, DWORD zt) {
@@ -11354,6 +11361,7 @@ static int rp_label(BYTE *view, char *out, int cap);   /* ROTPLACE, below: the r
 #include "sc3resize_placehints.c"  /* PLACEHINTS: airport/seaport zone + plop land value previews (SC3RESIZE_PLACEHINTS=0) */
 static int rz_text_focus(void);
 #include "sc3resize_rotplace.c"    /* ROTPLACE: TAB turns a square plopped building while placing (SC3RESIZE_ROTPLACE=0) */
+#include "sc3resize_mpcmd.c"       /* MPMODCMD: Mover, build-over, TAB rotation, rebuild, salt as multiplayer session commands */
 
 /* FRAMEDUMP (diag, task hudclick 2026-10-15). SC3RESIZE_FRAMEDUMP=<abs prefix>: when the file <prefix>req exists, the
  * next client-sized Blt onto the primary writes its source rect (the frame exactly as presented, after any HUDSCALE
