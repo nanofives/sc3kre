@@ -136,7 +136,7 @@ sample, so the figure is the rest of the PC): bench3 1% at start (14% and 3% mid
 bench_ab 6% / 8%, smooth1 20% / 24%, det1 25% / 63%, smooth2 5% / 5%, det2 7% / 5%, smooth3 6% / 4%. det1 ended with
 other load on the PC; its rate is within 2.5 days of det2.
 
-**+367 stall (open, not investigated):** every timing game that ran past a year (bench3, bench_ab, smooth1) stopped
+**+367 stall (closed 2026-12-04, verify/mpstall/RESULTS.md: the stock "fired for debt" dialog; Europolis 1024 ends its first year at about -3.3 million, use `Europolis 1024 funded.sc3` from re/tools/mpstall/city_funds.py to run past a year):** every timing game that ran past a year (bench3, bench_ab, smooth1) stopped
 advancing at day +367 / +368 (from d0 2488070) with the twin.js pause count at 3 and the game still drawing at 60 fps,
 until the 3000 s timeout. Lockstep runs past +365 on Frankfurt (r5) did not show it. A 1024 run that needs more than a
 year should look at what holds the pause there first.
@@ -247,7 +247,7 @@ off unless `SC3MODS_LOCKSTEP=1` or its own switch is set. With `SC3MODS_LOCKSTEP
   DAY lines.
 - Frida 17 has no static `Module.findExportByName` (big7).
 - sc3autosave writes `<city> (auto 5 min).sc3` into the tree's Cities during runs longer than 5 min.
-- Europolis 1024 under twin stops advancing at +367 (section 3a): keep 1024 runs at or under +360.
+- Europolis 1024 stops advancing at +367 (section 3a): the mayor is fired for debt (verify/mpstall). Keep 1024 runs at or under +360, or use a funded copy (`re/tools/mpstall/city_funds.py`).
 
 ## Reproduce
 
