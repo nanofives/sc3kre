@@ -87,3 +87,5 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
 | Disaster slow motion (stock drops to speed 0 during a disaster) | **Keep it**: sessions behave like the stock game, on every peer at the same boundary |
 | Undo in sessions (blocked in v1; verify/mpmodcmd/RESULTS.md) | **Own actions only**: each mayor undoes their own actions, as a session command journaled at sc3mp's apply (same journal on every peer). Default rule (orchestrator, owner may change): the undo is refused with a message when a later action by another mayor touched the same cells |
 | A dialog that holds the sim on one PC (game-over, budget, any SimHiddenPause window) | **Everyone waits**: lockstep is kept, all mayors wait while one has a holding dialog open, and the Multiplayer window / ticker says who is holding and which dialog |
+| Chat hotkey (2026-12-04) | **Enter** opens the chat line in a session, Enter sends, Esc cancels |
+| Where chat lives (2026-12-04) | **The cheat-code panel with a chat line underneath** (owner idea); messages also scroll in the news ticker |
