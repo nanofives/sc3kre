@@ -28,7 +28,7 @@ TOOLS = os.path.dirname(HERE)
 SKIP_DIR = {"httpcache", "multiplayer"}
 SKIP_EXT = {".exp", ".lib", ".log", ".tmp", ".graphs", ".pdb", ".obj", ".orig"}
 ALWAYS = ["Apps/sc3mods.dll", "Apps/SC3U.exe", "Apps/SC3.cfg", "Apps/SC3Net.cfg", "Apps/SC3U.ini"]
-TOOL_FILES = ["mplan/mplan.py", "sc3mp/mptest.py", "sc3mp/mpturn_test.py", "sc3mp/fakepeer.py", "mpe1/cmpsec.py",
+TOOL_FILES = ["mplan/mplan.py", "mplan/mplan_cmp.py", "sc3mp/mptest.py", "sc3mp/mpturn_test.py", "sc3mp/fakepeer.py", "mpe1/cmpsec.py",
               "mpe2/mktree.py", "city_parse.py", "ixf_parse.py", "qfs.py", "sc3io.py", "mpui_drive.py"]
 
 

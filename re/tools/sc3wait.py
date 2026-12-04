@@ -161,7 +161,9 @@ def launch_game(inst, city, env=None, out=None, multi=True, extra_args=(), tree=
     else:
         e.pop("SC3MODS_OFF", None)
         e["SC3MODS_DIR"] = inst
-        e["SC3MODS_LIST"] = ";".join(present)
+        # an explicit SC3MODS_LIST wins (mplan2 2026-12-04: the mods page with sc3mp loaded, which MODS leaves out)
+        if not (env and env.get("SC3MODS_LIST")):
+            e["SC3MODS_LIST"] = ";".join(present)
         # as mods_launch.exe did: a mod built with sc3mods_guard.h (2026-10-27) stays inert under a version.dll
         # older than its sc3mods_loading export (the main tree's Apps\version.dll is 10-21) unless this is set
         e["SC3MODS_ANYLOAD"] = "1"
