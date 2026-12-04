@@ -84,3 +84,4 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
 |---|---|
 | Sessions without sc3perf (no system-memory switch: loads under the open window take 26-86 s) | **Require sc3perf**: hosting or joining needs sc3perf.dll; the window says so in the game's language; HELLO already compares the mod set |
 | Rejoin after a drop (refused in v1) | **Add rejoin**: a returning or new player gets the host's current city (save + transfer, the RESYNC path) and enters at the next turn |
+| Disaster slow motion (stock drops to speed 0 during a disaster) | **Keep it**: sessions behave like the stock game, on every peer at the same boundary |
