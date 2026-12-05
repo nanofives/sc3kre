@@ -22,9 +22,11 @@
  * level 9, zonecell 10 (only while the city view's tool is the water tool: other top-level zone-cell writers, e.g.
  * netmod's post-load pass, are automatic and run on every PC anyway), trees 11, ordinance 14, funding 15, bond 16, tax 17,
  * petition 18, autobudget 19, disasters_on 20, msg 21 (pause / resume / speed / disasters / dispatch / emergency).
- * Not recorded (pass through): withdraw / deposit at top level (mods only, MP_COMMANDS 3.1). Refused during a session
- * (return 0, nothing happens): 4-piece plops (building layer +0x48 PlaceMulti, MP_COMMANDS 3.3 static only) and stock
- * on-ramps (network manager +0xac; a netmod template goes through, see below).
+ * Not recorded (pass through): withdraw / deposit at top level (mods only, MP_COMMANDS 3.1).
+ * Stream mpactions (2026-12-05): 4-piece plops (building layer +0x48 PlaceMulti) = class multi 30, stock on-ramps (network
+ * manager +0xac, straight strips only) = class ramp 31, City Properties = scheme 28 / cityname 29, level and water drags =
+ * strokes 27. A petition answer applies only while that petition is still open. Cheat codes are refused in a session
+ * (cGZCheatCodeManager::SendCheatNotifications, SC3U vtable 0x004d7900 slot 0x28, with a chat line).
  *
  * OUR MODS (stream mpmodcmd, MP_COMMANDS.md section 5, sc3mp_mod.h): the zone / net / building records carry a tail with
  * what sc3resize's tool context decided (ZONEDEMO, ROADOVER, PLOPOVER, ROTPLACE rotation, the Mover's building), handed
@@ -76,6 +78,7 @@ void fb_clear(void);
 void fb_update(int post);
 void fb_report(void);
 int  fb_pick(LONG x, LONG y, LONG *cx, LONG *cz);
+BYTE *fb_view_c(void);
 #define SC3MP_C_STROKE 27   /* mpfeedback: u8 cls (6 raise / 7 lower), u32 idx, u32 press, u16 n, n x {i16 x, i16 z} */
 
 typedef DWORD (__fastcall *TC0)(void *, void *);
@@ -126,7 +129,7 @@ static const char *modname(DWORD a, DWORD *rva) {
 
 /* ------------------------------------------------------------------ vtable hooks: one table, looked up by (vtable, slot) */
 typedef struct { DWORD *vt; unsigned slot; void *orig; const char *what; } VHook;
-static VHook g_vh[64];
+static VHook g_vh[96];
 static int g_nvh;
 static void *orig_of(void *obj, unsigned slot) {
     DWORD *vt = *(DWORD **)obj;
@@ -141,7 +144,7 @@ static int vhook(void *obj, unsigned slot, void *fn, const char *what) {
     if (!obj || IsBadReadPtr(obj, 4)) { mp_log("CMD> hook %s: no object", what); return 0; }
     vt = *(DWORD **)obj;
     for (i = 0; i < g_nvh; i++) if (g_vh[i].vt == vt && g_vh[i].slot == slot) return 1;   /* already ours */
-    if (g_nvh >= 64 || IsBadReadPtr(&vt[slot / 4], 4)) return 0;
+    if (g_nvh >= 96 || IsBadReadPtr(&vt[slot / 4], 4)) return 0;
     if (vt[slot / 4] == (DWORD)fn) return 1;
     g_vh[g_nvh].vt = vt; g_vh[g_nvh].slot = slot; g_vh[g_nvh].orig = (void *)vt[slot / 4]; g_vh[g_nvh].what = what;
     if (!VirtualProtect(&vt[slot / 4], 4, PAGE_EXECUTE_READWRITE, &old)) { mp_log("CMD> hook %s: VirtualProtect failed", what); return 0; }
@@ -220,8 +223,13 @@ static void rb_end(void) {
 
 static const char *const k_cls[] = { "?", "zone", "demolish", "net", "building", "demolish_t", "raise", "lower", "water",
     "level", "zonecell", "trees", "withdraw", "deposit", "ordinance", "funding", "bond", "tax", "petition", "autobudget",
-    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo", "stroke" };
-const char *cmd_class_name(int cls) { return cls > 0 && cls <= 27 ? k_cls[cls] : "?"; }
+    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo", "stroke", "scheme", "cityname", "multi", "ramp" };
+const char *cmd_class_name(int cls) { return cls > 0 && cls <= 31 ? k_cls[cls] : "?"; }
+/* mpactions (2026-12-05) */
+#define SC3MP_C_SCHEME   28   /* u32 landscape, u32 flora, u32 building set, u8 progress, i8 STYLEPICK mix (-1 none) */
+#define SC3MP_C_CITYNAME 29   /* u8 field (0 city name vt+0x7c, 1 description vt+0x84, 2 mayor vt+0x8c), u16 n, n chars */
+#define SC3MP_C_MULTI    30   /* 4-piece plop: see h_placemulti */
+#define SC3MP_C_RAMP     31   /* stock on-ramp: see h_ramp */
 
 /* ------------------------------------------------------------------ gate */
 #define G_PASS 0
@@ -341,61 +349,93 @@ static DWORD rec_press(int cls, const BYTE *b, DWORD blen) {
 /* ------------------------------------------------------------------ mpfeedback: terrain strokes (see the top of the file)
  * The raise (SIMDIRT vtable 0x100200e4) and lower (0x1002018c) tools: slots +0x4c (step while pressed), +0x48 (step at
  * the release, also Apply), +0x20 CVOnMouseDownL, +0x28 CVOnMouseUpL. Static .rdata vtables, patched once, chained to what
- * the slot held (sc3undo wraps +0x48 / +0x20 / +0x28 at city load). */
+ * the slot held (sc3undo wraps +0x48 / +0x20 / +0x28 at city load).
+ * MPACTIONS (2026-12-05): the water tool (vtable 0x100202dc, +0x48 = +0x4c = the step SIMDIRT 0x10003220, point handler
+ * press / release like raise) and the level tool (vtable 0x10020234, a rect handler: one commit in Apply +0x48 =
+ * 0x10002a17 at the release, +0x4c 0x10002c7d only checks) are strokes too. Step data per tool class:
+ *   6 raise / 7 lower  {i16 x, i16 z}                                    the cell under the cursor
+ *   8 water            {rect6 bounds, rect6 margin, i32 om}              Can/PlaceWater bounds, the 3x3 clearing rect
+ *   9 level            {i16 px, i16 pz, rect6 bounds}                    the press vertex (its height is the level height)
+ * Water step [CONFIRMED @ SIMDIRT 0x10003220]: water state vt+0x58(x0, z0) == 4 refuses; every occupant in the margin must
+ * pass GeomFlag 0x400 (vt+0x3c) and vt+0x74; CanPlaceWater DirtBag vt+0x110(bounds, out, &c); demolition check vt+0x48(om,
+ * margin, 0, 1, &c, box, &list); CheckBudget; Demolish vt+0x58(om, margin, 0, 1, 0, &c, box); zone cells of the margin set
+ * to 0 (zone layer vt+0x3c); PlaceWater vt+0x130(bounds, out, &c, 0).
+ * Level Apply [CONFIRMED @ SIMDIRT 0x10002a17]: h = GetVertexAltitude (DirtBag vt+0x4c) at the PRESS vertex (the Apply
+ * argument is the press coord3 then the release coord3, tool +0x40..+0x54, set by CVOnMouseUpL 0x1001c752); CanLevel
+ * vt+0xfc(bounds, h, out, &c); demolition check vt+0x4c(idx = tool+0x13c, out, 1, &c); CheckBudget; demolish_t
+ * vt+0x5c(idx, out, 1, 0, &c); LevelTerrain vt+0x120(bounds, h, out, &c, 0). In a session the press height was read
+ * against the ground before the turn applied (stale when this mayor's own raise there is still pending); the stroke reads
+ * it again at the boundary on the live ground. */
 typedef struct { DWORD vt_va; int cls; DWORD *vt; void *o48, *o4c, *o20, *o28; } TerrVt;
-static TerrVt g_tvt[2] = { { 0x100200e4, 6 }, { 0x1002018c, 7 } };
+static TerrVt g_tvt[4] = { { 0x100200e4, 6 }, { 0x1002018c, 7 }, { 0x100202dc, 8 }, { 0x10020234, 9 } };
 static int g_stroke = -1, g_stroke_ms = 250;
 static int g_in_step;          /* game thread: inside a tool step whose commits this stroke takes */
-static int g_step_commit;      /* the step reached Raise / Lower (the tool's own checks passed) */
-#define STK_MAX 4000
-static struct { int on, cls, n; DWORD idx, press, t0; BYTE *tool; LONG cost; short s[STK_MAX][2]; } g_stk;
+static int g_step_commit;      /* the step reached Raise / Lower / PlaceWater / Level (the tool's own checks passed) */
+static LONG g_cap_b[6], g_cap_m[6], g_cap_om;   /* water / level: the rects the step's commits were called with */
+#define STK_BYTES 60000
+static int stk_step_size(int cls) { return cls == 6 || cls == 7 ? 4 : cls == 8 ? 52 : cls == 9 ? 28 : 0; }
+static struct { int on, cls, n, dl; DWORD idx, press, t0; BYTE *tool; LONG cost; BYTE d[STK_BYTES]; } g_stk;
 static DWORD g_strokes, g_steps;
+static const char *stk_name(int cls) { return cls == 6 ? "raise" : cls == 7 ? "lower" : cls == 8 ? "water" : cls == 9 ? "level" : "?"; }
 static TerrVt *tvt_of(BYTE *t) {
     int i;
     if (!t || IsBadReadPtr(t, 4)) return NULL;
-    for (i = 0; i < 2; i++) if (g_tvt[i].vt && *(DWORD **)t == g_tvt[i].vt) return &g_tvt[i];
+    for (i = 0; i < 4; i++) if (g_tvt[i].vt && *(DWORD **)t == g_tvt[i].vt) return &g_tvt[i];
     return NULL;
 }
+static void stk_cell(int k, LONG *x, LONG *z) {   /* a step's cell, for the log */
+    const BYTE *s = g_stk.d + k * stk_step_size(g_stk.cls);
+    if (g_stk.cls == 8) { *x = *(const LONG *)s >> 8; *z = *(const LONG *)(s + 4) >> 8; }
+    else { *x = *(const short *)s; *z = *(const short *)(s + 2); }
+}
 static void stk_flush(const char *why) {
-    int k;
     if (!g_stk.on) return;
     if (g_stk.n) {
+        LONG x0, z0, x1, z1;
         rb_begin(SC3MP_C_STROKE);
         rb_u8((BYTE)g_stk.cls); rb_u32(g_stk.idx); rb_u32(g_stk.press); rb_u16((WORD)g_stk.n);
-        for (k = 0; k < g_stk.n; k++) { rb_u16((WORD)g_stk.s[k][0]); rb_u16((WORD)g_stk.s[k][1]); }
+        rb_put(g_stk.d, (DWORD)g_stk.dl);
         g_rb_cost = g_stk.cost;
         rb_end();
         g_strokes++;
-        mp_log("CMD> stroke %s: %d step(s) from (%d,%d) to (%d,%d), press %lu, $%ld shown (%s)", g_stk.cls == 6 ? "raise" : "lower",
-               g_stk.n, g_stk.s[0][0], g_stk.s[0][1], g_stk.s[g_stk.n - 1][0], g_stk.s[g_stk.n - 1][1], g_stk.press, g_stk.cost, why);
+        stk_cell(0, &x0, &z0); stk_cell(g_stk.n - 1, &x1, &z1);
+        mp_log("CMD> stroke %s: %d step(s) from (%ld,%ld) to (%ld,%ld), press %lu, $%ld shown (%s)", stk_name(g_stk.cls),
+               g_stk.n, x0, z0, x1, z1, g_stk.press, g_stk.cost, why);
     }
-    g_stk.n = 0; g_stk.cost = 0; g_stk.t0 = GetTickCount();
+    g_stk.n = 0; g_stk.dl = 0; g_stk.cost = 0; g_stk.t0 = GetTickCount();
     if (!strcmp(why, "release") || !strcmp(why, "press") || !strcmp(why, "tool changed") || !strcmp(why, "session ended")) g_stk.on = 0;
 }
 static DWORD tstep(BYTE *t, void *e, LONG *coord, int slot) {
     TerrVt *tv = tvt_of(t);
     void *orig = tv ? (slot == 0x48 ? tv->o48 : tv->o4c) : NULL;
     DWORD r;
+    int sz;
     if (!orig) return 0;
-    if (!g_stroke || cmd_gate() != G_REC || !coord || IsBadReadPtr(coord, 8))
+    if (!g_stroke || cmd_gate() != G_REC || !coord || IsBadReadPtr(coord, tv->cls == 9 ? 24 : 8))
         return ((TC1)orig)(t, e, (DWORD)coord);
     if (g_stk.on && (g_stk.tool != t || g_stk.cls != tv->cls)) stk_flush("tool changed");
     if (!g_stk.on) {
-        memset(&g_stk, 0, sizeof(g_stk) - sizeof(g_stk.s));
+        memset(&g_stk, 0, sizeof(g_stk) - sizeof(g_stk.d));
         g_stk.on = 1; g_stk.cls = tv->cls; g_stk.tool = t; g_stk.t0 = GetTickCount();
-        __try { g_stk.idx = *(DWORD *)(t + 0x124); } __except (1) { g_stk.idx = 0; }
+        __try { g_stk.idx = tv->cls == 9 ? *(DWORD *)(t + 0x13c) : tv->cls == 8 ? 0 : *(DWORD *)(t + 0x124); } __except (1) { g_stk.idx = 0; }
         {   PFN_upress f = (PFN_upress)modfn("sc3undo.dll", "sc3undo_mp_press"); g_stk.press = f ? f() : 0; }
     }
-    g_in_step = 1; g_step_commit = 0;
+    g_in_step = 1; g_step_commit = 0; g_cap_om = -1;
+    memset(g_cap_b, 0, sizeof(g_cap_b)); memset(g_cap_m, 0, sizeof(g_cap_m));
     __try { r = ((TC1)orig)(t, e, (DWORD)coord); }
     __finally { g_in_step = 0; }
-    if (g_step_commit) {   /* the tool's own checks passed on this PC: the step is part of the drag the player made */
-        g_stk.s[g_stk.n][0] = (short)(coord[0] >> 8); g_stk.s[g_stk.n][1] = (short)(coord[1] >> 8);
-        g_stk.n++; g_steps++;
+    sz = stk_step_size(tv->cls);
+    if (g_step_commit && g_stk.dl + sz <= STK_BYTES) {   /* the tool's own checks passed on this PC: the step is part of the drag */
+        BYTE *s = g_stk.d + g_stk.dl;
+        if (tv->cls == 8) { memcpy(s, g_cap_b, 24); memcpy(s + 24, g_cap_m, 24); memcpy(s + 48, &g_cap_om, 4); }
+        else if (tv->cls == 9) { *(short *)s = (short)(coord[0] >> 8); *(short *)(s + 2) = (short)(coord[1] >> 8); memcpy(s + 4, g_cap_b, 24); }
+        else { *(short *)s = (short)(coord[0] >> 8); *(short *)(s + 2) = (short)(coord[1] >> 8); }
+        g_stk.dl += sz; g_stk.n++; g_steps++;
         { LONG c = *(LONG *)(t + 0x34); if (c > 0 && c < 100000000) g_stk.cost += c; }
-        if (g_stk.n >= STK_MAX) stk_flush("full");
+        if (g_stk.dl + sz > STK_BYTES) stk_flush("full");
     }
-    if (slot == 0x48 && !t[0x3c]) stk_flush("release");   /* the step CVOnMouseUpL makes (the press flag is already 0) */
+    if (tv->cls == 9) stk_flush("release");               /* level: one commit per Apply (the release) */
+    else if (slot == 0x48 && !t[0x3c]) stk_flush("release");   /* the step CVOnMouseUpL makes (the press flag is already 0) */
     return r;
 }
 static DWORD __fastcall h_tstep4c(BYTE *t, void *e, LONG *coord) { return tstep(t, e, coord, 0x4c); }
@@ -433,17 +473,18 @@ static int stroke_install(void) {
         g_stroke = GetEnvironmentVariableA("SC3MP_STROKE", v, sizeof(v)) ? atoi(v) : 1;
         if (GetEnvironmentVariableA("SC3MP_STROKE_MS", v, sizeof(v))) g_stroke_ms = atoi(v);
         mp_log("CMD> terrain strokes %s (SC3MP_STROKE), partial command every %d ms while pressed (SC3MP_STROKE_MS, 0 = at the release)",
-               g_stroke ? "on" : "off: one record per commit", g_stroke_ms);
+               g_stroke ? "on (raise, lower, water, level)" : "off: one record per commit", g_stroke_ms);
     }
     if (!g_stroke) return 1;
     if (!dirt) return 0;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 4; i++) {
         TerrVt *tv = &g_tvt[i];
-        const char *nm = tv->cls == 6 ? "raise" : "lower";
+        const char *nm = stk_name(tv->cls);
         char w[32];
         tv->vt = (DWORD *)((BYTE *)dirt + (tv->vt_va - 0x10000000));
-        _snprintf(w, sizeof(w), "%s step", nm);     ok &= vt_patch(tv->vt, 0x4c, (void *)h_tstep4c, &tv->o4c, w);
         _snprintf(w, sizeof(w), "%s release", nm);  ok &= vt_patch(tv->vt, 0x48, (void *)h_tstep48, &tv->o48, w);
+        if (tv->cls == 9) continue;   /* level: +0x4c only checks, the rect handler's press / release need no flush */
+        _snprintf(w, sizeof(w), "%s step", nm);     ok &= vt_patch(tv->vt, 0x4c, (void *)h_tstep4c, &tv->o4c, w);
         _snprintf(w, sizeof(w), "%s down", nm);     ok &= vt_patch(tv->vt, 0x20, (void *)h_tdown, &tv->o20, w);
         _snprintf(w, sizeof(w), "%s up", nm);       ok &= vt_patch(tv->vt, 0x28, (void *)h_tup, &tv->o28, w);
     }
@@ -455,36 +496,97 @@ static void stroke_tick(void) {
     if (cmd_cur_tool() != g_stk.tool) { stk_flush("tool changed"); return; }
     if (g_stroke_ms > 0 && g_stk.n && GetTickCount() - g_stk.t0 >= (DWORD)g_stroke_ms) stk_flush("partial");
 }
-/* at the boundary, on every PC: the tool's own step for each cell, on the live ground (SIMDIRT 0x10001cec) */
+/* at the boundary, on every PC: the tool's own step for each cell, on the live ground. 1 done, 0 refused, -1 no funds */
 typedef __int64 (__fastcall *TF64)(void *, void *);
+static int stk_funds_ok(BYTE *bud, LONG cost) {   /* CheckBudget (SIMDIRT 0x1001c243) */
+    __int64 funds = ((TF64)vslot(bud, 0x10))(bud, NULL);
+    return !(cost != 0 && (__int64)cost > funds);
+}
+static int step_raise(BYTE *db, BYTE *dl, BYTE *bud, int tcls, DWORD idx, const BYTE *s, LONG *spent) {   /* SIMDIRT 0x10001cec */
+    LONG x = *(const short *)s, z = *(const short *)(s + 2), bounds[6], o[6], c = 0, c2 = 0;
+    unsigned can = tcls == 6 ? 0xf4 : 0xf8, act = tcls == 6 ? 0x118 : 0x11c;
+    int i;
+    bounds[0] = x << 8; bounds[1] = z << 8; bounds[2] = 0; bounds[3] = (x + 1) << 8; bounds[4] = (z + 1) << 8; bounds[5] = 0;
+    for (i = 0; i < 6; i++) o[i] = 0x7fffffff;
+    if (!(((TC3)vslot(db, can))(db, NULL, (DWORD)bounds, (DWORD)o, (DWORD)&c) & 0xff) ||
+        !(((TC4)vslot(dl, 0x4c))(dl, NULL, idx, (DWORD)o, 1, (DWORD)&c2) & 0xff)) return 0;
+    if (!stk_funds_ok(bud, c + c2)) return -1;
+    c2 = 0; c = 0;
+    ((TC5)vslot(dl, 0x5c))(dl, NULL, idx, (DWORD)o, 1, 0, (DWORD)&c2);
+    ((TC4)vslot(db, act))(db, NULL, (DWORD)bounds, (DWORD)o, (DWORD)&c, 0);
+    *spent += c + c2;
+    return 1;
+}
+static int step_water(BYTE *city, BYTE *db, BYTE *dl, BYTE *bud, const BYTE *s, LONG *spent) {   /* SIMDIRT 0x10003220 */
+    static const unsigned offs[3] = { 0x11c, 0x120, 0x124 };
+    LONG bo[6], mg[6], o[6], box[6], c1 = 0, c2 = 0, om_i, x, z;
+    BYTE *om, *zp = zone_primary(city);
+    void *lst = NULL;
+    int i, ok;
+    memcpy(bo, s, 24); memcpy(mg, s + 24, 24); memcpy(&om_i, s + 48, 4);
+    if (om_i < 0 || om_i > 2 || !zp) return 0;
+    om = cget(city, offs[om_i]);
+    if ((((TC2)vslot(db, 0x58))(db, NULL, (DWORD)(bo[0] >> 8), (DWORD)(bo[1] >> 8))) == 4) return 0;
+    for (x = mg[0] >> 8; x <= mg[3] >> 8; x++) for (z = mg[1] >> 8; z <= mg[4] >> 8; z++) {
+        void *oc = NULL;
+        if (((TC3)vslot(om, 0x7c))(om, NULL, (DWORD)x, (DWORD)z, (DWORD)&oc) & 0xff) {
+            ok = oc && (((TC1)vslot(oc, 0x3c))(oc, NULL, 0x400) & 0xff) && (((TC0)vslot(oc, 0x74))(oc, NULL) & 0xff);
+            if (oc) ((TC0)vslot(oc, 0x08))(oc, NULL);
+            if (!ok) return 0;
+        }
+    }
+    for (i = 0; i < 6; i++) { o[i] = 0x7fffffff; box[i] = 0x7fffffff; }
+    if (!(((TC3)vslot(db, 0x110))(db, NULL, (DWORD)bo, (DWORD)o, (DWORD)&c1) & 0xff)) return 0;
+    ok = ((TC7)vslot(dl, 0x48))(dl, NULL, (DWORD)om, (DWORD)mg, 0, 1, (DWORD)&c2, (DWORD)box, (DWORD)&lst) & 0xff;
+    if (lst) ((TC0)vslot(lst, 0x08))(lst, NULL);
+    if (!ok) return 0;
+    if (!stk_funds_ok(bud, c1 + c2)) return -1;
+    ((TC7)vslot(dl, 0x58))(dl, NULL, (DWORD)om, (DWORD)mg, 0, 1, 0, (DWORD)&c2, (DWORD)box);
+    for (x = mg[0] >> 8; x <= mg[3] >> 8; x++) for (z = mg[1] >> 8; z <= mg[4] >> 8; z++) {
+        BYTE v = 0;
+        ((TC3)vslot(zp, 0x3c))(zp, NULL, (DWORD)x, (DWORD)z, (DWORD)&v);
+    }
+    ((TC4)vslot(db, 0x130))(db, NULL, (DWORD)bo, (DWORD)o, (DWORD)&c1, 0);
+    *spent += c1 + c2;
+    return 1;
+}
+static int step_level(BYTE *db, BYTE *dl, BYTE *bud, DWORD idx, const BYTE *s, LONG *spent, DWORD *hout) {   /* SIMDIRT 0x10002a17 */
+    LONG px = *(const short *)s, pz = *(const short *)(s + 2), bo[6], o[6], c1 = 0, c2 = 0;
+    DWORD h = 0;
+    int i;
+    memcpy(bo, s + 4, 24);
+    ((TC3)vslot(db, 0x4c))(db, NULL, (DWORD)px, (DWORD)pz, (DWORD)&h);   /* the press vertex, live */
+    h &= 0xff;
+    *hout = h;
+    for (i = 0; i < 6; i++) o[i] = 0x7fffffff;
+    if (!(((TC4)vslot(db, 0xfc))(db, NULL, (DWORD)bo, h, (DWORD)o, (DWORD)&c1) & 0xff) ||
+        !(((TC4)vslot(dl, 0x4c))(dl, NULL, idx, (DWORD)o, 1, (DWORD)&c2) & 0xff)) return 0;
+    if (!stk_funds_ok(bud, c1 + c2)) return -1;
+    ((TC5)vslot(dl, 0x5c))(dl, NULL, idx, (DWORD)o, 1, 0, (DWORD)&c2);
+    ((TC5)vslot(db, 0x120))(db, NULL, (DWORD)bo, h, (DWORD)o, (DWORD)&c1, 0);
+    *spent += c1 + c2;
+    return 1;
+}
 static DWORD stroke_apply(BYTE *city, const BYTE *b, DWORD blen, char *out, int cap) {
     BYTE *db = cget(city, 0x13c), *dl = cget(city, 0x194), *bud = cget(city, 0x15c);
-    int tcls = blen >= 11 ? b[0] : 0, k, done = 0, refused = 0, nofunds = 0;
-    DWORD idx = blen >= 11 ? *(const DWORD *)(b + 1) : 0;
+    int tcls = blen >= 11 ? b[0] : 0, k, done = 0, refused = 0, nofunds = 0, sz = stk_step_size(tcls);
+    DWORD idx = blen >= 11 ? *(const DWORD *)(b + 1) : 0, h = 0;
     WORD n = blen >= 11 ? *(const WORD *)(b + 9) : 0;
-    unsigned can = tcls == 6 ? 0xf4 : 0xf8, act = tcls == 6 ? 0x118 : 0x11c;
     LONG spent = 0;
-    if ((tcls != 6 && tcls != 7) || 11 + (DWORD)n * 4 > blen || !db || !dl || !bud) { _snprintf(out, cap, "stroke: bad record"); return 0; }
+    char extra[48];
+    if (!sz || 11 + (DWORD)n * sz > blen || !db || !dl || !bud) { _snprintf(out, cap, "stroke: bad record"); return 0; }
     for (k = 0; k < n; k++) {
-        LONG x = *(const short *)(b + 11 + 4 * k), z = *(const short *)(b + 13 + 4 * k);
-        LONG bounds[6], o[6], c = 0, c2 = 0, cost;
-        __int64 funds;
-        int i;
-        bounds[0] = x << 8; bounds[1] = z << 8; bounds[2] = 0; bounds[3] = (x + 1) << 8; bounds[4] = (z + 1) << 8; bounds[5] = 0;
-        for (i = 0; i < 6; i++) o[i] = 0x7fffffff;
-        if (!(((TC3)vslot(db, can))(db, NULL, (DWORD)bounds, (DWORD)o, (DWORD)&c) & 0xff) ||
-            !(((TC4)vslot(dl, 0x4c))(dl, NULL, idx, (DWORD)o, 1, (DWORD)&c2) & 0xff)) { refused++; continue; }
-        cost = c + c2;
-        funds = ((TF64)vslot(bud, 0x10))(bud, NULL);
-        if (cost != 0 && (__int64)cost > funds) { nofunds++; continue; }   /* CheckBudget (SIMDIRT 0x1001c243) */
-        c2 = 0; c = 0;
-        ((TC5)vslot(dl, 0x5c))(dl, NULL, idx, (DWORD)o, 1, 0, (DWORD)&c2);
-        ((TC4)vslot(db, act))(db, NULL, (DWORD)bounds, (DWORD)o, (DWORD)&c, 0);
-        spent += c + c2;
-        done++;
+        const BYTE *s = b + 11 + k * sz;
+        int r = tcls == 8 ? step_water(city, db, dl, bud, s, &spent) : tcls == 9 ? step_level(db, dl, bud, idx, s, &spent, &h)
+                                                                             : step_raise(db, dl, bud, tcls, idx, s, &spent);
+        if (r > 0) done++; else if (r < 0) nofunds++; else refused++;
     }
-    _snprintf(out, cap, "stroke %s %u step(s) from (%d,%d): %d done, %d refused by the ground, %d no funds, cost %ld",
-              tcls == 6 ? "raise" : "lower", n, n ? *(const short *)(b + 11) : 0, n ? *(const short *)(b + 13) : 0, done, refused, nofunds, spent);
+    extra[0] = 0;
+    if (tcls == 9 && n) _snprintf(extra, sizeof(extra), ", height %lu read at (%d,%d)", h, *(const short *)(b + 11), *(const short *)(b + 13));
+    {   LONG x = 0, z = 0;
+        if (n) { if (tcls == 8) { x = *(const LONG *)(b + 11) >> 8; z = *(const LONG *)(b + 15) >> 8; } else { x = *(const short *)(b + 11); z = *(const short *)(b + 13); } }
+        _snprintf(out, cap, "stroke %s %u step(s) from (%ld,%ld): %d done, %d refused by the ground, %d no funds, cost %ld%s",
+                  stk_name(tcls), n, x, z, done, refused, nofunds, spent, extra); }
     return done > 0;
 }
 
@@ -525,6 +627,12 @@ static DWORD __fastcall h_demolish(BYTE *dl, void *e, BYTE *om, LONG *rect, DWOR
     int g = cmd_gate();
     DWORD r;
     if (g == G_REC && from_disaster((DWORD)_ReturnAddress(), "demolish")) g = G_PASS;
+    if (g == G_REC && g_in_step && g_stk.cls == 8) {   /* mpactions: a water stroke step's clearing (re-run at apply) */
+        if (rect) memcpy(g_cap_m, rect, 24);
+        g_cap_om = om_index(g_city_c, om);
+        if (cost) *cost = 0;
+        return 1;
+    }
     if (g == G_REC) {
         rb_begin(2); rb_u32((DWORD)om_index(g_city_c, om)); rb_rect(rect); rb_u32(filter); rb_u8((BYTE)priv); rb_u8((BYTE)fr); rb_end();
         if (cost) *cost = 0;
@@ -598,22 +706,34 @@ static DWORD __fastcall h_place0(BYTE *bl, void *e, LONG *c, DWORD *k, LONG *b, 
 static DWORD __fastcall h_place1(BYTE *bl, void *e, LONG *c, DWORD *k, LONG *b, LONG *cost, DWORD f) { return place_common(bl, e, 0x3c, 1, c, k, b, cost, f); }
 static DWORD __fastcall h_place2(BYTE *bl, void *e, LONG *c, DWORD *k, LONG *b, LONG *cost, DWORD f) { return place_common(bl, e, 0x40, 2, c, k, b, cost, f); }
 static DWORD __fastcall h_place3(BYTE *bl, void *e, LONG *c, DWORD *k, LONG *b, LONG *cost, DWORD f) { return place_common(bl, e, 0x44, 3, c, k, b, cost, f); }
+/* building layer vt+0x48 PlaceMulti (SIMGEOM 0x10006b7e, ret 0x20)(coord3*, key0*, key1*, key2*, key3*, bounds6* out,
+ * &cost out, BYTE free): the 4-piece tool's commit (SIMGEOM 0x1000a62a: the check vt+0x34 with the same arguments, the
+ * budget check, then this call). It places without checking again. The tool picks the piece order when it is created
+ * (cRZRandom, SIMGEOM 0x1000a896), so the record carries the four keys as the tool passed them: class multi 30 =
+ * coord(12) key0..key3 (4 x 12) free(1). */
 static DWORD __fastcall h_placemulti(BYTE *bl, void *e, DWORD a0, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6, DWORD a7) {
     int g = cmd_gate();
     DWORD r;
-    if (g != G_PASS) {
-        g_refused++;
-        mp_notice(SC3KEY("mp.no_multi"), "Los edificios de 4 piezas todav\xed" "a no se pueden construir en multijugador",
-                  "4-piece buildings cannot be built in multiplayer yet");
-        return 0;
+    if (g == G_REC) {
+        const LONG *co = (const LONG *)a0;
+        rb_begin(SC3MP_C_MULTI);
+        rb_put((const void *)a0, 12); rb_put((const void *)a1, 12); rb_put((const void *)a2, 12); rb_put((const void *)a3, 12);
+        rb_put((const void *)a4, 12); rb_u8((BYTE)a7);
+        rb_end();
+        mp_log("CMD> 4-piece plop recorded at (%ld,%ld): pieces %lX %lX %lX %lX", co[0] >> 8, co[1] >> 8, ((const DWORD *)a1)[2],
+               ((const DWORD *)a2)[2], ((const DWORD *)a3)[2], ((const DWORD *)a4)[2]);
+        if (a6 && !IsBadWritePtr((void *)a6, 4)) *(LONG *)a6 = 0;
+        return 1;
     }
+    if (g == G_REF) { g_refused++; return 0; }
     { PASS_BEGIN(); r = ((TC8)orig_of(bl, 0x48))(bl, e, a0, a1, a2, a3, a4, a5, a6, a7); PASS_END(); }
     return r;
 }
 static DWORD dirt_common(int cls, unsigned slot, BYTE *db, void *e, LONG *bounds, LONG *out, LONG *cost, DWORD flag) {
     int g = cmd_gate();
     DWORD r;
-    if (g == G_REC && g_in_step && (cls == 6 || cls == 7)) {   /* mpfeedback: a stroke step, taken by the stroke command */
+    if (g == G_REC && g_in_step && (cls == 6 || cls == 7 || (cls == 8 && g_stk.cls == 8))) {   /* mpfeedback: a stroke step, taken by the stroke command */
+        if (cls == 8 && bounds) memcpy(g_cap_b, bounds, 24);   /* mpactions: water */
         g_step_commit = 1;
         if (cost) *cost = 0;
         return 1;
@@ -633,6 +753,12 @@ static DWORD __fastcall h_water(BYTE *db, void *e, LONG *b, LONG *o, LONG *c, DW
 static DWORD __fastcall h_level(BYTE *db, void *e, LONG *bounds, DWORD h, LONG *out, LONG *cost, DWORD flag) {
     int g = cmd_gate();
     DWORD r;
+    if (g == G_REC && g_in_step && g_stk.cls == 9) {   /* mpactions: the level tool's Apply, taken by the stroke command */
+        if (bounds) memcpy(g_cap_b, bounds, 24);
+        g_step_commit = 1;
+        if (cost) *cost = 0;
+        return 1;
+    }
     if (g == G_REC) {
         rb_begin(9); rb_rect(bounds); rb_u8((BYTE)h); rb_rect(out); rb_u8((BYTE)flag); rb_press(); rb_end();
         if (cost) *cost = 0;
@@ -649,6 +775,7 @@ static int water_tool_active(void) {
 static DWORD zonecell_common(BYTE *z, void *e, unsigned slot, LONG x, LONG zz, BYTE *v) {
     int g = cmd_gate();
     DWORD r;
+    if (g == G_REC && g_in_step && g_stk.cls == 8) return 1;   /* mpactions: a water stroke step's margin cells (re-run at apply) */
     if (g != G_PASS && water_tool_active()) {
         if (g == G_REF) { g_refused++; return 0; }
         rb_begin(10); rb_u32((DWORD)x); rb_u32((DWORD)zz); rb_u8(v ? *v : 0); rb_press(); rb_end();
@@ -720,6 +847,26 @@ static DWORD __fastcall h_tax(BYTE *w, void *e, DWORD a0, DWORD ctrl, DWORD rate
     { PASS_BEGIN(); r = ((TC3)g_tax_orig)(w, e, a0, ctrl, rate); PASS_END(); }
     return r;
 }
+/* petitioner manager (city +0x1b4, SIMADV vtable 0x10031504). ButtonPressed (vt+0x24, SIMADV 0x1002096a) does not check
+ * that the id is an open petition: a stale id re-applies its effect (215 deposits 100,000 every time). In a session two
+ * mayors can answer the same petition in one turn, so the apply checks it is still open first, by reading the queue the
+ * way SIMADV FUN_100230b0 / FUN_1001e401 walk it: queue = mgr+0x28, sentinel node = **(queue+4), node {next, prev,
+ * record*}, record +0 id, +0x13 closed. (vt+0x1c GetPetitionerStructureFromId is NOT a lookup to call with a DWORD: it fills
+ * a structure of 0x44+ bytes at its out pointer, FUN_10023539; a 4-byte out smashed the stack in run 2.) 1 open, 0 closed or
+ * not queued, -1 unreadable. */
+static int pet_open(BYTE *p, DWORD id) {
+    __try {
+        BYTE *q = *(BYTE **)(p + 0x28), *s, *nd;
+        int k = 0;
+        if (!q) return 0;
+        s = **(BYTE ***)(q + 4);
+        for (nd = *(BYTE **)s; nd != s && k < 4096; nd = *(BYTE **)nd, k++) {
+            BYTE *rec = *(BYTE **)(nd + 8);
+            if (rec && *(DWORD *)rec == id) return rec[0x13] == 0;
+        }
+        return 0;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
+}
 static DWORD __fastcall h_petition(BYTE *p, void *e, DWORD id, DWORD answer) {
     int g = cmd_gate();
     DWORD r;
@@ -746,6 +893,68 @@ static DWORD __fastcall h_disasters(BYTE *c, void *e, DWORD on) {
     { PASS_BEGIN(); r = ((TC1)orig_of(c, 0x9c))(c, e, on); PASS_END(); }
     return r;
 }
+/* mpactions: City Properties (SIMUI cIGZGameCommand::Execute 0x10011bc5, command 0x855a2dc4 mode 0). On OK it calls the
+ * scheme's SetCityScheme (vt+0x18 (landscape, flora, building set, progress = mode == 0)) and, in a running city, the
+ * city's SetCityName / SetMayorName / SetCityDescription (vt+0x7c / +0x8c / +0x84, cIGZString const &: cRZString reads
+ * vt+0x1c length and vt+0x18 data [CONFIRMED @ SIMCITY 0x10005116]) before autobudget / disasters (classes 19 / 20).
+ * The scheme is the SIMUI service DAT_100bfc8c (FUN_1008e77f) vt+0x80. Only calls from SIMUI (the dialog) or this DLL's
+ * test driver are player commands; a load and New City (progress 0) set them on every PC anyway. STYLEPICK (sc3netmod)
+ * wraps the same slot and tells City Properties from other callers by the return address: the record carries the
+ * dialog's Mix value it took (sc3netmod_stylepick_take_pending) and the apply marks its call as the dialog's
+ * (sc3netmod_stylepick_mp_apply), so STYLEPICK picks the style without a re-skin on every PC. */
+static BYTE *scheme_obj(void) {
+    DWORD f = VA("SIMUI.DLL", 0x1008e77f);
+    BYTE *svc;
+    if (!f) return NULL;
+    svc = ((BYTE *(__cdecl *)(void))f)();
+    return svc ? cget(svc, 0x80) : NULL;
+}
+static int from_props_ui(DWORD ra) {
+    DWORD rva;
+    const char *mn = modname(ra, &rva);
+    return !lstrcmpiA(mn, "SIMUI.DLL") || !lstrcmpiA(mn, "sc3mp.dll");
+}
+static DWORD __fastcall h_scheme(BYTE *sc, void *e, DWORD land, DWORD flora, DWORD set, DWORD prog) {
+    int g = cmd_gate();
+    DWORD r;
+    if (g != G_PASS && (prog & 0xff) && from_props_ui((DWORD)_ReturnAddress())) {
+        typedef int (__cdecl *FT)(void);
+        FT take = (FT)modfn("sc3netmod.dll", "sc3netmod_stylepick_take_pending");
+        int mix = take ? take() : -1;
+        if (g == G_REF) { g_refused++; return 0; }
+        rb_begin(SC3MP_C_SCHEME); rb_u32(land); rb_u32(flora); rb_u32(set); rb_u8((BYTE)prog); rb_u8((BYTE)(signed char)mix); rb_end();
+        mp_log("CMD> City Properties style recorded: landscape %08lX flora %08lX set %08lX, mix %d", land, flora, set, mix);
+        return 1;
+    }
+    { PASS_BEGIN(); r = ((TC4)orig_of(sc, 0x18))(sc, e, land, flora, set, prog); PASS_END(); }
+    return r;
+}
+static DWORD name_common(BYTE *c, void *e, unsigned slot, int field, void **str, DWORD ra) {
+    int g = cmd_gate();
+    DWORD r = 0;
+    if (g != G_PASS && from_props_ui(ra) && str) {
+        const char *t = NULL;
+        DWORD n = 0;
+        if (g == G_REF) { g_refused++; return 0; }
+        __try { n = ((TC0)vslot(str, 0x1c))(str, NULL); t = (const char *)((TC0)vslot(str, 0x18))(str, NULL); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { t = NULL; }
+        if (!t || n > 1000) n = 0;
+        rb_begin(SC3MP_C_CITYNAME); rb_u8((BYTE)field); rb_u16((WORD)n); if (n) rb_put(t, n); rb_end();
+        mp_log("CMD> City Properties %s recorded (%lu chars)", field == 0 ? "city name" : field == 1 ? "description" : "mayor", n);
+        return 1;
+    }
+    { PASS_BEGIN(); r = ((TC1)orig_of(c, slot))(c, e, (DWORD)str); PASS_END(); }
+    return r;
+}
+static DWORD __fastcall h_cityname(BYTE *c, void *e, void **s) { return name_common(c, e, 0x7c, 0, s, (DWORD)_ReturnAddress()); }
+static DWORD __fastcall h_citydesc(BYTE *c, void *e, void **s) { return name_common(c, e, 0x84, 1, s, (DWORD)_ReturnAddress()); }
+static DWORD __fastcall h_mayor(BYTE *c, void *e, void **s) { return name_common(c, e, 0x8c, 2, s, (DWORD)_ReturnAddress()); }
+/* a two-slot cIGZString for the apply (cRZString(cIGZString const &) reads only vt+0x1c and vt+0x18) */
+typedef struct { void **vt; const char *p; DWORD n; } MP_STR;
+static const char *__fastcall mps_data(MP_STR *s) { return s->p; }
+static DWORD __fastcall mps_len(MP_STR *s) { return s->n; }
+static void *g_mps_vt[8];
+
 /* GZ message server MessagePost vt+0x10 (GZServiceD 0x10003f2a)(msg[4]*, sync): only these ids are player commands */
 static int msg_is_cmd(DWORD id) {
     switch (id) {
@@ -806,24 +1015,74 @@ int   cmd_fb_applying(void) { return g_applying; }
 DWORD cmd_fb_game_tid(void) { return g_game_tid; }
 int   cmd_fb_session(void) { return g_mode != CMD_PASS; }
 
-/* network manager vt+0xac (FUN_1000abde, the On-ramp build; sc3netmod TMPL wraps it for templates). A stock on-ramp is
- * not a recorded class yet (MP_COMMANDS 3.3: its selection point list is not in a record), so in a session it is refused
- * like the 4-piece plops. A netmod template goes through: tm_build records it itself (sc3mp_gate, class tmpl). */
+/* network manager vt+0xac (SIMNTWRK FUN_1000abde, the On-ramp build; sc3netmod TMPL wraps it for templates)(sel, DWORD
+ * *cost, a3, a4). It compares *cost with the funds, reads up to 5 points through sel vt+0x14 (reset) / vt+0xc (next: 12-byte
+ * points {x<<8, z<<8, y}), needs exactly 3. sel is a point list, vtable SIMNTWRK 0x1002c184: +4 begin, +8 end, +0x10 read
+ * index (FUN_10020ed0 / FUN_10020f2f). Class ramp 31 = u32 cost, u8 n, n points. A straight strip (the three points share
+ * x or z, the test at 0x1000abde after the read) is placed from the points and the ground alone; the corner case reads more
+ * (L-shaped selections at interchanges, NET_RAMPS.md: decoded, never built) and stays refused in a session.
+ * A netmod template goes through: tm_build records it itself (sc3mp_gate, class tmpl). */
+#pragma pack(push, 1)
+typedef struct { DWORD vt, begin, end, cap, idx; } RampSel;
+#pragma pack(pop)
 static DWORD __fastcall h_ramp(BYTE *mgr, void *e, DWORD sel, DWORD cost, DWORD a3, DWORD a4) {
     int g = cmd_gate();
     DWORD r;
     if (g != G_PASS) {
         typedef int (__cdecl *PFN_ta)(void);
         PFN_ta ta = (PFN_ta)modfn("sc3netmod.dll", "sc3netmod_tmpl_active");
+        const RampSel *s = (const RampSel *)sel;
+        DWORD n = 0;
+        int straight = 0;
         if (ta && ta()) return ((TC4)orig_of(mgr, 0xac))(mgr, e, sel, cost, a3, a4);   /* no depth: tm_build records */
+        __try {
+            if (s->vt == VA("SIMNTWRK.DLL", 0x1002c184) && s->end >= s->begin) n = (s->end - s->begin) / 12;
+            if (n == 3) {
+                const LONG *p = (const LONG *)s->begin;
+                straight = ((p[0] >> 8) == (p[3] >> 8) && (p[0] >> 8) == (p[6] >> 8)) ||
+                           ((p[1] >> 8) == (p[4] >> 8) && (p[1] >> 8) == (p[7] >> 8));
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { n = 0; }
+        if (g == G_REC && n == 3 && straight) {
+            const LONG *p = (const LONG *)s->begin;
+            rb_begin(SC3MP_C_RAMP);
+            rb_u32(cost && !IsBadReadPtr((void *)cost, 4) ? *(DWORD *)cost : 0);
+            rb_u8((BYTE)n);
+            rb_put(p, 12 * n);
+            rb_end();
+            mp_log("CMD> on-ramp recorded: (%ld,%ld) (%ld,%ld) (%ld,%ld)", p[0] >> 8, p[1] >> 8, p[3] >> 8, p[4] >> 8, p[6] >> 8, p[7] >> 8);
+            return 1;
+        }
         g_refused++;
-        mp_notice(SC3KEY("mp.no_ramp"), "Las rampas de acceso todav\xed" "a no se pueden construir en multijugador",
-                  "On-ramps cannot be built in multiplayer yet");
+        if (g == G_REC && n)
+            mp_notice(SC3KEY("mp.ramp_corner"), "En multijugador las rampas de acceso solo se construyen en tramos rectos",
+                      "In multiplayer, on-ramps can only be built on straight stretches");
         if (cost && !IsBadWritePtr((void *)cost, 4)) *(DWORD *)cost = 0;
+        mp_log("CMD> on-ramp refused: %lu point(s)%s", n, n == 3 ? ", not in one line" : "");
         return 0;
     }
     { PASS_BEGIN(); r = ((TC4)orig_of(mgr, 0xac))(mgr, e, sel, cost, a3, a4); PASS_END(); }
     return r;
+}
+
+/* cGZCheatCodeManager::SendCheatNotifications (SC3U 0x0046ac27, vtable 0x004d7900 slot 0x28)(cIGZString const &, id):
+ * the one point every cheat code goes through before any handler runs (DoDefaultCheatCodeProcessing vt+0x30 at
+ * 0x0046af3d, and the cheat dialog's Enter, cSC3CheatCodeEntryDialog::GZOnCommand 0x00428576 -> vt+0x30). The handlers
+ * change the city on one PC only (money, terrain, disasters, the date, rewards), so in a session every code is refused
+ * with a chat line. The exe is not relocated, so the vtable is a fixed address. */
+#define EXE_CHEATMGR_VT 0x004d7900UL   /* .rdata: slot 0x28 = 0x0046ac27, 0x2c = 0x0046ac89, 0x30 = 0x0046adbe (PE scan) */
+static DWORD g_cheat_vt_obj = EXE_CHEATMGR_VT;   /* a fake object: its first dword is the vtable, for vhook / orig_of */
+static DWORD __fastcall h_cheat(BYTE *cm, void *e, DWORD str, DWORD id) {
+    typedef DWORD (__fastcall *F)(void *, void *, DWORD, DWORD);
+    F f = (F)orig_of(&g_cheat_vt_obj, 0x28);
+    if (g_mode != CMD_PASS) {
+        g_refused++;
+        mp_log("CMD> cheat code 0x%08lX refused: a multiplayer session is running", id);
+        if (GetCurrentThreadId() == g_game_tid)
+            mp_notice(SC3KEY("mp.no_cheat"), "Los trucos est\xe1n desactivados en multijugador", "Cheat codes are off in multiplayer");
+        return 0;
+    }
+    return f ? f(cm, e, str, id) : 0;
 }
 
 /* mods: one of our mods' actions at its commit point (sc3mp_mod.h). Same gate as the stock hooks: game thread, top level,
@@ -869,7 +1128,7 @@ void cmd_set_mode(int mode) {
                                mode == CMD_PASS ? "pass" : mode == CMD_RECORD ? "record" : "refuse");
     if (mode == CMD_PASS && g_mode != CMD_PASS) {   /* mpfeedback: the session ended: nothing will come back */
         if (g_stk.on && g_stk.n) mp_log("CMD> stroke of %d step(s) dropped: the session ended", g_stk.n);
-        g_stk.on = 0; g_stk.n = 0;
+        g_stk.on = 0; g_stk.n = 0; g_stk.dl = 0;
         fb_clear();
     }
     InterlockedExchange(&g_mode, mode);
@@ -907,7 +1166,12 @@ int cmd_install(BYTE *city, BYTE *msgsrv) {
         ok &= vhook(cget(city, 0x1b4), 0x24, (void *)h_petition, "petition");
         ok &= vhook(city, 0x94, (void *)h_autobudget, "autobudget");
         ok &= vhook(city, 0x9c, (void *)h_disasters, "disasters_on");
+        ok &= vhook(city, 0x7c, (void *)h_cityname, "city name");          /* mpactions */
+        ok &= vhook(city, 0x84, (void *)h_citydesc, "city description");
+        ok &= vhook(city, 0x8c, (void *)h_mayor, "mayor name");
+        ok &= vhook(scheme_obj(), 0x18, (void *)h_scheme, "city scheme");
         if (msgsrv) ok &= vhook(msgsrv, 0x10, (void *)h_post, "msg post");
+        ok &= vhook(&g_cheat_vt_obj, 0x28, (void *)h_cheat, "cheat codes");   /* mpactions; chained to whatever wraps it */
         ok &= stroke_install();                                   /* mpfeedback */
         if (!g_nui) funds_ranges();
         ok &= vhook(cget(city, 0x15c), 0x10, (void *)h_funds, "funds (shown)");
@@ -1159,13 +1423,69 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             r = 1;
             _snprintf(out, cap, "tax %d = %u", k, b[1]);
             break; }
-        case 18: {
+        case 18: {   /* mpactions: only while the petition is still open (another mayor may have answered it this turn) */
             BYTE *p = cget(city, 0x1b4);
+            int op = pet_open(p, *(DWORD *)b);
+            if (op == 0) { _snprintf(out, cap, "petition %lu answer %lu: not open any more (answered or expired): refused", *(DWORD *)b, *(DWORD *)(b + 4)); break; }
             r = ((TC2)vslot(p, 0x24))(p, NULL, *(DWORD *)b, *(DWORD *)(b + 4)) & 0xff;
-            _snprintf(out, cap, "petition %lu answer %lu ret %lu", *(DWORD *)b, *(DWORD *)(b + 4), r);
+            _snprintf(out, cap, "petition %lu answer %lu ret %lu%s", *(DWORD *)b, *(DWORD *)(b + 4), r, op < 0 ? " (open check threw)" : "");
+            break; }
+        case SC3MP_C_MULTI: {      /* mpactions: building layer vt+0x48 PlaceMulti with the recorded pieces */
+            BYTE *bl = cget(city, 0x138);
+            LONG co[3], bo[6];
+            DWORD k[4][3];
+            int i;
+            if (blen < 61) { _snprintf(out, cap, "multi: short record"); break; }
+            memcpy(co, b, 12); memcpy(k, b + 12, 48);
+            for (i = 0; i < 6; i++) bo[i] = 0x7fffffff;
+            r = ((TC8)vslot(bl, 0x48))(bl, NULL, (DWORD)co, (DWORD)k[0], (DWORD)k[1], (DWORD)k[2], (DWORD)k[3], (DWORD)bo, (DWORD)&cost, b[60]) & 0xff;
+            _snprintf(out, cap, "4-piece plop %08lX:%08lX at %ld,%ld pieces %lX %lX %lX %lX free %u ret %lu cost %ld", k[0][0], k[0][1],
+                      co[0] >> 8, co[1] >> 8, k[0][2], k[1][2], k[2][2], k[3][2], b[60], r, cost);
+            break; }
+        case SC3MP_C_RAMP: {       /* mpactions: manager vt+0xac with a point list holding the recorded points */
+            BYTE *mgr = net_manager(city);
+            LONG pts[3 * 8];
+            RampSel s;
+            DWORD c = blen >= 5 ? *(const DWORD *)b : 0, n = blen >= 5 ? b[4] : 0;
+            if (!mgr || n == 0 || n > 8 || blen < 5 + 12 * n) { _snprintf(out, cap, "ramp: %s", mgr ? "bad record" : "no network manager"); break; }
+            memcpy(pts, b + 5, 12 * n);
+            s.vt = VA("SIMNTWRK.DLL", 0x1002c184); s.begin = (DWORD)pts; s.end = s.cap = (DWORD)(pts + 3 * n); s.idx = 0;
+            r = ((TC4)vslot(mgr, 0xac))(mgr, NULL, (DWORD)&s, (DWORD)&c, 0, 0) & 0xff;
+            _snprintf(out, cap, "on-ramp (%ld,%ld) (%ld,%ld) (%ld,%ld) cost in %lu out %lu ret %lu", pts[0] >> 8, pts[1] >> 8, pts[3] >> 8,
+                      pts[4] >> 8, pts[6] >> 8, pts[7] >> 8, *(const DWORD *)b, c, r);   /* in: the tool's 0 (SIMNTWRK 0x1000f9b7),
+                      compared with the funds at entry; out: the strip's cost added by FUN_1000abde */
             break; }
         case 19: ((TC1)vslot(city, 0x94))(city, NULL, b[0]); r = 1; _snprintf(out, cap, "autobudget %u", b[0]); break;
         case 20: ((TC1)vslot(city, 0x9c))(city, NULL, b[0]); r = 1; _snprintf(out, cap, "disasters %u", b[0]); break;
+        case SC3MP_C_SCHEME: {     /* mpactions: City Properties SetCityScheme (scheme vt+0x18) */
+            typedef void (__cdecl *FP)(int);
+            typedef void (__cdecl *FA)(int);
+            FP pend = (FP)modfn("sc3netmod.dll", "sc3netmod_stylepick_pending_mix");
+            FA mpa = (FA)modfn("sc3netmod.dll", "sc3netmod_stylepick_mp_apply");
+            BYTE *sc = scheme_obj();
+            signed char mix = blen >= 14 ? (signed char)b[13] : -1;
+            if (blen < 14 || !sc) { _snprintf(out, cap, "scheme: %s", sc ? "short record" : "no scheme object"); break; }
+            if (pend && mix >= 0) pend(mix);
+            if (mpa) mpa(1);
+            __try { r = ((TC4)vslot(sc, 0x18))(sc, NULL, *(DWORD *)b, *(DWORD *)(b + 4), *(DWORD *)(b + 8), b[12]) & 0xff; }
+            __finally { if (mpa) mpa(0); }
+            _snprintf(out, cap, "scheme landscape %08lX flora %08lX set %08lX progress %u mix %d ret %lu%s", *(DWORD *)b, *(DWORD *)(b + 4),
+                      *(DWORD *)(b + 8), b[12], mix, r, mpa ? " (STYLEPICK: as the dialog)" : "");
+            break; }
+        case SC3MP_C_CITYNAME: {   /* mpactions: SetCityName / SetCityDescription / SetMayorName */
+            static const unsigned slots[3] = { 0x7c, 0x84, 0x8c };
+            static const char *const nm[3] = { "city name", "description", "mayor" };
+            MP_STR st;
+            char txt[64];
+            WORD n = blen >= 3 ? *(const WORD *)(b + 1) : 0;
+            if (blen < 3 || b[0] > 2 || 3 + (DWORD)n > blen) { _snprintf(out, cap, "cityname: bad record"); break; }
+            g_mps_vt[6] = (void *)mps_data; g_mps_vt[7] = (void *)mps_len;
+            st.vt = g_mps_vt; st.p = (const char *)b + 3; st.n = n;
+            ((TC1)vslot(city, slots[b[0]]))(city, NULL, (DWORD)&st);
+            r = 1;
+            lstrcpynA(txt, (const char *)b + 3, n + 1 < (WORD)sizeof(txt) ? n + 1 : (int)sizeof(txt));
+            _snprintf(out, cap, "%s = \"%s\" (%u chars)", nm[b[0]], txt, n);
+            break; }
         case 21: r = turn_apply_msg((const DWORD *)b, out, cap); break;   /* a resume: sc3undo clears at the next record */
         case SC3MP_C_LANDFILL: {   /* sc3landfill "Vaciar": the empty itself, now (clock held, sim drained = the paused path) */
             typedef int (__cdecl *F)(int, int, int, char *, int);
@@ -1296,7 +1616,7 @@ static int tool_is(BYTE *t, HMODULE m, DWORD apply) {
     return (int)c_res;
 }
 /* mpfeedback test: a real drag of the raise / lower tool as posted mouse messages to the game window (the path a player's
- * mouse takes through the game's input, never the real cursor): "tdrag raise|lower moves [dx dy [offx offy [per]]]".
+ * mouse takes through the game's input, never the real cursor): "tdrag raise|lower|water|level moves [dx dy [offx offy [per]]]".
  * Menu command 0x10002004 (raise) / 0x10002003 (lower) installs the tool (mpcmds p2), then: hover at the client centre +
  * (offx, offy), button down, `moves` moves with the button held, each (dx, dy) px from the last (`per` per 250 ms tick),
  * button up at the last point. Works outside a session too (the stock control). */
@@ -1306,6 +1626,8 @@ static int terr_cls(BYTE *t) {
     if (!t || !d || IsBadReadPtr(t, 4)) return 0;
     if (*(DWORD *)t == (DWORD)d + 0x200e4) return 6;
     if (*(DWORD *)t == (DWORD)d + 0x2018c) return 7;
+    if (*(DWORD *)t == (DWORD)d + 0x202dc) return 8;   /* mpactions: water */
+    if (*(DWORD *)t == (DWORD)d + 0x20234) return 9;   /* mpactions: level */
     return 0;
 }
 static void td_post(UINT msg, WPARAM wp, LONG x, LONG y) { PostMessageA(g_mp_hwnd, msg, wp, MAKELPARAM(x, y)); }
@@ -1323,13 +1645,13 @@ static void td_tick(void) {
             fb_pick(g_td.x, g_td.y, &cx, &cz);
             fb_pick(g_td.x + g_td.dx * g_td.moves, g_td.y + g_td.dy * g_td.moves, &ex, &ez);
             mp_log("TEST> tdrag %s: tool 0x%08lX, client %ldx%ld, press at (%ld,%ld) = cell (%ld,%ld), release at (%ld,%ld) = cell (%ld,%ld), "
-                   "%d move(s)", g_td.cls == 6 ? "raise" : "lower", (DWORD)t, rc.right, rc.bottom, g_td.x, g_td.y, cx, cz,
+                   "%d move(s)", stk_name(g_td.cls), (DWORD)t, rc.right, rc.bottom, g_td.x, g_td.y, cx, cz,
                    g_td.x + g_td.dx * g_td.moves, g_td.y + g_td.dy * g_td.moves, ex, ez, g_td.moves);
             g_td.steps0 = g_steps; g_td.strokes0 = g_strokes;
             td_post(WM_MOUSEMOVE, 0, g_td.x, g_td.y);
             g_td.phase = 1;
         } else if (GetTickCount() - g_td.t0 > 10000) {
-            mp_log("TEST> tdrag: the %s tool never became the current tool", g_td.cls == 6 ? "raise" : "lower");
+            mp_log("TEST> tdrag: the %s tool never became the current tool", stk_name(g_td.cls));
             g_td.on = 0;
         }
         return;
@@ -1500,6 +1822,8 @@ static void occ_log(BYTE *city, LONG x, LONG z, const char *what) {
            r[2], r[3], rot & 3, zone_at(city, x, z));
     occ_rel(o);
 }
+static const char *g_test_line = "";   /* the whole test line (for text arguments with spaces) */
+void cmd_test_line(const char *line) { g_test_line = line ? line : ""; }
 int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
     char msg[256];
     msg[0] = 0;
@@ -1606,14 +1930,15 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
     /* mpfeedback test lines: tdrag (above), alt x0 z0 x1 z1, pend (the pending queue), center [offx offy] (the cell there) */
     if (!_stricmp(a[0], "tdrag") && n >= 3) {
         memset(&g_td, 0, sizeof(g_td));
-        g_td.cls = !_stricmp(a[1], "lower") ? 7 : 6;
+        g_td.cls = !_stricmp(a[1], "lower") ? 7 : !_stricmp(a[1], "water") ? 8 : !_stricmp(a[1], "level") ? 9 : 6;
         g_td.moves = atoi(a[2]);
         g_td.dx = n >= 4 ? atol(a[3]) : 0; g_td.dy = n >= 5 ? atol(a[4]) : 0;
         g_td.ox = n >= 6 ? atol(a[5]) : 0; g_td.oy = n >= 7 ? atol(a[6]) : 0;
         g_td.per = n >= 8 ? atoi(a[7]) : 1;
         if (g_td.per < 1) g_td.per = 1;
         g_td.t0 = GetTickCount(); g_td.on = 1;
-        mp_log("TEST> tdrag %s: menu command posted: %d", a[1], mp_city_post(0x025F0A91, g_td.cls == 6 ? 0x10002004 : 0x10002003));
+        {   static const DWORD k_tcmd[4] = { 0x10002004, 0x10002003, 0x10002002, 0x10002005 };   /* raise, lower, water, level (mpcmds p2) */
+            mp_log("TEST> tdrag %s: menu command posted: %d", a[1], mp_city_post(0x025F0A91, k_tcmd[g_td.cls - 6])); }
         return 1;
     }
     if (!_stricmp(a[0], "alt") && n >= 5) { test_alt(city, atol(a[1]), atol(a[2]), atol(a[3]), atol(a[4])); return 1; }
@@ -1640,7 +1965,225 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
         return 1;
     }
     if (!_stricmp(a[0], "pend")) { fb_report(); return 1; }
+    /* mpactions test lines. City Properties: the calls its OK makes (SIMUI 0x10011bc5), from this DLL (a player command
+       like the dialog's): "cityname 0|1|2 text..." (name / description / mayor), "scheme cur|<set hex> [mix]" (the Mix box
+       value goes through sc3netmod_stylepick_pending_mix first, as sc3resize's dialog row does on OK), "props" logs them.
+       "menucmd <id hex>": a game command posted to the city window (message 0x025F0A91, the menu's path), e.g. the
+       disaster menu's cSC3Cmd*Disaster ids (SC3U cSC3CmdFactory::CreateCommand 0x00411523). */
+    if (!_stricmp(a[0], "cityname") && n >= 3) {
+        static const unsigned slots[3] = { 0x7c, 0x84, 0x8c };
+        int f = atoi(a[1]);
+        const char *t = strstr(g_test_line, a[2]);
+        MP_STR st;
+        if (f < 0 || f > 2 || !t) return 1;
+        g_mps_vt[6] = (void *)mps_data; g_mps_vt[7] = (void *)mps_len;
+        st.vt = g_mps_vt; st.p = t; st.n = (DWORD)lstrlenA(t);
+        ((TC1)vslot(city, slots[f]))(city, NULL, (DWORD)&st);
+        mp_log("TEST> City Properties field %d set to \"%s\" (recorded %lu)", f, t, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "scheme") && n >= 2) {
+        BYTE *sc = scheme_obj();
+        DWORD land = 0, flora = 0, set = 0, r;
+        typedef void (__cdecl *FP)(int);
+        FP pend = (FP)modfn("sc3netmod.dll", "sc3netmod_stylepick_pending_mix");
+        if (!sc) { mp_log("TEST> scheme: no scheme object"); return 1; }
+        ((TC1)vslot(sc, 0x20))(sc, NULL, (DWORD)&land);
+        ((TC1)vslot(sc, 0x48))(sc, NULL, (DWORD)&flora);
+        if (!_stricmp(a[1], "cur")) ((TC1)vslot(sc, 0x64))(sc, NULL, (DWORD)&set); else set = strtoul(a[1], NULL, 16);
+        if (n >= 3 && pend) pend(atoi(a[2]));
+        r = ((TC4)vslot(sc, 0x18))(sc, NULL, land, flora, set, 1) & 0xff;
+        mp_log("TEST> City Properties OK: SetCityScheme(%08lX, %08lX, %08lX, 1) %lu, recorded %lu", land, flora, set, r, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "props")) {
+        BYTE *sc = scheme_obj();
+        DWORD land = 0, flora = 0, set = 0, pset = 0;
+        int mix = -1, on = 0, i;
+        typedef int (__cdecl *FS)(DWORD *, int *);
+        FS st = (FS)modfn("sc3netmod.dll", "sc3netmod_stylepick_state");
+        char nm[3][64];
+        static const unsigned gets[3] = { 0x78, 0x80, 0x88 };
+        for (i = 0; i < 3; i++) {
+            void **s = (void **)((TC0)vslot(city, gets[i]))(city, NULL);
+            const char *t = NULL; DWORD l = 0;
+            __try { l = ((TC0)vslot(s, 0x1c))(s, NULL); t = (const char *)((TC0)vslot(s, 0x18))(s, NULL); } __except (1) { t = NULL; }
+            if (!t) l = 0;
+            if (l > 63) l = 63;
+            memcpy(nm[i], t ? t : "", l); nm[i][l] = 0;
+        }
+        if (sc) { ((TC1)vslot(sc, 0x20))(sc, NULL, (DWORD)&land); ((TC1)vslot(sc, 0x48))(sc, NULL, (DWORD)&flora); ((TC1)vslot(sc, 0x64))(sc, NULL, (DWORD)&set); }
+        if (st) on = st(&pset, &mix);
+        mp_log("TEST> props: name \"%s\" description \"%s\" mayor \"%s\"; scheme landscape %08lX flora %08lX skin %08lX; stylepick %d style %08lX mix %d",
+               nm[0], nm[1], nm[2], land, flora, set, on, pset, mix);
+        return 1;
+    }
+    if (!_stricmp(a[0], "landuse") && n >= 5) {   /* a map of a rect: zone letter, 'o' occupant on zone 0, '~' water (DirtBag vt+0x58 != 0) */
+        BYTE *db = cget(city, 0x13c);
+        LONG x, z, x0 = atol(a[1]), z0 = atol(a[2]), x1 = atol(a[3]), z1 = atol(a[4]);
+        static const char zc[] = ".rrr?ccc?iii??ASxL????#?????????";
+        DWORD h = 2166136261u;
+        if (x1 - x0 > 255) x1 = x0 + 255;
+        if (z1 - z0 > 255) z1 = z0 + 255;
+        for (x = x0; x <= x1; x++) {
+            char line[300];
+            int k = 0;
+            for (z = z0; z <= z1 && k < 290; z++) {
+                int zv = zone_at(city, x, z);
+                void *o = occ_at(city, x, z);
+                DWORD w = 0;
+                char c;
+                __try { w = ((TC2)vslot(db, 0x58))(db, NULL, (DWORD)x, (DWORD)z); } __except (1) { w = 0; }
+                c = zv >= 0 && zv < 32 ? zc[zv] : '?';
+                if (zv == 0 && o) c = 'o';
+                if (zv == 0 && !o && w) c = '~';
+                if (o) { DWORD ty = 0; __try { ty = ((TC0)vslot(o, 0x88))(o, NULL); } __except (1) { } h = (h ^ ty) * 16777619u; occ_rel(o); }
+                h = (h ^ (BYTE)zv) * 16777619u; h = (h ^ (BYTE)w) * 16777619u;
+                line[k++] = c;
+            }
+            line[k] = 0;
+            mp_log("TEST> landuse x=%ld: %s", x, line);
+        }
+        mp_log("TEST> landuse [%ld %ld %ld %ld] fnv %08lX", x0, z0, x1, z1, h);
+        return 1;
+    }
+    if (!_stricmp(a[0], "execmd") && n >= 2) {   /* run one of the exe's cSC3Cmd*::Execute bodies, as the menu does after
+                                                   cSC3CmdFactory::CreateCommand (SC3U 0x00411523). Only the disaster / dispatch
+                                                   commands, whose Execute ignores `this` and posts one message (e.g. fire
+                                                   0x00411ed8: {0x6373D4E2, 0x621CDA33, 0, 0} through MessagePost) */
+        static const DWORD ok_va[] = { 0x00411ed8, 0x00411f89, 0x0041203a };   /* fire, tornado, earthquake */
+        DWORD va = strtoul(a[1], NULL, 16), r = 0, dummy[64];
+        int i, known = 0;
+        for (i = 0; i < (int)(sizeof(ok_va) / sizeof(ok_va[0])); i++) if (ok_va[i] == va) known = 1;
+        if (!known) { mp_log("TEST> execmd 0x%08lX: not a known Execute", va); return 1; }
+        memset(dummy, 0, sizeof(dummy));
+        __try { r = ((TC0)va)((void *)dummy, NULL) & 0xff; } __except (EXCEPTION_EXECUTE_HANDLER) { r = 0xdead; }
+        mp_log("TEST> execmd 0x%08lX: Execute returned %lu, recorded %lu", va, r, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "menucmd") && n >= 2) {
+        DWORD id = strtoul(a[1], NULL, 16);
+        mp_log("TEST> menu command 0x%08lX posted: %d", id, mp_city_post(0x025F0A91, id));
+        return 1;
+    }
     if (!_stricmp(a[0], "hover") && n >= 3) { td_post(WM_MOUSEMOVE, 0, atol(a[1]), atol(a[2])); return 1; }   /* posted, the cursor is not moved */
+    /* mpactions test lines:
+     *   camto x z            the camera onto cell (x, z): current view (city view vt+0x94) vt+0x54 CenterOnTile (nb_drive.py)
+     *   click [offx offy]    a posted left click (down + up) at the window centre + offset, then the cell picked there
+     *   petq                 the petitions in the queue (manager +0x28 -> queue, **(queue+4) = sentinel node {next, prev,
+     *                        record*}, SIMADV FUN_100230b0; record +0 id,
+     *                        +0x11 lifetime, +0x13 closed, +0x14 persistent, +0x15 timed) and the funds
+     *   (no petraise: SIMADV 0x100208ac(mgr, 215, 0, 1, 0, 6) raised a petition that crashed both games when answered)
+     *   petans id answer     the petition window's button: manager vt+0x24 ButtonPressed(id, 1 yes / 2 no)
+     *   cheat idhex          the cheat manager's notification slot (vt+0x28), what every typed code reaches */
+    if (!_stricmp(a[0], "camto") && n >= 3) {
+        BYTE *vw = fb_view_c(), *cv = NULL;
+        DWORD ok = 0;
+        __try {
+            if (vw) cv = (BYTE *)((TC0)vslot(vw, 0x94))(vw, NULL);
+            if (cv && *(DWORD *)cv == VA("SIMSPR.DLL", 0x10063390)) { ((TC3)vslot(cv, 0x54))(cv, NULL, atol(a[1]), atol(a[2]), 0); ok = 1; }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 2; }
+        mp_log("TEST> camto (%s,%s): %lu (view 0x%08lX)", a[1], a[2], ok, (DWORD)cv);
+        return 1;
+    }
+    if (!_stricmp(a[0], "multi") && n >= 3) {   /* the 4-piece tool's commit (SIMGEOM 0x1000a62a) with the Theme Park keys;
+                                                   "multi x z [x z ...]" checks each site in turn and commits at the first that passes */
+        BYTE *bl = cget(city, 0x138);
+        LONG co[3], bo[6], cost = 0;
+        DWORD k[4][3], r1 = 0, r2 = 0;
+        int i, s;
+        for (i = 0; i < 4; i++) { k[i][0] = 0x207edc0e; k[i][1] = 0x57e; k[i][2] = 0x1f5d + i; }   /* SIMGEOM 0x1000a896, pick 0 */
+        for (s = 1; s + 1 < n; s += 2) {
+            co[0] = atol(a[s]) << 8; co[1] = atol(a[s + 1]) << 8; co[2] = 0x7fffffff;
+            for (i = 0; i < 6; i++) bo[i] = 0x7fffffff;
+            cost = 0; r2 = 0;
+            r1 = ((TC7)vslot(bl, 0x34))(bl, NULL, (DWORD)co, (DWORD)k[0], (DWORD)k[1], (DWORD)k[2], (DWORD)k[3], (DWORD)bo, (DWORD)&cost) & 0xff;
+            mp_log("TEST> multi Theme Park check at (%s,%s): %lu, cost %ld, bounds %ld,%ld..%ld,%ld", a[s], a[s + 1], r1, cost,
+                   bo[0] >> 8, bo[1] >> 8, bo[3] >> 8, bo[4] >> 8);
+            if (!r1) continue;
+            for (i = 0; i < 6; i++) bo[i] = 0x7fffffff;
+            r2 = ((TC8)vslot(bl, 0x48))(bl, NULL, (DWORD)co, (DWORD)k[0], (DWORD)k[1], (DWORD)k[2], (DWORD)k[3], (DWORD)bo, (DWORD)&cost, 0) & 0xff;
+            mp_log("TEST> multi Theme Park at (%s,%s): check %lu, place %lu, cost %ld, recorded %lu", a[s], a[s + 1], r1, r2, cost, g_recorded);
+            return 1;
+        }
+        mp_log("TEST> multi Theme Park: no site passed the check, recorded %lu", g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "clickcell") && n >= 3) {   /* find the window point whose pick is cell (x, z), then hover there and click */
+        RECT rc;
+        LONG tx = atol(a[1]), tz = atol(a[2]), x, y, cx, cz, fx = -1, fy = -1;
+        GetClientRect(g_mp_hwnd, &rc);
+        for (y = 8; y < rc.bottom - 8 && fx < 0; y += 4)
+            for (x = 8; x < rc.right - 8; x += 4)
+                if (fb_pick(x, y, &cx, &cz) && cx == tx && cz == tz) { fx = x; fy = y; break; }
+        if (fx < 0) { mp_log("TEST> clickcell (%ld,%ld): not on screen", tx, tz); return 1; }
+        td_post(WM_MOUSEMOVE, 0, fx - 2, fy);
+        td_post(WM_MOUSEMOVE, 0, fx, fy);
+        td_post(WM_MOUSEMOVE, 0, fx, fy);
+        if (n < 4 || atoi(a[3])) { td_post(WM_LBUTTONDOWN, MK_LBUTTON, fx, fy); td_post(WM_LBUTTONUP, 0, fx, fy); }
+        mp_log("TEST> clickcell (%ld,%ld): window point (%ld,%ld), moves%s posted", tx, tz, fx, fy, n < 4 || atoi(a[3]) ? " + click" : "");
+        return 1;
+    }
+    if (!_stricmp(a[0], "click")) {
+        RECT rc;
+        LONG x, y, cx = -1, cz = -1;
+        GetClientRect(g_mp_hwnd, &rc);
+        x = rc.right / 2 + (n >= 3 ? atol(a[1]) : 0); y = rc.bottom / 2 + (n >= 3 ? atol(a[2]) : 0);
+        fb_pick(x, y, &cx, &cz);
+        td_post(WM_MOUSEMOVE, 0, x, y);
+        td_post(WM_LBUTTONDOWN, MK_LBUTTON, x, y);
+        td_post(WM_LBUTTONUP, 0, x, y);
+        mp_log("TEST> click posted at (%ld,%ld): cell (%ld,%ld)", x, y, cx, cz);
+        return 1;
+    }
+    if (!_stricmp(a[0], "petq")) {
+        BYTE *p = cget(city, 0x1b4), *q, *head, *nd, *rec;
+        int k = 0;
+        LONG fl = 0;
+        __try {
+            BYTE *bud = cget(city, 0x15c);
+            typedef __int64 (__fastcall *TI64)(void *, void *);
+            fl = (LONG)((TI64)vslot(bud, 0x10))(bud, NULL);
+            q = *(BYTE **)(p + 0x28); head = **(BYTE ***)(q + 4);   /* the sentinel node (SIMADV FUN_100230b0) */
+            for (nd = *(BYTE **)head; nd != head && k < 64; nd = *(BYTE **)nd, k++) {
+                rec = *(BYTE **)(nd + 8);
+                mp_log("TEST> petition %lu closed %u lifetime %u persistent %u timed %u open-check %d", *(DWORD *)rec, rec[0x13],
+                       rec[0x11], rec[0x14], rec[0x15], pet_open(p, *(DWORD *)rec));
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("TEST> petq threw 0x%08lX", GetExceptionCode()); }
+        mp_log("TEST> petq: %d record(s), funds %ld", k, fl);
+        return 1;
+    }
+    if (!_stricmp(a[0], "petans") && n >= 3) {
+        BYTE *p = cget(city, 0x1b4);
+        DWORD r = ((TC2)vslot(p, 0x24))(p, NULL, strtoul(a[1], NULL, 10), strtoul(a[2], NULL, 10)) & 0xff;
+        mp_log("TEST> petition %s answer %s: %lu, recorded %lu", a[1], a[2], r, g_recorded);
+        return 1;
+    }
+    if (!_stricmp(a[0], "cheat") && n >= 2) {
+        /* the game's cheat manager, found as the cheat dialog finds it (cSC3CheatCodeEntryDialog::GZOnCommand 0x00428576:
+           FrameWork vt+0x7c -> slot 0 (0xfa2) -> app vt+0x2c), then its vtable slot 0x28: the call DoDefaultCheatCodeProcessing
+           0x0046adbe makes once the typed text matched (line 38 of the export) */
+        typedef DWORD (__fastcall *F)(void *, void *, DWORD, DWORD);
+        typedef BYTE *(__cdecl *FW)(void);
+        MP_STR st;
+        BYTE *fw, *dir, *app = NULL, *cm = NULL;
+        DWORD r = 0xdead;
+        g_mps_vt[6] = (void *)mps_data; g_mps_vt[7] = (void *)mps_len;
+        st.vt = g_mps_vt; st.p = a[1]; st.n = (DWORD)lstrlenA(a[1]);
+        __try {
+            fw = ((FW)0x0045d5aeUL)();
+            dir = (BYTE *)((TC0)vslot(fw, 0x7c))(fw, NULL);
+            if (dir && (((TC2)vslot(dir, 0x00))(dir, NULL, 0xfa2, (DWORD)&app) & 0xff) && app) {
+                ((TC0)vslot(app, 0x08))(app, NULL);
+                cm = (BYTE *)((TC0)vslot(app, 0x2c))(app, NULL);
+            }
+            if (cm) r = ((F)vslot(cm, 0x28))(cm, NULL, (DWORD)&st, strtoul(a[1], NULL, 16)) & 0xff;
+        } __except (EXCEPTION_EXECUTE_HANDLER) { r = 0xdead; }
+        mp_log("TEST> cheat 0x%s through the game's cheat manager %p (vtable 0x%08lX) slot 0x28: %lu, refused so far %lu", a[1], cm,
+               cm ? *(DWORD *)cm : 0, r, g_refused);
+        return 1;
+    }
     if (!_stricmp(a[0], "center")) {
         RECT rc;
         LONG x, y, cx = -1, cz = -1;

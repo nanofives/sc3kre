@@ -56,6 +56,7 @@ static volatile LONG g_sp_mix = 1;     /* M: the style mode. 0 = only P, 1 = all
                                         * (STYLEPAIRS 2026-12-02; saved in the record's third value, which old builds read as "mix on") */
 #define SP_MODE_MAX 4
 static volatile LONG g_sp_pend = -1;   /* the dialog's Mix box on OK (sc3resize), -1 = none */
+static volatile LONG g_sp_mpui = 0;    /* mpactions: sc3mp applies a City Properties record (as if the dialog called) */
 static volatile LONG g_sp_parsed = -1; /* sp_key() the last filtered family used */
 static volatile LONG g_sp_nfilt, g_sp_ndrop, g_sp_nkeep_all;
 static BYTE *g_sp_init, *g_sp_ui;      /* SIMINIT / SIMUI bases */
@@ -172,7 +173,7 @@ static char __fastcall sp_scs(BYTE *self, void *edx, DWORD land, DWORD flora, DW
             who = "load";
             g_sp_set = (LONG)(g_sp_lhave ? g_sp_lset : set);
             g_sp_mix = (LONG)(g_sp_lhave ? (g_sp_lmix <= SP_MODE_MAX ? g_sp_lmix : 1) : 1);   /* old saves: 0 / 1 */
-        } else if (g_sp_ui && ra >= (DWORD)g_sp_ui && ra < (DWORD)g_sp_ui + g_sp_uisize) {   /* Execute 0x10011bc5 */
+        } else if (g_sp_mpui || (g_sp_ui && ra >= (DWORD)g_sp_ui && ra < (DWORD)g_sp_ui + g_sp_uisize)) {   /* Execute 0x10011bc5 */
             pend = InterlockedExchange(&g_sp_pend, -1);
             g_sp_set = (LONG)set;
             if (pend >= 0) g_sp_mix = pend;
@@ -257,6 +258,11 @@ __declspec(dllexport) int sc3netmod_stylepick_state(DWORD *set, int *mix) {
     return g_sp_on;
 }
 __declspec(dllexport) void sc3netmod_stylepick_pending_mix(int mode) { g_sp_pend = (mode >= 0 && mode <= SP_MODE_MAX) ? mode : 1; }
+/* mpactions (sc3mp sessions): City Properties is recorded at the scheme call and applied later by sc3mp on every PC.
+   take_pending hands the dialog's Mix value to the record (-1 none); mp_apply(1) .. (0) marks sc3mp's call as the
+   dialog's, so the style is picked without a re-skin exactly as when the dialog calls. */
+__declspec(dllexport) int sc3netmod_stylepick_take_pending(void) { return (int)InterlockedExchange(&g_sp_pend, -1); }
+__declspec(dllexport) void sc3netmod_stylepick_mp_apply(int on) { g_sp_mpui = on ? 1 : 0; }
 
 /* ---- arming ---- */
 static int sp_vt_swap(DWORD *slot, void *to, DWORD want, DWORD *orig) {

@@ -1189,8 +1189,8 @@ mp.started=La session a commencé
 mp.started_n=La session a commencé (%d joueurs)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
-# en: On-ramps cannot be built in multiplayer yet
-mp.no_ramp=Les bretelles d'accès ne peuvent pas encore être construites en multijoueur
+# en: In multiplayer, on-ramps can only be built on straight stretches
+mp.ramp_corner=En multijoueur, les bretelles d'accès ne se construisent que sur des tronçons droits
 # en: Undo is not available in multiplayer
 # en: Not now (between turns)
 mp.not_now=Pas maintenant (entre deux tours)
@@ -1218,8 +1218,8 @@ mp.err_noperf=Le multijoueur a besoin du mod sc3perf : activez-le sur la page de
 mp.joined_late=%s a rejoint la session en cours : tout le monde recharge la ville au prochain tour
 # en: The session is running: the host sends the city at the next turn
 mp.late_wait=La session est en cours : l'hôte envoie la ville au prochain tour
-# en: 4-piece buildings cannot be built in multiplayer yet
-mp.no_multi=Les bâtiments en 4 parties ne peuvent pas encore être construits en multijoueur
+# en: Cheat codes are off in multiplayer
+mp.no_cheat=Les codes de triche sont désactivés en multijoueur
 # en: The cities went out of sync: reloading the host's
 mp.resync=Les villes ne sont plus synchronisées : rechargement de la ville de l'hôte
 # en: The cities went out of sync: sending this city to everyone again
