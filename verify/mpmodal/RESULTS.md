@@ -36,6 +36,10 @@ short and not shown.
 
 ## Game-over behaviour chosen (for the owner)
 
+> **Superseded 2026-12-05 (owner: "host decides for all").** The rows "a guest picks any option" / "the host picks
+> any option" above and this section describe mpmodal's build. Now guests cannot pick, the host's pick (load / new /
+> quit) applies to the whole session: verify/mpgameover/RESULTS.md, MP_DESIGN.md "Game over in sessions".
+
 **Every option leaves the session for the mayor who picks it. A guest leaves it, the host ends it for everyone.** All three
 stock options leave the current city anyway (load another, start a new one, quit), so keeping that mayor in a session
 on this city cannot work. Since the firing is sim state, every mayor is fired on the same day, so in practice the
