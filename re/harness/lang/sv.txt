@@ -1280,3 +1280,7 @@ mp.started_1=Sessionen har startat (1 spelare)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: ". Waiting for "
 mp.st_wait=". Väntar på "
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: No city loaded. Open or start a city first.
+mp.st_nocity=Ingen stad laddad. Öppna eller starta en stad först.

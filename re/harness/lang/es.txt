@@ -337,6 +337,7 @@ mp.st_idle=Sin sesión. Hospede una partida o únase a una.
 mp.st_joining=Conectando con el anfitrión
 mp.st_lobby=Hospedando en el puerto %s (%d jugadores)
 mp.st_lobby1=Hospedando en el puerto %s (1 jugador)
+mp.st_nocity=Sin ciudad cargada. Abra o empiece una ciudad primero.
 mp.st_resync=Resincronizando la ciudad
 mp.st_running=En partida: %d jugadores
 mp.st_running1=En partida: 1 jugador

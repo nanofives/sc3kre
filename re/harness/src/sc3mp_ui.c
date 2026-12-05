@@ -30,7 +30,10 @@
  * Opened by: mp_ui_open() (exported; sc3resize.dll calls it from the globe button row "multiplayer" and from the
  * mods page "Multiplayer..." button), SC3MP_UI_OPEN=1 at start (tests).
  * Switches: SC3MP_UI=0 -> the window is never built (mp_ui_open logs and returns). SC3MP_UI_TICKER=0 -> no ticker.
- * SC3MP_CHATKEY=0 -> Enter is never taken in a session (no chat panel, see "chat panel" below). */
+ * SC3MP_CHATKEY=0 -> Enter is never taken in a session (no chat panel, see "chat panel" below).
+ * mpwinclose (2026-12-05): SC3MP_MENUWIN=0 -> at the main menu the window goes to the root as before (no input reaches it
+ * there), SC3MP_REPAINT=0 -> no repaint of what a hidden or moved window uncovered. Both only for tests: together they
+ * give the owner's ghost back. Control line "uiclose" (tests) = the Close button. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -67,10 +70,10 @@ enum { ID_NAME_L = ID_BASE + 1, ID_NAME, ID_ADDR_L, ID_ADDR, ID_PORT_L, ID_PORT,
 #define TIMER_MS    250
 
 static HWND   g_ui_hwnd;
-static int    g_ui_off, g_ui_ticker = 1, g_ui_open_req, g_ui_attached;
+static int    g_ui_off, g_ui_ticker = 1, g_ui_open_req, g_ui_close_req, g_ui_attached;
 static BYTE  *g_dlg;                      /* our cGZWinGenDlg (own reference), NULL until first built */
 static BYTE  *g_par;                      /* the dialog add_label / add_button / add_input put controls in */
-static void  *g_root;                     /* root it was added to */
+static void  *g_root;                     /* window it was added to: the GZ root, or the main menu (mpwinclose) */
 static void   cp_lines(void);             /* chat panel (stream mpchat), below */
 static void   cp_timer(void);
 static int    g_es;
@@ -203,6 +206,134 @@ static int is_child(void *p, void *c) {
         nd = *(BYTE **)nd;
     }
     return 0;
+}
+
+/* The main menu is MODAL (stream mpwinclose, 2026-12-05): cWinSC3::ActivateMainMenu 0x0043e9d8 runs the window manager's
+ * modal loop (vt+0xa0) on pMainMenuWin (cSC3MainMenu, .data 0x004faa3c [CONFIRMED, CodeView cv_data.tsv]) until a menu
+ * choice ends it. A modal loop routes mouse and keys only to the modal window and its children, so the Multiplayer
+ * window added to the root there drew but took no click and no key (measured: posted Close clicks at the menu never
+ * reached it, the same clicks in a city did; owner report: it could not be closed there and left its picture). At the
+ * menu the window is added to the menu window instead. The menu's GZOnCommand 0x0043b51d only acts on its own eight ids
+ * and cGZWinGenDlg::GZOnCommand 0x00445022 does not pass commands up, so the menu never sees ours. */
+#define EXE_MAINMENU 0x004faa3c
+static int g_menuwin_off = -1;
+static void *menu_win(void) {
+    void *rt = root_win(), *m;
+    if (g_menuwin_off < 0) { char v[8]; g_menuwin_off = GetEnvironmentVariableA("SC3MP_MENUWIN", v, sizeof(v)) && v[0] == '0'; }
+    if (g_menuwin_off || !rt || IsBadReadPtr((void *)EXE_MAINMENU, 4)) return NULL;
+    m = *(void **)EXE_MAINMENU;
+    if (!m || IsBadReadPtr(m, 0xa4) || !(*(DWORD *)((BYTE *)m + 0xa0) & 1) || !is_child(rt, m)) return NULL;
+    return m;
+}
+/* where the window goes now: the main menu while it runs, else the root */
+static void *want_parent(void) { void *m = menu_win(); return m ? m : root_win(); }
+/* is our window still in the tree it was added to (a city load deletes the root's children; the menu goes away) */
+static int dlg_alive(void) {
+    void *rt = root_win();
+    if (!g_dlg || !g_root || !rt) return 0;
+    if (g_root == rt) return is_child(rt, g_dlg);
+    return g_root == menu_win() && is_child(g_root, g_dlg);
+}
+
+/* ------------------------------------------------------------------ repaint what a window uncovers (stream mpwinclose, 2026-12-05)
+ * Owner report: the Multiplayer window opened at the main menu and closed left its picture there. Hiding is
+ * cGZWin::SetFlag(1, 0) (0x004405b4), which clears the visible bit and marks nothing dirty. The paint walk
+ * (cGZWin::Plot, SIMUI copy 0x1006d2d0) redraws a window only when its dirty byte +0x60 is set, and visits its children
+ * only then. InvalidateSelfAndParents (vt+0x154, 0x0044227e) marks a window and its ancestors, never its children.
+ * In the city the view repaints every frame, so nothing shows there. The main menu does not: its background stayed.
+ * So on hide, move or resize: every visible window (other than `skip`) whose screen rect (+0x14..+0x20) meets the
+ * uncovered rect gets InvalidateSelf (vt+0x150) on itself and all its descendants, then vt+0x154 for its ancestors.
+ * SC3MP_REPAINT=0 turns it off (the bug comes back). */
+static int g_repaint_off = -1;
+static int rect_meets(const LONG *a, const LONG *b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+
+static int inval_down(BYTE *w, int depth) {
+    BYTE *head, *nd;
+    int guard = 0, n = 1;
+    if (!w || depth > 24 || IsBadReadPtr(w, 0xa4)) return 0;
+    V0(w, 0x150);                                            /* InvalidateSelf: dirty byte +0x60 */
+    head = *(BYTE **)(w + 0x34);
+    nd = (head && !IsBadReadPtr(head, 4)) ? *(BYTE **)head : NULL;
+    while (nd && nd != head && guard++ < 400 && !IsBadReadPtr(nd, 0x0c)) {
+        BYTE *c = *(BYTE **)(nd + 8);
+        if (c && !IsBadReadPtr(c, 0xa4) && (*(DWORD *)(c + 0xa0) & 1)) n += inval_down(c, depth + 1);
+        nd = *(BYTE **)nd;
+    }
+    return n;
+}
+
+static int repaint_walk(BYTE *w, BYTE *skip, const LONG *r, int depth) {
+    BYTE *head, *nd;
+    int guard = 0, n = 0;
+    if (!w || depth > 24 || IsBadReadPtr(w, 0xa4)) return 0;
+    head = *(BYTE **)(w + 0x34);
+    nd = (head && !IsBadReadPtr(head, 4)) ? *(BYTE **)head : NULL;
+    while (nd && nd != head && guard++ < 400 && !IsBadReadPtr(nd, 0x0c)) {
+        BYTE *c = *(BYTE **)(nd + 8);
+        nd = *(BYTE **)nd;
+        if (!c || c == skip || IsBadReadPtr(c, 0xa4) || !(*(DWORD *)(c + 0xa0) & 1)) continue;
+        if (!rect_meets((const LONG *)(c + 0x14), r)) continue;
+        n += inval_down(c, depth + 1);
+        V0(c, 0x154);                                        /* and its ancestors, so the paint walk reaches it */
+    }
+    return n;
+}
+
+/* r = screen rect (the window's +0x14..+0x20 as it was) */
+static void repaint_under(BYTE *skip, const LONG *r, const char *why) {
+    BYTE *rt;
+    int n;
+    if (g_repaint_off < 0) { char v[8]; g_repaint_off = GetEnvironmentVariableA("SC3MP_REPAINT", v, sizeof(v)) && v[0] == '0'; }
+    if (g_repaint_off || r[2] <= r[0] || r[3] <= r[1]) return;
+    __try {
+        rt = (BYTE *)root_win();
+        if (!rt) return;
+        n = repaint_walk(rt, skip, r, 0);
+        V0(rt, 0x154);
+        mp_log("UI> repaint under [%ld %ld %ld %ld] (%s): %d window(s) invalidated", r[0], r[1], r[2], r[3], why, n);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX repainting under a window", GetExceptionCode()); }
+}
+
+/* Hiding does not end a mouse capture inside the window (cGZWin::SetFlag 0x004405b4 releases it only for flag 2, and
+ * only for the window itself). Measured 2026-12-05: after a Close click the next click anywhere went to the hidden Close
+ * button again ("window closed" twice), so a player's first click after closing (a main menu button) was lost. The
+ * window manager (window +4) holds it: GetCapture vt+0x70, ReleaseCapture(win) vt+0x78, as cGZWin::GZAmCapturing
+ * 0x00442169 and GZReleaseCapture 0x0044217d call them. */
+static void drop_capture(BYTE *w, const char *what) {
+    BYTE *mgr, *cap, *p;
+    int guard = 0;
+    if (!w || IsBadReadPtr(w, 0x40)) return;
+    mgr = *(BYTE **)(w + 4);
+    if (!mgr || IsBadReadPtr(mgr, 4)) return;
+    cap = (BYTE *)V0(mgr, 0x70);
+    for (p = cap; p && p != w && guard++ < 32 && !IsBadReadPtr(p, 0x40); p = *(BYTE **)(p + 0x3c)) { }
+    if (!cap || p != w) return;
+    V1(mgr, 0x78, cap);
+    mp_log("UI> %s hidden: mouse capture held by 0x%08lX inside it, released", what, (DWORD)cap);
+}
+
+/* a window we show / hide / move: remember where it was seen, repaint the old place when it hides or moves */
+typedef struct { BYTE **pw; int vis; LONG r[4]; } seen_t;
+static seen_t g_seen_dlg = { &g_dlg };
+static void  *g_b_close;
+static void seen_check(seen_t *s, const char *what) {
+    BYTE *w = *s->pw;
+    int vis = 0;
+    LONG r[4] = { 0, 0, 0, 0 };
+    if (w && !IsBadReadPtr(w, 0xa4)) { vis = (*(DWORD *)(w + 0xa0) & 1) != 0; memcpy(r, w + 0x14, sizeof(r)); }
+    if (s->vis && (!vis || memcmp(r, s->r, sizeof(r)))) {
+        char why[48];
+        _snprintf(why, sizeof(why) - 1, "%s %s", what, vis ? "moved" : "hidden");
+        why[sizeof(why) - 1] = 0;
+        if (!vis && w) __try { drop_capture(w, what); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        repaint_under(vis ? w : NULL, s->r, why);
+        if (vis && s == &g_seen_dlg && g_b_close)   /* where it is now (tests post clicks there: mpwinclose_test.py) */
+            mp_log("UI> window now at [%ld %ld %ld %ld] close [%ld %ld %ld %ld]", r[0], r[1], r[2], r[3],
+                   ((LONG *)((BYTE *)g_b_close + 0x14))[0], ((LONG *)((BYTE *)g_b_close + 0x14))[1],
+                   ((LONG *)((BYTE *)g_b_close + 0x14))[2], ((LONG *)((BYTE *)g_b_close + 0x14))[3]);
+    }
+    s->vis = vis;
+    memcpy(s->r, r, sizeof(r));
 }
 
 /* ------------------------------------------------------------------ controls */
@@ -390,6 +521,8 @@ static void refresh(void) {
     switch (st) {
     case MP_IDLE:
         if (g_err[0]) _snprintf(buf, sizeof(buf), "%s", g_err);
+        else if (!mp_city_loaded()) _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_nocity", "Sin ciudad cargada. Abra o empiece una ciudad primero.",
+                                              "No city loaded. Open or start a city first."));
         else _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_idle", "Sin sesi\xf3n. Hospede una partida o \xfanase a una.", "No session. Host a game or join one."));
         break;
     case MP_HOSTING_LOBBY:
@@ -482,8 +615,10 @@ static void click(DWORD id) {
         mp_log("UI> chat sent (%d chars)", lstrlenA(text));
         break;
     case ID_CLOSE:
+        if (!g_dlg) return;
         show(g_dlg, 0);
         mp_log("UI> window closed");
+        seen_check(&g_seen_dlg, "window");                   /* repaint what it covered now, not on the next tick */
         return;
     default:
         return;
@@ -595,8 +730,8 @@ static void compose_bg(int h) {
     mp_log("UI> background raster %dx%d composed (body tile + frame + title)", UI_W, h);
 }
 
-static int build(void) {
-    void *rt = root_win(), *p;
+static int build(void *rt) {
+    void *p;
     BYTE s[0x20];
     DWORD a, txt, lab;
     LONG x, y, h;
@@ -646,7 +781,7 @@ static int build(void) {
     g_b_join  = add_button(ID_JOIN,  SC3TR(g_es, "mp.join", "Unirse", "Join"), 128, y, 100, 26);
     g_b_start = add_button(ID_START, SC3TR(g_es, "mp.start", "Empezar", "Start"), 20, y, 100, 26);
     g_b_leave = add_button(ID_LEAVE, SC3TR(g_es, "mp.leave", "Salir", "Leave"), 128, y, 100, 26);
-    add_button(ID_CLOSE, SC3TR(g_es, "mp.close", "Cerrar", "Close"), UI_W - 120, y, 100, 26);
+    g_b_close = add_button(ID_CLOSE, SC3TR(g_es, "mp.close", "Cerrar", "Close"), UI_W - 120, y, 100, 26);
     y += 34;
     g_l_status = add_label(ID_STATUS, "", 20, y, UI_W - 40, txt);
     y += 22;
@@ -683,18 +818,26 @@ static void open_now(void) {
     void *rt;
     if (g_ui_off) { mp_log("UI> SC3MP_UI=0: no window"); return; }
     __try {
-        rt = root_win();
-        if (g_dlg && (rt != g_root || !is_child(rt, g_dlg))) {
-            /* the root dropped it (a new root, or its children were deleted): ours is a dead window now, build anew */
-            mp_log("UI> window 0x%08lX no longer in the root: rebuilt", (DWORD)g_dlg);
+        rt = want_parent();
+        if (g_dlg && (rt != g_root || !dlg_alive())) {
+            /* the root dropped it (a new root, or its children were deleted), or it sits in the root while the modal
+               main menu runs (or in the menu after it ended): build anew where it can take input */
+            mp_log("UI> window 0x%08lX not in the %s: rebuilt", (DWORD)g_dlg, rt == root_win() ? "root" : "main menu");
+            if (dlg_alive() && (*(DWORD *)(g_dlg + 0xa0) & 1)) { show(g_dlg, 0); seen_check(&g_seen_dlg, "window"); }
             V0(g_dlg, 0x08);
             g_dlg = NULL;
+            g_seen_dlg.vis = 0;
         }
-        if (!g_dlg && !build()) return;
+        if (!g_dlg && !build(rt)) return;
         show(g_dlg, 1);
         V0(g_dlg, 0x50);                                     /* PullToFront */
         refresh();
         V0(g_dlg, 0x154);
+        seen_check(&g_seen_dlg, "window");
+        {   /* screen rects for posted-input tests (mpwinclose_test.py): root, window, Close button (+0x14..+0x20) */
+            LONG *r = (LONG *)((BYTE *)root_win() + 0x14), *w = (LONG *)(g_dlg + 0x14), *c = g_b_close ? (LONG *)((BYTE *)g_b_close + 0x14) : w;
+            mp_log("UI> window shown in the %s: root [%ld %ld %ld %ld] window [%ld %ld %ld %ld] close [%ld %ld %ld %ld]",
+                   g_root == root_win() ? "root" : "main menu", r[0], r[1], r[2], r[3], w[0], w[1], w[2], w[3], c[0], c[1], c[2], c[3]); }
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX opening the window", GetExceptionCode()); g_dlg = NULL; }
 }
 
@@ -707,7 +850,7 @@ static void on_event(int ev, const void *data) {
             lstrcpynA(g_err, (const char *)data, sizeof(g_err));
             chat_line("", (const char *)data);
         }
-        if (g_dlg && is_child(root_win(), g_dlg)) refresh();
+        if (g_dlg && dlg_alive()) refresh();
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in event %d", GetExceptionCode(), ev); }
 }
 
@@ -740,11 +883,16 @@ static void CALLBACK ui_timer(HWND h, UINT m, UINT_PTR id, DWORD t) {
     __try { sysmem_follow(); } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault in sysmem_follow"); }
     cp_timer();
     if (g_ui_open_req) { g_ui_open_req = 0; open_now(); return; }
+    if (g_ui_close_req) { g_ui_close_req = 0; __try { click(ID_CLOSE); } __except (EXCEPTION_EXECUTE_HANDLER) { } }
     __try {
         if (g_dlg && (*(DWORD *)(g_dlg + 0xa0) & 1)) {
-            if (is_child(root_win(), g_dlg)) refresh();
-            else { mp_log("UI> window left the root (city change): it reopens on the next open"); V0(g_dlg, 0x08); g_dlg = NULL; g_ui_open_req = 1; }
+            if (dlg_alive() && want_parent() != g_root) {   /* the main menu came up (or went away) under it: move it */
+                mp_log("UI> window open while the main menu %s: moved", g_root == root_win() ? "started" : "ended");
+                g_ui_open_req = 1;
+            } else if (dlg_alive()) refresh();
+            else { mp_log("UI> window left the %s (city change): it reopens on the next open", g_root == root_win() ? "root" : "main menu"); V0(g_dlg, 0x08); g_dlg = NULL; g_ui_open_req = 1; g_seen_dlg.vis = 0; }
         }
+        seen_check(&g_seen_dlg, "window");                   /* dragged, or hidden by anything else */
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in the timer", GetExceptionCode()); g_dlg = NULL; }
 }
 
@@ -786,6 +934,7 @@ static void CALLBACK ui_timer(HWND h, UINT m, UINT_PTR id, DWORD t) {
 enum { ID_CP_CHAT = ID_BASE + 0x80, ID_CP_HINT, ID_CP_LINE0 = ID_BASE + 0x90 };
 
 static BYTE   *g_cp;                         /* the panel (own reference), NULL until the first Enter */
+static seen_t  g_seen_cp = { &g_cp };
 static void   *g_cp_root;
 static DWORD   g_cp_vt[CHEAT_VT_SIZE / 4];
 static void   *g_cp_chat;                    /* chat line (cIGZWinLineInput, own reference) */
@@ -824,6 +973,7 @@ static void cp_close(const char *why) {
     if (mgr && g_cp_prev && (V1(mgr, 0x2c, g_cp_prev) & 0xff)) V1(mgr, 0x94, g_cp_prev);
     g_cp_prev = NULL;
     mp_log("UI> chat panel closed (%s)", why);
+    seen_check(&g_seen_cp, "chat panel");
 }
 
 static void cp_send(void) {
@@ -989,8 +1139,9 @@ static void cp_timer(void) {
         if (g_cp && !is_child(root_win(), g_cp)) {           /* a city load dropped the root's children */
             mp_log("UI> chat panel left the root (city change): rebuilt on the next Enter");
             V0(g_cp, 0x08);
-            g_cp = NULL; g_cp_chat = NULL; g_cp_prev = NULL;
+            g_cp = NULL; g_cp_chat = NULL; g_cp_prev = NULL; g_seen_cp.vis = 0;
         } else if (cp_visible() && (mp_state() == MP_IDLE)) cp_close("the session ended");
+        seen_check(&g_seen_cp, "chat panel");                /* dragged, or closed by the stock cheat check */
     } __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("UI> fault 0x%08lX in the chat panel timer", GetExceptionCode()); g_cp = NULL; }
 }
 
@@ -1017,6 +1168,9 @@ static LRESULT CALLBACK ui_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
 }
 
 /* ------------------------------------------------------------------ entry points */
+/* tests (mpwinclose): control line "uiclose" = the Close button, on the next timer tick */
+void __cdecl mp_ui_close(void) { g_ui_close_req = 1; mp_log("UI> close requested"); }
+
 __declspec(dllexport) void __cdecl mp_ui_open(void) {
     /* any caller (sc3resize's click handlers run inside a modal dialog's close): open on the next timer tick */
     g_ui_open_req = 1;

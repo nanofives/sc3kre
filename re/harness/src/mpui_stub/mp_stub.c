@@ -74,6 +74,7 @@ int mp_join(const char *h, int port, const char *n) {
 }
 void mp_leave(void) { g_n = 0; g_t_guest = g_t_lobby = g_t_run = g_t_reply = g_t_fail = 0; g_err[0] = 0; if (g_state != MP_IDLE) set_state(MP_IDLE); }
 int mp_state(void) { return g_state; }
+int mp_city_loaded(void) { return 1; }
 int mp_players(mp_player_t *o, int max) { int i; for (i = 0; i < g_n && i < max; i++) o[i] = g_pl[i]; return i; }
 int mp_start(void) { if (g_state != MP_HOSTING_LOBBY) return MP_E_STATE; set_state(MP_TRANSFER); g_t_run = now(); note("Starting: sending the city"); return MP_OK; }
 void mp_chat(const char *t) {

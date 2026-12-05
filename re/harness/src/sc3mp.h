@@ -76,6 +76,7 @@ int  mp_host(int port, const char *player_name);             /* 0 ok, else error
 int  mp_join(const char *host, int port, const char *player_name);
 void mp_leave(void);
 int  mp_state(void);          /* MP_IDLE, MP_HOSTING_LOBBY, MP_JOINING, MP_TRANSFER, MP_RUNNING, MP_RESYNC, MP_ERROR */
+int  mp_city_loaded(void);     /* 1 = a city is loaded (0 at the main menu: join and start refuse with MP_E_NOCITY) */
 int  mp_players(mp_player_t *out, int max);   /* id, name, ping ms, ready, is_host; returns the count written */
 int  mp_start(void);          /* host: send the city and start */
 void mp_chat(const char *text);

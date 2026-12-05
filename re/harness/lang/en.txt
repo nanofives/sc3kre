@@ -656,6 +656,8 @@ mp.st_lobby=Hosting on port %s (%d players)
 # sc3mp_ui.c
 mp.st_lobby1=Hosting on port %s (1 player)
 # sc3mp_ui.c
+mp.st_nocity=No city loaded. Open or start a city first.
+# sc3mp_ui.c
 mp.st_resync=Resyncing the city
 # sc3mp_ui.c
 mp.st_running=In game: %d players
