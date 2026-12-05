@@ -52,12 +52,53 @@ static volatile LONG g_avl_n_bands, g_avl_n_refused, g_avl_n_cells, g_avl_n_rev;
 static const signed char AVL_D[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };      /* N E S W */
 
 static void avl_t_line(const char *path, const char *line);   /* task avpaint: avlt */
+/* task avsweep (owner sweep 2026-12-05, xsect 62 "box + curb bulb"): AVMERGE. An avenue whose one half goes on as a
+   road (avends A2, "U-turn with a road") was written as a paved T box (avlt 22400 / 22001) beside the U-turn quarter
+   (avlu 21701, the curb bulb). A package declares a MERGE look for such a pair, `avlm <box twin> <avlt piece> <U-turn
+   twin>`: same bases, lanes and save as the avlt piece and as the U-turn quarter, art where the ending half's outer
+   curb tapers into the road over the pair's cell and the median ends in a nose (re/tools/netmod/avmerge_paint.py).
+   The U-turn with a road writer puts the twins instead (states kept); every AVL test reads them as their pieces
+   (avl_own). Off: SC3NETMOD_AVMERGE=0 (the box and the bulb, as before). */
+typedef struct { WORD twin, ct, utwin; } AvlM;
+#define AVL_MAXM 8
+static AvlM g_avl_m[AVL_MAXM];
+static int g_avl_nm, g_avl_mon = -1;
+static volatile LONG g_avl_n_merge;
+static void avl_m_line(const char *path, const char *line) {
+    unsigned long v, c, u;
+    if (sscanf(line + 5, "%lu %lu %lu", &v, &c, &u) != 3 || !v || v > 0xffff || !c || c > 0xffff || !u || u > 0xffff ||
+        !g_base[v] || g_base[v] != g_base[c] || g_base[u] != 11203 || g_avl_nm >= AVL_MAXM) {
+        logf("### avl: %s: bad merge line (twins not variants of the avlt piece's base / 11203, or too many): '%s'", path, line);
+        return;
+    }
+    g_avl_m[g_avl_nm].twin = (WORD)v; g_avl_m[g_avl_nm].ct = (WORD)c; g_avl_m[g_avl_nm].utwin = (WORD)u;
+    g_avl_nm++;
+    logf("avl: %s: merge look %lu for avlt piece %lu, U-turn twin %lu", path, v, c, u);
+}
+static int avl_m_on(void) {
+    if (g_avl_mon < 0) {
+        g_avl_mon = !env_off("SC3NETMOD_AVMERGE");
+        logf("avl: AVMERGE %s (%d merge look(s), SC3NETMOD_AVMERGE)", g_avl_mon ? "on" : "off", g_avl_nm);
+    }
+    return g_avl_mon && g_avl_nm;
+}
+static int avl_m_find(WORD ct) {                            /* -> index of the merge look of avlt piece ct, -1 none */
+    int k;
+    for (k = 0; ct && k < g_avl_nm; k++) if (g_avl_m[k].ct == ct) return k;
+    return -1;
+}
+static int avl_is_m(WORD id) {
+    int k;
+    for (k = 0; id && k < g_avl_nm; k++) if (g_avl_m[k].twin == id || g_avl_m[k].utwin == id) return 1;
+    return 0;
+}
 static void avp_line(const char *path, const char *line);     /* task avpaint: avlp (AVP block) */
 
 static void avl_line(const char *path, const char *line) {
     unsigned long v, b, s;
     char e[8];
     if (!strncmp(line, "avlt ", 5)) { avl_t_line(path, line); return; }
+    if (!strncmp(line, "avlm ", 5)) { avl_m_line(path, line); return; }   /* task avsweep: AVMERGE */
     if (!strncmp(line, "avlp ", 5)) { avp_line(path, line); return; }
     if (!strncmp(line, "avls ", 5) || !strncmp(line, "avlu ", 5) || !strncmp(line, "avlk ", 5)) {
         int u = line[3] == 'u', kc = line[3] == 'k';
@@ -110,6 +151,7 @@ static int avl_own(WORD id) {
     if (!id) return 0;
     if (id == g_avl_straight || id == g_avl_uturn || (g_avl_corner && id == g_avl_corner)) return 1;
     for (k = 0; k < g_avl_nc; k++) if (g_avl_c[k].piece == id) return 1;
+    if (avl_is_m(id)) return 1;                                     /* task avsweep: AVMERGE twins */
     return avl_is_t(id);
 }
 
@@ -1048,8 +1090,11 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
             int tx, tz, ux, uz;
             DWORD tw;
             if (avu_road_uturn(p, axis, end > 0, x, z, bx, bz, &tx, &tz, &tw, &ux, &uz)) {
-                avl_cell(p, ok, ux, uz, g_avl_uturn, 0xff, w, nw, cap, rv, nrv, rcap);
-                avl_cellw(p, ok, tx, tz, tw, 0xff, w, nw, cap, rv, nrv, rcap);
+                int mi = avl_m_on() ? avl_m_find((WORD)(tw >> 8)) : -1;          /* task avsweep: AVMERGE */
+                avl_cell(p, ok, ux, uz, mi >= 0 ? g_avl_m[mi].utwin : g_avl_uturn, 0xff, w, nw, cap, rv, nrv, rcap);
+                avl_cellw(p, ok, tx, tz, mi >= 0 ? ((DWORD)g_avl_m[mi].twin << 8) | (tw & 0xff) : tw, 0xff, w, nw, cap,
+                          rv, nrv, rcap);
+                if (mi >= 0 && ok) InterlockedIncrement(&g_avl_n_merge);
             }
         } else if (kind == 4) {                                    /* task avx32: the ground row of a highway transition */
             int c;
@@ -1288,4 +1333,6 @@ static void avl_stats(void) {
     last = n;
     logf("stats: avl bands converted=%ld, refused=%ld, cells written=%ld, reverted=%ld", g_avl_n_bands, g_avl_n_refused,
          g_avl_n_cells, g_avl_n_rev);
+    if (g_avl_n_merge)                                             /* task avsweep: AVMERGE */
+        logf("stats: avl merge looks written=%ld", g_avl_n_merge);
 }

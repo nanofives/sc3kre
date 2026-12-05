@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "diagonal_avenue",
- "version": "0.8.0",
+ "version": "0.9.0",
  "author": "netmod (task diagave)",
- "description": "Diagonal avenues: draw two diagonal roads joined side by side (the second one cell over) and sc3netmod's DAV block makes them one avenue, four lanes wide. Stock diagonal 35 draws only the road half of its cell, so the middle cell of each row holds both roads: it becomes one of these middle pieces (two stock halves on one tile, both halves' lanes); the main one, 20500, has the median of avenue 11204 (grass and its trees, art table from 11204: road layer + tree layer) and the outer cells beside it become 20505 (stock 35 with the median-side tip as grass). Built by `diagave.py build .` in this folder before install (art/ is made from the game's frames and is not shipped). Junctions: a straight road crossing the avenue, meeting it from one side, or the avenue ending on it (pieces 20510..20519: road 29 with the avenue's halves as asphalt). Merges: where one carriageway ends and the other goes on as a single road, its outer curb tapers into the other one over three rows (pieces 20520..20524 when B ends, 20530..20534 when A ends); junctions carry crosswalks. Crossings (task diagx): another diagonal avenue or the straight avenue 11204 crossing it, or the avenue ending on one (pieces 20540..20594, templates from recipe_crossings.json).",
+ "description": "Diagonal avenues: draw two diagonal roads joined side by side (the second one cell over) and sc3netmod's DAV block makes them one avenue, four lanes wide. Stock diagonal 35 draws only the road half of its cell, so the middle cell of each row holds both roads: it becomes one of these middle pieces (two stock halves on one tile, both halves' lanes); the main one, 20500, has the median of avenue 11204 (grass and its trees, art table from 11204: road layer + tree layer) and the outer cells beside it become 20505 (stock 35 with the median-side tip as grass). Built by `diagave.py build .` in this folder before install (art/ is made from the game's frames and is not shipped). Junctions: a straight road crossing the avenue, meeting it from one side, or the avenue ending on it (pieces 20510..20519: road 29 with the avenue's halves as asphalt). Merges: where one carriageway ends and the other goes on as a single road, its outer curb tapers into the other one over three rows (pieces 20520..20524 when B ends, 20530..20534 when A ends); junctions carry crosswalks. Crossings (task diagx): another diagonal avenue or the straight avenue 11204 crossing it, or the avenue ending on one (pieces 20540..20594, templates from recipe_crossings.json). Round 2026-12-05 avsweep (0.9.0): squared-end twins 22910..22913 (davq lines, re/tools/netmod/davsq_paint.py) so an even free end, both drags stopping on one row, is cut square across the band instead of the stock caps' half-cell stagger (sc3netmod DAVSQEND, SC3NETMOD_DAVSQEND=0 for the stock caps). Bend boxes 22370..22387 and 22430..22438 repainted with an even asphalt fill (verify/avsweep/bendfill.py, art only): the old fill repeated one of stock 35's dark tyre tracks as stripes.",
  "game": {
   "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
  },
@@ -2777,6 +2777,62 @@
     "png_dir": "art/30403"
    },
    "trblkatt": "copy_base"
+  },
+  {
+   "base": 18004,
+   "network": "ROAD",
+   "name": {
+    "*": "Diagonal avenue",
+    "ENGLISH": "Avenida diagonal"
+   },
+   "art": {
+    "from": 18004,
+    "png_dir": "art/22910"
+   },
+   "trblkatt": "copy_base",
+   "id": 22910
+  },
+  {
+   "id": 22911,
+   "base": 35,
+   "network": "ROAD",
+   "name": {
+    "*": "Diagonal avenue",
+    "ENGLISH": "Avenida diagonal"
+   },
+   "art": {
+    "from": 35,
+    "png_dir": "art/22911"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 22912,
+   "base": 18004,
+   "network": "ROAD",
+   "name": {
+    "*": "Diagonal avenue",
+    "ENGLISH": "Avenida diagonal"
+   },
+   "art": {
+    "from": 18004,
+    "png_dir": "art/22911"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 22913,
+   "base": 35,
+   "network": "ROAD",
+   "name": {
+    "*": "Diagonal avenue",
+    "ENGLISH": "Avenida diagonal"
+   },
+   "art": {
+    "from": 35,
+    "png_dir": "art/22913"
+   },
+   "trblkatt": "copy_base"
   }
  ],
  "lanes": [
@@ -3447,6 +3503,22 @@
   {
    "piece": 22661,
    "spec": "xing_22661.lanes.json"
+  },
+  {
+   "piece": 22910,
+   "spec": "davsq_22910.lanes.json"
+  },
+  {
+   "piece": 22911,
+   "spec": "davsq_22911.lanes.json"
+  },
+  {
+   "piece": 22912,
+   "spec": "davsq_22912.lanes.json"
+  },
+  {
+   "piece": 22913,
+   "spec": "davsq_22913.lanes.json"
   }
  ],
  "auto_diagonal_avenues": [
@@ -10289,6 +10361,10 @@
   "davxr 3 1 0 30400 3",
   "davxr 3 0 0 30402 3",
   "davxr 3 1 1 30401 3",
-  "davxr 3 0 1 30403 3"
+  "davxr 3 0 1 30403 3",
+  "davq 22910 21803",
+  "davq 22911 20501",
+  "davq 22912 20502",
+  "davq 22913 20505"
  ]
 }

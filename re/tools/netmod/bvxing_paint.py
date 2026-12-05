@@ -57,6 +57,7 @@ def white(c):
 # between the halves' inner curb lines (29's gutter 200..224 -> T 212 / 300).
 AV_MED_LINES = (212.0, 300.0)
 AV_CENTRES = (128.0, 384.0)
+MEDLINE_YELLOW = os.environ.get("BVX_MEDLINE") == "yellow"
 
 
 class Section:
@@ -77,7 +78,9 @@ class Section:
         cl = BP.centre_line(z, r)
         base = lambda: BP.s29(z, r, x, BP.fold(T, BP.LANE_S))        # noqa: E731
         if cl is not None:
-            for m in self.med:                                    # solid yellow: 29's centre footprint moved here
+            # round 2026-12-05 avsweep (owner, xsect 66 / 67 / 70 / 71): no yellow on the crossing. The median gap is
+            # plain asphalt, as in the avenue x road boxes (avjunc); BVX_MEDLINE=yellow paints the 11-15b solid lines.
+            for m in (self.med if MEDLINE_YELLOW else ()):        # solid yellow: 29's centre footprint moved here
                 if abs(T - m) <= cl[1]:
                     c = BP.s29(z, r, x, cl[0] + (T - m))
                     return c if BP.yellowish(c) else base()
@@ -116,6 +119,11 @@ FASCIA = 6.0                 # the deck edge band on the open faces (the parapet
 
 
 FAR_DIM = float(os.environ.get("BVX_FAR_DIM", "0.55"))      # the far outer wall seen under the deck, in its shade
+
+
+def stock_line(c):
+    """a pixel of the stock road's yellow centre line (saturated: the walls' beige keeps blue above 100)"""
+    return c[2] < 100 and c[0] - c[2] > 60
 
 
 def dim(c, f):
@@ -262,6 +270,11 @@ class Underpass:
             for X in range(im.width):
                 h, g, (dx, dz) = self.hits(z, r, X, Y, L, T)
                 s = src[X, Y]
+                if not MEDLINE_YELLOW and s[3] and stock_line(s) and (not h or h[0][1] in ("w0", "w256")):
+                    # avsweep 2026-12-05: the stock road's yellow centre line shows a few px past the box model (at a
+                    # kept wall's foot, at the frame's tip): repaint as this row's ground
+                    dst[X, Y] = self.ground(z, r, min(256.0, max(0.0, g[0])), min(256.0, max(0.0, g[1])))
+                    continue
                 if not h:
                     dst[X, Y] = s
                     continue

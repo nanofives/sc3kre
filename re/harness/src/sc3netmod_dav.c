@@ -143,8 +143,61 @@ static int dav_is_role(WORD id) {
     return 0;
 }
 
+/* task avsweep (owner sweep 2026-12-05, xsect 59 "staggered end"): DAVSQEND. Both drags of a diagonal avenue stop on
+ * the same row, so the band ends on that row's three cells: the outer cell of one carriageway (20505), the middle cell
+ * where one carriageway caps and the other goes on (20501 / 20502) and the far cell holding the other's cap (18004, or
+ * 21803 past the U-turn). A row is a slant across the band (x + z is the band's length), so the stock caps leave the
+ * two carriageways ending half a cell apart. A package declares a SQUARED-END twin per piece of that row,
+ * `davq <twin> <piece>` (netpack key avenue_lines): same base, lanes and save as <piece>, art cut square across the
+ * band (re/tools/netmod/davsq_paint.py). The writer puts the twins on an even free end (no bend, crossing, junction,
+ * merge; no band cell past that row) and keeps each cell's state. Twins count as avenue pieces (dav_is_mid) and save as
+ * their piece. Off: SC3NETMOD_DAVSQEND=0 (the stock caps, as before). */
+static WORD g_davq_t[65536];                    /* piece -> its squared-end twin, 0 none */
+static WORD g_davq_p[65536];                    /* twin -> its piece, 0 not a twin */
+static int g_davq_n, g_davq_on = -1;
+static volatile LONG g_dav_n_sq;
+
+static void dav_qline(const char *path, const char *line) {
+    unsigned long v, a;
+    if (sscanf(line + 5, "%lu %lu", &v, &a) != 2 || !v || v > 0xffff || !a || a > 0xffff || v == a || !g_base[v] ||
+        g_base[v] != g_base[a] || g_davq_p[a]) {
+        logf("### dav: %s: bad squared-end twin line (not a variant of the piece's base): '%s'", path, line);
+        return;
+    }
+    g_davq_t[a] = (WORD)v; g_davq_p[v] = (WORD)a; g_davq_n++;
+    logf("dav: %s: squared-end twin %lu of %lu", path, v, a);
+}
+
+static int davq_on(void) {
+    if (g_davq_on < 0) {
+        g_davq_on = !env_off("SC3NETMOD_DAVSQEND");
+        logf("dav: DAVSQEND %s (%d squared-end twin(s), SC3NETMOD_DAVSQEND)", g_davq_on ? "on" : "off", g_davq_n);
+    }
+    return g_davq_on && g_davq_n;
+}
+
+/* task avsweep (avjunc2 side finding, xsect case 15): DAVSTUBKEEP. DAVBENDSTUB writes its stub piece (22435 / 22441) on
+ * a lone road cell in a 135-degree bend's inner corner. On the next pass that cell is DAVTOUCH-masked, so it goes to the
+ * "a stub the write made" check, which skipped any cell already holding an avenue piece (dav_is_mid: the stub piece is a
+ * merge piece) without marking it kept. The revert then read it as `avenue piece 22435 no longer in a band -> stock
+ * retile`, the pass after wrote it again, and every edit near the bend ended with `avl: edit: post hooks still asking
+ * after 4 re-runs - stopped`. Now a stub cell that already holds its stub piece and is still lone is kept (no write).
+ * Off: SC3NETMOD_DAVSTUBKEEP=0 (the flip, as before). */
+static int g_dav_stubkeep = -1;
+static volatile LONG g_dav_n_stubkeep;
+
+static int dav_stubkeep_on(void) {
+    if (g_dav_stubkeep < 0) {
+        g_dav_stubkeep = !env_off("SC3NETMOD_DAVSTUBKEEP");
+        logf("dav: DAVSTUBKEEP %s (a bend stub that holds its piece stays, SC3NETMOD_DAVSTUBKEEP)",
+             g_dav_stubkeep ? "on" : "off");
+    }
+    return g_dav_stubkeep;
+}
+
 static int dav_is_mid(WORD id) {                 /* any avenue piece: middle, outer, junction, merge or crossing */
     int k;
+    if (g_davq_p[id]) return 1;                                                     /* task avsweep: DAVSQEND twins */
     for (k = 0; k < g_dav_nmid; k++) if (g_dav_mid[k].piece == id) return 1;
     return dav_is_junc(id) || dav_is_mrg(id) || dav_is_x(id) || dav_is_role(id);     /* task avdiag: roles */
 }
@@ -156,6 +209,7 @@ static WORD dav_twin_piece(WORD id);
 static int dav_save_43(WORD id) {
     int k;
     if (dav_twin_piece(id)) id = dav_twin_piece(id);                                 /* task avrbtchain: DAVTWO */
+    if (g_davq_p[id]) id = g_davq_p[id];                                            /* task avsweep: DAVSQEND */
     for (k = 0; k < g_dav_nmid; k++) if (g_dav_mid[k].piece == id) return g_dav_mid[k].b != 0;
     if (id && (id == g_dav_u[0] || id == g_dav_u[1])) return 1;                     /* task avdiag: 20500's U-turns */
     return dav_is_s43(id);
@@ -1361,6 +1415,34 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
                         if (r) P.want[k] = ((DWORD)r << 8) | (P.want[k] & 0xff);
                     }
                 }
+                /* task avsweep: DAVSQEND, an even free end's row drawn square across the band (twins, states kept) */
+                for (e = 0; e < 2 && ok && !two && davq_on(); e++) {
+                    int merge_here = 0, best_k = -1, bs = 0, s, mx, mz, nrow = 0, beyond = 0, q[2] = { -1, -1 };
+                    if (bend[e] || xend[e] || (side[e ? rows - 1 : 0] & 3)) continue;
+                    for (j = 0; j < nmg; j++) if ((mg[j][0] & 1) == (e ? 0 : 1)) merge_here = 1;
+                    if (merge_here) continue;
+                    for (k = 0; k < n; k++) {                      /* the end's last middle cell, as the roles found it */
+                        int cx = P.cell[k].x, cz = P.cell[k].z;
+                        if ((dav_mark(&P, cx, cz) & 3) != 3) continue;
+                        s = (axis ? -cx : cx) + cz;
+                        if (best_k < 0 || (e ? s > bs : s < bs)) { best_k = k; bs = s; }
+                    }
+                    if (best_k < 0 || !g_davq_t[(WORD)(P.want[best_k] >> 8)]) continue;   /* 20501 / 20502 only */
+                    mx = P.cell[best_k].x; mz = P.cell[best_k].z;
+                    for (k = 0; k < n; k++) {
+                        int cx = P.cell[k].x, cz = P.cell[k].z;
+                        if (k == best_k) continue;
+                        if (cz == mz && (cx == mx - 1 || cx == mx + 1)) { if (nrow < 2) q[nrow] = k; nrow++; continue; }
+                        s = (axis ? -cx : cx) + cz;
+                        if (e ? s > bs : s < bs) beyond = 1;        /* a cell past the end row: a tail, not an even end */
+                    }
+                    if (beyond || nrow != 2 || !g_davq_t[(WORD)(P.want[q[0]] >> 8)] ||
+                        !g_davq_t[(WORD)(P.want[q[1]] >> 8)]) continue;
+                    P.want[best_k] = ((DWORD)g_davq_t[(WORD)(P.want[best_k] >> 8)] << 8) | (P.want[best_k] & 0xff);
+                    for (k = 0; k < 2; k++)
+                        P.want[q[k]] = ((DWORD)g_davq_t[(WORD)(P.want[q[k]] >> 8)] << 8) | (P.want[q[k]] & 0xff);
+                    if (!dry && !g_dav_probe) InterlockedIncrement(&g_dav_n_sq);
+                }
                 for (k = 0; k < n && ok && g_dav_nt; k++) {        /* a T: the junction's road arrives from one side */
                     int cx = P.cell[k].x, cz = P.cell[k].z, arms = 0, q;
                     WORD r = dav_role(g_dav_t, g_dav_nt, (WORD)(P.want[k] >> 8));
@@ -1451,14 +1533,24 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
                     }
                     for (j = 0; j < nps; j++) {                    /* task diagfix DAVBENDSTUB: a stub the write made */
                         DWORD sv = rb_read(mgr, lay, psx[j], psz[j], W, H);
-                        int pos2[3], j3, lone = 1;
-                        if (!sv || dav_is_mid((WORD)(sv & 0xffff))) continue;
+                        int pos2[3], j3, lone = 1, held = 0;
+                        if (!sv) continue;
+                        if (dav_is_mid((WORD)(sv & 0xffff))) {     /* task avsweep: DAVSTUBKEEP, its own piece */
+                            if ((WORD)(sv & 0xffff) != psp[j] || !dav_stubkeep_on()) continue;
+                            held = 1;
+                        }
                         for (j3 = 0; j3 < 8 && lone; j3++) {       /* its neighbours: band cells and the road only */
                             int nx = psx[j] + DAV_DIR[j3][0], nz2 = psz[j] + DAV_DIR[j3][1];
                             DWORD nv = rb_read(mgr, lay, nx, nz2, W, H);
                             if (nv && !(dav_mark(&P, nx, nz2) & 12)) lone = 0;
                         }
                         if (!lone) continue;
+                        if (held && (int)((sv >> 16) & 3) == pss[j]) {        /* task avsweep: DAVSTUBKEEP */
+                            if (keep && psx[j] >= x0 && psz[j] >= z0 && psx[j] <= x1 && psz[j] <= z1)
+                                keep[(psz[j] - z0) * P.b.w + (psx[j] - x0)] = 1;
+                            if (!dry && !g_dav_probe) InterlockedIncrement(&g_dav_n_stubkeep);
+                            continue;
+                        }
                         pos2[0] = psx[j] << 8; pos2[1] = psz[j] << 8; pos2[2] = 0;
                         ((PFN_Put)(g_rb_m + 0x8919))(mgr, 0, lay, pos2, ((DWORD)psp[j] << 8) | pss[j], -1, 8, 0);
                         nw++;
@@ -1677,7 +1769,7 @@ static int dav_band_ok(int x, int z) {
 
 static void dav_stats(void) {
     static LONG last;
-    LONG n = g_dav_n_bands + g_dav_n_cells + g_dav_n_rev + g_dav_n_x + g_dav_n_avl + g_dav_n_grow + g_dav_n_touch + g_dav_n_two;
+    LONG n = g_dav_n_bands + g_dav_n_cells + g_dav_n_rev + g_dav_n_x + g_dav_n_avl + g_dav_n_grow + g_dav_n_touch + g_dav_n_two + g_dav_n_sq + g_dav_n_stubkeep;
     if (!g_dav_on || n == last) return;
     last = n;
     logf("stats: dav bands seen=%ld, cells written=%ld, middle cells reverted=%ld, crossings=%ld, left two-way for a "
@@ -1698,6 +1790,10 @@ static void dav_stats(void) {
         logf("stats: dav/dbv rail / highway crossing cells kept=%ld", g_dav_n_xnet);
     if (g_dav_n_two)                                                   /* task avrbtchain: DAVTWO */
         logf("stats: dav two-way look bands=%ld, cells written=%ld", g_dav_n_two, g_dav_n_two_cells);
+    if (g_dav_n_sq)                                                    /* task avsweep: DAVSQEND */
+        logf("stats: dav square ends written=%ld", g_dav_n_sq);
+    if (g_dav_n_stubkeep)                                              /* task avsweep: DAVSTUBKEEP */
+        logf("stats: dav bend stubs kept=%ld", g_dav_n_stubkeep);
 
 }
 
