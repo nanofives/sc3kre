@@ -458,3 +458,28 @@ Keep SC3MP_HOLD=0 meaning "no game-over handling". Update MP_DESIGN / RESULTS wo
 (sc3lang.py check). Tests: two-game sessions with the funded-copy-to-debt tool (re/tools/mpstall/city_funds.py,
 fundsat), the endmodal control line; each of the 3 host picks, saves equal 20 days after the reload; guest click is
 refused. Workspace dev\mpgameover. Results verify/mpgameover/RESULTS.md. Max 2 games.
+
+## Stream relprep1205 (opus / medium): prepare sc3mods-2026-12-05c (do NOT publish, do NOT push)
+Owner 2026-12-05: "Release prep, and then LAN deploy". Latest published: sc3mods-2026-12-02b (tag target 30d89f70 on
+origin). Main has everything since then, never pushed: all of sc3mp (multiplayer, new DLL), sc3resize SIDEOOB (Load City
+crash), sc3simrun LOTGROW uptime fix, trainsound (`trainsound.py install stage\src`), agrilan LAN updater + manifest
+"own" marks, avjunc2 + avsweep (avenue junctions), ghostplace (GHOST / STYLEKEY Q / LOOKMENU), zoomkeep, mpwinclose,
+mpactions, mpdis2, mpinet, mpgameover, the Europolis 1024 repaired copy (already in stage/src/Cities), new lang keys.
+Follow verify/mods_release_1202b/RESULTS.md point by point (stage source, build + stage, smoke test, Jotti on every
+changed DLL, sc3mods_patch -Check, notes). Label 2026-12-05c (LAN already used 2026-12-05 and -05b for dev builds).
+1. Diff 30d89f70..main: list every change that reaches the zip; sc3mp.dll is new (mods page row, sc3mods.ini, the
+   loader picks it up, sessions need sc3perf).
+2. Lang: sc3lang.py check 0 missing; machine-translated de/fr/it/nl/sv stay marked "needs native review", say so in notes.
+3. Stage with the stage_lan_release.py trap in mind (sc3lang comes from the SCRIPT's repo). Out: stage/release_1205c.
+4. Smoke test with the SHIPPED files: usual list + multiplayer window opens from the globe (Spanish + English), a
+   two-game loopback session for 30 days with equal hashes, ghost + Q, avenue junction picture, Load City twice
+   (SIDEOOB), Europolis 1024 loads.
+5. Notes: README "NEW IN 2026-12-05c" + GitHub notes verify/mods_release_1205c/NOTES.md, plain English, numbers only
+   from RESULTS files, include the player guide (verify/mpinet/PLAYER_GUIDE.md) as a release doc if it fits.
+6. Leak-scan everything between origin/main and main before any push: absolute home paths, public IPs (the owner's
+   public address prefix appeared in mpinet logs, masked to x.x.x.x), LAN hostnames other than mariano-server, EA symbol
+   data (original/retail_2.0.949 must never be committed), decomp exports, secrets. Report findings; fix only by new
+   commits in the worktree (no history rewrite without the orchestrator).
+Do NOT swap stage/release, deploy, push or create the GitHub release. Write the commands in RESULTS. C: has 141 GB free:
+delete your own intermediate stages you do not need. Results verify/mods_release_1205c/RESULTS.md, STATUS
+re/sessions/STATUS_relprep1205.md. Workspace dev\relprep1205. Max 2 games.
