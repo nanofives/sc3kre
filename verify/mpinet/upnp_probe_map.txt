@@ -1,0 +1,33 @@
+gateway 192.168.68.1, this PC 192.168.68.124
+NAT-PMP: {'version': 0, 'op': 128, 'result': 0, 'epoch': 92964, 'external': 'x.x.x.x', 'class': 'public'}
+SSDP: 2 location(s)
+  http://192.168.68.1:1900/dkepn/rootDesc.xml from 192.168.68.1, server 'TP-LINK/TP-LINK UPnP/1.1 MiniUPnPd/2.2.2', st ['upnp:rootdevice', 'urn:schemas-upnp-org:device:InternetGatewayDevice:1', 'urn:schemas-upnp-org:device:InternetGatewayDevice:2', 'urn:schemas-upnp-org:service:WANIPConnection:1', 'urn:schemas-upnp-org:service:WANIPConnection:2', 'urn:schemas-upnp-org:service:WANPPPConnection:1']
+  http://192.168.68.119:8008/ssdp/device-desc.xml from 192.168.68.119, server 'Linux/5.15.170-android<ver>, UPnP/1.0, Chromecast/1.6.18', st ['upnp:rootdevice']
+  device http://192.168.68.1:1900/dkepn/rootDesc.xml: {'deviceType': 'urn:schemas-upnp-org:device:InternetGatewayDevice:1', 'friendlyName': 'BE65Pro', 'manufacturer': 'TP-LINK', 'modelName': 'BE65Pro', 'modelNumber': '1.0', 'modelDescription': 'BE65Pro'}
+    service urn:schemas-upnp-org:service:Layer3Forwarding:1 ctl http://192.168.68.1:1900/dkepn/ctl/L3F
+    service urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1 ctl http://192.168.68.1:1900/dkepn/ctl/CmnIfCfg
+    service urn:schemas-upnp-org:service:WANIPConnection:1 ctl http://192.168.68.1:1900/dkepn/ctl/IPConn
+  device http://192.168.68.119:8008/ssdp/device-desc.xml: {'deviceType': 'urn:dial-multiscreen-org:device:dial:1', 'friendlyName': '<media device>', 'manufacturer': 'Google', 'modelName': 'Eureka Dongle', 'modelNumber': '', 'modelDescription': ''}
+    service urn:dial-multiscreen-org:service:dial:1 ctl http://192.168.68.119:8008/ssdp/notfound
+GetExternalIPAddress: HTTP/1.1 200 OK x.x.x.x (public)
+GetStatusInfo: HTTP/1.1 200 OK {'NewConnectionStatus': 'Connected', 'NewLastConnectionError': 'ERROR_NONE', 'NewUptime': '92972'}
+existing mappings: 3
+  6000/TCP -> 192.168.68.7:6000 '<device>' lease 0
+  22968/TCP -> 192.168.68.124:22000 'syncthing-22968' lease 2750
+  24171/TCP -> 192.168.68.124:22000 'NAT-PMP 24171 tcp' lease 2750
+GetSpecificPortMappingEntry TCP 30300: HTTP/1.1 500 Internal Server Error {'faultcode': 's:Client', 'faultstring': 'UPnPError', 'errorCode': '714', 'errorDescription': 'NoSuchEntryInArray'}
+AddPortMapping lease 600: HTTP/1.1 200 OK {}
+GetSpecificPortMappingEntry after add: HTTP/1.1 200 OK {'NewInternalPort': '30300', 'NewInternalClient': '192.168.68.124', 'NewEnabled': '1', 'NewPortMappingDescription': 'SC3 multiplayer test', 'NewLeaseDuration': '600'}
+DeletePortMapping: HTTP/1.1 200 OK {}
+GetSpecificPortMappingEntry after delete: HTTP/1.1 500 Internal Server Error {'faultcode': 's:Client', 'faultstring': 'UPnPError', 'errorCode': '714', 'errorDescription': 'NoSuchEntryInArray'}
+mappings after the UPnP test: 3
+  6000/TCP -> 192.168.68.7:6000 '<device>' lease 0
+  22968/TCP -> 192.168.68.124:22000 'syncthing-22968' lease 2750
+  24171/TCP -> 192.168.68.124:22000 'NAT-PMP 24171 tcp' lease 2750
+NAT-PMP read back through UPnP: HTTP/1.1 200 OK {'NewInternalPort': '30300', 'NewInternalClient': '192.168.68.124', 'NewEnabled': '1', 'NewPortMappingDescription': 'NAT-PMP 30300 tcp', 'NewLeaseDuration': '600'}
+after NAT-PMP remove: HTTP/1.1 500 Internal Server Error {'faultcode': 's:Client', 'faultstring': 'UPnPError', 'errorCode': '714', 'errorDescription': 'NoSuchEntryInArray'}
+mappings after the NAT-PMP test: 3
+  6000/TCP -> 192.168.68.7:6000 '<device>' lease 0
+  22968/TCP -> 192.168.68.124:22000 'syncthing-22968' lease 2750
+  24171/TCP -> 192.168.68.124:22000 'NAT-PMP 24171 tcp' lease 2750
+NAT-PMP map: {'add': {'op': 130, 'result': 0, 'internal': 30300, 'external': 30300, 'lifetime': 600}, 'remove': {'op': 130, 'result': 0, 'internal': 30300, 'external': 0, 'lifetime': 0}}

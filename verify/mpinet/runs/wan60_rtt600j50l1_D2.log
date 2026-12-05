@@ -1,0 +1,544 @@
+[17:41:50] TEST wan60_rtt600j50l1_D2: 60 days of both mayors building over the simulated link
+[17:41:50] proxy pid 10312: --listen 30321 --target 127.0.0.1:30320 --delay 300 --jitter 50 --loss 1.0 --rate 0 --stats <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\proxy_wan60_rtt600j50l1_D2.json
+[17:41:51] A: pid 10568, mods inst_A, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3MP_DELAY_AUTO': '0', 'SC3MP_DELAY': '2'}
+[17:41:58] A: city loaded after 6.5 s
+[17:41:58] A ctl: host 30320 Ana
+[17:41:59] A: hosting after 1.0 s
+[17:41:59] ok   host A is hosting
+[17:42:15] B: pid 18396, mods inst_B, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3MP_DELAY_AUTO': '0', 'SC3MP_DELAY': '2'}
+[17:42:21] B: city loaded after 6.5 s
+[17:42:21] B ctl: join 127.0.0.1 30321 Beto
+[17:42:24] B: welcomed after 2.5 s
+[17:42:24] ok   B welcomed through the proxy
+[17:42:30] host players before start: ['0|Ana|ping=0|ready=1|host=1|late=0|ping_us=-1', '1|Beto|ping=629|ready=0|host=0|late=0|ping_us=628546']
+[17:42:30] A ctl: start
+[17:42:36] A: A running + turns after 6.0 s
+[17:42:36] ok   A RUNNING with turns
+[17:42:36] B: B running + turns after 0.5 s
+[17:42:36] ok   B RUNNING with turns
+[17:42:36] A ctl: saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_A.sc3
+[17:42:36] B ctl: saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_B.sc3
+[17:42:36] A: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=65 mismatch=
+[17:42:36] B: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=57 mismatch=
+[17:42:37] A ctl: speed 4
+[17:42:37] A ctl: tool SIMRCI.DLL b7d0 10003101 166 5 171 9
+[17:42:38] B ctl: road 1 166 10 171 10
+[17:42:38] B ctl: tool SIMGEOM.DLL 970f 10006201 131 7
+[17:42:38] B ctl: funding a2963983 80
+[17:42:38] A ctl: tool SIMGEOM.DLL 8ee8 10002006 167 12 169 14
+[17:42:39] A ctl: ordinance a0d07129 1
+[17:42:40] A ctl: tool SIMRCI.DLL b7d0 10003201 174 24 178 28
+[17:42:40] B ctl: tool SIMRCI.DLL b7d0 10003301 144 24 148 28
+[17:42:41] B ctl: tool SIMGEOM.DLL 970f 10006601 214 66
+[17:42:42] A ctl: road 1 172 5 172 20
+[17:42:42] B ctl: bond 10000
+[17:42:44] A ctl: tool SIMRCI.DLL b7d0 10003007 175 25 176 26
+[17:42:44] B ctl: road 1 144 23 150 23
+[17:42:49] ok   script ran to day 60
+[17:42:49] A: A saved after 0.0 s
+[17:42:49] ok   A saved at 60
+[17:42:49] B: B saved after 0.0 s
+[17:42:49] ok   B saved at 60
+[17:42:51] A: state=RUNNING turn_state=STOPPED epoch=1 boundary=60 turn_day=60 turns=59 cmds_recorded=7 cmds_applied=14 hash_ok=61 hash_bad=0 hash_last=EB223C45E8C4D3FA hash_ms_avg=2.0 resyncs=0 paused=0 hold_ms_max=1083 seed_calls=119 mismatch=
+[17:42:51] B: state=RUNNING turn_state=STOPPED epoch=1 boundary=60 turn_day=60 turns=59 cmds_recorded=7 cmds_applied=14 hash_ok=0 hash_bad=0 hash_last=EB223C45E8C4D3FA hash_ms_avg=2.0 resyncs=0 paused=0 hold_ms_max=1038 seed_calls=119 mismatch=
+[17:42:51] ok   wan60_rtt600j50l1_D2: last boundary hash equal (EB223C45E8C4D3FA / EB223C45E8C4D3FA)
+[17:42:51] ok   wan60_rtt600j50l1_D2: host saw no hash mismatch after the last start (hash_bad 0, hash_ok 61)
+[17:42:51] ok   wan60_rtt600j50l1_D2: both applied the same number of commands (14 / 14)
+[17:42:51] ok   wan60_rtt600j50l1_D2: both saves written
+[17:42:51] cmpsec wan60_rtt600j50l1_D2:
+IDENTICAL (byte for byte, 711264 bytes)
+[17:42:51] ok   wan60_rtt600j50l1_D2: saves at 60 equal (or only the camera record)
+
+===== A (pid 10568) status {'players_list': ['0|Ana|ping=0|ready=1|host=1|late=0|ping_us=-1', '1|Beto|ping=596|ready=1|host=0|late=0|ping_us=595093'], 'state': 'RUNNING', 'role': 'host', 'my_id': '0', 'name': 'Ana', 'error': '', 'error_en': '', 'city': '<home>\\Desktop\\Proyectos\\Simcity\\verify\\mpinet\\runs\\wan60_rtt600j50l1_D2_A.sc3', 'day': '2471614', 'pause': '0', 'players': '2', 'turn_state': 'STOPPED', 'epoch': '1', 'boundary': '60', 'turn_day': '60', 'turns': '59', 'cmds_recorded': '7', 'cmds_refused': '0', 'cmds_applied': '14', 'hash_ok': '61', 'hash_bad': '0', 'hash_last': 'EB223C45E8C4D3FA', 'hash_ms_avg': '2.0', 'resyncs': '0', 'paused': '0', 'hold_ms_max': '1083', 'seed_calls': '119', 'mismatch': '', 'delay': '2', 'wait_ms_sum': '3719', 'wait_ms_max': '1032', 'stalls_50': '18', 'stalls_250': '2', 'ms_per_turn': '238.8', 'cmd_lat_n': '7', 'cmd_lat_avg': '557', 'cmd_lat_max': '1003', 'holds': '', 'hold_local': 'none', 'hold_opened': 'budget:0,prefs:0,query:0,list:0,gameover:0,window:0', 'gameover_day': '-1', 'gameover_k': '-1'}
+----- A sc3mp.log
+[pid 10568 tid 14b4        0.3 ms] ### sc3mp loaded (protocol 1), dir <dev>\inst_A
+[pid 10568 tid 14b4        0.8 ms] INI> port 30300, name "Mayor", turn 1 day(s), compare_ini simrun.ini,bigcity.ini,landfill.ini,perf.ini
+[pid 10568 tid 1d48      116.9 ms] RULEVEC> zone developer Shutdown guard installed at SIMRCI+0x2C9F6 (SC3MP_RULEVEC=0 = stock)
+[pid 10568 tid 2308      989.1 ms] ### game window 0x0025051E subclassed
+[pid 10568 tid 14b4     4066.3 ms] UI> mp_ui_attach(0x0025051E)
+[pid 10568 tid 14b4     4066.4 ms] UI> chat key: Enter opens the chat panel in a session (SC3MP_CHATKEY=0 turns it off)
+[pid 10568 tid 14b4     4066.4 ms] UI> attached to window 0x0025051E
+[pid 10568 tid 14b4     4066.5 ms] FB> feedback: placeholder on, pending money on (SC3MP_FB / _MARK / _FUNDS)
+[pid 10568 tid 2308     4250.1 ms] CTL> host 30320 Ana
+[pid 10568 tid 14b4     4924.6 ms] NET> ready (Winsock 2.2, timeout 20000 ms)
+[pid 10568 tid 14b4     4925.2 ms] NET> listening on 0.0.0.0:30320
+[pid 10568 tid 14b4     4949.0 ms] MANIFEST> 46 files, 1 env switches, 5 ini keys, 4750 bytes, 31 ms
+[pid 10568 tid 14b4     4949.0 ms] HOST> hosting on port 30320 as "Ana"
+[pid 10568 tid 14b4     4949.0 ms] STATE> IDLE -> HOSTING_LOBBY
+[pid 10568 tid 14b4     4949.0 ms] CTL> host -> 0 
+[pid 10568 tid 14b4     4949.2 ms] HOLD> city +0x21c / +0x220 wrapped (were 0x055858AC / 0x0558590E, SIMCITY+0x58ac / +0x590e = stock), 6 of 6 window sites
+[pid 10568 tid 14b4     4949.6 ms] UI> sysmem on for the session: sc3perf_sysmem_set(1) = 1
+[pid 10568 tid 15e8    28552.6 ms] NET> accepted conn 256 from 127.0.0.1:64302
+[pid 10568 tid 14b4    29350.9 ms] HELLO> "Beto" from 127.0.0.1:64302 accepted as player 1
+[pid 10568 tid 14b4    29350.9 ms] NOTICE> Beto joined
+[pid 10568 tid 2308    36351.9 ms] CTL> start
+[pid 10568 tid 14b4    36352.2 ms] START> queued (1 guest(s))
+[pid 10568 tid 14b4    36352.2 ms] CTL> start -> 0 
+[pid 10568 tid 14b4    36352.2 ms] STATE> HOSTING_LOBBY -> TRANSFER
+[pid 10568 tid 14b4    38466.6 ms] START> saved "<tree>\Cities\Multiplayer\Frankfurt, Germany (mp Ana).sc3" in 2110 ms: 708994 bytes, SHA-256 CA70F0D57D208D093D24614FEEDCA2D1855150DFCBDA4EF1251D53A4B0564808
+[pid 10568 tid 14b4    38466.7 ms] NOTICE> Sending the city "Frankfurt, Germany" (692 KB) to 1 player
+[pid 10568 tid 14b4    38472.8 ms] DET> SEEDS SC3U.exe: 1 Seed body hooked
+[pid 10568 tid 14b4    38473.2 ms] DET> SEEDS AUDIO.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38473.4 ms] DET> SEEDS SCENARIO.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38473.5 ms] DET> SEEDS SIMADV.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38473.9 ms] DET> SEEDS SIMBABLD.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.0 ms] DET> SEEDS SIMCITY.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.1 ms] DET> SEEDS SIMDIRT.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.2 ms] DET> SEEDS SIMDSTR.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.3 ms] DET> SEEDS SIMECO.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.5 ms] DET> SEEDS SIMGEOM.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.6 ms] DET> SEEDS SIMINIT.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38474.8 ms] DET> SEEDS SIMMISC.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38475.0 ms] DET> SEEDS SIMNTWRK.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38475.2 ms] DET> SEEDS SIMRCI.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38475.3 ms] DET> SEEDS SIMSERV.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38475.6 ms] DET> SEEDS SIMSPR.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38475.7 ms] DET> SEEDS SimTransit.dll: 1 Seed body hooked
+[pid 10568 tid 14b4    38476.2 ms] DET> SEEDS SIMUI.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38476.3 ms] DET> SEEDS SIMUTIL.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38476.4 ms] DET> SEEDS simvariables.dll: 1 Seed body hooked
+[pid 10568 tid 14b4    38476.5 ms] DET> SEEDS STRTSIM.DLL: 1 Seed body hooked
+[pid 10568 tid 14b4    38476.9 ms] DET> SEEDS 21 Seed bodies hooked (stock behaviour while no session runs)
+[pid 10568 tid 14b4    38477.0 ms] DET> TICKER id split (filler / cheat / ui lines in their own range, sim ids from 0x1000 per load): ok
+[pid 10568 tid 14b4    38477.0 ms] DET> GEOMRNG SIMGEOM occupant-pick RNG split (game thread private, sim thread global): ok
+[pid 10568 tid 14b4    38477.0 ms] DET> NETSYNC MessagePost 0x637C0DAB from non-game threads -> MessageSend (mpquake fix A)
+[pid 10568 tid 14b4    38477.1 ms] DET> SAVEORD layer Save (vtable 0x10032558 +0x28 = 0x10008de8) writes instances in creation order: ok
+[pid 10568 tid 14b4    38477.1 ms] DET> B8 SIMDSTR layer ctor call 0x100227d9 -> zero obj+0xb8 after it: ok
+[pid 10568 tid 14b4    38477.1 ms] DET> DSTRORD disaster instances tick in creation order (insert 0x10008195, loops 0x1000990e / 0x100099a9): ok
+[pid 10568 tid 14b4    38477.1 ms] DET> MODMAPS crime: SimulationBegin slot SIMSERV.DLL+0x1EA1C hooked
+[pid 10568 tid 14b4    38477.1 ms] DET> MODMAPS pollution: SimulationBegin slot SIMECO.DLL+0x1B968 hooked
+[pid 10568 tid 14b4    38477.2 ms] DIS> TORNSIM tornado path from the sim clock (tier-1 call 0x1000a8ec, 8 substeps of 62.5 ms per game minute), sprite messages 0x62A343A0 / 0x42A343A0 dropped, sprite drawn at the sim position: ok
+[pid 10568 tid 14b4    38477.3 ms] DET> LOCKMODS session on: sc3perf.dll=on (was on) sc3bigcity.dll=on (was on) sc3netmod.dll=on (was on) sc3simrun.dll=on (was on)
+[pid 10568 tid 14b4    38477.3 ms] DET> LOADDROP sc3perf queued trips before the load: 0
+[pid 10568 tid 14b4    38480.7 ms] DET> STATICS 49 global cRZRandom objects in 20 modules re-seeded (static initializers + heap objects held by globals)
+[pid 10568 tid 14b4    38480.8 ms] DET> DSTRTYPES 10 disaster type RNG(s) re-seeded, 0 registry child(ren) with another vtable
+[pid 10568 tid 14b4    38480.8 ms] DET> TRIPWEEK manipulator index 2 -> 0 before the load
+[pid 10568 tid 14b4    38480.8 ms] DET> begin: base 0xD5F070CA, game thread 14b4, netsync 1, order 1, lockstep mods 1, bEnableDisasters 0 -> 0 for the session
+[pid 10568 tid 14b4    38480.8 ms] RELOAD> before the reload: 12 zone developer(s), 0 look wrong
+[pid 10568 tid 15e8    38481.5 ms] NET> conn 256: city stream done, 708994 bytes
+[pid 10568 tid 14b4    40583.0 ms] START> host reload of its own save: ok in 2125 ms
+[pid 10568 tid 14b4    40583.0 ms] START> host city loaded, day 2471554, pause depth 1
+[pid 10568 tid 14b4    40583.0 ms] XFER> city sent to player 1 "Beto" (4235 ms after start)
+[pid 10568 tid 14b4    41804.1 ms] DET> MODMAPS pollution: process map 105 -> 105 entries (0 erased, 0 added or changed), the city file's 105
+[pid 10568 tid 14b4    41851.4 ms] DET> MODMAPS crime: process map 105 -> 105 entries (0 erased, 0 added or changed), the city file's 105
+[pid 10568 tid 14b4    41924.2 ms] READY> player 1 "Beto" loaded the city (5563 ms after start)
+[pid 10568 tid 14b4    41924.2 ms] START> input delay 2 turn(s) (fixed, slowest round trip 800 ms, [mp] delay 2)
+[pid 10568 tid 14b4    41924.2 ms] START> everyone ready after 5563 ms: seed 0xD5F070CA, day 2471554, turn 1 day(s), 1 guest(s)
+[pid 10568 tid 14b4    41924.2 ms] STATE> TRANSFER -> RUNNING
+[pid 10568 tid 14b4    41924.2 ms] NOTICE> The session has started (2 players)
+[pid 10568 tid 14b4    41924.2 ms] START> unpause: depth was 1
+[pid 10568 tid 14b4    41924.3 ms] DET> random disasters off for the session (the host's own; this player's own setting 0, put back at the end); the city's own disasters flag (city+0x1f2, SetDisastersEnabled vt+0x9c, travels in the city file) is -1
+[pid 10568 tid 14b4    41924.4 ms] TURN> engine hooks: tick_day call sites SIMCITY+0xa8d0 / +0xaa2e, run_command slot SIMCITY+0x1315c (was 0x05581675), message send slot GZServiceD+0x14624 (was 0x05453922): ok
+[pid 10568 tid 14b4    41924.4 ms] CMD> hook zone           vtable SIMRCI.DLL+0x4D1E0 slot 0x88 (was sc3resize.dll+0x95B0)
+[pid 10568 tid 14b4    41924.5 ms] CMD> hook zonecell       vtable SIMRCI.DLL+0x4D274 slot 0x3C (was sc3undo.dll+0x2350)
+[pid 10568 tid 14b4    41924.5 ms] CMD> hook demolish       vtable SIMGEOM.DLL+0x2A7B4 slot 0x58 (was SIMGEOM.DLL+0x134FB)
+[pid 10568 tid 14b4    41924.6 ms] CMD> hook demolish_t     vtable SIMGEOM.DLL+0x2A7B4 slot 0x5C (was SIMGEOM.DLL+0x1392A)
+[pid 10568 tid 14b4    41924.6 ms] CMD> hook net            vtable SIMNTWRK.DLL+0x2C7BC slot 0xF0 (was sc3resize.dll+0x7A70)
+[pid 10568 tid 14b4    41924.6 ms] CMD> hook on-ramp        vtable SIMNTWRK.DLL+0x2C7BC slot 0xAC (was SIMNTWRK.DLL+0xABDE)
+[pid 10568 tid 14b4    41924.7 ms] CMD> hook place k0       vtable SIMGEOM.DLL+0x292C0 slot 0x38 (was sc3resize.dll+0x1100)
+[pid 10568 tid 14b4    41924.7 ms] CMD> hook place k1       vtable SIMGEOM.DLL+0x292C0 slot 0x3C (was sc3resize.dll+0x1140)
+[pid 10568 tid 14b4    41924.7 ms] CMD> hook place k2       vtable SIMGEOM.DLL+0x292C0 slot 0x40 (was sc3resize.dll+0x1180)
+[pid 10568 tid 14b4    41924.7 ms] CMD> hook place k3       vtable SIMGEOM.DLL+0x292C0 slot 0x44 (was sc3resize.dll+0x11C0)
+[pid 10568 tid 14b4    41924.8 ms] CMD> hook place multi    vtable SIMGEOM.DLL+0x292C0 slot 0x48 (was SIMGEOM.DLL+0x6B7E)
+[pid 10568 tid 14b4    41924.8 ms] CMD> hook raise          vtable SIMDIRT.DLL+0x2046C slot 0x118 (was SIMDIRT.DLL+0xBC90)
+[pid 10568 tid 14b4    41924.8 ms] CMD> hook lower          vtable SIMDIRT.DLL+0x2046C slot 0x11C (was SIMDIRT.DLL+0xC130)
+[pid 10568 tid 14b4    41924.8 ms] CMD> hook level          vtable SIMDIRT.DLL+0x2046C slot 0x120 (was SIMDIRT.DLL+0xC5D0)
+[pid 10568 tid 14b4    41924.8 ms] CMD> hook water          vtable SIMDIRT.DLL+0x2046C slot 0x130 (was SIMDIRT.DLL+0xD040)
+[pid 10568 tid 14b4    41924.9 ms] CMD> hook trees          vtable SIMGEOM.DLL+0x29ABC slot 0x58 (was SIMGEOM.DLL+0xC4A7)
+[pid 10568 tid 14b4    41924.9 ms] CMD> hook ordinance      vtable SIMMISC.DLL+0x40F3C slot 0x1C (was SIMMISC.DLL+0x1AA77)
+[pid 10568 tid 14b4    41924.9 ms] CMD> hook bond           vtable SIMMISC.DLL+0x3C550 slot 0x5C (was SIMMISC.DLL+0x9150)
+[pid 10568 tid 14b4    41924.9 ms] CMD> hook funding        vtable SIMADV.DLL+0x306B8 slot 0x20 (was SIMADV.DLL+0xC792)
+[pid 10568 tid 14b4    41925.0 ms] CMD> hook funding        vtable SIMADV.DLL+0x3072C slot 0x20 (was SIMADV.DLL+0x15339)
+[pid 10568 tid 14b4    41925.0 ms] CMD> hook funding        vtable SIMADV.DLL+0x30B74 slot 0x20 (was SIMADV.DLL+0x11A94)
+[pid 10568 tid 14b4    41925.0 ms] CMD> hook funding        vtable SIMADV.DLL+0x30B30 slot 0x20 (was SIMADV.DLL+0x11A94)
+[pid 10568 tid 14b4    41925.0 ms] CMD> hook funding        vtable SIMADV.DLL+0x30D60 slot 0x20 (was SIMADV.DLL+0xC792)
+[pid 10568 tid 14b4    41925.0 ms] CMD> hook funding        vtable SIMADV.DLL+0x30DA4 slot 0x20 (was SIMADV.DLL+0x15339)
+[pid 10568 tid 14b4    41925.1 ms] CMD> hook petition       vtable SIMADV.DLL+0x31504 slot 0x24 (was SIMADV.DLL+0x2096A)
+[pid 10568 tid 14b4    41925.1 ms] CMD> hook autobudget     vtable SIMCITY.DLL+0x13260 slot 0x94 (was SIMCITY.DLL+0x7CC9)
+[pid 10568 tid 14b4    41925.1 ms] CMD> hook disasters_on   vtable SIMCITY.DLL+0x13260 slot 0x9C (was SIMCITY.DLL+0x7D10)
+[pid 10568 tid 14b4    41925.1 ms] CMD> hook city name      vtable SIMCITY.DLL+0x13260 slot 0x7C (was SIMCITY.DLL+0x6FE8)
+[pid 10568 tid 14b4    41925.1 ms] CMD> hook city description vtable SIMCITY.DLL+0x13260 slot 0x84 (was SIMCITY.DLL+0x70C0)
+[pid 10568 tid 14b4    41925.1 ms] CMD> hook mayor name     vtable SIMCITY.DLL+0x13260 slot 0x8C (was SIMCITY.DLL+0x7066)
+[pid 10568 tid 14b4    41925.2 ms] CMD> hook city scheme    vtable SIMINIT.DLL+0x2F528 slot 0x18 (was sc3netmod.dll+0x2D20)
+[pid 10568 tid 14b4    41925.2 ms] CMD> hook msg post       vtable GZServiceD.dll+0x14618 slot 0x10 (was sc3mp.dll+0xC510)
+[pid 10568 tid 14b4    41925.2 ms] CMD> hook cheat codes    vtable SC3U.exe+0xD7900 slot 0x28 (was SC3U.exe+0x6AC27)
+[pid 10568 tid 14b4    41925.3 ms] CMD> terrain strokes on (raise, lower, water, level) (SC3MP_STROKE), partial command every 250 ms while pressed (SC3MP_STROKE_MS, 0 = at the release)
+[pid 10568 tid 14b4    41925.3 ms] CMD> hook raise release  SIMDIRT vtable 0x055C00E4 slot 0x48 (was SIMDIRT.DLL+0x1A5D)
+[pid 10568 tid 14b4    41925.3 ms] CMD> hook raise step     SIMDIRT vtable 0x055C00E4 slot 0x4C (was SIMDIRT.DLL+0x1CEC)
+[pid 10568 tid 14b4    41925.3 ms] CMD> hook raise down     SIMDIRT vtable 0x055C00E4 slot 0x20 (was sc3undo.dll+0x1F10)
+[pid 10568 tid 14b4    41925.3 ms] CMD> hook raise up       SIMDIRT vtable 0x055C00E4 slot 0x28 (was sc3undo.dll+0x1FD0)
+[pid 10568 tid 14b4    41925.3 ms] CMD> hook lower release  SIMDIRT vtable 0x055C018C slot 0x48 (was SIMDIRT.DLL+0x2200)
+[pid 10568 tid 14b4    41925.4 ms] CMD> hook lower step     SIMDIRT vtable 0x055C018C slot 0x4C (was SIMDIRT.DLL+0x248F)
+[pid 10568 tid 14b4    41925.4 ms] CMD> hook lower down     SIMDIRT vtable 0x055C018C slot 0x20 (was sc3undo.dll+0x1F10)
+[pid 10568 tid 14b4    41925.4 ms] CMD> hook lower up       SIMDIRT vtable 0x055C018C slot 0x28 (was sc3undo.dll+0x1FD0)
+[pid 10568 tid 14b4    41925.4 ms] CMD> hook water release  SIMDIRT vtable 0x055C02DC slot 0x48 (was SIMDIRT.DLL+0x3220)
+[pid 10568 tid 14b4    41925.5 ms] CMD> hook water step     SIMDIRT vtable 0x055C02DC slot 0x4C (was SIMDIRT.DLL+0x3220)
+[pid 10568 tid 14b4    41925.5 ms] CMD> hook water down     SIMDIRT vtable 0x055C02DC slot 0x20 (was sc3undo.dll+0x1F10)
+[pid 10568 tid 14b4    41925.5 ms] CMD> hook water up       SIMDIRT vtable 0x055C02DC slot 0x28 (was sc3undo.dll+0x1FD0)
+[pid 10568 tid 14b4    41925.5 ms] CMD> hook level release  SIMDIRT vtable 0x055C0234 slot 0x48 (was SIMDIRT.DLL+0x2A17)
+[pid 10568 tid 14b4    41925.6 ms] CMD> hook funds (shown)  vtable SIMMISC.DLL+0x3C550 slot 0x10 (was SIMMISC.DLL+0x5204)
+[pid 10568 tid 14b4    41925.6 ms] CMD> install: 34 hooks (34 new), all found
+[pid 10568 tid 14b4    41925.7 ms] TURN> clock timer period 50 -> 10 ms
+[pid 10568 tid 14b4    41925.7 ms] CMD> mode pass -> refuse
+[pid 10568 tid 14b4    41925.7 ms] TURN> prestart hold: city+0x12c 1, clock pause 2, user pause 1, hidden 0, speed 525600, ms/day 164
+[pid 10568 tid 14b4    41925.7 ms] DET> seed sites: SIMCITY.DLL+0x71ec=1 SIMGEOM.DLL+0xce53=3 SIMDSTR.DLL+0x79e9=1 SIMSERV.DLL+0xd894=1 SIMSERV.DLL+0x9c26=1 SIMRCI.DLL+0x20e82=1 STRTSIM.DLL+0x124d0=1 SIMMISC.DLL+0x1b1f7=1 SIMMISC.DLL+0x1b257=1 SCENARIO.DLL+0x6702=1 SIMDIRT.DLL+0x128f3=1 SIMRCI.DLL+0x28214=3 SIMRCI.DLL+0xf09e=3 SIMRCI.DLL+0x1635c=3 SIMRCI.DLL+0x4486=1 SIMRCI.DLL+0x2c77e=1 SIMRCI.DLL+0x1950d=1 SIMRCI.DLL+0x2abf8=1 SIMRCI.DLL+0x2f86=1 SIMRCI.DLL+0x29d12=2 SIMRCI.DLL+0x10f93=3 SIMRCI.DLL+0x12454=2 SIMRCI.DLL+0x2668a=3 SIMRCI.DLL+0x27182=2 SIMRCI.DLL+0x202c1=1 SIMRCI.DLL+0x1431d=3 SIMRCI.DLL+0x1066=1 SIMRCI.DLL+0x14e2b=2 SIMRCI.DLL+0x137a4=1 SIMRCI.DLL+0xca92=3 SIMRCI.DLL+0xd852=2 SIMRCI.DLL+0xbf6a=1 SIMRCI.DLL+0x2ce4f=1 SIMRCI.DLL+0x2bc39=1 SIMSERV.DLL+0xf85b=1 SIMSERV.DLL+0xb597=1 AUDIO.DLL+0x940a=1 AUDIO.DLL+0xd21f=2 SIMCITY.DLL+0x6cbe=1 SIMADV.DLL+0x19f24=1 SIMADV.DLL+0xe75c=1 SIMADV.DLL+0x10ba3=1 SIMADV.DLL+0x17014=1
+[pid 10568 tid 14b4    41925.7 ms] TURN> START epoch 1: day 2471554, turn 1 day(s), input delay 2 turn(s), credit 1, hash 1, seed 0xD5F070CA
+[pid 10568 tid 14b4    42374.0 ms] TURN> prestart done after 448 ms (city+0x12c 1): clock released, recording on; clock pause 1, user pause 0, hidden 0
+[pid 10568 tid 14b4    42374.2 ms] DET> LOCKMODS re-armed after the load: sc3perf.dll=on (was on) sc3bigcity.dll=on (was on) sc3netmod.dll=on (was on) sc3simrun.dll=on (was on)
+[pid 10568 tid 14b4    42377.7 ms] DET> STATICS 49 global cRZRandom objects in 20 modules re-seeded (static initializers + heap objects held by globals)
+[pid 10568 tid 14b4    42377.8 ms] DET> DSTRTYPES 10 disaster type RNG(s) re-seeded, 0 registry child(ren) with another vtable
+[pid 10568 tid 14b4    42377.8 ms] DET> after load: 65 Seed calls at 43 sites since begin, b8 zeroed in ctor 1 / on 1 layer(s), 0 instances numbered, trip-week index 2
+[pid 10568 tid 14b4    42377.8 ms] HASH> masks SIMDSTR+0x8ecc, SIMADV+0x24471; group 0x620edfce excluded; fast iterator mode 1
+[pid 10568 tid 14b4    42399.6 ms] TURN> boundary 0: hash 8AA1285880D5420B (62 records, 1610 us), held 90527646.4 ms so far
+[pid 10568 tid 14b4    42399.6 ms] CMD> mode refuse -> record
+[pid 10568 tid 3030    42567.9 ms] DET> THREADSEED clock thread 3030 seeded for begin #1
+[pid 10568 tid 46f4    42568.0 ms] DET> THREADSEED sim thread 46f4 seeded for begin #1
+[pid 10568 tid 2308    42874.7 ms] CTL> saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_A.sc3
+[pid 10568 tid 14b4    42875.3 ms] TEST> save at boundary 60 to <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_A.sc3
+[pid 10568 tid 14b4    42875.3 ms] CTL> saveat -> 0 
+[pid 10568 tid 2308    43377.0 ms] CTL> speed 4
+[pid 10568 tid 14b4    43392.0 ms] CMD> local msg (29 bytes) at day +5
+[pid 10568 tid 14b4    43392.0 ms] CMD> host queued msg from player 0 (seq 0, 1 pending)
+[pid 10568 tid 14b4    43392.0 ms] TEST> speed 4 posted: 1
+[pid 10568 tid 14b4    43392.0 ms] CTL> speed -> 0 
+[pid 10568 tid 14b4    43410.9 ms] TURN> closed turn 7 with 1 command(s)
+[pid 10568 tid 2308    43628.1 ms] CTL> tool SIMRCI.DLL b7d0 10003101 166 5 171 9
+[pid 10568 tid 14b4    43640.8 ms] CTL> tool -> 0 
+[pid 10568 tid 14b4    43842.0 ms] APPLY> 7.0 seq 0 msg: message 0xC2684065 4 0 0
+[pid 10568 tid 14b4    43892.2 ms] TEST> tool vtable 0x03C1C06C: live Apply slot is 0x67112140 (wrapped), the file's is the stock Apply +0xB7D0
+[pid 10568 tid 14b4    43892.3 ms] CMD> local zone (42 bytes) at day +8
+[pid 10568 tid 14b4    43892.3 ms] CMD> host queued zone from player 0 (seq 1, 1 pending)
+[pid 10568 tid 14b4    43892.4 ms] FB> marks: 30 cell(s) drawn, 0 taken back, 1 pending entry, $300 pending
+[pid 10568 tid 14b4    43892.9 ms] TEST> tool SIMRCI.DLL+0xB7D0 cmd 0x10003101 at 166,5..171,9: Apply 1, tool cost 300, refused 0, nofunds 0, recorded 2
+[pid 10568 tid 14b4    43893.4 ms] FB> funds shown to the control bar: 3821728 - 300 pending = 3821428
+[pid 10568 tid 14b4    43910.8 ms] TURN> closed turn 10 with 1 command(s)
+[pid 10568 tid 14b4    44277.6 ms] TURN> boundary 10: hash 8ECC77596D592F45 (62 records, 2080 us), held 31.6 ms so far
+[pid 10568 tid 14b4    44342.4 ms] FB> marks: 0 cell(s) drawn, 30 taken back, 0 pending entries, $0 pending
+[pid 10568 tid 14b4    44342.6 ms] APPLY> 10.0 seq 1 zone: zone 1 [166,5..171,9] ret 1 cost 300 (tool, build over zones)
+[pid 10568 tid 14b4    44794.1 ms] CMD> host queued net from player 1 (seq 2, 1 pending)
+[pid 10568 tid 14b4    44977.0 ms] TURN> closed turn 16 with 1 command(s)
+[pid 10568 tid 2308    45133.2 ms] CTL> tool SIMGEOM.DLL 8ee8 10002006 167 12 169 14
+[pid 10568 tid 14b4    45141.9 ms] CTL> tool -> 0 
+[pid 10568 tid 14b4    45225.1 ms] CMD> host queued building from player 1 (seq 3, 1 pending)
+[pid 10568 tid 14b4    45225.1 ms] CMD> host queued funding from player 1 (seq 4, 2 pending)
+[pid 10568 tid 14b4    45392.4 ms] TEST> tool vtable 0x05679458: live Apply slot is 0x67112140 (wrapped), the file's is the stock Apply +0x8EE8
+[pid 10568 tid 14b4    45392.5 ms] CMD> local demolish (46 bytes) at day +14
+[pid 10568 tid 14b4    45392.5 ms] CMD> host queued demolish from player 0 (seq 5, 3 pending)
+[pid 10568 tid 14b4    45392.6 ms] FB> marks: 9 cell(s) drawn, 0 taken back, 1 pending entry, $80 pending
+[pid 10568 tid 14b4    45393.3 ms] TEST> tool SIMGEOM.DLL+0x8EE8 cmd 0x10002006 at 167,12..169,14: Apply 1, tool cost 80, refused 0, nofunds 0, recorded 3
+[pid 10568 tid 14b4    45393.6 ms] FB> funds shown to the control bar: 3821428 - 80 pending = 3821348
+[pid 10568 tid 2308    45886.5 ms] CTL> ordinance a0d07129 1
+[pid 10568 tid 14b4    45892.1 ms] CMD> local ordinance (17 bytes) at day +14
+[pid 10568 tid 14b4    45892.1 ms] CMD> host queued ordinance from player 0 (seq 6, 4 pending)
+[pid 10568 tid 14b4    45892.1 ms] TEST> ordinance 0xA0D07129 1: 1, recorded 4
+[pid 10568 tid 14b4    45892.1 ms] CTL> ordinance -> 0 
+[pid 10568 tid 14b4    46008.7 ms] TURN> boundary 14 waited 1032 ms for the guests' reports
+[pid 10568 tid 14b4    46044.0 ms] TURN> closed turn 17 with 4 command(s)
+[pid 10568 tid 14b4    46280.7 ms] APPLY> 16.0 seq 16777218 net: net 1, 6 cells, ret 1, 0 question(s), build over zones
+[pid 10568 tid 14b4    46280.8 ms] FB> funds shown to the control bar: 3821368 - 80 pending = 3821288
+[pid 10568 tid 14b4    46395.6 ms] APPLY> 17.0 seq 16777219 building: building 207EDC0E:0000057E:000000D2 at 131,7 kind 0 ret 1 cost 500 (tool: rotation 0, build over zones)
+[pid 10568 tid 14b4    46395.9 ms] APPLY> 17.0 seq 16777220 funding: funding 0xA2963983 = 80% ret 200
+[pid 10568 tid 14b4    46395.9 ms] FB> marks: 0 cell(s) drawn, 9 taken back, 1 pending entry, $0 pending
+[pid 10568 tid 14b4    46396.4 ms] APPLY> 17.0 seq 5 demolish: demolish om 0 [167,12..169,14] ret 1 cost 80
+[pid 10568 tid 14b4    46396.4 ms] APPLY> 17.0 seq 6 ordinance: ordinance 0xA0D07129 on ret 1
+[pid 10568 tid 14b4    46894.1 ms] TURN> boundary 20: hash 1F315F126A9A5126 (62 records, 1874 us), held 34.9 ms so far
+[pid 10568 tid 2308    47390.4 ms] CTL> tool SIMRCI.DLL b7d0 10003201 174 24 178 28
+[pid 10568 tid 14b4    47394.0 ms] CTL> tool -> 0 
+[pid 10568 tid 14b4    47642.1 ms] TEST> tool vtable 0x03C1C06C: live Apply slot is 0x67112140 (wrapped), the file's is the stock Apply +0xB7D0
+[pid 10568 tid 14b4    47642.2 ms] CMD> local zone (42 bytes) at day +24
+[pid 10568 tid 14b4    47642.2 ms] CMD> host queued zone from player 0 (seq 7, 1 pending)
+[pid 10568 tid 14b4    47642.3 ms] FB> marks: 25 cell(s) drawn, 0 taken back, 1 pending entry, $250 pending
+[pid 10568 tid 14b4    47642.3 ms] TEST> tool SIMRCI.DLL+0xB7D0 cmd 0x10003201 at 174,24..178,28: Apply 1, tool cost 250, refused 0, nofunds 0, recorded 5
+[pid 10568 tid 14b4    47642.6 ms] FB> funds shown to the control bar: 3820788 - 250 pending = 3820538
+[pid 10568 tid 14b4    47727.7 ms] TURN> closed turn 27 with 1 command(s)
+[pid 10568 tid 14b4    47992.2 ms] CMD> host queued zone from player 1 (seq 8, 1 pending)
+[pid 10568 tid 14b4    48077.1 ms] TURN> closed turn 29 with 1 command(s)
+[pid 10568 tid 14b4    48077.2 ms] FB> marks: 0 cell(s) drawn, 25 taken back, 0 pending entries, $0 pending
+[pid 10568 tid 14b4    48077.3 ms] APPLY> 27.0 seq 7 zone: zone 5 [174,24..178,28] ret 1 cost 250 (tool, build over zones)
+[pid 10568 tid 14b4    48275.2 ms] CMD> host queued building from player 1 (seq 9, 1 pending)
+[pid 10568 tid 14b4    48427.0 ms] TURN> closed turn 31 with 1 command(s)
+[pid 10568 tid 14b4    48442.2 ms] APPLY> 29.0 seq 16777224 zone: zone 9 [144,24..148,28] ret 1 cost 250 (tool, build over zones)
+[pid 10568 tid 14b4    48577.0 ms] TURN> boundary 30: hash E0D18CCC70E0CC6E (62 records, 1911 us), held 32.9 ms so far
+[pid 10568 tid 2308    48897.0 ms] CTL> road 1 172 5 172 20
+[pid 10568 tid 14b4    48908.6 ms] CMD> local net (245 bytes) at day +31
+[pid 10568 tid 14b4    48908.6 ms] CMD> host queued net from player 0 (seq 10, 1 pending)
+[pid 10568 tid 14b4    48908.7 ms] TEST> road net 1 172,5..172,20 (16 cells): commit call 1, recorded 6
+[pid 10568 tid 14b4    48908.7 ms] CTL> road -> 0 
+[pid 10568 tid 14b4    48908.7 ms] FB> funds shown to the control bar: 3820288 - 160 pending = 3820128
+[pid 10568 tid 14b4    49091.9 ms] TURN> boundary 31 waited 348 ms for the guests' reports
+[pid 10568 tid 14b4    49092.1 ms] FB> marks: 16 cell(s) drawn, 0 taken back, 1 pending entry, $160 pending
+[pid 10568 tid 14b4    49092.3 ms] APPLY> 31.0 seq 16777225 building: building 207EDC0E:0000057E:0000000D at 214,66 kind 0 ret 1 cost 105 (tool: rotation 0, build over zones)
+[pid 10568 tid 14b4    49092.3 ms] FB> funds shown to the control bar: 3820183 - 160 pending = 3820023
+[pid 10568 tid 14b4    49127.2 ms] TURN> closed turn 34 with 1 command(s)
+[pid 10568 tid 14b4    49477.6 ms] FB> marks: 0 cell(s) drawn, 16 taken back, 0 pending entries, $0 pending
+[pid 10568 tid 14b4    49500.9 ms] APPLY> 34.0 seq 10 net: net 1, 16 cells, ret 1, 0 question(s), build over zones
+[pid 10568 tid 14b4    49541.9 ms] CMD> host queued bond from player 1 (seq 11, 1 pending)
+[pid 10568 tid 14b4    49644.0 ms] TURN> closed turn 37 with 1 command(s)
+[pid 10568 tid 14b4    49977.6 ms] APPLY> 37.0 seq 16777227 bond: bond 10000 ret 1
+[pid 10568 tid 2308    50403.2 ms] CTL> tool SIMRCI.DLL b7d0 10003007 175 25 176 26
+[pid 10568 tid 14b4    50408.5 ms] CTL> tool -> 0 
+[pid 10568 tid 14b4    50477.2 ms] TURN> boundary 40: hash B2710898E0AB2D14 (62 records, 1966 us), held 32.4 ms so far
+[pid 10568 tid 14b4    50658.9 ms] CMD> local zone (42 bytes) at day +41
+[pid 10568 tid 14b4    50658.9 ms] CMD> host queued zone from player 0 (seq 12, 1 pending)
+[pid 10568 tid 14b4    50659.0 ms] FB> marks: 4 cell(s) drawn, 0 taken back, 1 pending entry, $8 pending
+[pid 10568 tid 14b4    50659.5 ms] TEST> tool SIMRCI.DLL+0xB7D0 cmd 0x10003007 at 175,25..176,26: Apply 1, tool cost 8, refused 0, nofunds 0, recorded 7
+[pid 10568 tid 14b4    50659.8 ms] FB> funds shown to the control bar: 3830023 - 8 pending = 3830015
+[pid 10568 tid 14b4    50827.3 ms] TURN> closed turn 44 with 1 command(s)
+[pid 10568 tid 14b4    50992.3 ms] CMD> host queued net from player 1 (seq 13, 1 pending)
+[pid 10568 tid 14b4    51144.0 ms] TURN> closed turn 46 with 1 command(s)
+[pid 10568 tid 14b4    51144.1 ms] FB> marks: 0 cell(s) drawn, 4 taken back, 0 pending entries, $0 pending
+[pid 10568 tid 14b4    51144.2 ms] APPLY> 44.0 seq 12 zone: zone 0 [175,25..176,26] ret 1 cost 8 (tool, build over zones)
+[pid 10568 tid 14b4    51512.5 ms] APPLY> 46.0 seq 16777229 net: net 1, 7 cells, ret 1, 0 question(s), build over zones
+[pid 10568 tid 14b4    52160.9 ms] TURN> boundary 50: hash 800B74B207A8B7D2 (62 records, 2044 us), held 25.0 ms so far
+[pid 10568 tid 14b4    53877.3 ms] TURN> boundary 60: hash EB223C45E8C4D3FA (62 records, 1966 us), held 24.2 ms so far
+[pid 10568 tid 14b4    53992.0 ms] TEST> saving at boundary 60 to <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_A.sc3
+[pid 10568 tid 14b4    54731.0 ms] TEST> saved at boundary 60 to <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_A.sc3: ok
+
+
+===== B (pid 18396) status {'players_list': ['0|Ana|ping=0|ready=1|host=1|late=0|ping_us=-1', '1|Beto|ping=578|ready=1|host=0|late=0|ping_us=-1'], 'state': 'RUNNING', 'role': 'guest', 'my_id': '1', 'name': 'Beto', 'error': '', 'error_en': '', 'city': '<home>\\Desktop\\Proyectos\\Simcity\\verify\\mpinet\\runs\\wan60_rtt600j50l1_D2_B.sc3', 'day': '2471614', 'pause': '0', 'players': '2', 'turn_state': 'STOPPED', 'epoch': '1', 'boundary': '60', 'turn_day': '60', 'turns': '59', 'cmds_recorded': '7', 'cmds_refused': '0', 'cmds_applied': '14', 'hash_ok': '0', 'hash_bad': '0', 'hash_last': 'EB223C45E8C4D3FA', 'hash_ms_avg': '2.0', 'resyncs': '0', 'paused': '0', 'hold_ms_max': '1038', 'seed_calls': '119', 'mismatch': '', 'delay': '2', 'wait_ms_sum': '2819', 'wait_ms_max': '381', 'stalls_50': '23', 'stalls_250': '1', 'ms_per_turn': '239.3', 'cmd_lat_n': '7', 'cmd_lat_avg': '1149', 'cmd_lat_max': '1835', 'holds': '', 'hold_local': 'none', 'hold_opened': 'budget:0,prefs:0,query:0,list:0,gameover:0,window:0', 'gameover_day': '-1', 'gameover_k': '-1'}
+----- B sc3mp.log
+[pid 18396 tid 3efc        0.3 ms] ### sc3mp loaded (protocol 1), dir <dev>\inst_B
+[pid 18396 tid 3efc        0.9 ms] INI> port 30300, name "Mayor", turn 1 day(s), compare_ini simrun.ini,bigcity.ini,landfill.ini,perf.ini
+[pid 18396 tid 3980      111.6 ms] RULEVEC> zone developer Shutdown guard installed at SIMRCI+0x2C9F6 (SC3MP_RULEVEC=0 = stock)
+[pid 18396 tid 3cfc     1008.0 ms] ### game window 0x008406AC subclassed
+[pid 18396 tid 3efc     4083.3 ms] UI> mp_ui_attach(0x008406AC)
+[pid 18396 tid 3efc     4083.4 ms] UI> chat key: Enter opens the chat panel in a session (SC3MP_CHATKEY=0 turns it off)
+[pid 18396 tid 3efc     4083.4 ms] UI> attached to window 0x008406AC
+[pid 18396 tid 3efc     4083.5 ms] FB> feedback: placeholder on, pending money on (SC3MP_FB / _MARK / _FUNDS)
+[pid 18396 tid 3cfc     4270.3 ms] CTL> join 127.0.0.1 30321 Beto
+[pid 18396 tid 3efc     4983.1 ms] NET> ready (Winsock 2.2, timeout 20000 ms)
+[pid 18396 tid 3efc     4983.2 ms] JOIN> 127.0.0.1:30321 as "Beto"
+[pid 18396 tid 3efc     4983.2 ms] STATE> IDLE -> JOINING
+[pid 18396 tid 3efc     4983.2 ms] CTL> join -> 0 
+[pid 18396 tid 3efc     4983.3 ms] HOLD> city +0x21c / +0x220 wrapped (were 0x055858AC / 0x0558590E, SIMCITY+0x58ac / +0x590e = stock), 6 of 6 window sites
+[pid 18396 tid 3efc     4983.8 ms] UI> sysmem on for the session: sc3perf_sysmem_set(1) = 1
+[pid 18396 tid 139c     4984.1 ms] NET> connecting to 127.0.0.1:30321
+[pid 18396 tid 139c     4984.1 ms] NET> conn 256 connected to 127.0.0.1:30321
+[pid 18396 tid 3efc     5394.9 ms] MANIFEST> 46 files, 1 env switches, 5 ini keys, 4750 bytes, 31 ms
+[pid 18396 tid 3efc     5395.0 ms] JOIN> connected to 127.0.0.1:30321, HELLO sent (4750 manifest bytes)
+[pid 18396 tid 3efc     6106.3 ms] JOIN> welcomed as player 1
+[pid 18396 tid 3efc     6106.3 ms] NOTICE> Joined the session as player 1
+[pid 18396 tid 3efc     6106.3 ms] PLAYER> 0 "Ana" in the session (host)
+[pid 18396 tid 3efc     6106.3 ms] PLAYER> 1 "Beto" in the session
+[pid 18396 tid 3efc    15240.1 ms] XFER> receiving "Frankfurt, Germany", 708994 bytes -> <tree>\Cities\Multiplayer\Frankfurt, Germany (mp Beto).sc3.part
+[pid 18396 tid 3efc    15240.1 ms] NOTICE> Receiving the city "Frankfurt, Germany" (692 KB)
+[pid 18396 tid 3efc    15240.2 ms] STATE> JOINING -> TRANSFER
+[pid 18396 tid 3efc    15613.4 ms] XFER> city received in 375 ms, 708994 bytes, SHA-256 matches
+[pid 18396 tid 3efc    15613.5 ms] LOAD> loading "<tree>\Cities\Multiplayer\Frankfurt, Germany (mp Beto).sc3"
+[pid 18396 tid 3efc    15622.2 ms] DET> SEEDS SC3U.exe: 1 Seed body hooked
+[pid 18396 tid 3efc    15622.8 ms] DET> SEEDS AUDIO.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15623.1 ms] DET> SEEDS SCENARIO.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15623.2 ms] DET> SEEDS SIMADV.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15623.6 ms] DET> SEEDS SIMBABLD.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15623.7 ms] DET> SEEDS SIMCITY.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15623.8 ms] DET> SEEDS SIMDIRT.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15624.0 ms] DET> SEEDS SIMDSTR.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15624.1 ms] DET> SEEDS SIMECO.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15624.3 ms] DET> SEEDS SIMGEOM.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15624.5 ms] DET> SEEDS SIMINIT.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15624.7 ms] DET> SEEDS SIMMISC.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15624.9 ms] DET> SEEDS SIMNTWRK.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15625.1 ms] DET> SEEDS SIMRCI.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15625.2 ms] DET> SEEDS SIMSERV.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15625.5 ms] DET> SEEDS SIMSPR.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15625.6 ms] DET> SEEDS SimTransit.dll: 1 Seed body hooked
+[pid 18396 tid 3efc    15626.2 ms] DET> SEEDS SIMUI.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15626.3 ms] DET> SEEDS SIMUTIL.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15626.4 ms] DET> SEEDS simvariables.dll: 1 Seed body hooked
+[pid 18396 tid 3efc    15626.5 ms] DET> SEEDS STRTSIM.DLL: 1 Seed body hooked
+[pid 18396 tid 3efc    15626.8 ms] DET> SEEDS 21 Seed bodies hooked (stock behaviour while no session runs)
+[pid 18396 tid 3efc    15626.9 ms] DET> TICKER id split (filler / cheat / ui lines in their own range, sim ids from 0x1000 per load): ok
+[pid 18396 tid 3efc    15626.9 ms] DET> GEOMRNG SIMGEOM occupant-pick RNG split (game thread private, sim thread global): ok
+[pid 18396 tid 3efc    15627.0 ms] DET> NETSYNC MessagePost 0x637C0DAB from non-game threads -> MessageSend (mpquake fix A)
+[pid 18396 tid 3efc    15627.0 ms] DET> SAVEORD layer Save (vtable 0x10032558 +0x28 = 0x10008de8) writes instances in creation order: ok
+[pid 18396 tid 3efc    15627.0 ms] DET> B8 SIMDSTR layer ctor call 0x100227d9 -> zero obj+0xb8 after it: ok
+[pid 18396 tid 3efc    15627.0 ms] DET> DSTRORD disaster instances tick in creation order (insert 0x10008195, loops 0x1000990e / 0x100099a9): ok
+[pid 18396 tid 3efc    15627.0 ms] DET> MODMAPS crime: SimulationBegin slot SIMSERV.DLL+0x1EA1C hooked
+[pid 18396 tid 3efc    15627.1 ms] DET> MODMAPS pollution: SimulationBegin slot SIMECO.DLL+0x1B968 hooked
+[pid 18396 tid 3efc    15627.1 ms] DIS> TORNSIM tornado path from the sim clock (tier-1 call 0x1000a8ec, 8 substeps of 62.5 ms per game minute), sprite messages 0x62A343A0 / 0x42A343A0 dropped, sprite drawn at the sim position: ok
+[pid 18396 tid 3efc    15627.2 ms] DET> LOCKMODS session on: sc3perf.dll=on (was on) sc3bigcity.dll=on (was on) sc3netmod.dll=on (was on) sc3simrun.dll=on (was on)
+[pid 18396 tid 3efc    15627.3 ms] DET> LOADDROP sc3perf queued trips before the load: 0
+[pid 18396 tid 3efc    15630.7 ms] DET> STATICS 49 global cRZRandom objects in 20 modules re-seeded (static initializers + heap objects held by globals)
+[pid 18396 tid 3efc    15630.7 ms] DET> DSTRTYPES 10 disaster type RNG(s) re-seeded, 0 registry child(ren) with another vtable
+[pid 18396 tid 3efc    15630.7 ms] DET> TRIPWEEK manipulator index 2 -> 0 before the load
+[pid 18396 tid 3efc    15630.7 ms] DET> begin: base 0xD5F070CA, game thread 3efc, netsync 1, order 1, lockstep mods 1, bEnableDisasters 0 -> 0 for the session
+[pid 18396 tid 3efc    17711.7 ms] LOAD> ok in 2093 ms, day 2471554, pause depth 1
+[pid 18396 tid 3efc    17711.7 ms] NOTICE> City loaded, waiting for the others
+[pid 18396 tid 3efc    18709.6 ms] START> seed 0xD5F070CA, start day 2471554, turn 1 day(s)
+[pid 18396 tid 3efc    18709.6 ms] STATE> TRANSFER -> RUNNING
+[pid 18396 tid 3efc    18709.6 ms] NOTICE> The session has started
+[pid 18396 tid 3efc    18709.6 ms] START> unpause: depth was 1, my day 2471554
+[pid 18396 tid 3efc    18709.6 ms] DET> random disasters off for the session (the host's START; this player's own setting 0, put back at the end); the city's own disasters flag (city+0x1f2, SetDisastersEnabled vt+0x9c, travels in the city file) is -1
+[pid 18396 tid 3efc    18709.7 ms] TURN> engine hooks: tick_day call sites SIMCITY+0xa8d0 / +0xaa2e, run_command slot SIMCITY+0x1315c (was 0x05581675), message send slot GZServiceD+0x14624 (was 0x03183922): ok
+[pid 18396 tid 3efc    18709.8 ms] CMD> hook zone           vtable SIMRCI.DLL+0x4D1E0 slot 0x88 (was sc3resize.dll+0x95B0)
+[pid 18396 tid 3efc    18709.8 ms] CMD> hook zonecell       vtable SIMRCI.DLL+0x4D274 slot 0x3C (was sc3undo.dll+0x2350)
+[pid 18396 tid 3efc    18709.8 ms] CMD> hook demolish       vtable SIMGEOM.DLL+0x2A7B4 slot 0x58 (was SIMGEOM.DLL+0x134FB)
+[pid 18396 tid 3efc    18709.8 ms] CMD> hook demolish_t     vtable SIMGEOM.DLL+0x2A7B4 slot 0x5C (was SIMGEOM.DLL+0x1392A)
+[pid 18396 tid 3efc    18709.9 ms] CMD> hook net            vtable SIMNTWRK.DLL+0x2C7BC slot 0xF0 (was sc3resize.dll+0x7A70)
+[pid 18396 tid 3efc    18709.9 ms] CMD> hook on-ramp        vtable SIMNTWRK.DLL+0x2C7BC slot 0xAC (was SIMNTWRK.DLL+0xABDE)
+[pid 18396 tid 3efc    18709.9 ms] CMD> hook place k0       vtable SIMGEOM.DLL+0x292C0 slot 0x38 (was sc3resize.dll+0x1100)
+[pid 18396 tid 3efc    18709.9 ms] CMD> hook place k1       vtable SIMGEOM.DLL+0x292C0 slot 0x3C (was sc3resize.dll+0x1140)
+[pid 18396 tid 3efc    18710.0 ms] CMD> hook place k2       vtable SIMGEOM.DLL+0x292C0 slot 0x40 (was sc3resize.dll+0x1180)
+[pid 18396 tid 3efc    18710.0 ms] CMD> hook place k3       vtable SIMGEOM.DLL+0x292C0 slot 0x44 (was sc3resize.dll+0x11C0)
+[pid 18396 tid 3efc    18710.0 ms] CMD> hook place multi    vtable SIMGEOM.DLL+0x292C0 slot 0x48 (was SIMGEOM.DLL+0x6B7E)
+[pid 18396 tid 3efc    18710.0 ms] CMD> hook raise          vtable SIMDIRT.DLL+0x2046C slot 0x118 (was SIMDIRT.DLL+0xBC90)
+[pid 18396 tid 3efc    18710.0 ms] CMD> hook lower          vtable SIMDIRT.DLL+0x2046C slot 0x11C (was SIMDIRT.DLL+0xC130)
+[pid 18396 tid 3efc    18710.1 ms] CMD> hook level          vtable SIMDIRT.DLL+0x2046C slot 0x120 (was SIMDIRT.DLL+0xC5D0)
+[pid 18396 tid 3efc    18710.1 ms] CMD> hook water          vtable SIMDIRT.DLL+0x2046C slot 0x130 (was SIMDIRT.DLL+0xD040)
+[pid 18396 tid 3efc    18710.1 ms] CMD> hook trees          vtable SIMGEOM.DLL+0x29ABC slot 0x58 (was SIMGEOM.DLL+0xC4A7)
+[pid 18396 tid 3efc    18710.1 ms] CMD> hook ordinance      vtable SIMMISC.DLL+0x40F3C slot 0x1C (was SIMMISC.DLL+0x1AA77)
+[pid 18396 tid 3efc    18710.1 ms] CMD> hook bond           vtable SIMMISC.DLL+0x3C550 slot 0x5C (was SIMMISC.DLL+0x9150)
+[pid 18396 tid 3efc    18710.1 ms] CMD> hook funding        vtable SIMADV.DLL+0x306B8 slot 0x20 (was SIMADV.DLL+0xC792)
+[pid 18396 tid 3efc    18710.2 ms] CMD> hook funding        vtable SIMADV.DLL+0x3072C slot 0x20 (was SIMADV.DLL+0x15339)
+[pid 18396 tid 3efc    18710.2 ms] CMD> hook funding        vtable SIMADV.DLL+0x30B74 slot 0x20 (was SIMADV.DLL+0x11A94)
+[pid 18396 tid 3efc    18710.2 ms] CMD> hook funding        vtable SIMADV.DLL+0x30B30 slot 0x20 (was SIMADV.DLL+0x11A94)
+[pid 18396 tid 3efc    18710.2 ms] CMD> hook funding        vtable SIMADV.DLL+0x30D60 slot 0x20 (was SIMADV.DLL+0xC792)
+[pid 18396 tid 3efc    18710.2 ms] CMD> hook funding        vtable SIMADV.DLL+0x30DA4 slot 0x20 (was SIMADV.DLL+0x15339)
+[pid 18396 tid 3efc    18710.3 ms] CMD> hook petition       vtable SIMADV.DLL+0x31504 slot 0x24 (was SIMADV.DLL+0x2096A)
+[pid 18396 tid 3efc    18710.3 ms] CMD> hook autobudget     vtable SIMCITY.DLL+0x13260 slot 0x94 (was SIMCITY.DLL+0x7CC9)
+[pid 18396 tid 3efc    18710.3 ms] CMD> hook disasters_on   vtable SIMCITY.DLL+0x13260 slot 0x9C (was SIMCITY.DLL+0x7D10)
+[pid 18396 tid 3efc    18710.3 ms] CMD> hook city name      vtable SIMCITY.DLL+0x13260 slot 0x7C (was SIMCITY.DLL+0x6FE8)
+[pid 18396 tid 3efc    18710.3 ms] CMD> hook city description vtable SIMCITY.DLL+0x13260 slot 0x84 (was SIMCITY.DLL+0x70C0)
+[pid 18396 tid 3efc    18710.3 ms] CMD> hook mayor name     vtable SIMCITY.DLL+0x13260 slot 0x8C (was SIMCITY.DLL+0x7066)
+[pid 18396 tid 3efc    18710.4 ms] CMD> hook city scheme    vtable SIMINIT.DLL+0x2F528 slot 0x18 (was sc3netmod.dll+0x2D20)
+[pid 18396 tid 3efc    18710.4 ms] CMD> hook msg post       vtable GZServiceD.dll+0x14618 slot 0x10 (was sc3mp.dll+0xC510)
+[pid 18396 tid 3efc    18710.4 ms] CMD> hook cheat codes    vtable SC3U.exe+0xD7900 slot 0x28 (was SC3U.exe+0x6AC27)
+[pid 18396 tid 3efc    18710.4 ms] CMD> terrain strokes on (raise, lower, water, level) (SC3MP_STROKE), partial command every 250 ms while pressed (SC3MP_STROKE_MS, 0 = at the release)
+[pid 18396 tid 3efc    18710.4 ms] CMD> hook raise release  SIMDIRT vtable 0x055C00E4 slot 0x48 (was SIMDIRT.DLL+0x1A5D)
+[pid 18396 tid 3efc    18710.5 ms] CMD> hook raise step     SIMDIRT vtable 0x055C00E4 slot 0x4C (was SIMDIRT.DLL+0x1CEC)
+[pid 18396 tid 3efc    18710.5 ms] CMD> hook raise down     SIMDIRT vtable 0x055C00E4 slot 0x20 (was sc3undo.dll+0x1F10)
+[pid 18396 tid 3efc    18710.5 ms] CMD> hook raise up       SIMDIRT vtable 0x055C00E4 slot 0x28 (was sc3undo.dll+0x1FD0)
+[pid 18396 tid 3efc    18710.5 ms] CMD> hook lower release  SIMDIRT vtable 0x055C018C slot 0x48 (was SIMDIRT.DLL+0x2200)
+[pid 18396 tid 3efc    18710.5 ms] CMD> hook lower step     SIMDIRT vtable 0x055C018C slot 0x4C (was SIMDIRT.DLL+0x248F)
+[pid 18396 tid 3efc    18710.5 ms] CMD> hook lower down     SIMDIRT vtable 0x055C018C slot 0x20 (was sc3undo.dll+0x1F10)
+[pid 18396 tid 3efc    18710.6 ms] CMD> hook lower up       SIMDIRT vtable 0x055C018C slot 0x28 (was sc3undo.dll+0x1FD0)
+[pid 18396 tid 3efc    18710.6 ms] CMD> hook water release  SIMDIRT vtable 0x055C02DC slot 0x48 (was SIMDIRT.DLL+0x3220)
+[pid 18396 tid 3efc    18710.6 ms] CMD> hook water step     SIMDIRT vtable 0x055C02DC slot 0x4C (was SIMDIRT.DLL+0x3220)
+[pid 18396 tid 3efc    18710.6 ms] CMD> hook water down     SIMDIRT vtable 0x055C02DC slot 0x20 (was sc3undo.dll+0x1F10)
+[pid 18396 tid 3efc    18710.6 ms] CMD> hook water up       SIMDIRT vtable 0x055C02DC slot 0x28 (was sc3undo.dll+0x1FD0)
+[pid 18396 tid 3efc    18710.6 ms] CMD> hook level release  SIMDIRT vtable 0x055C0234 slot 0x48 (was SIMDIRT.DLL+0x2A17)
+[pid 18396 tid 3efc    18710.7 ms] CMD> hook funds (shown)  vtable SIMMISC.DLL+0x3C550 slot 0x10 (was SIMMISC.DLL+0x5204)
+[pid 18396 tid 3efc    18710.7 ms] CMD> install: 34 hooks (34 new), all found
+[pid 18396 tid 3efc    18710.7 ms] TURN> clock timer period 50 -> 10 ms
+[pid 18396 tid 3efc    18710.7 ms] CMD> mode pass -> refuse
+[pid 18396 tid 3efc    18710.7 ms] TURN> prestart hold: city+0x12c 0, clock pause 2, user pause 1, hidden 0, speed 525600, ms/day 164
+[pid 18396 tid 3efc    18710.7 ms] DET> seed sites: SIMCITY.DLL+0x71ec=1 SIMGEOM.DLL+0xce53=3 SIMDSTR.DLL+0x79e9=1 SIMSERV.DLL+0xd894=1 SIMSERV.DLL+0x9c26=1 SIMRCI.DLL+0x20e82=1 STRTSIM.DLL+0x124d0=1 SIMMISC.DLL+0x1b1f7=1 SIMMISC.DLL+0x1b257=1 SCENARIO.DLL+0x6702=1 SIMDIRT.DLL+0x128f3=1 SIMRCI.DLL+0x28214=3 SIMRCI.DLL+0xf09e=3 SIMRCI.DLL+0x1635c=3 SIMRCI.DLL+0x4486=1 SIMRCI.DLL+0x2c77e=1 SIMRCI.DLL+0x1950d=1 SIMRCI.DLL+0x2abf8=1 SIMRCI.DLL+0x2f86=1 SIMRCI.DLL+0x29d12=2 SIMRCI.DLL+0x10f93=3 SIMRCI.DLL+0x12454=2 SIMRCI.DLL+0x2668a=3 SIMRCI.DLL+0x27182=2 SIMRCI.DLL+0x202c1=1 SIMRCI.DLL+0x1431d=3 SIMRCI.DLL+0x1066=1 SIMRCI.DLL+0x14e2b=2 SIMRCI.DLL+0x137a4=1 SIMRCI.DLL+0xca92=3 SIMRCI.DLL+0xd852=2 SIMRCI.DLL+0xbf6a=1 SIMRCI.DLL+0x2ce4f=1 SIMRCI.DLL+0x2bc39=1 SIMSERV.DLL+0xf85b=1 SIMSERV.DLL+0xb597=1
+[pid 18396 tid 3efc    18710.7 ms] TURN> START epoch 1: day 2471554, turn 1 day(s), input delay 2 turn(s), credit 1, hash 1, seed 0xD5F070CA
+[pid 18396 tid 3efc    18931.4 ms] DET> MODMAPS pollution: process map 105 -> 105 entries (0 erased, 0 added or changed), the city file's 105
+[pid 18396 tid 3efc    18978.4 ms] DET> MODMAPS crime: process map 105 -> 105 entries (0 erased, 0 added or changed), the city file's 105
+[pid 18396 tid 3efc    19023.5 ms] CMD> funding called from SIMMISC.DLL+0x7A7D: automatic, passed through
+[pid 18396 tid 3efc    19023.6 ms] CMD> funding called from SIMMISC.DLL+0x7A7D: automatic, passed through
+[pid 18396 tid 3efc    19023.6 ms] CMD> funding called from SIMMISC.DLL+0x7A7D: automatic, passed through
+[pid 18396 tid 3efc    19029.2 ms] CMD> funding called from SIMMISC.DLL+0x7A7D: automatic, passed through
+[pid 18396 tid 3efc    19029.2 ms] CMD> funding called from SIMMISC.DLL+0x7A7D: automatic, passed through
+[pid 18396 tid 3efc    19029.2 ms] CMD> funding called from SIMMISC.DLL+0x7A7D: automatic, passed through
+[pid 18396 tid 3d18    19039.4 ms] DET> THREADSEED sim thread 3d18 seeded for begin #1
+[pid 18396 tid 3efc    19043.6 ms] TURN> prestart done after 333 ms (city+0x12c 1): clock released, recording on; clock pause 1, user pause 0, hidden 0
+[pid 18396 tid 3efc    19043.7 ms] DET> LOCKMODS re-armed after the load: sc3perf.dll=on (was on) sc3bigcity.dll=on (was on) sc3netmod.dll=on (was on) sc3simrun.dll=on (was on)
+[pid 18396 tid 3efc    19047.1 ms] DET> STATICS 49 global cRZRandom objects in 20 modules re-seeded (static initializers + heap objects held by globals)
+[pid 18396 tid 3efc    19047.1 ms] DET> DSTRTYPES 10 disaster type RNG(s) re-seeded, 0 registry child(ren) with another vtable
+[pid 18396 tid 3efc    19047.1 ms] DET> after load: 65 Seed calls at 43 sites since begin, b8 zeroed in ctor 1 / on 1 layer(s), 0 instances numbered, trip-week index 2
+[pid 18396 tid 3efc    19047.2 ms] HASH> masks SIMDSTR+0x8ecc, SIMADV+0x24471; group 0x620edfce excluded; fast iterator mode 1
+[pid 18396 tid 3efc    19070.5 ms] TURN> boundary 0: hash 8AA1285880D5420B (62 records, 1798 us), held 90527885.1 ms so far
+[pid 18396 tid 3efc    19070.5 ms] CMD> mode refuse -> record
+[pid 18396 tid 32fc    19243.0 ms] DET> THREADSEED clock thread 32fc seeded for begin #1
+[pid 18396 tid 3cfc    19322.5 ms] CTL> saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_B.sc3
+[pid 18396 tid 3efc    19327.1 ms] TEST> save at boundary 60 to <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_B.sc3
+[pid 18396 tid 3efc    19327.2 ms] CTL> saveat -> 0 
+[pid 18396 tid 3efc    20177.1 ms] TURN> got list 7.0 with 1 command(s) (I am at 6, RUN)
+[pid 18396 tid 3efc    20312.5 ms] APPLY> 7.0 seq 0 msg: message 0xC2684065 4 0 0
+[pid 18396 tid 3efc    20660.9 ms] TURN> got list 10.0 with 1 command(s) (I am at 9, RUN)
+[pid 18396 tid 3efc    20779.3 ms] TURN> boundary 10: hash 8ECC77596D592F45 (62 records, 2026 us), held 23.5 ms so far
+[pid 18396 tid 3efc    20779.5 ms] APPLY> 10.0 seq 1 zone: zone 1 [166,5..171,9] ret 1 cost 300 (tool, build over zones)
+[pid 18396 tid 3cfc    20828.0 ms] CTL> road 1 166 10 171 10
+[pid 18396 tid 3efc    20843.8 ms] CMD> local net (115 bytes) at day +10
+[pid 18396 tid 3efc    20843.8 ms] TEST> road net 1 166,10..171,10 (6 cells): commit call 1, recorded 1
+[pid 18396 tid 3efc    20843.8 ms] CTL> road -> 0 
+[pid 18396 tid 3efc    20843.9 ms] FB> funds shown to the control bar: 3821428 - 60 pending = 3821368
+[pid 18396 tid 3cfc    21083.2 ms] CTL> tool SIMGEOM.DLL 970f 10006201 131 7
+[pid 18396 tid 3efc    21093.9 ms] FB> marks: 6 cell(s) drawn, 0 taken back, 1 pending entry, $60 pending
+[pid 18396 tid 3efc    21094.3 ms] CTL> tool -> 0 
+[pid 18396 tid 3efc    21094.8 ms] FB> funds shown to a tool's CheckBudget: 3821428 - 60 pending = 3821368
+[pid 18396 tid 3efc    21105.3 ms] FB> funds shown to a tool's CheckBudget: 3821428 - 60 pending = 3821368
+[pid 18396 tid 3cfc    21334.8 ms] CTL> funding a2963983 80
+[pid 18396 tid 3efc    21343.8 ms] FB> marks: 6 cell(s) drawn, 0 taken back, 1 pending entry, $60 pending
+[pid 18396 tid 3efc    21344.0 ms] TEST> tool vtable 0x05679504: live Apply slot is 0x65232140 (wrapped), the file's is the stock Apply +0x970F
+[pid 18396 tid 3efc    21344.0 ms] FB> funds shown to a tool's CheckBudget: 3821428 - 60 pending = 3821368
+[pid 18396 tid 3efc    21344.0 ms] CMD> building tool context: rotation 0, build over zones 1
+[pid 18396 tid 3efc    21344.1 ms] CMD> local building (43 bytes) at day +12
+[pid 18396 tid 3efc    21344.1 ms] FB> marks: 9 cell(s) drawn, 0 taken back, 2 pending entries, $560 pending
+[pid 18396 tid 3efc    21344.1 ms] TEST> tool SIMGEOM.DLL+0x970F cmd 0x10006201 at 131,7..0,0: Apply 1, tool cost 500, refused 0, nofunds 0, recorded 2
+[pid 18396 tid 3efc    21344.4 ms] CMD> funding called from sc3mp.dll+0x75FF: player command
+[pid 18396 tid 3efc    21344.5 ms] CMD> local funding (17 bytes) at day +12
+[pid 18396 tid 3efc    21344.5 ms] TEST> funding 0xA2963983 = 80: 1, recorded 3
+[pid 18396 tid 3efc    21344.5 ms] CTL> funding -> 0 
+[pid 18396 tid 3efc    21344.5 ms] FB> funds shown to the control bar: 3821428 - 560 pending = 3820868
+[pid 18396 tid 3efc    21843.8 ms] TURN> got list 16.0 with 1 command(s) (I am at 12, DRAIN)
+[pid 18396 tid 3efc    22679.0 ms] FB> marks: 0 cell(s) drawn, 6 taken back, 2 pending entries, $500 pending
+[pid 18396 tid 3efc    22699.0 ms] APPLY> 16.0 seq 16777218 net: net 1, 6 cells, ret 1, 0 question(s), build over zones
+[pid 18396 tid 3efc    22699.0 ms] FB> funds shown to the control bar: 3821368 - 500 pending = 3820868
+[pid 18396 tid 3efc    22845.8 ms] TURN> got list 17.0 with 4 command(s) (I am at 17, WAIT)
+[pid 18396 tid 3efc    22845.8 ms] FB> marks: 0 cell(s) drawn, 9 taken back, 1 pending entry, $0 pending
+[pid 18396 tid 3efc    22848.3 ms] APPLY> 17.0 seq 16777219 building: building 207EDC0E:0000057E:000000D2 at 131,7 kind 0 ret 1 cost 500 (tool: rotation 0, build over zones)
+[pid 18396 tid 3efc    22848.5 ms] APPLY> 17.0 seq 16777220 funding: funding 0xA2963983 = 80% ret 240
+[pid 18396 tid 3efc    22848.9 ms] APPLY> 17.0 seq 5 demolish: demolish om 0 [167,12..169,14] ret 1 cost 80
+[pid 18396 tid 3efc    22848.9 ms] APPLY> 17.0 seq 6 ordinance: ordinance 0xA0D07129 on ret 1
+[pid 18396 tid 3efc    23362.7 ms] TURN> boundary 20: hash 1F315F126A9A5126 (62 records, 1959 us), held 40.5 ms so far
+[pid 18396 tid 3cfc    23844.8 ms] CTL> tool SIMRCI.DLL b7d0 10003301 144 24 148 28
+[pid 18396 tid 3efc    23862.7 ms] CTL> tool -> 0 
+[pid 18396 tid 3cfc    24097.1 ms] CTL> tool SIMGEOM.DLL 970f 10006601 214 66
+[pid 18396 tid 3efc    24110.9 ms] TEST> tool vtable 0x0390C06C: live Apply slot is 0x65232140 (wrapped), the file's is the stock Apply +0xB7D0
+[pid 18396 tid 3efc    24111.0 ms] CMD> local zone (42 bytes) at day +24
+[pid 18396 tid 3efc    24111.1 ms] FB> marks: 25 cell(s) drawn, 0 taken back, 1 pending entry, $250 pending
+[pid 18396 tid 3efc    24111.7 ms] TEST> tool SIMRCI.DLL+0xB7D0 cmd 0x10003301 at 144,24..148,28: Apply 1, tool cost 250, refused 0, nofunds 0, recorded 4
+[pid 18396 tid 3efc    24112.0 ms] CTL> tool -> 0 
+[pid 18396 tid 3efc    24112.0 ms] FB> funds shown to the control bar: 3820788 - 250 pending = 3820538
+[pid 18396 tid 3efc    24112.4 ms] FB> funds shown to a tool's CheckBudget: 3820788 - 250 pending = 3820538
+[pid 18396 tid 3efc    24113.1 ms] FB> funds shown to a tool's CheckBudget: 3820788 - 250 pending = 3820538
+[pid 18396 tid 3efc    24362.9 ms] FB> marks: 25 cell(s) drawn, 0 taken back, 1 pending entry, $250 pending
+[pid 18396 tid 3efc    24363.0 ms] TEST> tool vtable 0x05679504: live Apply slot is 0x65232140 (wrapped), the file's is the stock Apply +0x970F
+[pid 18396 tid 3efc    24363.1 ms] FB> funds shown to a tool's CheckBudget: 3820788 - 250 pending = 3820538
+[pid 18396 tid 3efc    24363.1 ms] CMD> building tool context: rotation 0, build over zones 1
+[pid 18396 tid 3efc    24363.1 ms] CMD> local building (43 bytes) at day +26
+[pid 18396 tid 3efc    24363.2 ms] FB> marks: 1 cell(s) drawn, 0 taken back, 2 pending entries, $355 pending
+[pid 18396 tid 3efc    24364.0 ms] TEST> tool SIMGEOM.DLL+0x970F cmd 0x10006601 at 214,66..0,0: Apply 1, tool cost 105, refused 0, nofunds 0, recorded 5
+[pid 18396 tid 3efc    24364.3 ms] FB> funds shown to the control bar: 3820788 - 355 pending = 3820433
+[pid 18396 tid 3efc    24477.0 ms] TURN> got list 27.0 with 1 command(s) (I am at 26, RUN)
+[pid 18396 tid 3efc    24529.4 ms] APPLY> 27.0 seq 7 zone: zone 5 [174,24..178,28] ret 1 cost 250 (tool, build over zones)
+[pid 18396 tid 3efc    24529.4 ms] FB> funds shown to the control bar: 3820538 - 355 pending = 3820183
+[pid 18396 tid 3efc    24827.1 ms] TURN> got list 29.0 with 1 command(s) (I am at 28, RUN)
+[pid 18396 tid 3efc    24879.1 ms] FB> marks: 0 cell(s) drawn, 25 taken back, 1 pending entry, $105 pending
+[pid 18396 tid 3efc    24879.2 ms] APPLY> 29.0 seq 16777224 zone: zone 9 [144,24..148,28] ret 1 cost 250 (tool, build over zones)
+[pid 18396 tid 3efc    25046.1 ms] TURN> boundary 30: hash E0D18CCC70E0CC6E (62 records, 1887 us), held 37.8 ms so far
+[pid 18396 tid 3efc    25193.7 ms] TURN> got list 31.0 with 1 command(s) (I am at 31, MSGWAIT)
+[pid 18396 tid 3efc    25212.5 ms] FB> marks: 0 cell(s) drawn, 1 taken back, 0 pending entries, $0 pending
+[pid 18396 tid 3efc    25212.7 ms] APPLY> 31.0 seq 16777225 building: building 207EDC0E:0000057E:0000000D at 214,66 kind 0 ret 1 cost 105 (tool: rotation 0, build over zones)
+[pid 18396 tid 3cfc    25603.2 ms] CTL> bond 10000
+[pid 18396 tid 3efc    25610.5 ms] CMD> local bond (16 bytes) at day +33
+[pid 18396 tid 3efc    25610.5 ms] TEST> bond 10000: 1
+[pid 18396 tid 3efc    25610.5 ms] CTL> bond -> 0 
+[pid 18396 tid 3efc    25893.7 ms] TURN> got list 34.0 with 1 command(s) (I am at 34, WAIT)
+[pid 18396 tid 3efc    25915.4 ms] APPLY> 34.0 seq 10 net: net 1, 16 cells, ret 1, 0 question(s), build over zones
+[pid 18396 tid 3efc    26393.7 ms] TURN> got list 37.0 with 1 command(s) (I am at 37, WAIT)
+[pid 18396 tid 3efc    26393.8 ms] APPLY> 37.0 seq 16777227 bond: bond 10000 ret 1
+[pid 18396 tid 3efc    26795.9 ms] TURN> boundary 40: hash B2710898E0AB2D14 (62 records, 2036 us), held 35.7 ms so far
+[pid 18396 tid 3cfc    27107.7 ms] CTL> road 1 144 23 150 23
+[pid 18396 tid 3efc    27110.4 ms] CMD> local net (128 bytes) at day +42
+[pid 18396 tid 3efc    27110.4 ms] TEST> road net 1 144,23..150,23 (7 cells): commit call 1, recorded 7
+[pid 18396 tid 3efc    27110.4 ms] CTL> road -> 0 
+[pid 18396 tid 3efc    27360.6 ms] FB> marks: 7 cell(s) drawn, 0 taken back, 1 pending entry, $70 pending
+[pid 18396 tid 3efc    27610.4 ms] TURN> got list 44.0 with 1 command(s) (I am at 44, WAIT)
+[pid 18396 tid 3efc    27610.6 ms] APPLY> 44.0 seq 12 zone: zone 0 [175,25..176,26] ret 1 cost 8 (tool, build over zones)
+[pid 18396 tid 3efc    27910.5 ms] TURN> got list 46.0 with 1 command(s) (I am at 46, WAIT)
+[pid 18396 tid 3efc    27910.5 ms] FB> marks: 0 cell(s) drawn, 7 taken back, 0 pending entries, $0 pending
+[pid 18396 tid 3efc    27928.4 ms] APPLY> 46.0 seq 16777229 net: net 1, 7 cells, ret 1, 0 question(s), build over zones
+[pid 18396 tid 3efc    28495.7 ms] TURN> boundary 50: hash 800B74B207A8B7D2 (62 records, 1871 us), held 34.0 ms so far
+[pid 18396 tid 3efc    29727.1 ms] TURN> boundary 55 waited 381 ms for the turn list
+[pid 18396 tid 3efc    30462.7 ms] TURN> boundary 60: hash EB223C45E8C4D3FA (62 records, 2015 us), held 29.2 ms so far
+[pid 18396 tid 3efc    30462.8 ms] TEST> saving at boundary 60 to <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_B.sc3
+[pid 18396 tid 3efc    31202.0 ms] TEST> saved at boundary 60 to <home>\Desktop\Proyectos\Simcity\verify\mpinet\runs\wan60_rtt600j50l1_D2_B.sc3: ok
+
+[17:42:51] A: killed pid 10568
+[17:42:51] B: killed pid 18396
+
+RESULT PASS

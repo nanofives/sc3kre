@@ -1,0 +1,95 @@
+{
+ "time": "2026-12-05 18:49:09",
+ "gateway": "192.168.68.1",
+ "local": "192.168.68.124",
+ "natpmp": {
+  "version": 0,
+  "op": 128,
+  "result": 0,
+  "epoch": 93042,
+  "external": "x.x.x.x",
+  "class": "public"
+ },
+ "ssdp": [
+  {
+   "location": "http://192.168.68.1:1900/dkepn/rootDesc.xml",
+   "from": "192.168.68.1",
+   "server": "TP-LINK/TP-LINK UPnP/1.1 MiniUPnPd/2.2.2",
+   "st": [
+    "upnp:rootdevice",
+    "urn:schemas-upnp-org:device:InternetGatewayDevice:1",
+    "urn:schemas-upnp-org:device:InternetGatewayDevice:2",
+    "urn:schemas-upnp-org:service:WANIPConnection:1",
+    "urn:schemas-upnp-org:service:WANIPConnection:2",
+    "urn:schemas-upnp-org:service:WANPPPConnection:1"
+   ]
+  },
+  {
+   "location": "http://192.168.68.119:8008/ssdp/device-desc.xml",
+   "from": "192.168.68.119",
+   "server": "Linux/5.15.170-android<ver>, UPnP/1.0, Chromecast/1.6.18",
+   "st": [
+    "upnp:rootdevice"
+   ]
+  }
+ ],
+ "igd": {
+  "location": "http://192.168.68.1:1900/dkepn/rootDesc.xml",
+  "info": {
+   "deviceType": "urn:schemas-upnp-org:device:InternetGatewayDevice:1",
+   "friendlyName": "BE65Pro",
+   "manufacturer": "TP-LINK",
+   "modelName": "BE65Pro",
+   "modelNumber": "1.0",
+   "modelDescription": "BE65Pro"
+  },
+  "serviceType": "urn:schemas-upnp-org:service:WANIPConnection:1",
+  "controlURL": "http://192.168.68.1:1900/dkepn/ctl/IPConn"
+ },
+ "external": {
+  "http": "HTTP/1.1 200 OK",
+  "address": "x.x.x.x",
+  "class": "public",
+  "raw": {}
+ },
+ "status": {
+  "http": "HTTP/1.1 200 OK",
+  "NewConnectionStatus": "Connected",
+  "NewLastConnectionError": "ERROR_NONE",
+  "NewUptime": "93049"
+ },
+ "mappings": [
+  {
+   "NewExternalPort": "6000",
+   "NewProtocol": "TCP",
+   "NewInternalClient": "192.168.68.7",
+   "NewInternalPort": "6000",
+   "NewEnabled": "1",
+   "NewPortMappingDescription": "<device>",
+   "NewLeaseDuration": "0"
+  },
+  {
+   "NewExternalPort": "22968",
+   "NewProtocol": "TCP",
+   "NewInternalClient": "192.168.68.124",
+   "NewInternalPort": "22000",
+   "NewEnabled": "1",
+   "NewPortMappingDescription": "syncthing-22968",
+   "NewLeaseDuration": "2673"
+  },
+  {
+   "NewExternalPort": "24171",
+   "NewProtocol": "TCP",
+   "NewInternalClient": "192.168.68.124",
+   "NewInternalPort": "22000",
+   "NewEnabled": "1",
+   "NewPortMappingDescription": "NAT-PMP 24171 tcp",
+   "NewLeaseDuration": "2673"
+  }
+ ],
+ "specific_before": {
+  "http": "HTTP/1.1 500 Internal Server Error",
+  "errorCode": "714",
+  "errorDescription": "NoSuchEntryInArray"
+ }
+}

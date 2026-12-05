@@ -1,0 +1,3 @@
+proxy: listening on 127.0.0.1:30321 -> 127.0.0.1:30320
+proxy: open ('127.0.0.1', 58803) -> 127.0.0.1:30320 (delay 75 ms, jitter 0 ms, loss 0.0%, rate - kbit/s)
+proxy: closed {"peer": "('127.0.0.1', 58803)", "seconds": 26.0, "c->t": {"bytes": 68290, "chunks": 117, "lost": 0, "max_hold_ms": 75}, "t->c": {"bytes": 713879, "chunks": 161, "lost": 0, "max_hold_ms": 75}}

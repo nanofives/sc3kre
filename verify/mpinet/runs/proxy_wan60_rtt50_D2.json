@@ -1,0 +1,33 @@
+{
+ "args": {
+  "listen": 30321,
+  "bind": "127.0.0.1",
+  "target": "127.0.0.1:30320",
+  "delay": 25,
+  "jitter": 5,
+  "loss": 0.0,
+  "rto": 300,
+  "rate": 0,
+  "up_rate": null,
+  "seed": 1,
+  "stats": "<home>\\Desktop\\Proyectos\\Simcity\\verify\\mpinet\\runs\\proxy_wan60_rtt50_D2.json"
+ },
+ "connections": [
+  {
+   "peer": "('127.0.0.1', 58929)",
+   "seconds": 25.6,
+   "c->t": {
+    "bytes": 68274,
+    "chunks": 119,
+    "lost": 0,
+    "max_hold_ms": 38
+   },
+   "t->c": {
+    "bytes": 713863,
+    "chunks": 161,
+    "lost": 0,
+    "max_hold_ms": 35
+   }
+  }
+ ]
+}

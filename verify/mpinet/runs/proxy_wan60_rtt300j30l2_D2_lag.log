@@ -1,0 +1,2 @@
+proxy: listening on 127.0.0.1:30321 -> 127.0.0.1:30320
+proxy: open ('127.0.0.1', 57712) -> 127.0.0.1:30320 (delay 150 ms, jitter 30 ms, loss 2.0%, rate - kbit/s)
