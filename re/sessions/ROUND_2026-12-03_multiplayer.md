@@ -483,3 +483,33 @@ changed DLL, sc3mods_patch -Check, notes). Label 2026-12-05c (LAN already used 2
 Do NOT swap stage/release, deploy, push or create the GitHub release. Write the commands in RESULTS. C: has 141 GB free:
 delete your own intermediate stages you do not need. Results verify/mods_release_1205c/RESULTS.md, STATUS
 re/sessions/STATUS_relprep1205.md. Workspace dev\relprep1205. Max 2 games.
+
+## Owner hand test 2026-12-05 (4 reports), three streams
+Owner words (es): bus stop hover is red although placing it is valid; change the style key to the key left of 1
+("º" on his Spanish keyboard) because Q is the residential zone hotkey; when placing a hospital show how many beds the
+city has and how many this one adds (same for buildings with similar figures); Multiplayer window title in the Comic
+font like Reunirse, Close button bottom right, chat a bit higher.
+
+### Stream ghostfix (sonnet->opus / medium): bus stop red ghost + style key
+1. Bus stop (and check every other small transit / civic plop: subway station, rail station, bus depot, toll booth,
+   ports' small pieces) shows the red "cannot place" tint while the stock tool accepts the cell. Find why GHOST /
+   placehints decide "invalid" (sc3resize_ghostplace.c, sc3resize_placehints.c, stationwarn): the ghost must use the
+   stock tool's own verdict. Before/after pictures.
+2. STYLEKEY: move from Q to the key left of 1, by SCAN CODE 0x29 (es: º, en-US: `, de: ^), not by VK, so it is the same
+   physical key on every layout. Check Q goes back to the residential zone hotkey. Update lang keys / mods page text /
+   README lines that say Q. Keep it a session command as before (two-game check).
+Workspace dev\ghostfix. Results verify/ghostfix/RESULTS.md.
+
+### Stream capacityhint (opus / medium): capacity figures while placing
+While placing a hospital show "Camas: <city total> + <this building>" (beds in the city now, beds this one adds), next to
+the cost label / placehints tooltip. Same for buildings with an equivalent figure: schools / colleges (students),
+police (stations, jail capacity), fire, power plants (MW), water pumps / towers / treatment, landfill / incinerator /
+recycling, prisons, ports / airports if a capacity exists. Read the figures from the game's own data (building
+properties / the Ver datos / query numbers, cuadros.* keys already show patients/beds) and cite where each comes from;
+skip a type with no real figure. Live update as the city changes. 7 lang tables. Pictures in es + en.
+Workspace dev\capacityhint. Results verify/capacityhint/RESULTS.md.
+
+### Stream mpui3 (sonnet / medium): Multiplayer window layout
+Title "Multijugador" in the same Comic font the Reunirse (Meet) window uses for its title (find how SIMUI draws it);
+Close button at the bottom right; chat block moved up (less empty space between players and chat). Spanish and English
+pictures, nothing overlapping at 800x600 and 1600x900 Auto scale. Workspace dev\mpui3. Results verify/mpui3/RESULTS.md.
