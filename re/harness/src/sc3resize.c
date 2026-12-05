@@ -11366,6 +11366,7 @@ static int rz_text_focus(void);
 #include "sc3resize_rotplace.c"    /* ROTPLACE: TAB turns a square plopped building while placing (SC3RESIZE_ROTPLACE=0) */
 #include "sc3resize_zoomkeep.c"    /* ZOOMKEEP: the tool's cursor and preview come back right after a zoom (SC3RESIZE_ZOOMKEEP=0) */
 #include "sc3resize_mpcmd.c"       /* MPMODCMD: Mover, build-over, TAB rotation, rebuild, salt as multiplayer session commands */
+#include "sc3resize_ghostplace.c"  /* GHOSTPLACE: building ghost while placing, Q style key, no look window (SC3RESIZE_GHOST=0) */
 
 /* FRAMEDUMP (diag, task hudclick 2026-10-15). SC3RESIZE_FRAMEDUMP=<abs prefix>: when the file <prefix>req exists, the
  * next client-sized Blt onto the primary writes its source rect (the frame exactly as presented, after any HUDSCALE
@@ -16136,6 +16137,7 @@ static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     if (m == WM_KEYDOWN || m == WM_KEYUP || m == WM_KILLFOCUS) ph_shiftmsg(m, wp);   /* PLACEHINTS: Shift shows the text */
     if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR || m == WM_MOUSEMOVE || m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN) &&
         rp_key(m, wp, lp)) return 0;   /* ROTPLACE: TAB (mouse messages only end a stale rotation, never swallowed) */
+    if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR || m == WM_MOUSEMOVE) && gp_key(m, wp, lp)) return 0;   /* GHOSTPLACE: Q */
     if (m == WM_RZ_RESTORE) { rs_test(wp, lp); return 0; }   /* RESTORE (test only) */
     if (m == WM_RZ_DIAGARROW && g_diag_arrows) { g_diag_arrow = (LONG)wp; return 0; }   /* DIAGARROWS (test only) */
     if (m == WM_RZ_DIAGARROW + 1 && g_diag_arrows) {   /* DIAGARROWS (test only): in-game A/B of the VDSCROLL block */
@@ -19217,7 +19219,16 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_rewardlook = GetPrivateProfileIntA("buildings", "rewardlooks", 1, bp) ? 1 : 0;  /* REWARDLOOK (rewardlook) */
               g_newreward = GetPrivateProfileIntA("buildings", "newrewards", 1, bp) ? 1 : 0;    /* NEWREWARD (civmod) */
               g_lmsel = GetPrivateProfileIntA("buildings", "lmsel", 1, bp) ? 1 : 0;              /* LMSEL (lmselect) */
-              g_rp = GetPrivateProfileIntA("buildings", "rotate", 1, bp) ? 1 : 0; }            /* ROTPLACE (rotplace) */
+              g_rp = GetPrivateProfileIntA("buildings", "rotate", 1, bp) ? 1 : 0;              /* ROTPLACE (rotplace) */
+              g_gp = GetPrivateProfileIntA("buildings", "ghost", 1, bp) ? 1 : 0;               /* GHOSTPLACE (ghostplace) */
+              g_stylekey = GetPrivateProfileIntA("buildings", "stylekey", 1, bp) ? 1 : 0;
+              g_lookmenu = GetPrivateProfileIntA("buildings", "lookmenu", 0, bp) ? 1 : 0; }
+          if (GetEnvironmentVariableA("SC3RESIZE_GHOST", v, sizeof(v))) g_gp = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_GHOST_ALPHA", v, sizeof(v))) g_gp_alpha = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_GHOST_LOG", v, sizeof(v))) g_gp_log = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_STYLEKEY", v, sizeof(v))) g_stylekey = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_LOOKMENU", v, sizeof(v))) g_lookmenu = atoi(v);
+          {   HANDLE t = CreateThread(NULL, 0, gp_thread, NULL, 0, NULL); if (t) CloseHandle(t); }   /* GHOSTPLACE: waits for SIMSPR */
           if (GetEnvironmentVariableA("SC3RESIZE_CIVVAR", v, sizeof(v))) g_civvar = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_LMSEL", v, sizeof(v))) g_lmsel = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_LMSEL_LOG", v, sizeof(v))) g_lms_log = atoi(v);

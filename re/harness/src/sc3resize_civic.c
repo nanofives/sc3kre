@@ -170,6 +170,9 @@ static void cv_load(void) {
    sets it around the stock factory call, cv_pick applies it). Since civicstyle the pick is a key (grp, inst), not an
    index. g_cd_force = 0: no pick, the press cycles (CIVDLG off) or builds the original (a press with the window up). */
 static int   g_civdlg = 1;
+static int   g_lookmenu = 0;   /* GHOSTPLACE no-menu (ghostplace 2026-12-05): 0 = a press arms the remembered look, Shift opens the list */
+static int   g_stylekey = 1;   /* GHOSTPLACE style key: Q / Shift+Q switch looks while placing (sc3resize_ghostplace.c gp_key) */
+static int   cd_shift(void);   /* sc3resize_ghostplace.c: Shift held (key state or posted Shift) */
 static int   g_cd_force;
 static DWORD g_cd_forcebase, g_cd_fgrp, g_cd_finst;
 
@@ -369,10 +372,12 @@ static int cv_label(BYTE *view, char *out, int cap) {
             char cp[64];
             if (!i && !L[0].style) {
                 wsprintfA(out, SC3TR(es, "resize.cv_look_stock", "Aspecto %d de %d: original", "Look %d of %d: original"), 1, n);
+                if (g_stylekey) lstrcatA(out, " (Q)");   /* GHOSTPLACE: the key name, no translation */
                 return 1;
             }
             lstrcpynA(cp, nm ? nm : "?", sizeof(cp));
             wsprintfA(out, SC3TR(es, "resize.cv_look", "Aspecto %d de %d: %s", "Look %d of %d: %s"), i + 1, n, cp);
+            if (g_stylekey) lstrcatA(out, " (Q)");
             return 1;
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) { out[0] = 0; }
@@ -410,7 +415,11 @@ static int cv_label(BYTE *view, char *out, int cap) {
  * also runs modally inside a game command (its Execute, SIMUI vtable 0x100a2b48 +0x2c -> +0x38 = 0x10011919) called
  * from the same two places one call later, so the modal loop runs in the same context as the stock lists.
  * Switch: SC3RESIZE_CIVDLG=0 / sc3resize.ini [buildings] civiclist=0 -> the shipped press-to-cycle. Not a mods page
- * row: the "Activar mods" page's two columns are full (see MODTOGGLE). */
+ * row: the "Activar mods" page's two columns are full (see MODTOGGLE).
+ * GHOSTPLACE (2026-12-05, owner: "avoid opening a menu whenever I try to place a new building"): with lookmenu 0 (the
+ * default, sc3resize.ini [buildings] lookmenu= / SC3RESIZE_LOOKMENU) the window opens only while Shift is held on the
+ * press; otherwise the press arms the button's remembered look (CS_STATE lgrp / linst, set by a pick, by Q or by the
+ * window), else the original. Q / Shift+Q then switch looks while placing (sc3resize_ghostplace.c). */
 #define CD_MODE 0x3C1D1A10   /* our catalog mode id: not one of the stock six (0x22e92581 0x62e92553 0x62e925a2
                                 0xc2f291a9 0xe2e92527 0xa2f7d03a), so no advisor answers it */
 #define CD_NCLS 18
@@ -629,9 +638,17 @@ static BYTE __fastcall cd_getcmd(void *self, void *edx, DWORD cls, DWORD riid, v
             DWORD base = k_cd_cls[i][1];
             n = cv_looks(base, L);
             if (n < 2) break;                             /* no looks: stock */
-            g_cd_busy = 1;
-            pick = cd_dialog(base, L, n, 0);
-            g_cd_busy = 0;
+            if (!g_lookmenu && !cd_shift()) {             /* GHOSTPLACE no-menu: the remembered look, else the original */
+                CS_STATE *st = cs_state(base);
+                int j;
+                pick = 0;
+                if (st && st->linst) for (j = 0; j < n; j++) if (L[j].grp == st->lgrp && L[j].inst == st->linst) { pick = j; break; }
+                logf("CIVDLG> base 0x%lX: no window (lookmenu=0, Shift up): look %d of %d", base, pick + 1, n);
+            } else {
+                g_cd_busy = 1;
+                pick = cd_dialog(base, L, n, 0);
+                g_cd_busy = 0;
+            }
             if (pick < 0) { if (out) *out = NULL; return 0; }
             g_cd_force = 1; g_cd_forcebase = base; g_cd_fgrp = L[pick].grp; g_cd_finst = L[pick].inst;
             break;
@@ -672,6 +689,8 @@ static void cd_install(BYTE *geom) {
  * styles, then any bldimport looks listed for that base), and the pick's attrib (cache vt+0x18) replaces the stock one.
  * Esc / close -> the attrib is released and *out = NULL, which 0x10011a5c tests: no tool, as Esc in the Rewards list.
  * The tool, site check, price, one-shot rule, ROTPLACE (TAB), RELOCATE (Move) and the cost label run unchanged.
+ * GHOSTPLACE (2026-12-05): with lookmenu 0 (default) the look window opens only while Shift is held on the pick; otherwise
+ * the pick arms the remembered look (else the original) and Q / Shift+Q switch looks while placing.
  * Switch: sc3resize.ini [buildings] rewardlooks=0 / SC3RESIZE_REWARDLOOK=0, and it needs CIVSTYLE on (the mods page row
  * "Civicos y premios: estilos" = SC3RESIZE_CIVSTYLE turns both off). Off = the vtable slot is not touched. */
 #define RWL_MODE_REWARDS 0x62e92553
@@ -695,11 +714,19 @@ static void rwl_pick(BYTE *cat, void **out) {
     if (i == RWL_NB) { logf("REWARDLOOK> reward key 0x%08lX 0x%08lX: no set look (stock tool)", k[1], k[2]); return; }
     n = cv_looks(base, L);
     if (n < 2) { logf("REWARDLOOK> reward 0x%lX: no look copies in the attrib cache (style_mix 1.4.0 not installed?): stock tool", base); return; }
-    win = (void *)ho_v(cat, 0x14, 0, 0, 0, 0, 0, 0);                           /* the Rewards window, destroyed after us */
-    if (win && !IsBadReadPtr(win, 4)) ho_v(win, 0xfc, 0, 0, 0, 0, 0, 0);        /* HideWindow */
-    g_rwl_busy = 1;
-    res = cd_dialog(base, L, n, 1);
-    g_rwl_busy = 0;
+    if (!g_lookmenu && !cd_shift()) {                                           /* GHOSTPLACE no-menu */
+        int j;
+        res = 0;
+        if ((st = cs_state(base)) && st->linst)
+            for (j = 0; j < n; j++) if (L[j].grp == st->lgrp && L[j].inst == st->linst) { res = j; break; }
+        logf("REWARDLOOK> reward 0x%lX: no look window (lookmenu=0, Shift up): look %d of %d", base, res + 1, n);
+    } else {
+        win = (void *)ho_v(cat, 0x14, 0, 0, 0, 0, 0, 0);                       /* the Rewards window, destroyed after us */
+        if (win && !IsBadReadPtr(win, 4)) ho_v(win, 0xfc, 0, 0, 0, 0, 0, 0);    /* HideWindow */
+        g_rwl_busy = 1;
+        res = cd_dialog(base, L, n, 1);
+        g_rwl_busy = 0;
+    }
     if (res < 0) {
         ho_v(att, 8, 0, 0, 0, 0, 0, 0); *out = NULL;
         logf("REWARDLOOK> reward 0x%lX: look window closed without a pick: no tool", base);
