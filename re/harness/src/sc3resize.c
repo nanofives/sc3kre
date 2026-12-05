@@ -11364,6 +11364,7 @@ static int rp_label(BYTE *view, char *out, int cap);   /* ROTPLACE, below: the r
 #include "sc3resize_placehints.c"  /* PLACEHINTS: airport/seaport zone + plop land value previews (SC3RESIZE_PLACEHINTS=0) */
 static int rz_text_focus(void);
 #include "sc3resize_rotplace.c"    /* ROTPLACE: TAB turns a square plopped building while placing (SC3RESIZE_ROTPLACE=0) */
+#include "sc3resize_zoomkeep.c"    /* ZOOMKEEP: the tool's cursor and preview come back right after a zoom (SC3RESIZE_ZOOMKEEP=0) */
 #include "sc3resize_mpcmd.c"       /* MPMODCMD: Mover, build-over, TAB rotation, rebuild, salt as multiplayer session commands */
 
 /* FRAMEDUMP (diag, task hudclick 2026-10-15). SC3RESIZE_FRAMEDUMP=<abs prefix>: when the file <prefix>req exists, the
@@ -16127,6 +16128,7 @@ static void rz_musicfocus(int active) {
 }
 
 static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (m == WM_MOUSEMOVE) zk_note_move(lp);   /* ZOOMKEEP: the point a zoom re-posts */
     if (m == WM_ACTIVATEAPP) rz_musicfocus(wp != 0);   /* MUSICFOCUS */
     if (m == WM_SIZE && wp == SIZE_MINIMIZED) rz_musicfocus(0);
     else if (m == WM_SIZE && wp == SIZE_RESTORED && GetForegroundWindow() == h) rz_musicfocus(1);
@@ -16181,10 +16183,12 @@ static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         }
     }
     if (m == WM_RZ_DORESIZE) {   /* DEFERRESIZE: the resize pass, outside any drawing lock */
+        LONG zk_f0 = g_cz_f;   /* ZOOMKEEP: a CITYZOOM step resizes here, after the zoom call */
         InterlockedExchange(&g_resize_posted, 0);
         g_in_wndproc_pass = 1;
         rz_poll();
         g_in_wndproc_pass = 0;
+        if (g_cz_f != zk_f0) zk_post(zk_view(), "zoom step");
         return 0;
     }
     /* MENUSCALE: while the menu frame is presented scaled, map client mouse coordinates into it through the same rect.
@@ -19010,6 +19014,7 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
         if (GetEnvironmentVariableA("SC3RESIZE_ZOOMCENTER", v, sizeof(v))) g_zoomcenter = atoi(v); }
     patch_zoomcenter(ss);    /* zoom / rotate keep the map-area centre tile (ZOOMCENTER block) */
     patch_setdrag(ss);       /* task cityzoom DRAGANCHOR: a right-drag keeps its anchor across zoom steps */
+    zk_install(ss);          /* ZOOMKEEP: the tool's cursor and preview come back right after a zoom */
     {   char v[8];
         if (GetEnvironmentVariableA("SC3RESIZE_TIPCURSOR", v, sizeof(v))) g_tipcursor = atoi(v);
         if (GetEnvironmentVariableA("SC3RESIZE_TIPCURSOR_PX", v, sizeof(v))) g_tipcursor_px = atoi(v); }
