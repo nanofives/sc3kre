@@ -1203,9 +1203,10 @@ int mp_start(void) {
 /* ------------------------------------------------------------------ host: start (posted) */
 static void host_send_start_if_ready(void) {
     int i;
-    BYTE pl[20];
+    BYTE pl[24];
     BYTE *city;
     DWORD seed;
+    int dis;
     long day;
     if (g_role != 1 || g_state != MP_TRANSFER || !g_host_loaded) return;
     for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && g_pl[i].in_transfer && !g_pl[i].ready) return;
@@ -1214,8 +1215,11 @@ static void host_send_start_if_ready(void) {
     day = city ? city_day(city) : -1;
     put32(pl, seed); put32(pl + 4, (DWORD)day); put32(pl + 8, (DWORD)g_turn_days);
     put32(pl + 12, (DWORD)turn_cfg_delay()); put32(pl + 16, g_epoch);
+    /* mpdis2: byte 20 = the host's random-disaster setting (SimPrefs bEnableDisasters), the session's for everyone */
+    dis = mp_det_dispref_own();
+    put32(pl + 20, (DWORD)(dis > 0));
     /* a late player (joined during this transfer) has not loaded this epoch's city: no START, its join resync follows */
-    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && !g_pl[i].late) net_send(g_pl[i].conn, MPF_START, pl, 20, NULL, 0);
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && !g_pl[i].late) net_send(g_pl[i].conn, MPF_START, pl, 24, NULL, 0);
     mp_log("START> everyone ready after %lu ms: seed 0x%08lX, day %ld, turn %d day(s), %d guest(s)",
            GetTickCount() - g_transfer_t0, seed, day, g_turn_days, pl_count(1));
     set_state(MP_RUNNING);
@@ -1226,6 +1230,7 @@ static void host_send_start_if_ready(void) {
         for (k = 0; k < d && k < 8; k++) city_post(0xc2a35d80, 0);
         mp_log("START> unpause: depth was %ld", d);
     }
+    mp_det_dispref_set(dis > 0, "the host's own");
     turn_on_start(seed, day, g_turn_days, turn_cfg_delay(), g_epoch);
     /* mprejoin: a resync (a join, a mismatch) while the mayors had paused keeps the pause. START above runs every peer
      * again, so the host queues the stock pause as its own command: every PC stops at the same boundary (input delay). */
@@ -1684,6 +1689,7 @@ static void guest_on_frame(mp_in_t *m) {
             for (k = 0; k < d && k < 8; k++) city_post(0xc2a35d80, 0);
             mp_log("START> unpause: depth was %ld, my day %ld", d, city_day(c));
         }
+        if (m->len >= 24) mp_det_dispref_set(get32(m->data + 20) != 0, "the host's START");   /* mpdis2 */
         if (m->len >= 20)   /* phase 2 START: delay + epoch; a v1 host sends 12 bytes and no turns run */
             turn_on_start(get32(m->data), (long)get32(m->data + 4), (int)get32(m->data + 8), (int)get32(m->data + 12), get32(m->data + 16));
         break; }

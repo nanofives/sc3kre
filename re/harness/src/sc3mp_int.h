@@ -117,7 +117,7 @@ void  sess_exit(void);                         /* DLL_PROCESS_DETACH */
  *                             u32 count, then count records (seq = host order, day = k)
  *   MPF_HASH   guest -> host: u32 epoch, u32 k, u32 hash lo, u32 hash hi, u32 n, n x {u32 type, group, instance, crc}
  *   MPF_RESYNC host -> all:   u32 epoch, text reason. The host then saves and sends the city as at START.
- *   MPF_START  host -> all:   u32 seed, u32 start day, u32 turn days, u32 input delay (turns), u32 epoch
+ *   MPF_START  host -> all:   u32 seed, u32 start day, u32 turn days, u32 input delay (turns), u32 epoch, u32 random disasters (mpdis2)
  *                             (the first 12 bytes are protocol v1's; a v1 peer reads only those) */
 #define WM_MP_TURN   (WM_APP + 0x6D6)          /* the turn engine has work on the game thread */
 #define MPM_PAUSE    0xc2a35d7eu               /* stock pause / resume / speed messages (mpcmds MC_MSG) */
@@ -159,6 +159,10 @@ void  turn_set_config(int delay, int period, int credit, int hash, int autoresyn
 int   turn_cfg_delay(void);
 void  turn_resync_request(const char *why);   /* host; "join\t<name>" = a late player's join (mprejoin): no resync streak */
 int   turn_hostonly(void);                     /* 1 while a host-only disaster runs (its resync is pending) */
+void  turn_hostonly_auto(DWORD id);            /* mpdis2: the sim started a host-only disaster by itself */
+int   mp_det_dispref_own(void);                /* mpdis2: this player's own random-disaster setting */
+void  mp_det_dispref_set(int v, const char *why); /* mpdis2: the session's random-disaster setting (host's START) */
+void  dis_test_period(void);                  /* mpdis2 test: SC3MP_TEST_DISPERIOD */
 
 /* sc3mp_cmd.c */
 int   cmd_install(BYTE *city, BYTE *msgsrv);
@@ -200,7 +204,15 @@ DWORD mp_det_seed_calls(void);                 /* Seed calls pinned since the la
 void  mp_det_report(void);                     /* counters into sc3mp.log */
 void  mp_det_trace_boundary(long k);           /* SC3MP_DET_TRACE=1: one line per boundary */
 void  mp_det_seed_dump(void);                  /* Seed call sites and counts since begin, into sc3mp.log */
-void  mp_ticker_ui(int on);                    /* 1 .. 0 around our own news-ticker lines (their ids stay out of the sim's) */
+void  mp_ticker_ui(int on);
+int   mp_det_dstr_instances(DWORD *out, int cap);   /* mpdis2: live SIMDSTR instances of the city's layer (both sets) */
+DWORD mp_det_serial(DWORD inst);               /* mpdis2: an instance's creation serial (DSTRORD), 0 = none */
+/* ------------------------------------------------------------------ sc3mp_dis.c (stream mpdis2): disasters in lockstep */
+void  dis_install(void);                       /* from det_install */
+void  dis_begin(void);                         /* from mp_det_begin */
+void  dis_report(void);                        /* from mp_det_report */
+int   dis_drop_post(const DWORD *msg);         /* from ns_post: 1 = drop this message post */
+int   dis_tornsim_on(void);                    /* TORNSIM installed: the tornado runs in lockstep */                    /* 1 .. 0 around our own news-ticker lines (their ids stay out of the sim's) */
 
 /* ------------------------------------------------------------------ sc3mp_hold.c (stream mpmodal): holding dialogs */
 void  hold_install(void);                      /* game thread: wrap city vt+0x21c / +0x220 once (SC3MP_HOLD=0: never) */

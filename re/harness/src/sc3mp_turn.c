@@ -174,6 +174,21 @@ static long g_hostonly_k;
 static DWORD g_hostonly_base;   /* mp_det_instances_created() when the command applied */
 static DWORD g_hostonly_id;
 int turn_hostonly(void) { return g_hostonly; }
+/* mpdis2: a disaster the sim started by itself (random disasters, SimPrefs bEnableDisasters from the host's START) whose
+ * type is host-only. The sims are equal up to that minute, so every peer creates the instance at the same point and
+ * calls this from mp_det's instance insert hook (SIMDSTR 0x10008195): every peer enters the host-only mode the command
+ * path uses (turn_apply_msg) and the host resyncs once the layer is empty. Ignored before the clock runs (a load's
+ * inserts) and while a host-only disaster is already pending. */
+void turn_hostonly_auto(DWORD id) {
+    LONG st = g_ts;
+    if (g_hostonly || st == TS_OFF || st == TS_PRESTART || st == TS_PREHOLD || st == TS_STOPPED) return;
+    g_hostonly_k = g_k; g_hostonly_id = id; g_hostonly_base = mp_det_instances_created(); g_hostonly_seen = 1;
+    g_hostonly = 1;
+    mp_log("TURN> the sim started host-only disaster 0x%08lX by itself (random) after boundary %ld: %s", id, g_k,
+           mp_role() == 1 ? "host runs it, resync once it is over" : "this PC waits for the host's resync");
+}
+static long  g_simdis_k = -1;   /* test line simdisat: start a disaster outside the command path at boundary k */
+static DWORD g_simdis_id;
 static void host_compare(int pid, long k) {
     HEnt *a = &g_hmine[k % RING], *b = &g_hpeer[pid % MP_MAX_PLAYERS][k % RING];
     char diff[300];
@@ -495,6 +510,7 @@ void turn_set_config(int delay, int period, int credit, int hash, int autoresync
         if (GetEnvironmentVariableA("SC3MP_PARK", v, sizeof(v))) g_cfg_park = atoi(v);
         g_cfg_settle = GetPrivateProfileIntA("mp", "settle_ms", 300, g_mp_ini);
         if (GetEnvironmentVariableA("SC3MP_SETTLE_MS", v, sizeof(v))) g_cfg_settle = atoi(v);
+        if (GetEnvironmentVariableA("SC3MP_AUTO_RESYNC", v, sizeof(v))) g_cfg_autoresync = atoi(v);   /* tests (mpdis2): measure a divergence to the end */
     }
 }
 int turn_cfg_delay(void) { return g_cfg_delay; }
@@ -732,6 +748,15 @@ static void after_apply(void) {
         set_ts(TS_STOPPED);
         return;
     }
+    if (g_simdis_k >= 0 && g_k >= g_simdis_k) {   /* test: what a random start does, on every PC at the same boundary */
+        typedef BYTE (__fastcall *SEND)(void *self, void *edx, DWORD *msg);
+        BYTE *srv = mp_msg_server();
+        DWORD mm[4] = { 0x6373D4E2u, g_simdis_id, 0, 0 };
+        int ok = 0;
+        if (srv) { __try { ((SEND)(*(DWORD **)srv)[0x0c / 4])(srv, NULL, mm); ok = 1; } __except (EXCEPTION_EXECUTE_HANDLER) { } }
+        mp_log("TEST> simdis: disaster 0x%08lX started outside the command path at boundary %ld: %s", g_simdis_id, g_k, ok ? "ok" : "FAILED");
+        g_simdis_k = -1;
+    }
     if (g_hostonly && mp_role() == 1 && !g_resync_req) {
         int busy = mp_det_disaster_busy();
         if (busy > 0 || mp_det_instances_created() != g_hostonly_base) g_hostonly_seen = 1;   /* a short one can start and end within a turn */
@@ -948,12 +973,25 @@ int turn_ctl(const char *line) {
         return 1;
     }
     if (!_stricmp(a[0], "detreport")) { mp_det_report(); return 1; }   /* mpdet */
+    if (!_stricmp(a[0], "simdisat") && n >= 3) {   /* mpdis2: simdisat <boundary> <hex id>, sent to every game */
+        g_simdis_id = strtoul(a[2], NULL, 16); g_simdis_k = atol(a[1]);
+        mp_log("TEST> simdis: disaster 0x%08lX at boundary %ld", g_simdis_id, g_simdis_k);
+        return 1;
+    }
     if (!_stricmp(a[0], "disflag") && n >= 2) {   /* mpdet: SimPrefs bEnableDisasters (app +0x30 +0xc8 -> prefs, +0x84 +2 [CV]) */
         BYTE *app = *(BYTE **)((BYTE *)GetModuleHandleA(NULL) + 0xfa86c), *pr = app ? *(BYTE **)(app + 0x30 + 0xc8) : NULL;
         if (pr) { BYTE was = pr[0x86]; pr[0x86] = (BYTE)atoi(a[1]); mp_log("TEST> bEnableDisasters %u -> %u", was, pr[0x86]); }
         return 1;
     }
     if (!city) return 0;
+    if (!_stricmp(a[0], "citydis") && n >= 2) {   /* mpdis2: the city's own disasters flag (SetDisastersEnabled, city vt+0x9c,
+                                                 * city+0x1f2); outside a session (not a recorded command): the host before start */
+        typedef BYTE (__fastcall *SETF)(BYTE *c, void *e, DWORD on);
+        BYTE was = city[0x1f2];
+        ((SETF)(*(void ***)city)[0x9c / 4])(city, NULL, (DWORD)atoi(a[1]));
+        mp_log("TEST> city disasters flag %u -> %u", was, city[0x1f2]);
+        return 1;
+    }
     if (!_stricmp(a[0], "disaster") && n >= 2) {   /* mpdet: the disaster menu's message, recorded as a command like a click */
         DWORD m[4];
         m[0] = 0x6373D4E2u; m[1] = strtoul(a[1], NULL, 16); m[2] = 0; m[3] = 0;

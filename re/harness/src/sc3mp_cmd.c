@@ -612,16 +612,19 @@ static DWORD __fastcall h_zone(BYTE *zi, void *e, DWORD zt, LONG *rect, LONG *co
 }
 /* mprejoin (mpdet open item): while a host-only disaster runs, the host's tornado / UFO demolish from SIMDSTR.DLL code on
  * the game thread (sc3_dstr_track_destroy_tile 0x1001dfed -> vt+0x58, sc3_dstr_ufo_execute_attack 0x1001ab55 -> vt+0x5c).
- * That is the disaster, not a mayor: it runs at once as in stock and the host-only resync carries the result. */
+ * That is the disaster, not a mayor: it runs at once as in stock and the host-only resync carries the result.
+ * mpdis2: the same for every disaster, host-only or not. A lockstep disaster that demolishes from SIMDSTR on the game
+ * thread (locusts run 1: 230 "local demolish" records on the host, 160 on the guest, none executed where they happened)
+ * was swallowed and relayed to every peer as that PC's mayor command. No mayor action reaches vt+0x58 / +0x5c from
+ * SIMDSTR.DLL code, so a SIMDSTR caller always passes through. */
 static int from_disaster(DWORD ra, const char *what) {
     static int logged;
     DWORD rva;
-    const char *mn;
-    if (!turn_hostonly()) return 0;
-    mn = modname(ra, &rva);
-    if (logged++ < 8) mp_log("CMD> %s during a host-only disaster, called from %s+0x%lX: %s", what, mn, rva,
-                             lstrcmpiA(mn, "SIMDSTR.DLL") ? "recorded" : "the disaster's, passed through");
-    return !lstrcmpiA(mn, "SIMDSTR.DLL");
+    const char *mn = modname(ra, &rva);
+    int dis = !lstrcmpiA(mn, "SIMDSTR.DLL");
+    if (dis && logged++ < 8) mp_log("CMD> %s called from %s+0x%lX during %s disaster: the disaster's, passed through", what, mn, rva,
+                                    turn_hostonly() ? "a host-only" : "a");
+    return dis;
 }
 static DWORD __fastcall h_demolish(BYTE *dl, void *e, BYTE *om, LONG *rect, DWORD filter, DWORD priv, DWORD fr, LONG *cost, LONG *box) {
     int g = cmd_gate();

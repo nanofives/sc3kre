@@ -469,6 +469,7 @@ static volatile LONG g_ns_synced, g_ns_posted;
 static BYTE __fastcall ns_post(BYTE *srv, void *e, DWORD *msg, DWORD flag) {
     DWORD t = 0;
     __try { if (msg) t = msg[0]; } __except (1) { }
+    if ((t == 0x62A343A0u || t == 0x42A343A0u) && g_det_on && dis_drop_post(msg)) return 1;   /* mpdis2 TORNSIM (sc3mp_dis.c) */
     if (t == 0x637C0DABu && g_det_on && g_det_cfg_netsync) {
         if (GetCurrentThreadId() != g_det_game_tid) {
             if (g_tr && InterlockedIncrement(&g_tr_ns) <= g_tr_max)
@@ -550,6 +551,18 @@ static void ser_rebuild(BYTE *layer) {   /* g_sercs held: keep only the instance
     }
     g_ser_rebuilds++;
 }
+/* mpdis2: an instance's disaster type id. Every SIMDSTR instance class but fire answers vt+0x20 with `mov eax, id; ret`
+ * (b8 <id> c3), read from the PE: earthquake 0x100322c8 -> 0x42963812, riot 0x10032c98 -> 0x4296380E, locusts 0x1003290c,
+ * smite 0x10032e14, debris 0x10032fac, tornado 0x1003314c, toxic 0x100332c8, UFO 0x100334bc, whirlpool 0x10033638.
+ * Fire (0x10034024, vt+0x20 = 0x1002d0d8) is not a constant: 0 (fire runs in lockstep anyway). */
+static DWORD det_inst_type(DWORD inst) {
+    DWORD id = 0;
+    __try {
+        BYTE *f = *(BYTE **)(*(BYTE **)inst + 0x20);
+        if (f[0] == 0xb8 && f[5] == 0xc3) id = *(DWORD *)(f + 1);
+    } __except (1) { id = 0; }
+    return id;
+}
 /* thiscall(layer, instance): AddRef + insert into set +0x14. Every new instance passes here (one caller, 0x10008195). */
 static void __fastcall ins_hook(BYTE *layer, void *e, DWORD inst) {
     if (g_det_on) {
@@ -563,6 +576,15 @@ static void __fastcall ins_hook(BYTE *layer, void *e, DWORD inst) {
                    det_tname(), GetCurrentThreadId(), det_day(), det_minute());
     }
     ((DET_TC1)g_ins_orig)(layer, e, inst);
+    if (g_det_on && inst) {   /* mpdis2: a host-only type the sim started by itself (random) -> host-only mode everywhere */
+        static LONG logged;
+        DWORD id = det_inst_type(inst);
+        int mode = id ? mp_det_disaster_mode(id) : 0;
+        if (InterlockedIncrement(&logged) <= 200)
+            mp_log("DET> disaster instance #%lu: type 0x%08lX (%s), day %ld", g_ser_next, id,
+                   !id ? "fire or unknown" : mode == MP_DET_HOST_ONLY ? "host-only" : "lockstep", det_day());
+        if (mode == MP_DET_HOST_ONLY) turn_hostonly_auto(id);
+    }
 }
 static int ser_cmp(const void *a, const void *b) {
     DWORD x = ((const DWORD *)a)[1], y = ((const DWORD *)b)[1];
@@ -864,20 +886,44 @@ static void lockmods(int on) {
 /* ------------------------------------------------------------------ DISASTER */
 /* id = word 1 of the disaster command message 0x6373D4E2 (the ids of re/tools/mpquake/disasters.sh). The same message
  * carries the parade and other ids: those are not disasters (MP_DET_NONE) and run like any other command. */
+/* SC3MP_DIS_FORCE (tests, stream mpdis2): "lockstep" or "hostonly" makes every disaster id of the table run that way,
+ * so a disaster can be measured in lockstep before the table moves it. Read once. */
+static int g_dis_force = -1;   /* -1 unread, 0 none, MP_DET_LOCKSTEP, MP_DET_HOST_ONLY */
+static int dis_table(DWORD id);
 int mp_det_disaster_mode(DWORD id) {
+    int m = dis_table(id);
+    if (g_dis_force < 0) {
+        char v[16] = "";
+        GetEnvironmentVariableA("SC3MP_DIS_FORCE", v, sizeof(v));
+        g_dis_force = !_stricmp(v, "lockstep") ? MP_DET_LOCKSTEP : !_stricmp(v, "hostonly") ? MP_DET_HOST_ONLY : 0;
+        if (g_dis_force) mp_log("DET> SC3MP_DIS_FORCE=%s: every disaster runs that way (test switch)", v);
+    }
+    if (m != MP_DET_NONE && g_dis_force) return g_dis_force;
+    return m;
+}
+static int dis_table(DWORD id) {
     switch (id) {
     case 0x42963812u:   /* earthquake: mpquake q13..q17, 8 games sim-equal at +60 */
     case 0x621CDA33u:   /* fire: dis/fire identical +12 / +60 */
     case 0x22963800u:   /* toxic cloud: dis/toxic identical +12 / +60 */
         return MP_DET_LOCKSTEP;
-    case 0x02963821u:   /* tornado: position from a SIMSPR sprite on the game thread (msg 0x62A343A0) */
-    case 0x4296380Eu:   /* riot: fires started by STRTSIM street actors on the game thread */
-    case 0xE2963828u:   /* UFO: diverged (1,941 vs 15 instance changes) */
-    case 0x13873254u:   /* whirlpool, locusts, space debris, smite: not run in mpquake */
-    case 0x13873255u:
-    case 0x13873256u:
-    case 0x13873257u:
+    case 0x02963821u:   /* tornado: position from a SIMSPR sprite on the game thread (msg 0x62A343A0); mpdis2 TORNSIM drives
+                         * it from the sim clock instead (sc3mp_dis.c) */
+        return dis_tornsim_on() ? MP_DET_LOCKSTEP : MP_DET_HOST_ONLY;
+    case 0x4296380Eu:   /* riot: fires started by STRTSIM street actors on the game thread (projectile 0x625EC00B -> STRTSIM
+                         * FUN_1000e53f -> SIMDSTR FUN_1000e2ec -> burning tile FUN_10005e59), frame-timed */
+    case 0xE2963828u:   /* UFO: diverged (1,941 vs 15 instance changes); its SIMSPR group (sc3_dstr_ufo_execute_attack
+                         * 0x1001ab55) starts fires from sprite hits on the game thread (sc3_dstr_ufo_select_target 0x1001b3a9) */
+    case 0x13873254u:   /* whirlpool (mpdis2 r3): its SIMSPR sprite (class 0x9223be6c, tick 0x10036496) posts the damage
+                         * 0x6491d943 every 256 frames and the end 0x6491d942 from an animation timer, handler FUN_1001d4b6 on
+                         * the game thread; end tick 222 vs 223 (history record) */
+    case 0x13873255u:   /* locusts (mpdis2 r3): phases polled from the swarm object (instance +0x14, FUN_1000bde7), frame-
+                         * timed: 2,693 vs 2,918 ticks, 5 records differ at boundary 17 */
+    case 0x13873256u:   /* space debris (mpdis2 r3): equal in a same-PC run, but its projectiles land on the game thread at
+                         * frame time (SIMDSTR FUN_10011b3f, msgs 0x525EC00B / 0x625EC00B) and start the fire there */
         return MP_DET_HOST_ONLY;
+    case 0x13873257u:   /* smite: no instance on 0x6373D4E2 in mpdis2 r3 (see verify/mpdis2/RESULTS.md); nothing to diverge */
+        return MP_DET_LOCKSTEP;
     default:
         return MP_DET_NONE;
     }
@@ -896,12 +942,47 @@ int mp_det_disaster_busy(void) {
     return n;
 }
 
+/* mpdis2 (sc3mp_dis.c): the city's disaster layer (city layer vector +0x94..+0x98 holds layer + 4, vtable 0x10032558),
+ * its live instances (both sets, under the layer's lock L+0xe0), and an instance's creation serial (0 = none) */
+static BYTE *det_city_layer(void) {
+    BYTE **lb, **le, **p;
+    if (!g_det_city || !g_ds) return NULL;
+    __try {
+        lb = *(BYTE ***)(g_det_city + 0x94); le = *(BYTE ***)(g_det_city + 0x98);
+        for (p = lb; p < le; p++) if (*p && *(DWORD *)*p == (DWORD)g_ds + 0x32558) return *p - 4;
+    } __except (1) { }
+    return NULL;
+}
+int mp_det_dstr_instances(DWORD *out, int cap) {
+    BYTE *L = det_city_layer(), *lk;
+    int n = 0;
+    if (!L) return 0;
+    lk = L + 0xe0;
+    ((LOCKF)det_vslot(lk, 4))(lk, NULL);
+    __try {
+        n = set_collect(*(BYTE **)(L + 0x14), out, cap);
+        n += set_collect(*(BYTE **)(L + 0x20), out + n, cap - n);
+    } __except (1) { n = 0; }
+    ((LOCKF)det_vslot(lk, 8))(lk, NULL);
+    return n;
+}
+DWORD mp_det_serial(DWORD inst) {
+    DWORD *s, r = 0;
+    if (!g_ser) return 0;
+    EnterCriticalSection(&g_sercs);
+    s = ser_find(inst, 0);
+    if (s) r = *s;
+    LeaveCriticalSection(&g_sercs);
+    return r;
+}
+
 /* ------------------------------------------------------------------ DISPREF
  * SimPrefs bEnableDisasters (app = *(SC3U+0xfa86c); prefs = *(app + 0x30 + 0xc8) (GetAppPreferences 0x004063bd);
  * SimPrefs at +0x84, bEnableDisasters +2 [CV], the field twin.js --disasters writes) is a per-PC preference the sim reads
  * when it rolls random disasters. mpdet diag1: setting it on each PC at a different moment made the earthquake's random
- * stream differ from its first damage onwards. A session holds it at 0 on every peer (random disasters off: a random
- * tornado would also need the host-only path) and puts the player's value back at the end. Disasters from the menu run. */
+ * stream differ from its first damage onwards. A session holds it at 0 on every peer from begin, then (mpdis2) START
+ * carries the host's value and every peer sets it before the clock runs (mp_det_dispref_set); the player's value comes
+ * back at the end. A random start of a host-only type is caught in ins_hook (turn_hostonly_auto). */
 static int g_dis_pref = -1;
 static BYTE *det_prefs(void) {
     BYTE *pr = NULL;
@@ -1048,6 +1129,7 @@ static void det_install(void) {
     dstr_install();
     sda_install();
     modmaps_install();
+    dis_install();   /* mpdis2: sc3mp_dis.c */
     probe_cfg();
     if (g_probe) probe_rand_install();
 }
@@ -1078,6 +1160,7 @@ void mp_det_begin(DWORD base) {
         LeaveCriticalSection(&g_sercs);
     }
     g_ns_synced = g_ns_posted = 0; g_loops = g_loops_moved = 0; g_b8_n = 0;
+    dis_begin();
     crt_srand(base ^ 0x6a09e667u);
     InterlockedExchange(&g_srand_clock, 1);
     InterlockedExchange(&g_srand_sim, 1);
@@ -1113,6 +1196,7 @@ void mp_det_report(void) {
     mp_log("DET> report: seeds %lu calls / %d sites, netsync %ld synced / %ld posted on the game thread, dstr loops %lu (%lu reordered), "
            "%lu instances numbered, %lu without a number, %lu table rebuilds, %ld saves reordered", g_seed_calls, g_nsites, g_ns_synced, g_ns_posted,
            g_loops, g_loops_moved, g_ser_next, g_ser_missing, g_ser_rebuilds, g_saves_permuted);
+    dis_report();
 }
 void mp_det_seed_dump(void) {
     char line[1500];
@@ -1146,6 +1230,18 @@ void mp_det_end(void) {
     mp_log("DET> end: stock behaviour again");
 }
 int mp_det_active(void) { return g_det_on != 0; }
+/* mpdis2: random disasters in a session follow the host. mp_det_begin keeps this player's own bEnableDisasters and holds
+ * it at 0; the host sends its own value in START (byte 20) and every peer sets it before the clock runs (PRESTART). */
+int mp_det_dispref_own(void) { BYTE *pr = det_prefs(); return g_dis_pref >= 0 ? g_dis_pref : (pr ? pr[0x86] : 0); }
+void mp_det_dispref_set(int v, const char *why) {
+    BYTE *pr = det_prefs();
+    if (!pr || !g_det_on) return;
+    pr[0x86] = (BYTE)(v ? 1 : 0);
+    mp_log("DET> random disasters %s for the session (%s; this player's own setting %d, put back at the end); the city's own "
+           "disasters flag (city+0x1f2, SetDisastersEnabled vt+0x9c, travels in the city file) is %d",
+           v ? "ON" : "off", why, g_dis_pref, g_det_city ? g_det_city[0x1f2] : -1);
+    dis_test_period();
+}
 DWORD mp_det_seed_calls(void) { return g_seed_calls; }
 DWORD mp_det_instances_created(void) { return g_ser_next; }   /* disaster instances numbered since begin */
 /* ------------------------------------------------------------------ PROBE (stream mpjoinfix, tests only)

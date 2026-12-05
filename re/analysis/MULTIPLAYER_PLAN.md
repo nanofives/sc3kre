@@ -506,6 +506,16 @@ With A + B: earthquake, fire, toxic cloud stay identical (+12, +60). Tornado (SI
 (STRTSIM street actors start fires, STRTSIM+0xe56c -> SIMDSTR+0xe334) and UFO still diverge: host-only + resync.
 Whirlpool, locusts, space debris and smite untested: host-only until tested.
 
+mpdis2 (2026-12-05, verify/mpdis2/RESULTS.md): tornado now runs in lockstep (sc3mp_dis.c TORNSIM: its sprite's
+position messages 0x62A343A0 / 0x42A343A0 are dropped and the handler FUN_10013ca8 gets the path from the sim clock, 500 ms
+of sprite time per game minute after the tier-1 tick SIMCITY 0x1000a8ec). Whirlpool (sprite damage every 256 frames, end
+on an animation timer, handler FUN_1001d4b6), locusts (phases polled from a frame-driven swarm, FUN_1000bde7) and space
+debris (projectile landings on the game thread, FUN_10011b3f; equal in a same-PC run) stay host-only. Smite is a no-op: its
+id is not in the SIMDSTR type map (DAT_1003a7b8), FUN_10007668 drops the command. Riot and UFO stay host-only.
+Random disasters: START carries the host's SimPrefs bEnableDisasters to every peer; the city's own flag (city+0x1f2) travels
+in the city file. A random start of a host-only type is caught at the instance insert (type from vt+0x20) and puts every
+peer in host-only mode (turn_hostonly_auto); lockstep types just run.
+
 Mods: SC3MODS_LOCKSTEP=1 makes all 11 mods deterministic (sc3perf TRAFFIC_DET keeps threaded routing with ordered
 merge; netmod AVDET / AVF_SYNC; bigcity without GetTickCount). Frankfurt identical to +365, Europolis 1024 to +90.
 WEATHER (rain=1) must stay off in a session; LMBUFF retypes landmarks at load (compare the count when peers join).
