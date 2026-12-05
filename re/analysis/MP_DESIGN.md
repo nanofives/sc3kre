@@ -90,3 +90,4 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
 | Chat hotkey (2026-12-04) | **Enter** opens the chat line in a session, Enter sends, Esc cancels |
 | Where chat lives (2026-12-04) | **The cheat-code panel with a chat line underneath** (owner idea); messages also scroll in the news ticker |
 | Chat panel details (mpchat, verify/mpchat/RESULTS.md) | Top-left like the stock cheat box, cheat field on top, last 6 chat lines, chat line at the bottom; not modal; `SC3MP_CHATKEY=0` turns the Enter key off; outside sessions Enter is unchanged (the game binds nothing to it in the city) |
+| Game over in sessions (2026-12-05, replaces mpmodal's "each mayor leaves") | **Host decides for all**: every mayor is fired on the same day; guests cannot pick and wait for the host; the host's pick (load / new / quit) applies to the whole session (mpgameover) |
