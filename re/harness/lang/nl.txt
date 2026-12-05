@@ -1280,3 +1280,7 @@ mp.started_1=De sessie is begonnen (1 speler)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: ". Waiting for "
 mp.st_wait=". Wachten op "
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: No city loaded. Open or start a city first.
+mp.st_nocity=Geen stad geladen. Open of begin eerst een stad.

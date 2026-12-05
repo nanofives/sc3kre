@@ -1034,6 +1034,8 @@ static void sess_reset(void) {
 
 /* ------------------------------------------------------------------ API */
 int mp_state(void) { return g_state; }
+/* mpwinclose: the window says so at the main menu (join and start need a loaded city, MP_E_NOCITY) */
+int mp_city_loaded(void) { return city_get() != NULL; }
 const char *mp_last_error(void) { return g_err; }
 void mp_on_event(void (*cb)(int event, const void *data)) { g_cb = cb; }
 int mp_default_port(void) { return g_cfg_port; }
@@ -1860,6 +1862,10 @@ static void data_dump(const char *dir) {
 void __cdecl mp_ui_open_none(void) { mp_log("CTL> uiopen: no ui part linked"); }
 void __cdecl mp_ui_open(void);
 #pragma comment(linker, "/alternatename:_mp_ui_open=_mp_ui_open_none")
+/* tests (mpwinclose): "uiclose" = the window's Close button */
+void __cdecl mp_ui_close_none(void) { mp_log("CTL> uiclose: no ui part linked"); }
+void __cdecl mp_ui_close(void);
+#pragma comment(linker, "/alternatename:_mp_ui_close=_mp_ui_close_none")
 
 void sess_ctl(const char *line) {
     char a[512], *arg[4] = { 0 }, *p;
@@ -1880,6 +1886,7 @@ void sess_ctl(const char *line) {
     else if (!_stricmp(arg[0], "leave")) mp_leave();
     else if (!_stricmp(arg[0], "status")) g_status_dirty = 1;
     else if (!_stricmp(arg[0], "uiopen")) mp_ui_open();
+    else if (!_stricmp(arg[0], "uiclose")) mp_ui_close();
     else if (!_stricmp(arg[0], "datadump") && arg[1]) data_dump(line + (arg[1] - a));   /* tests (mprejoin) */
     else if (!_stricmp(arg[0], "load") && arg[1] && g_state == MP_IDLE) {   /* tests (mprejoin): the game's own Load, outside a session */
         rc = game_cmd(1, line + (arg[1] - a)) ? 0 : 1;
