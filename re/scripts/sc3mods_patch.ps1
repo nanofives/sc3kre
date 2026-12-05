@@ -145,7 +145,7 @@ $GAMEDLLS = @{
     'UV.DLL' = 'E81ADE5B27C8D3947D3343EF9C46DF0C26B3A5CF1CED00E9462653D795C1BEF4'
 }
 $MODDLLS = 'sc3resize.dll', 'sc3bigcity.dll', 'sc3overscroll.dll', 'sc3simrun.dll', 'sc3perf.dll', 'sc3netmod.dll',
-           'sc3undo.dll', 'sc3autosave.dll', 'sc3landfill.dll', 'sc3dataview.dll', 'sc3restore.dll'   # sc3mods.c k_default_list
+           'sc3undo.dll', 'sc3autosave.dll', 'sc3landfill.dll', 'sc3dataview.dll', 'sc3restore.dll', 'sc3mp.dll'   # sc3mods.c k_default_list
 function Check-Install([string]$dir, [bool]$withLogs) {
     $script:ciWarn = 0
     function W([string]$t) { Write-Host "  WARNING: $t" -ForegroundColor Red; $script:ciWarn++ }

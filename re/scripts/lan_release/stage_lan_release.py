@@ -51,6 +51,7 @@ SEED = {"apps/sc3.cfg", "apps/sc3net.cfg", "apps/sc3u.ini",
 OPTIONAL_BINS = ["sc3natworld.bin"]   # NATWORLD colours (natworld_pack.py), copied when present in --bins
 MOD_BINS = ["sc3resize.dll", "sc3bigcity.dll", "sc3overscroll.dll", "sc3simrun.dll", "sc3perf.dll",
             "sc3netmod.dll", "sc3undo.dll", "sc3autosave.dll", "sc3landfill.dll", "sc3dataview.dll", "sc3restore.dll",
+            "sc3mp.dll",   # lanmp 2026-12-04: multiplayer (sc3mp*.c), in the loader's default list since mpnet
             "sc3mods.dll"]   # sc3mods.dll = the mod loader (sc3mods.c). 2026-10-27: it replaces the version.dll proxy
             # (flagged Program:Win32/Contebrew.A!ml as a system-DLL-named sideloader). It has its own name and no
             # forwarders; SC3U.exe loads it because sc3mods_patch.ps1 adds an import for it to the exe (run per PC by
