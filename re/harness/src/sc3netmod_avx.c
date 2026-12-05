@@ -7,7 +7,8 @@
  *
  * Table lines (package avenue_junctions, netpack key avenue_junction_lines):
  *   avxm <piece> <outline> <modes>   a box cell piece at state 0, per side N E S W: outline I (another box cell),
- *                                    A (an arm), C (closed); modes I (2 lanes in), O (2 out), T (two-way), C
+ *                                    A (an arm), C (closed); modes I (2 lanes in), O (2 out), T (two-way), C;
+ *                                    M (a boulevard's middle row, one lane each way: column boxes, task avjunc2)
  *   avxn <piece> <ends> <oneway> [<link>]  a half cell next to a box (base 11204, at the half's 11204 state): ends =
  *                                    4 digits N E S W at state 0, 1 where the median nose is; oneway 1 = avcore's
  *                                    one-way lanes; link 1 = written on a LINK cell of a segment (a stock T / X joining
@@ -103,7 +104,8 @@ static void avx_line(const char *path, const char *line) {
         return;
     }
     for (k = 0; k < 4; k++)
-        if (!strchr("IAC", o[k]) || !strchr("IOTC", m[k])) { logf("### avx: %s: bad letters: '%s'", path, line); return; }
+        if (!strchr("IAC", o[k]) || !strchr("IOTCM", m[k])) { logf("### avx: %s: bad letters: '%s'", path, line); return; }
+        /* task avjunc2: M = a boulevard's middle row (one lane each way), only on column boxes (AVXCOL) */
     if (g_avx_nbox >= AVX_MAXM) { logf("### avx: %s: too many box pieces - ignored", path); return; }
     if (!g_avx_nbox) avl_post_set(AVX_AVL_POST_SLOT, avx_post_hook);   /* avx_post in avcore's post-AVL phase */
     g_avx_m[g_avx_nbox].piece = (WORD)v;
@@ -271,6 +273,15 @@ typedef struct {
 
 typedef struct { int x, z, hx, hz, ox, oz; DWORD want, orig; } AvxCorner;   /* corner cell and its two halves */
 
+/* task avjunc2 AVXCOL: a column box (the 3 road cells of a road crossing a band where the two sides do not line up as one
+   avenue). f[s] = the face on side AVX_ALONG[axis][s]: 1 / 2 an avenue on rows 0, 1 / 1, 2; 3 a boulevard */
+typedef struct {
+    BYTE axis, dead, dem, f[2], end[2];                  /* end[t]: a road past row 0 (side OUT[axis][0]) / row 2 */
+    int x[3], z[3];
+    DWORD orig[3];                                       /* piece << 8 | state the column held (stock base for ours) */
+} AvxCol;
+#define AVC_OWN 0x40000000                               /* own[] of a column cell: AVC_OWN + column index */
+
 typedef struct {
     BYTE *mgr; void *lay; int W, H;
     RbBuf b;
@@ -283,6 +294,7 @@ typedef struct {
     BYTE *virt;                                          /* task avx32: 0x10 | arm sides re-read by avx_caps, 0 none */
     BYTE *cblk;                                          /* task avdiamond D2: 1 = a corner block a ramp walk stopped at */
     AvxCorner *kc; int nk, kcap;
+    AvxCol *col; int ncol, ccap;                         /* task avjunc2 AVXCOL */
 } AvxPass;
 
 static AvxPass g_avx_p;                                   /* the last avx_run's result, for avx_post */
@@ -636,6 +648,7 @@ static char avx_nb_mode(AvxPass *p, int x, int z, int e) {
     return (a & (1 << e)) ? 'T' : 'C';
 }
 
+static void avc_noses(AvxPass *p);                       /* task avjunc2 AVXCOL: the column boxes' face noses */
 /* noses from the live boxes: straight halves beside a box and the link cells chained to it */
 static void avx_noses(AvxPass *p) {
     int t, i, h, s, n = p->b.w * p->b.h;
@@ -691,6 +704,7 @@ static void avx_noses(AvxPass *p) {
                 }
             }
     }
+    avc_noses(p);
 }
 
 static void avx_kill(AvxPass *p, int t) {
@@ -1000,6 +1014,7 @@ static void avx_corners(AvxPass *p, int ox0, int oz0, int ox1, int oz1) {
             WORD id = (WORD)(v & 0xffff);
             int st = (int)((v >> 16) & 3), ix = avx_ix(p, x, z);
             if (!v || ix < 0 || !(id == 39 || id == 43 || avx_is_corner(id))) continue;
+            if (p->own[ix] >= AVC_OWN) continue;          /* task avjunc2: a column box cell */
             for (ein = 0; ein < 4; ein++) {
                 int eout = (ein + 3) & 3, hx = x + AVX_DIR[ein][0], hz = z + AVX_DIR[ein][1];
                 int ox = x + AVX_DIR[eout][0], oz = z + AVX_DIR[eout][1];
@@ -1043,6 +1058,258 @@ static void avx_corners(AvxPass *p, int ox0, int oz0, int ox1, int oz1) {
                 break;
             }
         }
+}
+
+/* ---------------------------------------------------------------- task avjunc2 AVXCOL: column boxes
+   Owner report 2026-12-05 (verify/avjunc2): a road crossing an avenue drew as the stock 39 / 43 / 39 column and left the
+   avenue two-way in two layouts no AVX box fits (a box spans both halves of ONE band):
+     jog    the avenue's arms on the two sides of the road one row apart (W arm rows 1, 2 of the column, E arm rows 0, 1)
+     mixed  an avenue on one side, a boulevard (3 rows, BV) on the other: BV cuts the column off its run ("a junction
+            inside an end region", ragged end 7) and leaves it to the stock tiler
+   A column box is the 3 road cells of the crossing road's column, rows 0..2 along AVX_ACROSS[axis] (axis = the band's).
+   Faces (sides AVX_ALONG[axis][s]): an avenue = a straight pair beside rows j, j + 1, both rows connected, the free row
+   not; a boulevard = all 3 rows connected and BV's dry run (bv_takes) taking the middle neighbour. Taken: avenue +
+   avenue on different rows, avenue + boulevard. Ends (row 0 / row 2 outward): a connected road (T) or closed; a
+   connected avenue half, avcore band or another block's piece refuses. Modes (twin re/tools/netmod/avcol.py column()):
+   avenue rows by the half's direction (O away from the column, I into it; T when that face's band stays two-way),
+   boulevard rows 0 / 2 like an avenue's h 0 / h 1, row 1 M (BV's middle lane pair), internal edges I / T, the free row C.
+   Pieces: avenue_junctions 21779.. + reused box cells; every demotion combination must have one, else the column stays
+   stock. The face pairs become noses (jog only: see avc_noses). avx_post demotes a face whose band avcore left two-way, and writes the stock
+   column back when the boulevard face's middle neighbour is not a BV piece (BV did not convert). A regular box on a
+   column cell (the jog's 1-position box, dropped by validation anyway) yields to the column. Off: SC3NETMOD_AVXCOL=0. */
+static int bv_is_piece(WORD id);                              /* sc3netmod_bv.c */
+static int g_avxc = -1;
+static volatile LONG g_avxc_n, g_avxc_drop, g_avxc_stock;
+static int avc_on(void) {
+    if (g_avxc < 0) {
+        g_avxc = !env_off("SC3NETMOD_AVXCOL");
+        logf("avx: avxcol (column boxes: avenue arms a row apart / avenue + boulevard across a road) %s",
+             g_avxc ? "on" : "off (SC3NETMOD_AVXCOL=0)");
+    }
+    return g_avxc;
+}
+
+static void avc_modes(const AvxCol *c, BYTE dem, int k, char *ol, char *md) {
+    int axis = c->axis, s, t, e, h;
+    for (t = 0; t < 2; t++) {                             /* across: the column's own road */
+        e = AVX_OUT[axis][t];
+        if (k == (t ? 2 : 0)) { ol[e] = c->end[t] ? 'A' : 'C'; md[e] = c->end[t] ? 'T' : 'C'; }
+        else { ol[e] = 'I'; md[e] = 'T'; }
+    }
+    for (s = 0; s < 2; s++) {                             /* along: the faces */
+        e = AVX_ALONG[axis][s];
+        if (c->f[s] == 3) {
+            ol[e] = 'A';
+            if (k == 1) md[e] = 'M';
+            else { h = k ? 1 : 0; md[e] = AVX_HDIR[axis][h] == e ? 'O' : 'I'; }
+            continue;
+        }
+        h = k - (c->f[s] - 1);
+        if (h < 0 || h > 1) { ol[e] = 'C'; md[e] = 'C'; continue; }
+        ol[e] = 'A';
+        md[e] = (dem & (1 << s)) ? 'T' : AVX_HDIR[axis][h] == e ? 'O' : 'I';
+    }
+}
+
+/* connection read from the pieces themselves: avx_endcaps' re-read (avx_virt) of a T end row's 11203 as a box row is
+   about the regular box; the column reads that cell as what it is (owner-shaped T: jog_t) */
+static int avc_conn(AvxPass *p, int x, int z, int side) {
+    int A = avx_arms(avx_at(p, x, z)), B;
+    if (A <= 0 || !(A & (1 << side))) return 0;
+    B = avx_arms(avx_at(p, x + AVX_DIR[side][0], z + AVX_DIR[side][1]));
+    return B > 0 && (B & (1 << ((side + 2) & 3)));
+}
+
+/* the face of column cells (cx[k], cz[k]) on side e: 1 / 2 avenue on rows 0, 1 / 1, 2; 3 boulevard; 0 none */
+static int avc_face(AvxPass *p, int axis, const int *cx, const int *cz, int e) {
+    int k, j, cn[3];
+    for (k = 0; k < 3; k++) cn[k] = avc_conn(p, cx[k], cz[k], e);
+    for (j = 0; j < 2; j++)
+        if (cn[j] && cn[j + 1] && !cn[j ? 0 : 2] && avx_pair(p, cx[j] + AVX_DIR[e][0], cz[j] + AVX_DIR[e][1], axis))
+            return 1 + j;
+    if (!g_bv_p[0]) return 0;
+    {   /* a boulevard: stock rows BV's dry run takes, or rows BV already converted (its pieces' arms are not readable
+           here, so after a load or on a later edit next to it the face is known by the pieces themselves) */
+        int nbv = 0;
+        for (k = 0; k < 3; k++) {
+            int A = avx_arms(avx_at(p, cx[k], cz[k]));
+            DWORD q = avx_at(p, cx[k] + AVX_DIR[e][0], cz[k] + AVX_DIR[e][1]);
+            if (!q || A <= 0 || !(A & (1 << e))) return 0;
+            if (bv_is_piece((WORD)(q & 0xffff))) nbv++;
+            else if (!cn[k]) return 0;
+        }
+        if (nbv == 3) return 3;
+        /* stock rows, or a mix (an edit's stock retile reached part of the converted boulevard): BV's dry run */
+        if (bv_takes(p->mgr, cx[1] + AVX_DIR[e][0], cz[1] + AVX_DIR[e][1])) return 3;
+    }
+    return 0;
+}
+
+static void avc_find(AvxPass *p, int ox0, int oz0, int ox1, int oz1, const char *who) {
+    int x, z, axis, s, j, k, t, nlog = 0;
+    p->ncol = 0;
+    if (!p->col || !avc_on()) return;
+    for (z = oz0; z <= oz1; z++)
+        for (x = ox0; x <= ox1; x++)
+            for (axis = 0; axis < 2; axis++) {
+                if (!avx_pair(p, x, z, axis)) continue;
+                for (s = 0; s < 2; s++)
+                    for (j = 0; j < 2; j++) {
+                        int e = AVX_ALONG[axis][s], es = (e + 2) & 3, ok = 1, dem, kill[3], nkill = 0;
+                        const char *why = NULL;
+                        AvxCol c;
+                        ZeroMemory(&c, sizeof(c));
+                        c.axis = (BYTE)axis;
+                        for (k = 0; k < 3 && ok; k++) {           /* the column: rows 0..2, the pair's h 0 on row j */
+                            DWORD v;
+                            WORD id;
+                            c.x[k] = x + AVX_DIR[e][0] + AVX_ACROSS[axis][0] * (k - j);
+                            c.z[k] = z + AVX_DIR[e][1] + AVX_ACROSS[axis][1] * (k - j);
+                            v = avx_at(p, c.x[k], c.z[k]);
+                            id = (WORD)(v & 0xffff);
+                            if (!v || avx_ix(p, c.x[k], c.z[k]) < 0 ||
+                                !(id == 29 || id == 39 || id == 43 || id == 11203 || avx_is_box(id))) ok = 0;   /* 11203: a T end row */
+                            else c.orig[k] = avx_is_box(id) ? (((DWORD)g_base[id] << 8) | ((v >> 16) & 3))
+                                                            : (((DWORD)id << 8) | ((v >> 16) & 3));
+                        }
+                        if (!ok) continue;
+                        if (!avc_conn(p, c.x[0], c.z[0], AVX_OUT[axis][1]) || !avc_conn(p, c.x[1], c.z[1], AVX_OUT[axis][1]))
+                            continue;
+                        for (t = 0; t < p->ncol; t++)
+                            if (p->col[t].axis == axis && p->col[t].x[0] == c.x[0] && p->col[t].z[0] == c.z[0]) break;
+                        if (t < p->ncol) continue;                /* found from the other face already */
+                        /* the face toward the pair is side es = ALONG[axis][1 - s] */
+                        c.f[1 - s] = (BYTE)avc_face(p, axis, c.x, c.z, es);
+                        if (c.f[1 - s] != 1 + j) continue;
+                        c.f[s] = (BYTE)avc_face(p, axis, c.x, c.z, e);
+                        if (!c.f[s] || c.f[s] == c.f[1 - s]) continue;   /* aligned avenue: a regular box */
+                        for (t = 0; t < 2 && !why; t++) {         /* ends */
+                            int r = t ? 2 : 0, eo = AVX_OUT[axis][t];
+                            WORD nid = (WORD)(avx_at(p, c.x[r] + AVX_DIR[eo][0], c.z[r] + AVX_DIR[eo][1]) & 0xffff);
+                            c.end[t] = (BYTE)avc_conn(p, c.x[r], c.z[r], eo);
+                            if (c.end[t] && (avx_is_half(nid) || avx_avcore_band(nid) || avx_foreign(nid) || avx_own(nid)))
+                                why = "an end of the column is not a plain road";
+                        }
+                        for (dem = 0; dem < 4 && !why; dem++) {   /* every demotion combination has a piece */
+                            char ol[4], md[4];
+                            if (((dem & 1) && c.f[0] == 3) || ((dem & 2) && c.f[1] == 3)) continue;
+                            for (k = 0; k < 3 && !why; k++) {
+                                avc_modes(&c, (BYTE)dem, k, ol, md);
+                                if (!avx_piece(ol, md)) why = "no declared piece";
+                            }
+                        }
+                        for (k = 0; k < 3 && !why; k++) {         /* validation against the neighbours (all one-way) */
+                            char ol[4], md[4];
+                            int e2;
+                            avc_modes(&c, 0, k, ol, md);
+                            for (e2 = 0; e2 < 4 && !why; e2++) {
+                                int nx = c.x[k] + AVX_DIR[e2][0], nz = c.z[k] + AVX_DIR[e2][1], ix = avx_ix(p, nx, nz);
+                                char a = md[e2], b;
+                                if ((e2 == AVX_ALONG[axis][0] && c.f[0] == 3) || (e2 == AVX_ALONG[axis][1] && c.f[1] == 3))
+                                    continue;                     /* the boulevard face: BV decides */
+                                if ((e2 == AVX_OUT[axis][1] && k < 2) || (e2 == AVX_OUT[axis][0] && k > 0)) continue;
+                                if (ix >= 0 && p->own[ix] >= AVC_OWN) b = '?';
+                                else if (ix >= 0 && p->own[ix]) b = avx_box_mode(p, p->own[ix] - 1, nx, nz, (e2 + 2) & 3);
+                                else {
+                                    b = avx_nb_mode(p, nx, nz, (e2 + 2) & 3);
+                                    if (a == 'C' && b == 'T') continue;
+                                }
+                                if (b == '?') continue;
+                                if (b == 'X' || !((a == 'I' && b == 'O') || (a == 'O' && b == 'I') || (a == 'T' && b == 'T') ||
+                                                  (a == 'C' && b == 'C') || (a == 'C' && !avx_road(p, nx, nz))))
+                                    why = "an edge does not meet its neighbour";
+                            }
+                        }
+                        if (why) {
+                            InterlockedIncrement(&g_avxc_drop);
+                            if (nlog++ < 8)
+                                logf("avx: %s: column box axis %d at (%d,%d)-(%d,%d) faces %d/%d refused: %s", who, axis,
+                                     c.x[0], c.z[0], c.x[2], c.z[2], c.f[0], c.f[1], why);
+                            continue;
+                        }
+                        if (p->ncol >= p->ccap) continue;
+                        for (k = 0; k < 3; k++) {                 /* a regular box on a column cell yields */
+                            int ix = avx_ix(p, c.x[k], c.z[k]);
+                            if (p->own[ix] && p->own[ix] < AVC_OWN && nkill < 3) kill[nkill++] = p->own[ix] - 1;
+                        }
+                        for (t = 0; t < nkill; t++) if (!p->bx[kill[t]].dead) avx_kill(p, kill[t]);
+                        for (k = 0; k < 3; k++) p->own[avx_ix(p, c.x[k], c.z[k])] = AVC_OWN + p->ncol;
+                        p->col[p->ncol++] = c;
+                        InterlockedIncrement(&g_avxc_n);
+                        if (nlog++ < 8)
+                            logf("avx: %s: column box axis %d at (%d,%d)-(%d,%d), faces %s / %s, ends %d %d%s", who, axis,
+                                 c.x[0], c.z[0], c.x[2], c.z[2],
+                                 c.f[0] == 3 ? "boulevard" : c.f[0] == 1 ? "avenue rows 0-1" : "avenue rows 1-2",
+                                 c.f[1] == 3 ? "boulevard" : c.f[1] == 1 ? "avenue rows 0-1" : "avenue rows 1-2",
+                                 c.end[0], c.end[1], nkill ? " (a regular box there yields)" : "");
+                    }
+            }
+    if (p->ncol) avx_noses(p);
+}
+
+/* the avenue faces' straight pairs are noses (their median ends at the column) */
+static void avc_noses(AvxPass *p) {
+    int t, s, k;
+    for (t = 0; t < p->ncol; t++) {
+        AvxCol *c = &p->col[t];
+        if (c->dead) continue;
+        for (s = 0; s < 2; s++) {
+            int e = AVX_ALONG[c->axis][s];
+            /* no nose on the avenue face of a mixed column: BV's narrowing check (BV_BAND_OK -> avl_band_ok ->
+               avl_row) reads only straight cells as the band, so a nose there made BV refuse the whole boulevard
+               ("the avenue it narrows into would stay two-way"); avcore ends the band on the column's avlj cells */
+            if (c->f[s] == 3 || c->f[1 - s] == 3) continue;
+            for (k = c->f[s] - 1; k <= c->f[s]; k++) {
+                int x = c->x[k] + AVX_DIR[e][0], z = c->z[k] + AVX_DIR[e][1], ix = avx_ix(p, x, z);
+                if (ix >= 0 && !p->own[ix] && !p->nose[ix] && avx_is_row((WORD)(avx_at(p, x, z) & 0xffff))) {
+                    p->nose[ix] = (BYTE)(1 + c->axis);
+                    p->nst[ix] = (signed char)((avx_at(p, x, z) >> 16) & 3);
+                }
+            }
+        }
+    }
+}
+
+/* one-way when the first cell past the face's pair (over our noses) is a box or a band avcore converted */
+static int avc_face_oneway(AvxPass *p, AvxCol *c, int s) {
+    int e = AVX_ALONG[c->axis][s], r = c->f[s] - 1, x = c->x[r] + AVX_DIR[e][0], z = c->z[r] + AVX_DIR[e][1], ix, guard = 0;
+    while ((ix = avx_ix(p, x, z)) >= 0 && p->nose[ix] && guard++ < 64) { x += AVX_DIR[e][0]; z += AVX_DIR[e][1]; }
+    if (ix >= 0 && p->own[ix]) return 1;
+    return avl_dir(x, z) >= 0;
+}
+
+static int avc_write(AvxPass *p, int final, int *wx, int *wz, DWORD *ww, int *pnw, int wcap) {
+    int t, s, k, live = 0;
+    for (t = 0; t < p->ncol; t++) {
+        AvxCol *c = &p->col[t];
+        BYTE dem = 0;
+        int stock = 0;
+        if (c->dead) continue;
+        live++;
+        for (s = 0; s < 2; s++) {
+            int e = AVX_ALONG[c->axis][s];
+            if (c->f[s] == 3) {
+                if (final && !bv_is_piece((WORD)(avx_at(p, c->x[1] + AVX_DIR[e][0], c->z[1] + AVX_DIR[e][1]) & 0xffff)))
+                    stock = 1;
+                continue;
+            }
+            if (!g_avl_on || (final && !avc_face_oneway(p, c, s))) dem |= (BYTE)(1 << s);
+        }
+        c->dem = dem;
+        if (stock) {
+            InterlockedIncrement(&g_avxc_stock);
+            logf("avx: column box at (%d,%d)-(%d,%d): BV did not convert the boulevard face -> stock column", c->x[0],
+                 c->z[0], c->x[2], c->z[2]);
+        }
+        for (k = 0; k < 3; k++) {
+            char ol[4], md[4];
+            DWORD w;
+            avc_modes(c, dem, k, ol, md);
+            w = stock ? c->orig[k] : avx_piece(ol, md);
+            if (w && *pnw < wcap) { wx[*pnw] = c->x[k]; wz[*pnw] = c->z[k]; ww[*pnw] = w; (*pnw)++; }
+        }
+    }
+    return live;
 }
 
 static void avx_free_pass(void) {
@@ -1095,6 +1362,7 @@ static int avx_nose_ends(AvxPass *p, int x, int z) {
     return m;
 }
 
+static int avc_write(AvxPass *p, int final, int *wx, int *wz, DWORD *ww, int *pnw, int wcap);   /* task avjunc2 */
 /* write every live box (with its demotions) and nose; final = 1 in avx_post (decided), 0 in avx_run (optimistic) */
 static int avx_write(AvxPass *p, int final, const char *who) {
     int t, i, h, x, z, n = 0, nrev = 0, wcap = p->b.w * p->b.h, nw = 0, live = 0;
@@ -1123,6 +1391,7 @@ static int avx_write(AvxPass *p, int final, const char *who) {
                 if (w && nw < wcap) { wx[nw] = bx->x[i][h]; wz[nw] = bx->z[i][h]; ww[nw] = w; nw++; }
             }
     }
+    live += avc_write(p, final, wx, wz, ww, &nw, wcap);   /* task avjunc2 AVXCOL */
     for (z = p->b.z0; z < p->b.z0 + p->b.h; z++)
         for (x = p->b.x0; x < p->b.x0 + p->b.w; x++) {
             int ix = avx_ix(p, x, z), ow, ends;
@@ -1205,8 +1474,10 @@ static void avx_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
     n = p->b.w * p->b.h;
     p->cap = strcmp(who, "load") ? 512 : 16384;
     p->kcap = strcmp(who, "load") ? 64 : 4096;
+    p->ccap = strcmp(who, "load") ? 64 : 1024;                                           /* task avjunc2 AVXCOL */
     p->b.c = (DWORD *)VirtualAlloc(NULL, (SIZE_T)n * 15 + 32 + (SIZE_T)p->cap * sizeof(AvxBox) +    /* avx32: +virt, avdiamond: +cblk */
-                                   (SIZE_T)p->kcap * sizeof(AvxCorner), MEM_COMMIT, PAGE_READWRITE);
+                                   (SIZE_T)p->kcap * sizeof(AvxCorner) + (SIZE_T)p->ccap * sizeof(AvxCol),
+                                   MEM_COMMIT, PAGE_READWRITE);
     if (!p->b.c) return;
     p->own = (int *)(p->b.c + n);
     p->link = (BYTE *)(p->own + n); p->nose = p->link + n; p->segm = p->nose + n; p->nst = (signed char *)(p->segm + n);
@@ -1215,6 +1486,7 @@ static void avx_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
     p->cblk = p->virt + n;                                                                /* task avdiamond D2 */
     p->bx = (AvxBox *)(((ULONG_PTR)(p->cblk + n) + 15) & ~(ULONG_PTR)15);
     p->kc = (AvxCorner *)(p->bx + p->cap);
+    p->col = (AvxCol *)(p->kc + p->kcap);                                                 /* task avjunc2 AVXCOL */
     g_avx_have = 1;
     avx_read(p);
     avx_caps(p, ox0, oz0, ox1, oz1);                      /* task avx32 */
@@ -1222,6 +1494,7 @@ static void avx_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
     avx_endcaps(p, ox0, oz0, ox1, oz1, who);              /* task avxroad (img3) */
     avx_find(p, ox0, oz0, ox1, oz1);
     avx_validate(p);
+    avc_find(p, ox0, oz0, ox1, oz1, who);                 /* task avjunc2 AVXCOL: after the boxes, before corners */
     avx_corners(p, ox0, oz0, ox1, oz1);
     for (t = 0; t < p->nb; t++) live += !p->bx[t].dead;
     InterlockedExchangeAdd(&g_avx_n_j, live);
@@ -1247,11 +1520,13 @@ static int avx_post_hook(BYTE *mgr, int x0, int z0, int x1, int z1, const char *
 
 static void avx_stats(void) {
     static LONG last;
-    LONG n = g_avx_n_j + g_avx_n_cells + g_avx_n_rev + g_avx_n_dem + g_avx_n_drop + g_avx_n_tee + g_avx_n_cap;
+    LONG n = g_avx_n_j + g_avx_n_cells + g_avx_n_rev + g_avx_n_dem + g_avx_n_drop + g_avx_n_tee + g_avx_n_cap + g_avxc_n;
     if (!g_avx_on || n == last) return;
     last = n;
     logf("stats: avx boxes seen=%ld, cells written=%ld, reverted=%ld, boxes with a two-way arm=%ld, dropped=%ld, "
          "stock-dropped T's re-read=%ld, end caps re-read=%ld", g_avx_n_j, g_avx_n_cells, g_avx_n_rev, g_avx_n_dem,
          g_avx_n_drop, g_avx_n_tee, g_avx_n_cap);                                              /* task avxroad */
     logf("stats: avdiamond ramp walks=%ld, parts cut at a crossing row=%ld", g_avd_n_ramp, g_avd_n_split);
+    logf("stats: avxcol column boxes=%ld, refused=%ld, written stock (BV face not converted)=%ld", g_avxc_n, g_avxc_drop,
+         g_avxc_stock);                                                                          /* task avjunc2 */
 }
