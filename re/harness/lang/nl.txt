@@ -1284,3 +1284,53 @@ mp.st_wait=". Wachten op "
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: No city loaded. Open or start a city first.
 mp.st_nocity=Geen stad geladen. Open of begin eerst een stad.
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Nobody is hosting on port %d at that address: check the address and the port, or wait until the host clicks Host
+mp.cant_join_refused=Op dat adres host niemand op poort %d: controleer adres en poort, of wacht tot de host op Hosten klikt
+# en: The host does not answer on port %d. If they play outside your network, they must open that port on their router (guide: port forwarding / UPnP) and allow the game in the firewall
+mp.cant_join_timeout=De host antwoordt niet op poort %d. Speelt die buiten je netwerk, dan moet die poort op de router open (handleiding: port forwarding / UPnP) en moet het spel in de firewall toegestaan zijn
+# en: Friends outside your network
+mp.rt_ask=Vrienden buiten je netwerk
+# en: Opens when you host
+mp.rt_auto=Gaat open als je host
+# en: Close port
+mp.rt_btn_close=Poort sluiten
+# en: Open port
+mp.rt_btn_open=Poort openen
+# en: Opening port %d
+mp.rt_busy=Poort %d wordt geopend
+# en: Asking the router (UPnP / NAT-PMP)
+mp.rt_busy2=Router vragen (UPnP / NAT-PMP)
+# en: Your ISP uses CGNAT
+mp.rt_cgnat=Je provider gebruikt CGNAT
+# en: Friends outside cannot connect: see the guide (VPN)
+mp.rt_cgnat2=Van buiten kan niemand verbinden: zie de handleiding (VPN)
+# en: Port closed on the router
+mp.rt_closed=Poort dicht op de router
+# en: Router: turned off
+mp.rt_disabled=Router: uitgeschakeld
+# en: Two routers (double NAT)
+mp.rt_double=Twee routers (dubbele NAT)
+# en: Also open port %d on the main router
+mp.rt_double2=Open poort %d ook op de hoofdrouter
+# en: Forward TCP %d to %s by hand (guide)
+mp.rt_hand=Stuur TCP %d met de hand door naar %s (handleiding)
+# en: On your network: %s  port %d
+mp.rt_lan=In je netwerk: %s  poort %d
+# en: The router has no UPnP
+mp.rt_none=De router heeft geen UPnP
+# en: %s. %s
+mp.rt_notice=%s. %s
+# en: Port %d open on the router
+mp.rt_ok=Poort %d open op de router
+# en: Port %d open (checked)
+mp.rt_ok_checked=Poort %d open (gecontroleerd)
+# en: The router did not open the port
+mp.rt_refused=De router heeft de poort niet geopend
+# en: For your friends: %s  port %d
+mp.rt_share=Voor je vrienden: %s  poort %d
+# en: Port %d is already taken
+mp.rt_taken=Poort %d is al in gebruik
+# en: It goes to another device %s: use another port
+mp.rt_taken2=Hij gaat naar een ander apparaat %s: kies een andere poort

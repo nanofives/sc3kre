@@ -83,6 +83,7 @@ typedef struct player_t {
     int  late;            /* host: joined a running session, not in the turns until the join resync sends the city */
     int  hold;            /* mpmodal: MP_HOLD_* this mayor has open (the host's list, MPF_HOLD) */
     DWORD hold_t;         /* GetTickCount when it opened */
+    int  rtt_hi;          /* mpinet: host: the guest's recent round-trip high (ms), decays ~halving in 11 s; -1 none */
 } player_t;
 
 typedef struct pending_t { int used, conn; DWORD t; char peer[64]; } pending_t;
@@ -124,6 +125,15 @@ static int   g_cfg_port = MP_DEFAULT_PORT;
 static char  g_cfg_name[MP_NAME_MAX];
 static int   g_turn_days = 1, g_start_unpause = 1;
 static int   g_cfg_rejoin = 1;             /* [mp] rejoin: 1 = a HELLO during a running session joins it (mprejoin) */
+/* mpinet (2026-12-05): input delay chosen at START from the guests' pings. D turns must cover the one-way trip plus a
+ * margin at the fastest speed (a turn is 1 day = about 170 ms at speed 4, verify/mpinet/RESULTS.md), so
+ * D = max([mp] delay, ceil((rtt_max / 2 + margin) / turn_ms)), at most 12. On a LAN that is [mp] delay (2) as before. */
+static int   g_cfg_delay_auto = 1;         /* [mp] delay_auto (env SC3MP_DELAY_AUTO) */
+static int   g_cfg_turn_ms = 170;          /* [mp] delay_turn_ms: wall ms of one turn at the fastest speed */
+static int   g_cfg_margin_ms = 100;        /* [mp] delay_margin_ms: jitter / one lost segment allowance */
+static int   g_delay_used = -1;            /* the delay the last START sent (status file) */
+static int   g_delay_rtt = -1;             /* the round trip it was chosen from */
+static int   g_cfg_start_lag = 1;          /* [mp] start_lag (env SC3MP_START_LAG): host starts its clock rtt/2 later */
 /* host: players who left this session, by name, so a returning mayor gets their id back (mprejoin) */
 typedef struct gone_t { int used, id; char name[MP_NAME_MAX]; } gone_t;
 static gone_t g_gone[16];
@@ -999,6 +1009,16 @@ static void status_write(void) {
         t = hold_status(buf + n, (int)sizeof(buf) - 1 - n);
         if (t > 0) n += t;
     }
+    if (n < (int)sizeof(buf) - 400) {   /* mpinet: router mapping */
+        char ext[32], model[96], detail[200], l1[96], l2[128];
+        int t;
+        upnp_info(ext, sizeof(ext), model, sizeof(model), detail, sizeof(detail));
+        mp_router_lines(l1, sizeof(l1), l2, sizeof(l2));
+        t = _snprintf(buf + n, (int)sizeof(buf) - 1 - n, "router_want=%d\r\nrouter_state=%d\r\nrouter_class=%d\r\nrouter_check=%d\r\n"
+                      "router_model=%s\r\nrouter_detail=%s\r\nrouter_l1=%s\r\nrouter_l2=%s\r\n", mp_router_wanted(), mp_router_state(),
+                      upnp_ext_class(), upnp_check(), model, detail, l1, l2);
+        if (t > 0) n += t;
+    }
     _snprintf(path, sizeof(path), "%s\\sc3mp_status_%lu.txt", g_mp_dir, GetCurrentProcessId());
     f = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return;
@@ -1016,6 +1036,7 @@ static void rx_abort(void) {
 }
 static void sess_reset(void) {
     int i;
+    if (g_role == 1 && upnp_state() != UP_OFF) upnp_close();   /* mpinet: the host's router mapping ends with the session */
     turn_stop(1, "session end");
     mp_det_end();
     g_epoch = 0; g_resync = 0;
@@ -1087,6 +1108,7 @@ int mp_host(int port, const char *player_name) {
     me = pl_add(0, -1, g_my_name, 1);
     me->ready = 1; me->ping = 0;
     mp_log("HOST> hosting on port %d as \"%s\"", port, g_my_name);
+    if (mp_router_wanted()) upnp_open(port);   /* mpinet: "Open the port on my router" is on */
     /* mpdet: no SC3MODS_LOCKSTEP warning any more. mp_det_begin turns the mods' lockstep on live before every session
      * load (<mod>_lockstep_set, sc3mp_det.c LOCKMODS), whatever the game was started with. */
     set_state(MP_HOSTING_LOBBY);
@@ -1113,6 +1135,102 @@ int mp_join(const char *host, int port, const char *player_name) {
     mp_log("JOIN> %s:%d as \"%s\"", host, port, g_my_name);
     set_state(MP_JOINING);
     return MP_OK;
+}
+
+/* ------------------------------------------------------------------ mpinet: router port mapping (sc3mp_upnp.c) */
+static int g_rt_want = -1;
+int mp_is_host(void) { return g_role == 1; }
+int mp_router_wanted(void) {
+    if (g_rt_want < 0) g_rt_want = GetPrivateProfileIntA("net", "upnp", 0, g_mp_ini) ? 1 : 0;
+    return g_rt_want && !upnp_disabled();
+}
+int mp_router(int on) {
+    if (upnp_disabled()) return 0;
+    g_rt_want = on ? 1 : 0;
+    WritePrivateProfileStringA("net", "upnp", on ? "1" : "0", g_mp_ini);
+    mp_log("ROUTER> option %s (state %d, role %d)", on ? "on" : "off", upnp_state(), g_role);
+    if (on && g_role == 1) return upnp_open(g_port);
+    if (!on && upnp_state() != UP_OFF) upnp_close();
+    return 1;
+}
+int mp_router_state(void) {
+    int st;
+    if (upnp_disabled()) return MP_RT_DISABLED;
+    st = upnp_state();
+    return st == UP_BUSY ? MP_RT_BUSY : st == UP_MAPPED ? MP_RT_MAPPED : st == UP_FAILED ? MP_RT_FAILED :
+           st == UP_NOROUTER ? MP_RT_NOROUTER : st == UP_CONFLICT ? MP_RT_CONFLICT : MP_RT_OFF;
+}
+void mp_router_lines(char *l1, int c1, char *l2, int c2) {
+    char ext[32], model[96], detail[200], lan[32];
+    int st = mp_router_state(), port = g_role == 1 ? g_port : upnp_port() ? upnp_port() : mp_default_port(), cls = upnp_ext_class();
+    const char *who;
+    upnp_info(ext, sizeof(ext), model, sizeof(model), detail, sizeof(detail));
+    if (!upnp_local_ip(lan, sizeof(lan))) lstrcpyA(lan, "?");
+    {   char mv[8];   /* SC3MP_UPNP_MASK=1: pictures for the repo show a.b.x.x, never the owner's full address */
+        if (GetEnvironmentVariableA("SC3MP_UPNP_MASK", mv, sizeof(mv)) && mv[0] == '1') {
+            char *d1 = strchr(ext, '.'), *d2 = d1 ? strchr(d1 + 1, '.') : NULL;
+            if (d2) lstrcpyA(d2 + 1, "x.x");
+        }
+    }
+    l1[0] = l2[0] = 0;
+    switch (st) {
+    case MP_RT_DISABLED:
+        _snprintf(l1, c1, "%s", TRL(SC3KEY("mp.rt_disabled"), "Router: desactivado", "Router: turned off"));
+        break;
+    case MP_RT_BUSY:
+        _snprintf(l1, c1, TRL(SC3KEY("mp.rt_busy"), "Abriendo el puerto %d", "Opening port %d"), port);
+        _snprintf(l2, c2, "%s", TRL(SC3KEY("mp.rt_busy2"), "Preguntando al router (UPnP / NAT-PMP)", "Asking the router (UPnP / NAT-PMP)"));
+        break;
+    case MP_RT_MAPPED:
+        if (cls == UPX_CGNAT) {
+            _snprintf(l1, c1, "%s", TRL(SC3KEY("mp.rt_cgnat"), "Tu proveedor usa CGNAT", "Your ISP uses CGNAT"));
+            _snprintf(l2, c2, "%s", TRL(SC3KEY("mp.rt_cgnat2"), "Desde fuera no se puede entrar: ver la gu\xed" "a (VPN)", "Friends outside cannot connect: see the guide (VPN)"));
+        } else if (cls == UPX_PRIVATE) {
+            _snprintf(l1, c1, "%s", TRL(SC3KEY("mp.rt_double"), "Doble router (doble NAT)", "Two routers (double NAT)"));
+            _snprintf(l2, c2, TRL(SC3KEY("mp.rt_double2"), "Abre tambi\xe9n el puerto %d en el router principal", "Also open port %d on the main router"), port);
+        } else {
+            _snprintf(l1, c1, upnp_check() == 1 ? TRL(SC3KEY("mp.rt_ok_checked"), "Puerto %d abierto (comprobado)", "Port %d open (checked)")
+                                               : TRL(SC3KEY("mp.rt_ok"), "Puerto %d abierto en el router", "Port %d open on the router"), port);
+            _snprintf(l2, c2, TRL(SC3KEY("mp.rt_share"), "Para tus amigos: %s  puerto %d", "For your friends: %s  port %d"), ext[0] ? ext : "?", port);
+        }
+        break;
+    case MP_RT_NOROUTER:
+        _snprintf(l1, c1, "%s", TRL(SC3KEY("mp.rt_none"), "El router no tiene UPnP", "The router has no UPnP"));
+        _snprintf(l2, c2, TRL(SC3KEY("mp.rt_hand"), "Abre a mano TCP %d hacia %s (gu\xed" "a)", "Forward TCP %d to %s by hand (guide)"), port, lan);
+        break;
+    case MP_RT_CONFLICT:
+        who = strstr(detail, " to ") ? strstr(detail, " to ") + 4 : "";
+        _snprintf(l1, c1, TRL(SC3KEY("mp.rt_taken"), "El puerto %d ya est\xe1 en uso", "Port %d is already taken"), port);
+        _snprintf(l2, c2, TRL(SC3KEY("mp.rt_taken2"), "Va a otro equipo %s: usa otro puerto", "It goes to another device %s: use another port"), who);
+        break;
+    case MP_RT_FAILED:
+        _snprintf(l1, c1, "%s", TRL(SC3KEY("mp.rt_refused"), "El router no abri\xf3 el puerto", "The router did not open the port"));
+        _snprintf(l2, c2, TRL(SC3KEY("mp.rt_hand"), "Abre a mano TCP %d hacia %s (gu\xed" "a)", "Forward TCP %d to %s by hand (guide)"), port, lan);
+        break;
+    default:
+        if (g_role == 1) {
+            _snprintf(l1, c1, "%s", TRL(SC3KEY("mp.rt_closed"), "Puerto cerrado en el router", "Port closed on the router"));
+            _snprintf(l2, c2, TRL(SC3KEY("mp.rt_lan"), "En tu red: %s  puerto %d", "On your network: %s  port %d"), lan, port);
+        } else if (g_role == 0) {
+            _snprintf(l1, c1, "%s", mp_router_wanted() ? TRL(SC3KEY("mp.rt_auto"), "Se abrir\xe1 al hospedar", "Opens when you host")
+                                                       : TRL(SC3KEY("mp.rt_ask"), "Amigos fuera de tu red", "Friends outside your network"));
+        }
+        break;
+    }
+    if (c1 > 0) l1[c1 - 1] = 0;
+    if (c2 > 0) l2[c2 - 1] = 0;
+}
+/* the result as a chat line, once per change (game thread) */
+static void router_tick(void) {
+    char l1[96], l2[128];
+    int st;
+    upnp_tick();
+    if (!upnp_take_notice()) return;
+    st = mp_router_state();
+    if (st == MP_RT_BUSY || st == MP_RT_OFF || g_state == MP_IDLE) return;
+    mp_router_lines(l1, sizeof(l1), l2, sizeof(l2));
+    g_status_dirty = 1;
+    mp_notice(SC3KEY("mp.rt_notice"), "%s. %s", "%s. %s", l1, l2);
 }
 
 /* tell the others we go (BYE), flush up to 500 ms, close everything. State and g_err are left to the caller. */
@@ -1214,7 +1332,25 @@ static void host_send_start_if_ready(void) {
     seed = get32(g_city_sha);   /* the seed pin base every peer used for the load (mp_det_begin) */
     day = city ? city_day(city) : -1;
     put32(pl, seed); put32(pl + 4, (DWORD)day); put32(pl + 8, (DWORD)g_turn_days);
-    put32(pl + 12, (DWORD)turn_cfg_delay()); put32(pl + 16, g_epoch);
+    {   /* mpinet: input delay from the slowest guest's round trip */
+        int d = turn_cfg_delay(), rtt = -1;
+        for (i = 0; i < MP_MAX_PLAYERS; i++)
+            if (g_pl[i].used && !g_pl[i].is_host && !g_pl[i].late) {
+                int r = net_rtt(g_pl[i].conn);
+                if (g_pl[i].rtt_hi > r) r = g_pl[i].rtt_hi;
+                if (r > rtt) rtt = r;
+            }
+        if (g_cfg_delay_auto && rtt > 0 && g_cfg_turn_ms > 0) {
+            int want = (rtt / 2 + g_cfg_margin_ms + g_cfg_turn_ms - 1) / g_cfg_turn_ms;
+            if (want > d) d = want;
+            if (d > 12) d = 12;
+        }
+        g_delay_used = d; g_delay_rtt = rtt;
+        turn_set_start_lag(g_cfg_start_lag && rtt > 0 ? rtt / 2 : 0);
+        mp_log("START> input delay %d turn(s) (%s, slowest round trip %d ms, [mp] delay %d)", d,
+               g_cfg_delay_auto ? "auto" : "fixed", rtt, turn_cfg_delay());
+    }
+    put32(pl + 12, (DWORD)g_delay_used); put32(pl + 16, g_epoch);
     /* mpdis2: byte 20 = the host's random-disaster setting (SimPrefs bEnableDisasters), the session's for everyone */
     dis = mp_det_dispref_own();
     put32(pl + 20, (DWORD)(dis > 0));
@@ -1231,7 +1367,7 @@ static void host_send_start_if_ready(void) {
         mp_log("START> unpause: depth was %ld", d);
     }
     mp_det_dispref_set(dis > 0, "the host's own");
-    turn_on_start(seed, day, g_turn_days, turn_cfg_delay(), g_epoch);
+    turn_on_start(seed, day, g_turn_days, g_delay_used, g_epoch);
     /* mprejoin: a resync (a join, a mismatch) while the mayors had paused keeps the pause. START above runs every peer
      * again, so the host queues the stock pause as its own command: every PC stops at the same boundary (input delay). */
     if (g_resync && g_resync_paused) {
@@ -1714,6 +1850,12 @@ static void guest_on_frame(mp_in_t *m) {
             fail_tr(SC3KEY("mp.host_fired"), "El anfitri\xf3n fue despedido: la partida termin\xf3", "The host was fired: the session is over");
         else if (m->type == MPF_BYE)
             fail_tr(SC3KEY("mp.host_ended"), "El anfitri\xf3n termin\xf3 la partida", "The host ended the session");
+        else if (was == MP_JOINING && !welcomed && strstr(reason, "cannot connect") && strstr(reason, "no answer"))   /* mpinet */
+            fail_tr(SC3KEY("mp.cant_join_timeout"), "El anfitri\xf3n no contesta en el puerto %d. Si juega fuera de tu red, tiene que abrir ese puerto en su router (gu\xed" "a: reenv\xedo de puertos / UPnP) y permitir el juego en el Firewall",
+                    "The host does not answer on port %d. If they play outside your network, they must open that port on their router (guide: port forwarding / UPnP) and allow the game in the firewall", g_port);
+        else if (was == MP_JOINING && !welcomed && strstr(reason, "nobody is hosting"))   /* mpinet */
+            fail_tr(SC3KEY("mp.cant_join_refused"), "En esa direcci\xf3n nadie hospeda en el puerto %d: revisa la direcci\xf3n y el puerto, o espera a que el anfitri\xf3n pulse Hospedar",
+                    "Nobody is hosting on port %d at that address: check the address and the port, or wait until the host clicks Host", g_port);
         else if (was == MP_JOINING && !welcomed)
             fail_tr(SC3KEY("mp.cant_join_net"), "No se pudo unir: %s", "Could not join: %s", reason);
         else if (was == MP_TRANSFER)
@@ -1784,6 +1926,7 @@ void sess_tick(void) {
     int i;
     static int was_running;
     auto_actions();
+    router_tick();   /* mpinet */
     if (g_state != MP_IDLE && city_get()) hold_install();   /* mpmodal: once, chained to what the slots hold */
     if ((g_state == MP_RUNNING) != was_running) { was_running = g_state == MP_RUNNING; if (was_running) hold_session_start(); }
     turn_tick();
@@ -1795,6 +1938,14 @@ void sess_tick(void) {
                 g_pend[i].used = 0;
             }
         if (pl_count(1) && (LONG)(now - g_last_players) >= 2000) players_broadcast();
+        for (i = 0; i < MP_MAX_PLAYERS; i++) {   /* mpinet: recent round-trip high per guest (input delay at START) */
+            player_t *p = &g_pl[i];
+            int r;
+            if (!p->used || p->is_host) continue;
+            r = net_rtt(p->conn);
+            if (p->rtt_hi > 0) p->rtt_hi -= (p->rtt_hi + 63) / 64;
+            if (r > p->rtt_hi) p->rtt_hi = r;
+        }
         if (g_state == MP_RUNNING && turn_active()) {   /* mprejoin: late players get the city at the next boundary */
             player_t *late = NULL;
             for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && !g_pl[i].is_host && g_pl[i].late) late = &g_pl[i];
@@ -1892,6 +2043,7 @@ void sess_ctl(const char *line) {
     else if (!_stricmp(arg[0], "leave")) mp_leave();
     else if (!_stricmp(arg[0], "status")) g_status_dirty = 1;
     else if (!_stricmp(arg[0], "uiopen")) mp_ui_open();
+    else if (!_stricmp(arg[0], "router")) rc = mp_router(arg[1] ? atoi(arg[1]) : 1);   /* mpinet: the window's button */
     else if (!_stricmp(arg[0], "uiclose")) mp_ui_close();
     else if (!_stricmp(arg[0], "datadump") && arg[1]) data_dump(line + (arg[1] - a));   /* tests (mprejoin) */
     else if (!_stricmp(arg[0], "load") && arg[1] && g_state == MP_IDLE) {   /* tests (mprejoin): the game's own Load, outside a session */
@@ -1930,11 +2082,21 @@ void sess_init(void) {
     if (g_turn_days < 1) g_turn_days = 1;
     g_start_unpause = GetPrivateProfileIntA("mp", "start_unpause", 1, g_mp_ini) ? 1 : 0;
     g_cfg_rejoin = GetPrivateProfileIntA("mp", "rejoin", 1, g_mp_ini) ? 1 : 0;
+    g_cfg_delay_auto = GetPrivateProfileIntA("mp", "delay_auto", 1, g_mp_ini) ? 1 : 0;   /* mpinet */
+    g_cfg_turn_ms = GetPrivateProfileIntA("mp", "delay_turn_ms", 170, g_mp_ini);
+    g_cfg_margin_ms = GetPrivateProfileIntA("mp", "delay_margin_ms", 100, g_mp_ini);
+    if (GetEnvironmentVariableA("SC3MP_DELAY_AUTO", v, sizeof(v))) g_cfg_delay_auto = atoi(v) ? 1 : 0;
+    g_cfg_start_lag = GetPrivateProfileIntA("mp", "start_lag", 1, g_mp_ini) ? 1 : 0;
+    if (GetEnvironmentVariableA("SC3MP_START_LAG", v, sizeof(v))) g_cfg_start_lag = atoi(v) ? 1 : 0;
     /* turn engine (stream mpturn): input delay in turns, clock timer period, credit pacing, hash per turn, resync on a
      * hash mismatch, a log line per boundary */
     turn_set_config(GetPrivateProfileIntA("mp", "delay", 2, g_mp_ini), GetPrivateProfileIntA("mp", "period_ms", 10, g_mp_ini),
                     GetPrivateProfileIntA("mp", "credit", 1, g_mp_ini), GetPrivateProfileIntA("mp", "hash", 1, g_mp_ini),
                     GetPrivateProfileIntA("mp", "auto_resync", 1, g_mp_ini), GetPrivateProfileIntA("mp", "hash_log", 0, g_mp_ini));
+    if (GetEnvironmentVariableA("SC3MP_DELAY", v, sizeof(v)) && atoi(v) >= 0)   /* mpinet: tests */
+        turn_set_config(atoi(v), GetPrivateProfileIntA("mp", "period_ms", 10, g_mp_ini),
+                        GetPrivateProfileIntA("mp", "credit", 1, g_mp_ini), GetPrivateProfileIntA("mp", "hash", 1, g_mp_ini),
+                        GetPrivateProfileIntA("mp", "auto_resync", 1, g_mp_ini), GetPrivateProfileIntA("mp", "hash_log", 0, g_mp_ini));
     GetPrivateProfileStringA("mp", "compare_ini", g_compare_ini, g_compare_ini, sizeof(g_compare_ini), g_mp_ini);
     GetPrivateProfileStringA("mp", "ignore_files", "", g_ignore_files, sizeof(g_ignore_files), g_mp_ini);
     GetPrivateProfileStringA("mp", "ignore_env", "", g_ignore_env, sizeof(g_ignore_env), g_mp_ini);
@@ -1950,6 +2112,7 @@ void sess_init(void) {
 
 void sess_exit(void) {
     int i;
+    upnp_exit();   /* mpinet: never leave a mapping on the router */
     if (g_state == MP_IDLE) return;
     mp_log("EXIT> the game window is closing, state %s", k_state_name[g_state]);
     if (g_role == 1) {

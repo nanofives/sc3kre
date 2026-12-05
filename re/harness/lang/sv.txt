@@ -1284,3 +1284,53 @@ mp.st_wait=". Väntar på "
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: No city loaded. Open or start a city first.
 mp.st_nocity=Ingen stad laddad. Öppna eller starta en stad först.
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Nobody is hosting on port %d at that address: check the address and the port, or wait until the host clicks Host
+mp.cant_join_refused=Ingen är värd på port %d på den adressen: kontrollera adress och port, eller vänta tills värden klickar på Var värd
+# en: The host does not answer on port %d. If they play outside your network, they must open that port on their router (guide: port forwarding / UPnP) and allow the game in the firewall
+mp.cant_join_timeout=Värden svarar inte på port %d. Om värden spelar utanför ditt nätverk måste porten öppnas i värdens router (guide: portvidarebefordran / UPnP) och spelet tillåtas i brandväggen
+# en: Friends outside your network
+mp.rt_ask=Vänner utanför ditt nätverk
+# en: Opens when you host
+mp.rt_auto=Öppnas när du är värd
+# en: Close port
+mp.rt_btn_close=Stäng port
+# en: Open port
+mp.rt_btn_open=Öppna port
+# en: Opening port %d
+mp.rt_busy=Öppnar port %d
+# en: Asking the router (UPnP / NAT-PMP)
+mp.rt_busy2=Frågar routern (UPnP / NAT-PMP)
+# en: Your ISP uses CGNAT
+mp.rt_cgnat=Din leverantör använder CGNAT
+# en: Friends outside cannot connect: see the guide (VPN)
+mp.rt_cgnat2=Ingen kan ansluta utifrån: se guiden (VPN)
+# en: Port closed on the router
+mp.rt_closed=Porten stängd i routern
+# en: Router: turned off
+mp.rt_disabled=Router: avstängd
+# en: Two routers (double NAT)
+mp.rt_double=Två routrar (dubbel NAT)
+# en: Also open port %d on the main router
+mp.rt_double2=Öppna port %d även i huvudroutern
+# en: Forward TCP %d to %s by hand (guide)
+mp.rt_hand=Vidarebefordra TCP %d till %s för hand (guide)
+# en: On your network: %s  port %d
+mp.rt_lan=I ditt nätverk: %s  port %d
+# en: The router has no UPnP
+mp.rt_none=Routern har ingen UPnP
+# en: %s. %s
+mp.rt_notice=%s. %s
+# en: Port %d open on the router
+mp.rt_ok=Port %d öppen i routern
+# en: Port %d open (checked)
+mp.rt_ok_checked=Port %d öppen (kontrollerad)
+# en: The router did not open the port
+mp.rt_refused=Routern öppnade inte porten
+# en: For your friends: %s  port %d
+mp.rt_share=Till dina vänner: %s  port %d
+# en: Port %d is already taken
+mp.rt_taken=Port %d är redan upptagen
+# en: It goes to another device %s: use another port
+mp.rt_taken2=Den går till en annan enhet %s: välj en annan port

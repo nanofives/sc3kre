@@ -1284,3 +1284,53 @@ mp.st_wait=". In attesa di "
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: No city loaded. Open or start a city first.
 mp.st_nocity=Nessuna città caricata. Apri o inizia prima una città.
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Nobody is hosting on port %d at that address: check the address and the port, or wait until the host clicks Host
+mp.cant_join_refused=Nessuno ospita sulla porta %d a quell'indirizzo: controlla indirizzo e porta, o aspetta che l'host clicchi Ospita
+# en: The host does not answer on port %d. If they play outside your network, they must open that port on their router (guide: port forwarding / UPnP) and allow the game in the firewall
+mp.cant_join_timeout=L'host non risponde sulla porta %d. Se gioca fuori dalla tua rete, deve aprire quella porta sul suo router (guida: inoltro porte / UPnP) e consentire il gioco nel firewall
+# en: Friends outside your network
+mp.rt_ask=Amici fuori dalla tua rete
+# en: Opens when you host
+mp.rt_auto=Si apre quando ospiti
+# en: Close port
+mp.rt_btn_close=Chiudi porta
+# en: Open port
+mp.rt_btn_open=Apri porta
+# en: Opening port %d
+mp.rt_busy=Apertura della porta %d
+# en: Asking the router (UPnP / NAT-PMP)
+mp.rt_busy2=Richiesta al router (UPnP / NAT-PMP)
+# en: Your ISP uses CGNAT
+mp.rt_cgnat=Il tuo provider usa il CGNAT
+# en: Friends outside cannot connect: see the guide (VPN)
+mp.rt_cgnat2=Da fuori non si entra: vedi la guida (VPN)
+# en: Port closed on the router
+mp.rt_closed=Porta chiusa sul router
+# en: Router: turned off
+mp.rt_disabled=Router: disattivato
+# en: Two routers (double NAT)
+mp.rt_double=Due router (doppio NAT)
+# en: Also open port %d on the main router
+mp.rt_double2=Apri la porta %d anche sul router principale
+# en: Forward TCP %d to %s by hand (guide)
+mp.rt_hand=Inoltra TCP %d a %s a mano (guida)
+# en: On your network: %s  port %d
+mp.rt_lan=Nella tua rete: %s  porta %d
+# en: The router has no UPnP
+mp.rt_none=Il router non ha UPnP
+# en: %s. %s
+mp.rt_notice=%s. %s
+# en: Port %d open on the router
+mp.rt_ok=Porta %d aperta sul router
+# en: Port %d open (checked)
+mp.rt_ok_checked=Porta %d aperta (verificata)
+# en: The router did not open the port
+mp.rt_refused=Il router non ha aperto la porta
+# en: For your friends: %s  port %d
+mp.rt_share=Per i tuoi amici: %s  porta %d
+# en: Port %d is already taken
+mp.rt_taken=La porta %d è già occupata
+# en: It goes to another device %s: use another port
+mp.rt_taken2=Va a un altro dispositivo %s: usa un'altra porta

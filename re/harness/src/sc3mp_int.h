@@ -157,6 +157,7 @@ void  turn_local_cmd(const BYTE *rec, DWORD len);
 DWORD turn_apply_msg(const DWORD *msg, char *out, int cap);
 void  turn_set_config(int delay, int period, int credit, int hash, int autoresync, int hashlog);
 int   turn_cfg_delay(void);
+void  turn_set_start_lag(int ms);              /* mpinet: host, before turn_on_start: hold the prestart this much longer */
 void  turn_resync_request(const char *why);   /* host; "join\t<name>" = a late player's join (mprejoin): no resync streak */
 int   turn_hostonly(void);                     /* 1 while a host-only disaster runs (its resync is pending) */
 void  turn_hostonly_auto(DWORD id);            /* mpdis2: the sim started a host-only disaster by itself */
@@ -213,6 +214,30 @@ void  dis_begin(void);                         /* from mp_det_begin */
 void  dis_report(void);                        /* from mp_det_report */
 int   dis_drop_post(const DWORD *msg);         /* from ns_post: 1 = drop this message post */
 int   dis_tornsim_on(void);                    /* TORNSIM installed: the tornado runs in lockstep */                    /* 1 .. 0 around our own news-ticker lines (their ids stay out of the sim's) */
+
+/* ------------------------------------------------------------------ sc3mp_upnp.c (stream mpinet): router port mapping */
+#define UP_OFF       0                         /* no mapping */
+#define UP_BUSY      1                         /* a request to the router runs */
+#define UP_MAPPED    2                         /* TCP port -> this PC, read back from the router */
+#define UP_FAILED    3                         /* the router answered but refused */
+#define UP_NOROUTER  4                         /* no UPnP IGD / NAT-PMP answer on the LAN */
+#define UP_CONFLICT  5                         /* the port already goes to another device */
+#define UPX_NONE     0                         /* external address classes */
+#define UPX_PUBLIC   1
+#define UPX_PRIVATE  2                         /* double NAT: this router sits behind another */
+#define UPX_CGNAT    3                         /* 100.64/10: the ISP's NAT, no forward can work */
+int   upnp_disabled(void);                     /* SC3MP_UPNP=0 */
+int   upnp_open(int port);                     /* game thread: start mapping TCP port -> this PC (worker thread) */
+void  upnp_close(void);                        /* remove our mapping (worker thread) */
+void  upnp_exit(void);                         /* process exit: remove it now */
+void  upnp_tick(void);                         /* 250 ms: lease renewal */
+int   upnp_state(void);                        /* UP_* */
+int   upnp_port(void);
+int   upnp_ext_class(void);                    /* UPX_* */
+int   upnp_check(void);                        /* -1 not run, 0 router did not loop back, 1 reached this PC */
+int   upnp_take_notice(void);                  /* 1 once after each state change (chat line) */
+void  upnp_info(char *ext, int ecap, char *model, int mcap, char *detail, int dcap);
+int   upnp_local_ip(char *out, int cap);       /* this PC's LAN address (route to the default gateway), 1 ok */
 
 /* ------------------------------------------------------------------ sc3mp_hold.c (stream mpmodal): holding dialogs */
 void  hold_install(void);                      /* game thread: wrap city vt+0x21c / +0x220 once (SC3MP_HOLD=0: never) */

@@ -59,7 +59,8 @@
 /* control ids (any non-zero value works, see the header; a block of our own) */
 #define ID_BASE      0x4D505500   /* "MPU" */
 enum { ID_NAME_L = ID_BASE + 1, ID_NAME, ID_ADDR_L, ID_ADDR, ID_PORT_L, ID_PORT, ID_HOST, ID_JOIN, ID_START, ID_LEAVE,
-       ID_CLOSE, ID_STATUS, ID_PLAY_H, ID_CHAT_H, ID_CHAT, ID_SEND, ID_TITLE, ID_PLAYER0 = ID_BASE + 0x40, ID_LINE0 = ID_BASE + 0x60 };
+       ID_CLOSE, ID_STATUS, ID_PLAY_H, ID_CHAT_H, ID_CHAT, ID_SEND, ID_TITLE, ID_ROUTER, ID_RT1, ID_RT2,
+       ID_PLAYER0 = ID_BASE + 0x40, ID_LINE0 = ID_BASE + 0x60 };
 #define UI_W        420
 #define FRAME       8             /* frame bands, outside in: 1 grey, 1 white, 5 lavender, 1 blue line */
 #define TITLE_H     30
@@ -81,6 +82,8 @@ static int    g_top;                      /* first control row (below the title 
 static void  *g_w_name, *g_w_addr, *g_w_port, *g_w_chat;          /* cIGZWinLineInput (own references) */
 static void  *g_b_host, *g_b_join, *g_b_start, *g_b_leave, *g_b_send;   /* button windows */
 static void  *g_l_status, *g_l_player[UI_ROWS], *g_l_line[UI_LINES];   /* label windows */
+static void  *g_b_router, *g_l_rt1, *g_l_rt2;                          /* mpinet: router button + its two lines */
+static char   g_c_router[48], g_c_rt1[96], g_c_rt2[128];
 static char   g_c_status[192], g_c_player[UI_ROWS][96], g_c_line[UI_LINES][UI_LINE_CH + 8];
 static char   g_lines[UI_LINES][UI_LINE_CH + 8];   /* chat log ring, oldest first */
 static int    g_last_state = -1;
@@ -545,6 +548,13 @@ static void refresh(void) {
     default:          _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(0)); break;
     }
     buf[sizeof(buf) - 1] = 0;
+    if ((st == MP_ERROR || (st == MP_IDLE && g_err[0])) && lstrlenA(buf) > 60) {
+        /* mpinet: the status line holds about 60 characters; a long error (the join timeout) is cut at its first
+         * sentence end instead of mid-word. The whole text is in the chat. */
+        char *p = buf + 12, *cut = NULL;
+        for (; *p; p++) if ((p[0] == '.' || p[0] == ':') && p[1] == ' ') { cut = p; break; }
+        if (cut && cut - buf <= 64) cut[p[0] == '.' ? 1 : 0] = 0;
+    }
     set_caption(g_l_status, g_c_status, sizeof(g_c_status), buf);
     for (i = 0; i < UI_ROWS; i++) {
         if (i < n) {
@@ -561,6 +571,16 @@ static void refresh(void) {
         set_caption(g_l_player[i], g_c_player[i], sizeof(g_c_player[i]), buf);
     }
     for (i = 0; i < UI_LINES; i++) set_caption(g_l_line[i], g_c_line[i], sizeof(g_c_line[i]), g_lines[i]);
+    {   /* mpinet: router row, for the host (and before hosting, to turn the option on) */
+        char l1[96], l2[128];
+        int rt = st == MP_IDLE || st == MP_ERROR || mp_is_host();
+        mp_router_lines(l1, sizeof(l1), l2, sizeof(l2));
+        set_caption(g_b_router, g_c_router, sizeof(g_c_router), mp_router_wanted()
+                    ? SC3TR(g_es, "mp.rt_btn_close", "Cerrar puerto", "Close port") : SC3TR(g_es, "mp.rt_btn_open", "Abrir puerto", "Open port"));
+        set_caption(g_l_rt1, g_c_rt1, sizeof(g_c_rt1), rt ? l1 : "");
+        set_caption(g_l_rt2, g_c_rt2, sizeof(g_c_rt2), rt ? l2 : "");
+        show(g_b_router, rt && mp_router_state() != MP_RT_DISABLED);
+    }
     /* buttons: idle Host + Join; host lobby Start + Leave; otherwise Leave */
     show(g_b_host,  st == MP_IDLE);
     show(g_b_join,  st == MP_IDLE);
@@ -596,6 +616,10 @@ static void click(DWORD id) {
                id == ID_JOIN ? "address " : "", id == ID_JOIN ? addr : "", port, rc);
         if (rc != MP_OK) _snprintf(g_err, sizeof(g_err) - 1, SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(rc));
         else g_err[0] = 0;
+        break;
+    case ID_ROUTER:   /* mpinet: "Open the port on my router" (opt-in, kept in sc3mp.ini [net] upnp) */
+        rc = mp_router(!mp_router_wanted());
+        mp_log("UI> router button: option %s -> %d", mp_router_wanted() ? "on" : "off", rc);
         break;
     case ID_START:
         rc = mp_start();
@@ -752,7 +776,7 @@ static int build(void *rt) {
     gzs_free(s);
     vc((BYTE *)p + 0xa4, 0x54, 2, (DWORD)dlg_cmd, 0, 0, 0, 0);   /* cIGZWinGenDlg::SetCommandCallback(fn, ctx) */
     body_bg(p);
-    h = 448;
+    h = 495;   /* mpinet: +47 for the router row */
     layout_rect(rt, &x, &y, UI_W, h);
     V4(p, 0xc8, x, y, x + UI_W, y + h);
     if (!(V1(rt, 0x34, p) & 0xff)) { mp_log("UI> root refused the dialog"); g_dlg = NULL; return 0; }
@@ -785,6 +809,12 @@ static int build(void *rt) {
     y += 34;
     g_l_status = add_label(ID_STATUS, "", 20, y, UI_W - 40, txt);
     y += 22;
+    /* mpinet: router row (button + what the router said), then the address to send a friend */
+    g_b_router = add_button(ID_ROUTER, SC3TR(g_es, "mp.rt_btn_open", "Abrir puerto", "Open port"), 20, y, 120, 24);
+    g_l_rt1 = add_label(ID_RT1, "", 148, y + 4, UI_W - 168, txt);
+    y += 27;
+    g_l_rt2 = add_label(ID_RT2, "", 20, y, UI_W - 40, txt);
+    y += 20;
     add_label(ID_PLAY_H, SC3TR(g_es, "mp.players", "Jugadores", "Players"), 20, y, 200, lab);
     y += 17;
     for (i = 0; i < UI_ROWS; i++, y += 15) g_l_player[i] = add_label(ID_PLAYER0 + i, "", 32, y, UI_W - 52, txt);
@@ -807,6 +837,7 @@ static int build(void *rt) {
     add_label(ID_TITLE, SC3TR(g_es, "mp.title", "Multijugador", "Multiplayer"), FRAME + 10, FRAME + 7, 300, col(0xde, 0xdf, 0xff));
     g_last_state = -1;
     memset(g_c_status, 0, sizeof(g_c_status)); memset(g_c_player, 0, sizeof(g_c_player)); memset(g_c_line, 0, sizeof(g_c_line));
+    g_c_router[0] = g_c_rt1[0] = g_c_rt2[0] = 0;   /* mpinet */
     { LONG *l = (LONG *)(g_dlg + 0x80);
       mp_log("UI> window built: 0x%08lX at [%ld %ld %ld %ld], title %d px, inputs %s, root 0x%08lX", (DWORD)g_dlg, l[0], l[1], l[2], l[3], th,
              g_w_name && g_w_addr && g_w_port && g_w_chat ? "ok" : "MISSING", (DWORD)rt); }

@@ -452,6 +452,10 @@ mp.cant_join=%s could not join: %s
 # sc3mp_session.c
 mp.cant_join_net=Could not join: %s
 # sc3mp_session.c
+mp.cant_join_refused=Nobody is hosting on port %d at that address: check the address and the port, or wait until the host clicks Host
+# sc3mp_session.c
+mp.cant_join_timeout=The host does not answer on port %d. If they play outside your network, they must open that port on their router (guide: port forwarding / UPnP) and allow the game in the firewall
+# sc3mp_session.c
 mp.cant_load_p=%s could not load the city: %s
 # sc3mp_ui.c
 mp.chat=Chat
@@ -635,6 +639,50 @@ mp.rj_shost=switch %s: the host has %s, you do not set it
 mp.rj_started=the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
 # sc3mp_session.c
 mp.rj_syou=switch %s: yours is %s, the host does not set it
+# sc3mp_session.c
+mp.rt_ask=Friends outside your network
+# sc3mp_session.c
+mp.rt_auto=Opens when you host
+# sc3mp_ui.c
+mp.rt_btn_close=Close port
+# sc3mp_ui.c
+mp.rt_btn_open=Open port
+# sc3mp_session.c
+mp.rt_busy=Opening port %d
+# sc3mp_session.c
+mp.rt_busy2=Asking the router (UPnP / NAT-PMP)
+# sc3mp_session.c
+mp.rt_cgnat=Your ISP uses CGNAT
+# sc3mp_session.c
+mp.rt_cgnat2=Friends outside cannot connect: see the guide (VPN)
+# sc3mp_session.c
+mp.rt_closed=Port closed on the router
+# sc3mp_session.c
+mp.rt_disabled=Router: turned off
+# sc3mp_session.c
+mp.rt_double=Two routers (double NAT)
+# sc3mp_session.c
+mp.rt_double2=Also open port %d on the main router
+# sc3mp_session.c
+mp.rt_hand=Forward TCP %d to %s by hand (guide)
+# sc3mp_session.c
+mp.rt_lan=On your network: %s  port %d
+# sc3mp_session.c
+mp.rt_none=The router has no UPnP
+# sc3mp_session.c
+mp.rt_notice=%s. %s
+# sc3mp_session.c
+mp.rt_ok=Port %d open on the router
+# sc3mp_session.c
+mp.rt_ok_checked=Port %d open (checked)
+# sc3mp_session.c
+mp.rt_refused=The router did not open the port
+# sc3mp_session.c
+mp.rt_share=For your friends: %s  port %d
+# sc3mp_session.c
+mp.rt_taken=Port %d is already taken
+# sc3mp_session.c
+mp.rt_taken2=It goes to another device %s: use another port
 # sc3mp_ui.c
 mp.send=Send
 # sc3mp_session.c

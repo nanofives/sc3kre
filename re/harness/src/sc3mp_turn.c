@@ -75,9 +75,25 @@ static double  g_prestart_t, g_day_t;
 static long    g_day_seen = -1;
 /* config */
 static int     g_cfg_settle = 300;
+/* mpinet (2026-12-05): START reaches a guest one network trip after the host sent it, so a guest starts its clock that
+ * much later than the host and the clock credit keeps that offset for the whole epoch: the host then waits at every
+ * boundary for reports that are a full round trip old (verify/mpinet/RESULTS.md, 300 ms round trip: 16 waits over 50 ms
+ * in 60 days at input delay 2, the guest none). The host holds its own prestart for half the slowest round trip, so every
+ * peer releases its clock at about the same moment and the input delay has to cover one trip, not two. */
+static int     g_start_lag, g_start_lag_next;
+void turn_set_start_lag(int ms) { g_start_lag_next = ms > 0 && ms < 5000 ? ms : 0; }
 static int     g_cfg_delay = 2, g_cfg_period = 10, g_cfg_credit = 1, g_cfg_hash = 1, g_cfg_autoresync = 1, g_cfg_hashlog = 0;
 /* stats */
 static DWORD   g_turns, g_cmds_applied, g_cmds_sent, g_hash_ok, g_hash_bad, g_resyncs, g_last_lo, g_last_hi, g_wait_ms_max;
+/* mpinet (2026-12-05): latency counters, per epoch. WAIT = the time a boundary waits for the turn list (guest) or for
+ * the guests' reports (host) after its own work is done: the part internet latency adds. Own-command latency = from
+ * the local record (turn_local_cmd) to its apply on this PC, matched in order by the player id in seq's top byte. */
+static double  g_wait_t0, g_wait_sum, g_wait_max, g_epoch_t0, g_lat_sum, g_lat_max;
+static DWORD   g_stall50, g_stall250, g_lat_n;
+#define LATQ 64
+static double  g_latq[LATQ];
+static int     g_latq_h, g_latq_n;
+int  mp_my_id(void);
 static double  g_hash_us_sum;
 /* test */
 static long    g_saveat = -1;
@@ -147,6 +163,7 @@ typedef struct { long k; int have; DWORD lo, hi; int n; BYTE *recs; } HEnt;
 static HEnt g_hmine[RING];                         /* host's own hashes + records */
 static HEnt g_hpeer[MP_MAX_PLAYERS][RING];         /* guests', by player id % MP_MAX_PLAYERS */
 static long g_guest_k[MP_MAX_PLAYERS];             /* last boundary each guest reported */
+static double g_guest_rx_t[MP_MAX_PLAYERS];         /* mpinet: when that report arrived (now_ms) */
 static void hent_set(HEnt *h, long k, DWORD lo, DWORD hi, const BYTE *recs, int n) {
     free(h->recs);
     h->k = k; h->have = 1; h->lo = lo; h->hi = hi; h->n = n;
@@ -460,8 +477,11 @@ void turn_on_start(DWORD seed, long start_day, int turn_days, int delay, DWORD e
     g_sched = NULL;   /* the load made a new scheduler: the first run_command after this sets it (TS_MARKPEND) */
     g_next = g_L; g_k = 0;
     g_paused = 0; g_sub_applied = 0; g_host_sub = 0; g_pause_k = -1;
+    g_start_lag = g_start_lag_next; g_start_lag_next = 0;   /* mpinet: host only, set by the session for this START */
     g_hostonly = 0;   /* a new epoch (START / resync): every peer has the same city again */
     g_hash_ok = g_hash_bad = 0; g_turns = 0; g_cmds_applied = 0;   /* per epoch (status file); resyncs keep counting */
+    g_wait_sum = g_wait_max = g_lat_sum = g_lat_max = 0; g_stall50 = g_stall250 = g_lat_n = 0; g_latq_h = g_latq_n = 0;   /* mpinet */
+    g_epoch_t0 = 0;
     lists_clear();
     hashes_clear();
     /* mplan LAN rehearsal 2026-12-03: a guest HASH for the old epoch that arrived during the resync transfer failed its
@@ -520,6 +540,7 @@ int turn_cfg_delay(void) { return g_cfg_delay; }
 static void host_take_cmd(const BYTE *rec, DWORD len, int from);
 void turn_local_cmd(const BYTE *rec, DWORD len) {
     g_cmds_sent++;
+    if (g_latq_n < LATQ) { g_latq[(g_latq_h + g_latq_n) % LATQ] = now_ms(); g_latq_n++; }   /* mpinet: own-command latency */
     mp_log("CMD> local %s (%lu bytes) at day +%ld", cmd_class_name(*(const WORD *)rec), len, turn_day());
     if (mp_role() == 1) host_take_cmd(rec, len, 0);
     else if (mp_role() == 2) mp_send_host(MPF_CMD, rec, len, NULL, 0);
@@ -611,6 +632,12 @@ static int apply_list(const BYTE *d, DWORD len, int n, long k, int sub) {
         char desc[300];
         DWORD r;
         if (off + 12 + l > len) break;
+        if (g_latq_n && (int)(get32(d + off + 4) >> 24) == mp_my_id()) {   /* mpinet: one of mine, in order */
+            double lat = now_ms() - g_latq[g_latq_h];
+            g_latq_h = (g_latq_h + 1) % LATQ; g_latq_n--;
+            g_lat_sum += lat; g_lat_n++;
+            if (lat > g_lat_max) g_lat_max = lat;
+        }
         r = cmd_apply(city, d + off, 12 + l, desc, sizeof(desc));
         mp_log("APPLY> %ld.%d seq %lu %s: %s", k, sub, get32(d + off + 4), cmd_class_name(*(const WORD *)(d + off)), desc);
         (void)r;
@@ -799,6 +826,8 @@ void turn_pump(void) {
         case TS_MSGDONE:
             boundary_report();
             set_ts(TS_WAIT);
+            g_wait_t0 = now_ms();   /* mpinet */
+            if (g_epoch_t0 == 0) g_epoch_t0 = g_wait_t0;
             continue;
         case TS_WAIT: {
             const TList *t;
@@ -809,6 +838,21 @@ void turn_pump(void) {
                     mp_log("TURN> waiting at boundary %ld for 5 s (turn list %s)", g_k, turn_list(g_k) || g_k <= g_D ? "here" : "missing");
                 }
                 return;
+            }
+            {   double w = now_ms() - g_wait_t0;   /* mpinet: what this boundary waited for the network */
+                g_wait_sum += w;
+                if (w > g_wait_max) g_wait_max = w;
+                if (w >= 50) g_stall50++;
+                if (w >= 250) g_stall250++;
+                if (w >= 50) {
+                    if (mp_role() == 1) {   /* which guest held us, and when its report came in (mpinet) */
+                        int ids[MP_MAX_PLAYERS], n = mp_guest_ids(ids, MP_MAX_PLAYERS), j, last = -1;
+                        double lt = 0;
+                        for (j = 0; j < n; j++) if (g_guest_rx_t[ids[j] % MP_MAX_PLAYERS] >= lt) { lt = g_guest_rx_t[ids[j] % MP_MAX_PLAYERS]; last = ids[j]; }
+                        mp_log("TURN> boundary %ld waited %.0f ms for the guests' reports (last: player %d, boundary %ld, %.0f ms ago, delay %d)",
+                               g_k, w, last, last >= 0 ? g_guest_k[last % MP_MAX_PLAYERS] : -1, now_ms() - lt, g_D);
+                    } else mp_log("TURN> boundary %ld waited %.0f ms for the turn list (delay %d)", g_k, w, g_D);
+                }
             }
             t = turn_list(g_k);
             if (t && t->n) {
@@ -846,7 +890,9 @@ void turn_pump(void) {
                 if (!g_stuck_logged && w > 5000) { g_stuck_logged = 1; mp_log("TURN> prestart: StartCitySimulation not done after 5 s"); }
                 return;
             }
-            if (w < g_cfg_settle) return;   /* let the work StartCitySimulation started finish ([mp] settle_ms) */
+            if (w < g_cfg_settle + g_start_lag) return;   /* let the work StartCitySimulation started finish ([mp] settle_ms);
+                                                             mpinet: + the host's start lag (half the round trip) */
+            if (g_start_lag) mp_log("TURN> host start lag %d ms (half the slowest round trip)", g_start_lag);
             mp_log("TURN> prestart done after %.0f ms (city+0x12c %u): clock released, recording on; clock pause %ld, user pause %ld, hidden %ld",
                    w, c[0x12c], *(long *)(g_clk + 0x54), *(long *)(c + 0x140), *(long *)(c + 0x144));
             g_k = 0;
@@ -893,7 +939,7 @@ void turn_on_frame(int from, int type, const BYTE *d, DWORD len) {
         if (n < 0 || len < 20 + 16 * (DWORD)n) n = 0;
         h = &g_hpeer[from % MP_MAX_PLAYERS][k % RING];
         hent_set(h, k, get32(d + 8), get32(d + 12), d + 20, n);
-        if (k > g_guest_k[from % MP_MAX_PLAYERS]) g_guest_k[from % MP_MAX_PLAYERS] = k;
+        if (k > g_guest_k[from % MP_MAX_PLAYERS]) { g_guest_k[from % MP_MAX_PLAYERS] = k; g_guest_rx_t[from % MP_MAX_PLAYERS] = now_ms(); }
         host_compare(from, k);
         wake();
     } else if (type == MPF_TURN && mp_role() == 2 && len >= 16) {
@@ -946,10 +992,15 @@ int turn_status(char *buf, int cap) {
     cmd_stats(&rec, &ref);
     return _snprintf(buf, cap, "turn_state=%s\r\nepoch=%lu\r\nboundary=%ld\r\nturn_day=%ld\r\nturns=%lu\r\ncmds_recorded=%lu\r\ncmds_refused=%lu\r\n"
                      "cmds_applied=%lu\r\nhash_ok=%lu\r\nhash_bad=%lu\r\nhash_last=%08lX%08lX\r\nhash_ms_avg=%.1f\r\nresyncs=%lu\r\n"
-                     "paused=%d\r\nhold_ms_max=%lu\r\nseed_calls=%lu\r\nmismatch=%s\r\n",
+                     "paused=%d\r\nhold_ms_max=%lu\r\nseed_calls=%lu\r\nmismatch=%s\r\n"
+                     "delay=%d\r\nwait_ms_sum=%.0f\r\nwait_ms_max=%.0f\r\nstalls_50=%lu\r\nstalls_250=%lu\r\nms_per_turn=%.1f\r\n"
+                     "cmd_lat_n=%lu\r\ncmd_lat_avg=%.0f\r\ncmd_lat_max=%.0f\r\n",
                      k_ts[g_ts], g_epoch, g_k, turn_day(), g_turns, rec, ref, g_cmds_applied, g_hash_ok, g_hash_bad, g_last_hi, g_last_lo,
                      g_turns ? g_hash_us_sum / 1000.0 / (double)(g_turns ? g_turns : 1) : 0.0, g_resyncs, g_paused, g_wait_ms_max,
-                     mp_det_seed_calls(), g_last_mismatch);
+                     mp_det_seed_calls(), g_last_mismatch,
+                     g_D, g_wait_sum, g_wait_max, g_stall50, g_stall250,
+                     g_k > 0 && g_epoch_t0 > 0 ? (now_ms() - g_epoch_t0) / (double)g_k : 0.0,
+                     g_lat_n, g_lat_n ? g_lat_sum / g_lat_n : 0.0, g_lat_max);
 }
 int turn_ctl(const char *line) {
     char a[16][64];

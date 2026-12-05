@@ -92,6 +92,24 @@ void mp_log(const char *fmt, ...);
  * line takes its id from the ui range and not from the counter the sim keeps in saved records. */
 void mp_ticker_ui(int on);
 
+/* mpinet (2026-12-05): "Open the port on my router" (sc3mp_upnp.c: UPnP IGD, then NAT-PMP; LAN only). Opt-in: the choice is
+ * kept in sc3mp.ini [net] upnp=1, and while it is on every hosted session maps its port and removes the mapping when the
+ * session ends. */
+#define MP_RT_OFF        0    /* no mapping (and the option is off, or this PC is not hosting) */
+#define MP_RT_BUSY       1    /* asking the router */
+#define MP_RT_MAPPED     2
+#define MP_RT_FAILED     3    /* the router refused */
+#define MP_RT_NOROUTER   4    /* no UPnP / NAT-PMP on the LAN */
+#define MP_RT_CONFLICT   5    /* the port already goes to another device */
+#define MP_RT_DISABLED   6    /* SC3MP_UPNP=0 */
+int  mp_router(int on);       /* 1 = turn the option on (and map now if hosting), 0 = off (and remove the mapping) */
+int  mp_router_wanted(void);  /* the option */
+int  mp_router_state(void);   /* MP_RT_* */
+/* two short lines for the window, in the game's language: l1 next to the button (about 34 characters), l2 below
+ * (about 52): what the router said and the address to send a friend */
+void mp_router_lines(char *l1, int c1, char *l2, int c2);
+int  mp_is_host(void);        /* 1 = this PC hosts the current session */
+
 /* defaults (sc3mp.ini [mp] port= / name= override them; the window may read them to prefill its fields) */
 #define MP_DEFAULT_PORT  30300
 int         mp_default_port(void);
