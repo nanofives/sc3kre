@@ -341,23 +341,27 @@ static void seen_check(seen_t *s, const char *what) {
 }
 
 /* ------------------------------------------------------------------ controls */
-static void *add_label(DWORD id, const char *text, int x, int y, int w, DWORD colour) {
+static void *add_label_f(DWORD id, const char *text, int x, int y, int w, DWORD colour, DWORD font, int h) {
     BYTE s[0x20];
     void *f = fac(), *lbl, *lw = NULL;
     gzs(s, text);
     lbl = (void *)V2(f, 0x44, id, s);                       /* CreateLabel */
     if (lbl) {
-        V1(lbl, 0x40, V1(f, 0x14, 0xf));                     /* font 0xf (the mods page's) */
+        V1(lbl, 0x40, V1(f, 0x14, font));                    /* font slot: 0xf (the mods page's) or 0xd = TITLE12 (mpui3) */
         V1(lbl, 0x24, colour);                               /* SetTextColor */
         lw = (void *)V0(lbl, 0x0c);                          /* AsIGZWin */
         V1(lw, 0x10c, s);                                    /* caption */
-        V4(lw, 0xc8, x, y, x + w, y + 16);
+        V4(lw, 0xc8, x, y, x + w, y + h);
         V1(lbl, 0x44, 1);                                    /* alignment as ho_add_label */
         if (!(V1(g_par, 0x34, lw) & 0xff)) { V0(lw, 0x28); lw = NULL; }
         V0(lbl, 0x08);
     }
     gzs_free(s);
     return lw;
+}
+
+static void *add_label(DWORD id, const char *text, int x, int y, int w, DWORD colour) {
+    return add_label_f(id, text, x, y, w, colour, 0xf, 16);
 }
 
 static void *add_button(DWORD id, const char *text, int x, int y, int w, int h) {
@@ -567,6 +571,11 @@ static void refresh(void) {
             if (pl[i].is_host) lstrcpyA(ping, "");
             else if (pl[i].ping_ms < 0) lstrcpyA(ping, "- ms");
             else _snprintf(ping, sizeof(ping), "%d ms", pl[i].ping_ms);
+            if (n > 4) {   /* mpui3: two columns, short text: number, name, (host) or ping, ready mark */
+                _snprintf(buf, sizeof(buf), "%d. %.12s %s %s", i + 1, pl[i].name, pl[i].is_host ? SC3TR(g_es, "mp.host_tag", "(anfitri\xf3n)", "(host)") : ping,
+                          pl[i].ready ? "+" : "-");
+                buf[sizeof(buf) - 1] = 0;
+            } else
             _snprintf(buf, sizeof(buf), "%d. %s%s%s   %s   %s%s%s", i + 1, pl[i].name, pl[i].is_host ? "  " : "",
                       pl[i].is_host ? SC3TR(g_es, "mp.host_tag", "(anfitri\xf3n)", "(host)") : "", ping,
                       pl[i].ready ? SC3TR(g_es, "mp.ready", "listo", "ready") : SC3TR(g_es, "mp.waiting", "esperando", "waiting"),
@@ -575,7 +584,11 @@ static void refresh(void) {
         } else buf[0] = 0;
         set_caption(g_l_player[i], g_c_player[i], sizeof(g_c_player[i]), buf);
     }
-    for (i = 0; i < UI_LINES; i++) set_caption(g_l_line[i], g_c_line[i], sizeof(g_c_line[i]), g_lines[i]);
+    {   /* mpui3: the log ring keeps its newest line last; the window shows it top-aligned under "Chat" (no blank gap) */
+        int f = 0;
+        while (f < UI_LINES && !g_lines[f][0]) f++;
+        for (i = 0; i < UI_LINES; i++) set_caption(g_l_line[i], g_c_line[i], sizeof(g_c_line[i]), f + i < UI_LINES ? g_lines[f + i] : "");
+    }
     {   /* mpinet: router row, for the host (and before hosting, to turn the option on) */
         char l1[96], l2[128];
         int rt = st == MP_IDLE || st == MP_ERROR || mp_is_host();
@@ -781,7 +794,7 @@ static int build(void *rt) {
     gzs_free(s);
     vc((BYTE *)p + 0xa4, 0x54, 2, (DWORD)dlg_cmd, 0, 0, 0, 0);   /* cIGZWinGenDlg::SetCommandCallback(fn, ctx) */
     body_bg(p);
-    h = 495;   /* mpinet: +47 for the router row */
+    h = 495;   /* mpinet: +47 for the router row; mpui3 resizes to the content below */
     layout_rect(rt, &x, &y, UI_W, h);
     V4(p, 0xc8, x, y, x + UI_W, y + h);
     if (!(V1(rt, 0x34, p) & 0xff)) { mp_log("UI> root refused the dialog"); g_dlg = NULL; return 0; }
@@ -810,7 +823,6 @@ static int build(void *rt) {
     g_b_join  = add_button(ID_JOIN,  SC3TR(g_es, "mp.join", "Unirse", "Join"), 128, y, 100, 26);
     g_b_start = add_button(ID_START, SC3TR(g_es, "mp.start", "Empezar", "Start"), 20, y, 100, 26);
     g_b_leave = add_button(ID_LEAVE, SC3TR(g_es, "mp.leave", "Salir", "Leave"), 128, y, 100, 26);
-    g_b_close = add_button(ID_CLOSE, SC3TR(g_es, "mp.close", "Cerrar", "Close"), UI_W - 120, y, 100, 26);
     y += 34;
     g_l_status = add_label(ID_STATUS, "", 20, y, UI_W - 40, txt);
     y += 22;
@@ -822,14 +834,20 @@ static int build(void *rt) {
     y += 20;
     add_label(ID_PLAY_H, SC3TR(g_es, "mp.players", "Jugadores", "Players"), 20, y, 200, lab);
     y += 17;
-    for (i = 0; i < UI_ROWS; i++, y += 15) g_l_player[i] = add_label(ID_PLAYER0 + i, "", 32, y, UI_W - 52, txt);
-    y += 5;
+    /* mpui3: 4 reserved rows; with 5 to 8 players a second column (rows 5..8 right of rows 1..4, short text) */
+    for (i = 0; i < UI_ROWS; i++)
+        g_l_player[i] = i < 4 ? add_label(ID_PLAYER0 + i, "", 32, y + 13 * i, UI_W - 52, txt)
+                              : add_label(ID_PLAYER0 + i, "", 222, y + 13 * (i - 4), UI_W - 242, txt);
+    y += 13 * 4;
     add_label(ID_CHAT_H, SC3TR(g_es, "mp.chat", "Chat", "Chat"), 20, y, 200, lab);
     y += 17;
     for (i = 0; i < UI_LINES; i++, y += 15) g_l_line[i] = add_label(ID_LINE0 + i, "", 32, y, UI_W - 52, txt);
     y += 6;
     g_w_chat = add_input(ID_CHAT, "", 200, 20, y + 3, UI_W - 140);
     g_b_send = add_button(ID_SEND, SC3TR(g_es, "mp.send", "Enviar", "Send"), UI_W - 114, y, 94, 24);
+    y += 34;
+    /* mpui3 (owner 2026-12-05): Close at the bottom right, under Send */
+    g_b_close = add_button(ID_CLOSE, SC3TR(g_es, "mp.close", "Cerrar", "Close"), UI_W - 114, y, 94, 26);
     y += 34;
     y += FRAME;
     if (y != h) { LONG *l = (LONG *)(g_dlg + 0x80); V4(g_dlg, 0xc8, l[0], l[1], l[0] + UI_W, l[1] + y); }
@@ -839,7 +857,9 @@ static int build(void *rt) {
        background raster (compose_bg). Measured 2026-12-03: the same bands as 19 opaque label windows cost 120 to 160 ms
        per frame (5.8 ms with the window closed, same game), so they are not windows. */
     compose_bg((int)h);
-    add_label(ID_TITLE, SC3TR(g_es, "mp.title", "Multijugador", "Multiplayer"), FRAME + 10, FRAME + 7, 300, col(0xde, 0xdf, 0xff));
+    /* mpui3: the title in TITLE12 (font slot 0xd, the Comic-style face of the Reunirse / Preferencias title bars,
+       re/analysis/UI_STYLE.md), #dedfff, 23 px line centred in the 30 px plate */
+    add_label_f(ID_TITLE, SC3TR(g_es, "mp.title", "Multijugador", "Multiplayer"), FRAME + 10, FRAME + 4, 300, col(0xde, 0xdf, 0xff), 0xd, 24);
     g_last_state = -1;
     memset(g_c_status, 0, sizeof(g_c_status)); memset(g_c_player, 0, sizeof(g_c_player)); memset(g_c_line, 0, sizeof(g_c_line));
     g_c_router[0] = g_c_rt1[0] = g_c_rt2[0] = 0;   /* mpinet */
