@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "avenue_ends",
- "version": "0.1.0",
+ "version": "0.2.0",
  "author": "netmod (task avends)",
- "description": "Avenue ends that used to stay two-way (task avends, 2026-11-09): pieces sc3netmod's AVL / AVX blocks write where the stock tiler left an irregular end (a corner + T whose linked half is a plain road, ...). Saved as their stock base, so a game without the mod loads the stock pieces. Needs avenue_lanes and avenue_junctions. Build: `py -3.12 -m netmod.avends_build build .` in re/tools (art from the game's frames, not shipped).",
+ "description": "Avenue ends that used to stay two-way (task avends, 2026-11-09): pieces sc3netmod's AVL / AVX blocks write where the stock tiler left an irregular end (a corner + T whose linked half is a plain road, ...). 0.2.0 (task avsweep, 2026-12-05): merge-look twins 22920..22923 of the A2 T box + U-turn pair, so an avenue that goes on as a road on one half reads as a taper, not a box and a curb bulb (`avlm` lines, SC3NETMOD_AVMERGE=0 turns it off). Saved as their stock base, so a game without the mod loads the stock pieces. Needs avenue_lanes and avenue_junctions. Build: `py -3.12 -m netmod.avends_build build .` in re/tools (art from the game's frames, not shipped).",
  "game": {
   "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
  },
@@ -218,6 +218,62 @@
     "png_dir": "art/22400"
    },
    "trblkatt": "copy_base"
+  },
+  {
+   "id": 22920,
+   "base": 39,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue merge",
+    "ENGLISH": "Avenida a calle"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/22920"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 22921,
+   "base": 11203,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue merge",
+    "ENGLISH": "Avenida a calle"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11203,
+    "png_dir": "art/22921"
+   }
+  },
+  {
+   "id": 22922,
+   "base": 39,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue merge",
+    "ENGLISH": "Avenida a calle"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/22922"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 22923,
+   "base": 11203,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue merge",
+    "ENGLISH": "Avenida a calle"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11203,
+    "png_dir": "art/22923"
+   }
   }
  ],
  "lanes": [
@@ -280,6 +336,22 @@
   {
    "piece": 22013,
    "spec": "bvn_22013.lanes.json"
+  },
+  {
+   "piece": 22920,
+   "spec": "avm_22920.lanes.json"
+  },
+  {
+   "piece": 22921,
+   "spec": "avm_22921.lanes.json"
+  },
+  {
+   "piece": 22922,
+   "spec": "avm_22922.lanes.json"
+  },
+  {
+   "piece": 22923,
+   "spec": "avm_22923.lanes.json"
   }
  ],
  "avenue_junction_lines": [],
@@ -290,7 +362,9 @@
   "avlj 22005 .O..",
   "avlj 22006 .I..",
   "avlj 22012 .O..",
-  "avlj 22013 .I.."
+  "avlj 22013 .I..",
+  "avlm 22920 22400 22921",
+  "avlm 22922 22001 22923"
  ],
  "boulevard_slope_lines": [
   "bvn 0 22002 22003 22004 22005 22006 22007",
