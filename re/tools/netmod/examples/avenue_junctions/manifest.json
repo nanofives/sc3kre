@@ -1111,6 +1111,118 @@
     "png_dir": "art/21778"
    },
    "trblkatt": "copy_base"
+  },
+  {
+   "id": 21779,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21779"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21780,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21780"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21781,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21781"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21782,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21782"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21783,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21783"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21784,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21784"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21785,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21785"
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 21786,
+   "base": 43,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue crossing",
+    "ENGLISH": "Cruce de avenidas"
+   },
+   "art": {
+    "from": 43,
+    "png_dir": "art/21786"
+   },
+   "trblkatt": "copy_base"
   }
  ],
  "lanes": [
@@ -1359,6 +1471,38 @@
    "spec": "box_21767.lanes.json"
   },
   {
+   "piece": 21779,
+   "spec": "box_21779.lanes.json"
+  },
+  {
+   "piece": 21780,
+   "spec": "box_21780.lanes.json"
+  },
+  {
+   "piece": 21781,
+   "spec": "box_21781.lanes.json"
+  },
+  {
+   "piece": 21782,
+   "spec": "box_21782.lanes.json"
+  },
+  {
+   "piece": 21783,
+   "spec": "box_21783.lanes.json"
+  },
+  {
+   "piece": 21784,
+   "spec": "box_21784.lanes.json"
+  },
+  {
+   "piece": 21785,
+   "spec": "box_21785.lanes.json"
+  },
+  {
+   "piece": 21786,
+   "spec": "box_21786.lanes.json"
+  },
+  {
    "piece": 21768,
    "spec": "corner_21768.lanes.json"
   },
@@ -1465,6 +1609,14 @@
   "avxm 21765 ICII TCTI",
   "avxm 21766 ICII TCTO",
   "avxm 21767 ICII TCTT",
+  "avxm 21779 AIAI ITIT",
+  "avxm 21780 AIAI ITMT",
+  "avxm 21781 AIAI ITTT",
+  "avxm 21782 AIAI MTOT",
+  "avxm 21783 AIAI MTTT",
+  "avxm 21784 AIAI OTOT",
+  "avxm 21785 AIAI OTTT",
+  "avxm 21786 AIAI TTTT",
   "avxn 20800 0000 1 0",
   "avxn 20801 0100 1 0",
   "avxn 20803 0101 1 0",
@@ -1512,6 +1664,12 @@
   "avlj 21754 I...",
   "avlj 21755 O...",
   "avlj 21756 O...",
+  "avlj 21779 I.I.",
+  "avlj 21780 I...",
+  "avlj 21781 I...",
+  "avlj 21782 ..O.",
+  "avlj 21784 O.O.",
+  "avlj 21785 O...",
   "avlj 20800 .I.O",
   "avlj 20801 .I.O",
   "avlj 20803 .I.O",

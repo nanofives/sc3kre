@@ -427,6 +427,70 @@
    "modes": "TCTT",
    "base": 39,
    "cells_all_oneway": 0
+  },
+  {
+   "id": 21779,
+   "outline": "AIAI",
+   "modes": "ITIT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21780,
+   "outline": "AIAI",
+   "modes": "ITMT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21781,
+   "outline": "AIAI",
+   "modes": "ITTT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21782,
+   "outline": "AIAI",
+   "modes": "MTOT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21783,
+   "outline": "AIAI",
+   "modes": "MTTT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21784,
+   "outline": "AIAI",
+   "modes": "OTOT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21785,
+   "outline": "AIAI",
+   "modes": "OTTT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
+  },
+  {
+   "id": 21786,
+   "outline": "AIAI",
+   "modes": "TTTT",
+   "base": 43,
+   "cells_all_oneway": 0,
+   "_": "avcol.py: column box cell (task avjunc2)"
   }
  ],
  "nose_oneway": {

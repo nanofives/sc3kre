@@ -72,12 +72,20 @@ def edge_pt(e, t):
     return [(0, t), (t, 0), (255, t), (t, 255)][e]
 
 
+def slot_m(h):
+    """task avjunc2: mode M = a boulevard's middle row (BV 20701 / 20702 / 20711, bvlanes.py): one lane each way at
+    14 / 241, right-hand (heading x+ at z 14, as 20702 at state 0)"""
+    return 14 if right_of(h) in (0, 1) else 241
+
+
 def in_lanes(modes, e):
     h = opp(e)
     if modes[e] == "N":
         return [edge_pt(e, t) for t in slots_rl(h)]
     if modes[e] == "T":
         return [edge_pt(e, slots_rl(h)[0])]
+    if modes[e] == "M":
+        return [edge_pt(e, slot_m(h))]
     return []
 
 
@@ -86,6 +94,8 @@ def out_lanes(modes, f):
         return [edge_pt(f, t) for t in slots_rl(f)]
     if modes[f] == "T":
         return [edge_pt(f, slots_rl(f)[0])]
+    if modes[f] == "M":
+        return [edge_pt(f, slot_m(f))]
     return []
 
 
