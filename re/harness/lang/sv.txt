@@ -1189,8 +1189,8 @@ mp.started=Sessionen har startat
 mp.started_n=Sessionen har startat (%d spelare)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
-# en: On-ramps cannot be built in multiplayer yet
-mp.no_ramp=Påfarter kan inte byggas i flerspelarläge än
+# en: In multiplayer, on-ramps can only be built on straight stretches
+mp.ramp_corner=I flerspelarläge kan påfarter bara byggas på raka sträckor
 # en: Undo is not available in multiplayer
 # en: Not now (between turns)
 mp.not_now=Inte nu (mellan turer)
@@ -1218,8 +1218,8 @@ mp.err_noperf=Flerspelarläget behöver moden sc3perf: slå på den på modsidan
 mp.joined_late=%s gick med i den pågående sessionen: alla läser in staden igen vid nästa tur
 # en: The session is running: the host sends the city at the next turn
 mp.late_wait=Sessionen pågår: värden skickar staden vid nästa tur
-# en: 4-piece buildings cannot be built in multiplayer yet
-mp.no_multi=Byggnader i 4 delar kan inte byggas i flerspelarläge än
+# en: Cheat codes are off in multiplayer
+mp.no_cheat=Fuskkoder är avstängda i flerspelarläge
 # en: The cities went out of sync: reloading the host's
 mp.resync=Städerna är inte längre synkroniserade: värdens stad läses in igen
 # en: The cities went out of sync: sending this city to everyone again

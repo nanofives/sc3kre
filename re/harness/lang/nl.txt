@@ -1189,8 +1189,8 @@ mp.started=De sessie is begonnen
 mp.started_n=De sessie is begonnen (%d spelers)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
-# en: On-ramps cannot be built in multiplayer yet
-mp.no_ramp=Opritten kunnen in multiplayer nog niet worden gebouwd
+# en: In multiplayer, on-ramps can only be built on straight stretches
+mp.ramp_corner=In multiplayer kunnen opritten alleen op rechte stukken worden gebouwd
 # en: Undo is not available in multiplayer
 # en: Not now (between turns)
 mp.not_now=Nu niet (tussen beurten)
@@ -1218,8 +1218,8 @@ mp.err_noperf=Multiplayer heeft de mod sc3perf nodig: zet hem aan op de modpagin
 mp.joined_late=%s doet mee aan de lopende sessie: iedereen herlaadt de stad bij de volgende beurt
 # en: The session is running: the host sends the city at the next turn
 mp.late_wait=De sessie loopt: de host stuurt de stad bij de volgende beurt
-# en: 4-piece buildings cannot be built in multiplayer yet
-mp.no_multi=Gebouwen uit 4 delen kunnen in multiplayer nog niet gebouwd worden
+# en: Cheat codes are off in multiplayer
+mp.no_cheat=Cheatcodes staan uit in multiplayer
 # en: The cities went out of sync: reloading the host's
 mp.resync=De steden lopen niet meer gelijk: de stad van de host wordt opnieuw geladen
 # en: The cities went out of sync: sending this city to everyone again

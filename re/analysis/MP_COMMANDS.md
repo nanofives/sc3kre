@@ -67,10 +67,10 @@ Fields are listed in record order. Every class also has `seq`, `day`, `cls` and 
 
 | cls | player actions it carries | hook (record point) | replay call | fields | status |
 |---|---|---|---|---|---|
-| `zone` | R/C/I zoning (types 1-3, 5-7, 9-11), DeZone (0), Airport (14), Seaport (15), Landfill zone (17) | SIMRCI 0x1003591f `sc3_zonelayer_place_zone` (zone iface vt+0x88). The zone tool's Apply 0x1000b7d0 calls it after CanZone vt+0x84 and CheckBudget | city vt+0x21c, then zone iface vt+0x88(zt, rect6, &cost, flag), then city vt+0x220. The iface is city vt+0x14c, plus 0x10 when the primary comes back | zt, rect, flag | **proven:** R low (p0), C low, I low, DeZone (p1). 14/15/17 static: same call, type from the tool class id (agent report, SIMRCI 0x1000bb73) |
+| `zone` | R/C/I zoning (types 1-3, 5-7, 9-11), DeZone (0), Airport (14), Seaport (15), Landfill zone (17) | SIMRCI 0x1003591f `sc3_zonelayer_place_zone` (zone iface vt+0x88). The zone tool's Apply 0x1000b7d0 calls it after CanZone vt+0x84 and CheckBudget | city vt+0x21c, then zone iface vt+0x88(zt, rect6, &cost, flag), then city vt+0x220. The iface is city vt+0x14c, plus 0x10 when the primary comes back | zt, rect, flag | **proven:** R low (p0), C low, I low, DeZone (p1). 14/15/17: proven in a session (mpactions, section 7) |
 | `demolish` | bulldozer (all 5 Demolish menu ids), water tool clearing | SIMGEOM 0x100134fb, Demolish(om, rect6, filter, priv, free, &cost, box) on the demolition layer (city vt+0x194, vt+0x58) | same slot, om found by its index | om (0 surface, 1/2 underground: city vt+0x11c / +0x120 / +0x124), rect, filter, priv, free | **proven** (p0, and the water clearing in p2) |
-| `net` | road (1), rail (2), power line (3), highway (4), pipe (5) and subway (6) drags, plus bridge and tunnel answers | SIMNTWRK 0x10014a23 (network manager vt+0xf0)(layer, a1, net, cost, box, cells{x<<8,z<<8,y}, n, a7) | same call on the manager: city vt+0x140 or +0x144, whichever has vtable SIMNTWRK 0x1002c7bc. Before the call, the drag highlighter cells are set to the recorded nibble and `hcode` (as nb_drive.py does), and manager vt+0x140 is answered from `asks` | net, cost, a1, a7, cells, hl (highlight nibble per cell), hcode, asks [[msg, cost, answer]] | **proven:** 1 (p0); 2, 3, 4, 5 (p1); 6 (p9). `asks`: recorded and replayed in p10 (two questions 0x28b / 0x285 over the Main, same answers in B), but that drag built nothing (ret 0) in both games, so a built bridge is not shown |
-| `building` | every plop: civic buildings, parks, police / fire / health / education, power / water / garbage buildings, landmarks, rewards, bus stop, train and subway stations, Rail-to-Subway, shoreline (Marina), plumbing | SIMGEOM 0x10006ba6 `sc3_geom_place_footprint_region`(this = building layer city vt+0x138, coord3, key3, bounds, &cost, free, kind, doPlace). Recorded only when doPlace = 1 (Place). Place kinds 0..3 are layer +0x38..+0x44 (plain, shoreline, plumbing, subway) | same function on the same layer | coord [x<<8, z<<8, y], key [type, group, instance], free, kind | **proven:** plain kind 0, police station and small park (p1); plumbing kind 2, water pump (p9). Kind 3: the p9 subway station was refused inside Place (ret 0), so it is recorded and replays the same refusal, but no placement was shown. Kind 1 static. Place records a call even when Place itself refuses: same state, same refusal |
+| `net` | road (1), rail (2), power line (3), highway (4), pipe (5) and subway (6) drags, plus bridge and tunnel answers | SIMNTWRK 0x10014a23 (network manager vt+0xf0)(layer, a1, net, cost, box, cells{x<<8,z<<8,y}, n, a7) | same call on the manager: city vt+0x140 or +0x144, whichever has vtable SIMNTWRK 0x1002c7bc. Before the call, the drag highlighter cells are set to the recorded nibble and `hcode` (as nb_drive.py does), and manager vt+0x140 is answered from `asks` | net, cost, a1, a7, cells, hl (highlight nibble per cell), hcode, asks [[msg, cost, answer]] | **proven:** 1 (p0); 2, 3, 4, 5 (p1); 6 (p9). `asks`: recorded and replayed in p10 (two questions 0x28b / 0x285 over the Main, same answers in B), but that drag built nothing (ret 0) in both games. A built bridge: proven in a session (mpactions, section 7) |
+| `building` | every plop: civic buildings, parks, police / fire / health / education, power / water / garbage buildings, landmarks, rewards, bus stop, train and subway stations, Rail-to-Subway, shoreline (Marina), plumbing | SIMGEOM 0x10006ba6 `sc3_geom_place_footprint_region`(this = building layer city vt+0x138, coord3, key3, bounds, &cost, free, kind, doPlace). Recorded only when doPlace = 1 (Place). Place kinds 0..3 are layer +0x38..+0x44 (plain, shoreline, plumbing, subway) | same function on the same layer | coord [x<<8, z<<8, y], key [type, group, instance], free, kind | **proven:** plain kind 0, police station and small park (p1); plumbing kind 2, water pump (p9). Kind 3: the p9 subway station was refused inside Place (ret 0) because the spot was a zoned cell; on an empty cell it is proven in a session (mpactions, section 7). Kind 1 static. Place records a call even when Place itself refuses: same state, same refusal |
 | `demolish_t` | clearing before raise / lower / level | SIMGEOM 0x1001392a (demolition layer vt+0x5c)(idx, rect6, a2, a3, &cost) | same slot | idx (from tool+0x124 / +0x13c, values 1..3, meaning `[UNCERTAIN]`), rect, a2, a3 | **proven** (p2) |
 | `raise` / `lower` / `water` | terrain raise, lower and place water. One record per commit call, so a drag gives one per mouse-move event plus one for the release | DirtBag (city vt+0x13c): +0x118 0x1000bc90 RaiseTerrain, +0x11c 0x1000c130 LowerTerrain, +0x130 0x1000d040 PlaceWater, each (bounds, out, &cost, flag) | same slot | bounds, out (the Can* output the tool passed in), flag | **proven**, one click each (p2). **In a session (mpfeedback): raise / lower drags are `stroke` 27 records instead, section 6** |
 | `level` | level terrain (one commit, on release) | DirtBag +0x120 0x1000c5d0 LevelTerrain(bounds, h, out, &cost, flag) | same slot | bounds, h, out, flag | **proven** (p2) |
@@ -81,7 +81,7 @@ Fields are listed in record order. Every class also has `seq`, `day`, `cls` and 
 | `funding` | department funding slider | every distinct department vt+0x20 SetFundingPercentage(u8), resolved at run time. There are at least two bodies: SIMADV 0x1000c792 and the one department 0xa2963983 uses (p2: the static hook missed it) | GetDepartmentBudget (budget vt+0x38)(dept), then that department's vt+0x20 | dept id, pct | **proven** (p2: dept 0xa2963983 set to 80) |
 | `bond` | issue a bond | SIMMISC 0x10009150 IssueBond (budget vt+0x5c)(amount) | same slot | amount | **proven** (p2: 10,000) |
 | `tax` | R / C / I tax rate (3 classes, no split by density) | the budget window handler SIMMISC 0x10023f42(win, -, ctrl 0x96..0x98, rate). Recorded only when the rate changes | the handler's two sim writes, without the window: (1) `budget+0x8c+k*0x88 = rate`; (2) valve `*(budget+0x88+k*0x88)` vt+0x6c((float) budget vt+0x50 GetValveModifier(rate)) | k (0..2 = ctrl-0x96; R/C/I follow row order `[UNCERTAIN]`), rate | replay **proven** (p2: R set to 9). The hook itself was not driven: it needs the budget window open |
-| `petition` | every petition answer: ordinance / deal / reward / business-deal petitions, plus neighbour deal offers and cancels | SIMADV 0x1002096a PetitionerButtonPressed (petitioner manager city vt+0x1b4, vt+0x24)(id, answer) | same slot | id, answer (1 yes, 2 no) | call path only (p10: id 1 refused, no visible write, saves equal). 38 petitions were queued, but their ids need the queue record layout (vt+0x18 / vt+0x20), not read |
+| `petition` | every petition answer: ordinance / deal / reward / business-deal petitions, plus neighbour deal offers and cancels | SIMADV 0x1002096a PetitionerButtonPressed (petitioner manager city vt+0x1b4, vt+0x24)(id, answer) | same slot | id, answer (1 yes, 2 no) | call path only (p10: id 1 refused, no visible write, saves equal). Answering a real open petition: proven in a session, with the queue layout (mpactions, section 7) |
 | `autobudget` / `disasters_on` | City Properties check boxes | SIMCITY 0x10007cc9 SetAutoBudgetEnabled / 0x10007d10 SetDisastersEnabled (city vt+0x94 / +0x9c)(u8) | same slot | on | both **proven** (p2, p9) |
 | `msg` | disasters (10) and the parade, dispatch police / fire / plane, Emergency Warning, speed, pause, resume | GZServiceD 0x10003f2a MessagePost (msg server vt+0x10)(msg[4], sync). Only the ids in `MC_MSG` are recorded | post the same 4 dwords | what, m [4 dwords], sync | fire: see RESULTS (bisect). The rest static |
 
@@ -103,13 +103,12 @@ thread (p2: 4 records at day -1). mpcmds.py drops records with `day < 0` from `r
 
 ### 3.3 Static only, not in the recorder yet
 
+The first four rows of this table (4-piece plops, on-ramps, city name / mayor / description, building style) are session
+commands since stream mpactions (2026-12-05): section 7.
+
 | action | entry | record | evidence / why not yet |
 |---|---|---|---|
-| 4-piece plops (Theme Park 0x1f5d, Military Base 0x1f8b, University 0x1f98) | building layer +0x48 PlaceMulti 0x10006df6(coord, k0, k1, k2, k3, bounds, &cost, free, ...) | coord, 4 keys, free | agent report, SIMGEOM 0x1000a62a. Trap: the piece order is a cRZRandom pick made when the TOOL is created (0x10007e64), so the record must carry all 4 keys |
-| On-ramps | network manager vt+0xac FUN_1000abde (selection point list) | point list | NET_RAMPS.md 15 |
-| City name / mayor / description | city vt+0x7c / +0x8c / +0x84 (cIGZString*) | strings | cosmetic, but saved. SIMUI 0x10011bc5 |
-| Building style (City Properties) | scheme vt+0x18 SetCityScheme(landscape, flora, set, 1) | 3 ids (+ the STYLEPICK mix) | BUILDING_PICK.md 342 |
-| Neighbour city rename | NeighborsLayer (city vt+0x18c) vt+0xb4(side, cIGZString*) SIMMISC 0x100168f6 | side, name | cosmetic, but saved |
+| Neighbour city rename | NeighborsLayer (city vt+0x18c) vt+0xb4(side, cIGZString*) SIMMISC 0x100168f6 | side, name | cosmetic, but saved. Not in the mpactions brief |
 
 ### 3.4 Our mods
 
@@ -169,7 +168,11 @@ key3    = 3 x u32   (type, group, instance)
 | autobudget | 19 | u8 on |
 | disasters_on | 20 | u8 on |
 | msg | 21 | 4 x u32 m, u8 sync |
-| stroke | 27 | u8 cls (6 raise / 7 lower), u32 idx, u32 press, u16 n, n x {i16 x, i16 z} (mpfeedback, section 6) |
+| stroke | 27 | u8 cls (6 raise / 7 lower / 8 water / 9 level), u32 idx, u32 press, u16 n, n steps (mpfeedback + mpactions, section 6). Step: raise / lower {i16 x, i16 z}; water {rect6 bounds, rect6 margin, i32 om} (52 bytes); level {i16 press x, i16 press z, rect6 bounds} (28 bytes) |
+| scheme | 28 | u32 landscape, u32 flora, u32 building set, u8 progress, i8 STYLEPICK mix (-1 none) (mpactions, section 7) |
+| cityname | 29 | u8 field (0 city name, 1 description, 2 mayor), u16 n, n chars (mpactions) |
+| multi | 30 | coord3 coord, key3 x 4 (the tool's piece order), u8 free = 61 bytes (mpactions) |
+| ramp | 31 | u32 cost, u8 n (always 3), n x {i32 x, i32 z, i32 y} (mpactions) |
 
 Notes for the C side:
 - Record at the same hooks as mpcmd.js (section 3.1), on the game thread, top level only (one depth counter per thread
@@ -227,8 +230,10 @@ The tail exports are `sc3resize_mp_bctx` (record time), `sc3resize_mp_flags` (bi
 
 | action | why |
 |---|---|
-| stock on-ramps (network manager vt+0xac outside netmod template mode) | the selection point list is not in a record yet (3.3); before, an on-ramp ran on one PC only |
-| 4-piece plops (Theme Park, Military Base, University) | 3.3, unchanged from mpturn |
+| corner on-ramps (3 points not in one line, the L-shaped case of FUN_1000abde) | stream mpactions records straight strips only (class `ramp` 31, section 7); a corner selection is refused with a chat line (`mp.ramp_corner`) |
+| cheat codes | stream mpactions: cGZCheatCodeManager::SendCheatNotifications (SC3U vtable 0x004d7900 slot 0x28) is refused while a session runs, with a chat line (`mp.no_cheat`). Section 7 says why blocking was picked over routing |
+
+4-piece plops are commands since stream mpactions (class `multi` 30, section 7).
 
 ### 5.4 Undo / redo in a session (stream mpundo, 2026-12-03; MP_DESIGN "Undo in sessions")
 
@@ -275,7 +280,8 @@ tools' step and press slots are wrapped: the tool's own step runs (label, sound)
 the stroke, and each step the tool accepted adds its cell. At the boundary every PC runs the four checks and the two writes
 per cell on the live ground (`stroke_apply`). A press is cut into stroke records every `SC3MP_STROKE_MS` (250, 0 = at the
 release); the press id (sc3undo_mp_press) makes them one undo entry. `SC3MP_STROKE=0`: one record per commit, as before.
-Level (one commit at the release) and water (one per move) are not strokes.
+Stream mpactions (section 7) made the water drag (one step per move) and the level tool (one step at the release) strokes
+too: tool classes 8 and 9.
 
 ### 6.2 Pending feedback (the acting PC only, view state only)
 
@@ -288,3 +294,21 @@ Level (one commit at the release) and water (one per move) are not strokes.
   field (SIMUI 0x10026d43) and the four CheckBudget copies. A change posts message 0x229a8a90 (only the SIMUI control bar
   listens). `SC3MP_FB=0` (or `_MARK=0` / `_FUNDS=0`) turns it off.
 
+## 7. The remaining player actions (stream mpactions, 2026-12-05)
+
+Evidence: `verify/mpactions/RESULTS.md` (two games, 60 days, every boundary hash equal, saves equal at day 60, the APPLY
+lines of both games equal entry for entry). Code: `sc3mp_cmd.c`. Classes and layouts: section 4.
+
+| action | record | apply | note |
+|---|---|---|---|
+| Airport / Seaport / Landfill zones | `zone` 1 with zone type 14 / 15 / 17 (unchanged class) | as section 3.1 | proven: the zone tool (SIMRCI 0x1000b7d0) with menu ids 0x10003006 / 0x10003005 / 0x10003004 |
+| Subway station | `building` 4, kind 3 (unchanged class) | as section 3.1 | proven. The p9 refusal was the spot: (71,28) is a zoned industrial cell. On an empty cell the subway plop tool (SIMGEOM 0x9d3f, menu 0x10004202) places it on both PCs |
+| Bridge (a road drag over water) | `net` 3 with its asks (unchanged class) | at apply every vt+0x140 question is answered yes (owner decision, mpmodcmd) | proven: 2 of 10 river drags built a bridge on both PCs (one question, 0x28b). The other 8 got 0x28b then 0x285 and built nothing, on both PCs: the bridge builder SIMNTWRK FUN_1000122a checks the approach cells (-3 / -4 / -1 and the far side) through sc3_ntwrk_validate_tile_placement 0x1000986f, and any refusal asks 0x285 and returns 0 (line 928 of the export). The ground decides, the same on every PC |
+| 4-piece plops (Theme Park, Military Base, University) | `multi` 30 at building layer +0x48 PlaceMulti (SIMGEOM 0x10006b7e -> sc3_geom_place_multitile 0x10006df6): coord, the 4 keys as the tool passed them, free | +0x48 on the same layer with the 4 recorded keys | proven with the Theme Park. The piece order is a cRZRandom pick made when the tool is created (SIMGEOM 0x1000a896), so the record carries all 4 keys. The lot is anchored at its min corner (bounds 244..253 x 135..144 from (245,136)) |
+| On-ramps (straight strip) | `ramp` 31 at network manager vt+0xac FUN_1000abde(sel, &cost, ...): the 3 points of the selection (vtable SIMNTWRK 0x1002c184) and the cost word | vt+0xac with a point list built from the record | proven at Frankfurt's interchange (x 118..120, z 96): `cost in 0 out 225`. The cost word is 0 from the tool (SIMNTWRK 0x1000f9b7), compared with the funds at entry, and FUN_1000abde adds the strip's cost to it. Corner selections (3 points not in one line): refused with a chat line, section 5.3 |
+| City name / description / mayor | `cityname` 29 at city vt+0x7c / +0x84 / +0x8c, only when the caller is SIMUI (the City Properties dialog) | the same slot with a string holding the recorded text | proven (city name and mayor) |
+| Building style (City Properties) | `scheme` 28 at scheme vt+0x18 SetCityScheme, SIMUI callers only; carries STYLEPICK's pending mix | sc3netmod's STYLEPICK takes the mix, then SetCityScheme | proven (mix 0, "as the dialog") |
+| Petitions | `petition` 18 (unchanged class) | applied only while the petition is still open: the petitioner manager's queue (city vt+0x1b4, *(mgr+0x28), sentinel **(queue+4), node {next, prev, rec}) holds the record with id at +0, closed flag at +0x13 | proven: both mayors answered petition 193 in the same pause. The first answer applied (ret 1), the second was refused on both PCs ("not open any more"). Record fields read: +0x11 lifetime, +0x13 closed, +0x14 persistent, +0x15 timed, +0x16 raised. Do NOT call vt+0x1c with a DWORD out: it fills a 0x44+ byte struct (FUN_10023539) |
+| Level and water drags | `stroke` 27 with tool class 9 / 8 (section 6.1) | level: the height is read at the press vertex on the live ground at apply (DirtBag vt+0x4c), then CanLevel vt+0xfc, the clearing check vt+0x4c, funds, demolish_t vt+0x5c, Level vt+0x120. Water: per step SIMDIRT 0x10003220's checks and writes on the live ground | proven: `stroke level 1 step(s) ... 1 done ... height 65 read at (251,115)`, water strokes with done and refused steps equal on both. On a slope the stock level tool itself refuses at the press, so nothing is recorded |
+| Disasters from a guest | `msg` 21 (unchanged class) | the host stamps it into the turn, every PC posts it (lockstep disasters) or the host runs it (host-only ones, mpdet) | proven with fire from the guest: the disaster menu's own command body cSC3CmdFireDisaster::Execute (SC3U 0x00411ed8, made by cSC3CmdFactory::CreateCommand 0x00411523 for menu id 0xc26ce54d) posts {0x6373D4E2, 0x621CDA33, 0, 0} through MessagePost; the guest's msg hook sends it to the host and both apply it at the same boundary |
+| Cheat codes | refused while a session runs, chat line `mp.no_cheat` | none | hook: cGZCheatCodeManager vtable 0x004d7900 (.rdata) slot 0x28 SendCheatNotifications 0x0046ac27, the call DoDefaultCheatCodeProcessing 0x0046adbe makes after a match (the cheat dialog's Enter, cSC3CheatCodeEntryDialog::GZOnCommand 0x00428576 -> vt+0x30). Blocking was picked over routing because SendCheatNotifications notifies every registered cIGZMessageTarget (stock and third-party DLLs), so a routed cheat would have to be one class per cheat with a replay for each handler; blocking is one hook with no state |

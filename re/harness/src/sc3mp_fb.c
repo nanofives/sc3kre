@@ -166,9 +166,13 @@ void fb_push(const BYTE *rec, DWORD len, LONG cost) {
     case 11: if (blen >= 8) add_rect(rd(b) >> 8, rd(b + 4) >> 8, rd(b) >> 8, rd(b + 4) >> 8); break;
     case 22: if (blen >= 8) add_rect(rd(b), rd(b + 4), rd(b), rd(b + 4)); break;           /* landfill */
     case 25: if (blen >= 11) add_rect(rd(b + 3), rd(b + 7), rd(b + 3) + 1, rd(b + 7) + 1); break;   /* template anchor */
-    case 27: if (blen >= 11) {                                              /* stroke: u8 cls, u32 idx, u32 press, u16 n, n x {i16 x, i16 z} */
+    case 27: if (blen >= 11) {                                              /* stroke: u8 cls, u32 idx, u32 press, u16 n, n x step */
         WORD n = *(const WORD *)(b + 9), k;
-        for (k = 0; k < n && 11 + (DWORD)(k + 1) * 4 <= blen; k++) {
+        if (b[0] == 8) {   /* mpactions water: {rect6 bounds, rect6 margin, i32 om} */
+            for (k = 0; k < n && 11 + (DWORD)(k + 1) * 52 <= blen; k++) add_rect6(b + 11 + 52 * k, 1);
+        } else if (b[0] == 9) {   /* mpactions level: {i16 px, i16 pz, rect6 bounds} */
+            for (k = 0; k < n && 11 + (DWORD)(k + 1) * 28 <= blen; k++) add_rect6(b + 15 + 28 * k, 1);
+        } else for (k = 0; k < n && 11 + (DWORD)(k + 1) * 4 <= blen; k++) {   /* raise / lower: {i16 x, i16 z} */
             short x = *(const short *)(b + 11 + 4 * k), z = *(const short *)(b + 13 + 4 * k);
             add_rect(x, z, x, z);
         }
@@ -228,6 +232,7 @@ static BYTE *fb_view(void) {   /* SIMGEOM FUN_1001be16 -> city view, cISC3WinCit
         return vw;
     } __except (EXCEPTION_EXECUTE_HANDLER) { return NULL; }
 }
+BYTE *fb_view_c(void) { return fb_view(); }   /* mpactions test lines (camto) */
 BYTE *fb_highlighter(void) {
     HMODULE spr = GetModuleHandleA("SIMSPR.DLL");
     BYTE *vw = fb_view(), *h;

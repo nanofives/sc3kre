@@ -1189,8 +1189,8 @@ mp.started=Die Sitzung hat begonnen
 mp.started_n=Die Sitzung hat begonnen (%d Spieler)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
-# en: On-ramps cannot be built in multiplayer yet
-mp.no_ramp=Auffahrten können im Mehrspielermodus noch nicht gebaut werden
+# en: In multiplayer, on-ramps can only be built on straight stretches
+mp.ramp_corner=Im Mehrspielermodus können Auffahrten nur auf geraden Abschnitten gebaut werden
 # en: Undo is not available in multiplayer
 # en: Not now (between turns)
 mp.not_now=Jetzt nicht (zwischen Runden)
@@ -1218,8 +1218,8 @@ mp.err_noperf=Der Mehrspielermodus braucht den Mod sc3perf: auf der Mod-Seite ei
 mp.joined_late=%s ist der laufenden Sitzung beigetreten: alle laden die Stadt im nächsten Zug neu
 # en: The session is running: the host sends the city at the next turn
 mp.late_wait=Die Sitzung läuft: der Host sendet die Stadt im nächsten Zug
-# en: 4-piece buildings cannot be built in multiplayer yet
-mp.no_multi=Gebäude aus 4 Teilen können im Mehrspielermodus noch nicht gebaut werden
+# en: Cheat codes are off in multiplayer
+mp.no_cheat=Cheats sind im Mehrspielermodus ausgeschaltet
 # en: The cities went out of sync: reloading the host's
 mp.resync=Die Städte sind nicht mehr synchron: die Stadt des Hosts wird neu geladen
 # en: The cities went out of sync: sending this city to everyone again
