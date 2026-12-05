@@ -520,13 +520,49 @@ mp.err_write=Could not write %s (error %lu)
 # sc3mp_session.c
 mp.fired_guest=You were fired: you left the session
 # sc3mp_session.c
-mp.fired_host=You were fired: the session is over for everyone
+mp.go_city_comes=The host's new city is on its way: the session goes on there
+# sc3mp_session.c
+mp.go_fired_guest=You were fired for debt: the host picks for everyone, wait for the host
+# sc3mp_session.c
+mp.go_fired_host=You were fired for debt: your pick (Load / New / Quit) is for the whole session
+# sc3mp_session.c
+mp.go_host_load=You picked Load City: the city you load is everyone's
+# sc3mp_session.c
+mp.go_host_new=You picked New City: once it runs, it is everyone's
+# sc3mp_session.c
+mp.go_host_quit=The host picked Quit SimCity 3000: the session is over
+# sc3mp_session.c
+mp.go_news_back=%s is back at the fired window: still picking
+# sc3mp_session.c
+mp.go_news_load=%s picked Load City: the city they load is everyone's
+# sc3mp_session.c
+mp.go_news_new=%s picked New City: once it runs, it is everyone's
+# sc3mp_session.c
+mp.go_quit_host=You picked Quit: the session is over for everyone
+# sc3mp_session.c
+mp.go_refused=Only the host picks: waiting for %s
+# sc3mp_session.c
+mp.go_sending=Your new city becomes the session's: sending it to everyone
+# sc3mp_session.c
+mp.go_st_city=%s's city is on its way
+# sc3mp_session.c
+mp.go_st_host=Fired: you pick for everyone
+# sc3mp_session.c
+mp.go_st_host_load=You pick everyone's city
+# sc3mp_session.c
+mp.go_st_host_new=Your new city will be everyone's
+# sc3mp_session.c
+mp.go_st_load=%s picks a city to load
+# sc3mp_session.c
+mp.go_st_new=%s starts a new city
+# sc3mp_session.c
+mp.go_st_wait=Fired: %s picks for everyone
+# sc3mp_session.c
+mp.go_yours=Your fired window works again: you pick
 # sc3mp_session.c
 mp.hold_budget=Budget
 # sc3mp_session.c
 mp.hold_fired=%s: You're fired! (the city is in debt)
-# sc3mp_session.c
-mp.hold_fired_me=You were fired for debt: picking an option leaves the session
 # sc3mp_session.c
 mp.hold_gameover=You're fired!
 # sc3mp_session.c

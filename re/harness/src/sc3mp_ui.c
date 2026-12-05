@@ -39,6 +39,7 @@
 #include <stdarg.h>
 #include "sc3mp.h"
 #include "sc3lang.h"
+const char *mp_gameover_line(void);   /* sc3mp_session.c (mpgameover): the game-over status text, or NULL */
 
 /* mp_log: declared in sc3mp.h, defined in sc3mp.c (mpnet); every line here starts "UI> " */
 
@@ -546,6 +547,10 @@ static void refresh(void) {
         break;
     case MP_RESYNC:   _snprintf(buf, sizeof(buf), "%s", SC3TR(g_es, "mp.st_resync", "Resincronizando la ciudad", "Resyncing the city")); break;
     default:          _snprintf(buf, sizeof(buf), SC3TR(g_es, "mp.st_error", "Error: %s", "Error: %s"), err_text(0)); break;
+    }
+    {   /* mpgameover: at game over the line says who picks for the session (the host) and what comes next */
+        const char *gl = mp_gameover_line();
+        if (gl && gl[0]) lstrcpynA(buf, gl, sizeof(buf));
     }
     buf[sizeof(buf) - 1] = 0;
     if ((st == MP_ERROR || (st == MP_IDLE && g_err[0])) && lstrlenA(buf) > 60) {

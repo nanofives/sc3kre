@@ -86,8 +86,28 @@ void mp_on_event(void (*cb)(int event, const void *data));   /* PLAYER_JOINED/LE
 | Rejoin after a drop (refused in v1) | **Add rejoin**: a returning or new player gets the host's current city (save + transfer, the RESYNC path) and enters at the next turn |
 | Disaster slow motion (stock drops to speed 0 during a disaster) | **Keep it**: sessions behave like the stock game, on every peer at the same boundary |
 | Undo in sessions (blocked in v1; verify/mpmodcmd/RESULTS.md) | **Own actions only**: each mayor undoes their own actions, as a session command journaled at sc3mp's apply (same journal on every peer). Default rule (orchestrator, owner may change): the undo is refused with a message when a later action by another mayor touched the same cells |
-| A dialog that holds the sim on one PC (game-over, budget, any SimHiddenPause window) | **Everyone waits**: lockstep is kept, all mayors wait while one has a holding dialog open, and the Multiplayer window / ticker says who is holding and which dialog |
+| A dialog that holds the sim on one PC (budget, any SimHiddenPause window) | **Everyone waits**: lockstep is kept, all mayors wait while one has a holding dialog open, and the Multiplayer window / ticker says who is holding and which dialog. The game-over window keeps this hold but follows the row "Game over in sessions" below |
 | Chat hotkey (2026-12-04) | **Enter** opens the chat line in a session, Enter sends, Esc cancels |
 | Where chat lives (2026-12-04) | **The cheat-code panel with a chat line underneath** (owner idea); messages also scroll in the news ticker |
 | Chat panel details (mpchat, verify/mpchat/RESULTS.md) | Top-left like the stock cheat box, cheat field on top, last 6 chat lines, chat line at the bottom; not modal; `SC3MP_CHATKEY=0` turns the Enter key off; outside sessions Enter is unchanged (the game binds nothing to it in the city) |
 | Game over in sessions (2026-12-05, replaces mpmodal's "each mayor leaves") | **Host decides for all**: every mayor is fired on the same day; guests cannot pick and wait for the host; the host's pick (load / new / quit) applies to the whole session (mpgameover) |
+
+## Game over in sessions (mpgameover, verify/mpgameover/RESULTS.md)
+
+- Every mayor is fired on the same game day (the advisor's firing message is part of the lockstep sim). The fired
+  window (SIMUI FUN_10004077, message 0x724a82e3) keeps the "everyone waits" hold.
+- **Guests cannot pick.** A WH_GETMESSAGE hook on the game thread sees the modal loop's end message 0x700
+  (GZWIND 0x10020971) for the fired window. On a guest in a running session it turns results 1-3 into WM_NULL: the
+  window stays open, a notice says "Solo el anfitrion elige: esperando a <host>". Result 0 (the game's own close when
+  a load replaces the city) passes.
+- **Host picks Cargar or Nueva:** the stock Load / New City flow runs on the host while everyone waits. A cancel there
+  brings the host's fired window back through the stock re-post (DoLoadCity 0x10007b28 / DoNewCity 0x10007a6d post
+  the firing message again while funds are under -100,000), and the guests are told the host is choosing again.
+  When the host's next city runs (new city object, `city+0x12c` set, no window open), the host sends RESYNC
+  `"gameover <tab> <pick> <tab> <city>"`, the guests close their fired window (session close, result 0, nothing posted),
+  and the host's city goes to everyone through the resync transfer (save, send, load, START = next epoch).
+- **Host picks Salir:** the session ends for everyone ("El anfitrion eligio Salir de SimCity 3000") and each guest's
+  fired window works again on its own.
+- **Drops:** a guest that drops while fired leaves the host's session running; a host that drops ends the session and
+  each guest's fired window works again.
+- `SC3MP_HOLD=0` keeps meaning no hold hooks and no game-over handling (stock window on every PC).

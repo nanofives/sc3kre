@@ -1237,13 +1237,11 @@ mp.cp_hint=Échap : fermer
 # en: You were fired: you left the session
 mp.fired_guest=Vous avez été viré : vous avez quitté la session
 # en: You were fired: the session is over for everyone
-mp.fired_host=Vous avez été viré : la session est terminée pour tout le monde
 # en: Budget
 mp.hold_budget=Budget
 # en: %s: You're fired! (the city is in debt)
 mp.hold_fired=%s : Vous êtes viré ! (la ville est endettée)
 # en: You were fired for debt: picking an option leaves the session
-mp.hold_fired_me=Vous avez été viré pour dettes : choisir une option quitte la session
 # en: You're fired!
 mp.hold_gameover=Vous êtes viré !
 # en: Landmarks / Rewards
@@ -1334,3 +1332,45 @@ mp.rt_share=Pour vos amis : %s  port %d
 mp.rt_taken=Le port %d est déjà pris
 # en: It goes to another device %s: use another port
 mp.rt_taken2=Il va vers un autre appareil %s : changez de port
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: The host's new city is on its way: the session goes on there
+mp.go_city_comes=La nouvelle ville de l'hôte arrive : la session continue dans celle-ci
+# en: You were fired for debt: the host picks for everyone, wait for the host
+mp.go_fired_guest=Vous avez été viré pour dettes : l'hôte choisit pour tous. En attente de l'hôte
+# en: You were fired for debt: your pick (Load / New / Quit) is for the whole session
+mp.go_fired_host=Vous avez été viré pour dettes : votre choix (Charger, Nouvelle ou Quitter) vaut pour toute la session
+# en: You picked Load City: the city you load is everyone's
+mp.go_host_load=Vous avez choisi Charger une ville : la ville que vous chargez sera celle de tous
+# en: You picked New City: once it runs, it is everyone's
+mp.go_host_new=Vous avez choisi Nouvelle ville : dès qu'elle tourne, elle sera celle de tous
+# en: The host picked Quit SimCity 3000: the session is over
+mp.go_host_quit=L'hôte a choisi Quitter SimCity 3000 : la session est terminée
+# en: %s is back at the fired window: still picking
+mp.go_news_back=%s est revenu à la fenêtre de renvoi : choisit encore
+# en: %s picked Load City: the city they load is everyone's
+mp.go_news_load=%s a choisi Charger une ville : la ville chargée sera celle de tous
+# en: %s picked New City: once it runs, it is everyone's
+mp.go_news_new=%s a choisi Nouvelle ville : dès qu'elle tourne, elle sera celle de tous
+# en: You picked Quit: the session is over for everyone
+mp.go_quit_host=Vous avez choisi Quitter : la session est terminée pour tous
+# en: Only the host picks: waiting for %s
+mp.go_refused=Seul l'hôte choisit : en attente de %s
+# en: Your new city becomes the session's: sending it to everyone
+mp.go_sending=Votre nouvelle ville devient celle de la session : envoi à tous
+# en: %s's city is on its way
+mp.go_st_city=La ville de %s arrive
+# en: Fired: you pick for everyone
+mp.go_st_host=Viré : vous choisissez pour tous
+# en: You pick everyone's city
+mp.go_st_host_load=Vous choisissez la ville de tous
+# en: Your new city will be everyone's
+mp.go_st_host_new=Votre nouvelle ville sera celle de tous
+# en: %s picks a city to load
+mp.go_st_load=%s choisit une ville à charger
+# en: %s starts a new city
+mp.go_st_new=%s commence une nouvelle ville
+# en: Fired: %s picks for everyone
+mp.go_st_wait=Virés : %s choisit pour tous
+# en: Your fired window works again: you pick
+mp.go_yours=Votre fenêtre de renvoi fonctionne à nouveau : à vous de choisir

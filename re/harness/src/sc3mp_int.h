@@ -47,7 +47,9 @@ enum {
                             u32 id, u8 ready, u8 is_host, u16 ping ms (0xFFFF = none), char name[32] */
     MPF_HOLD = 18,       /* mpmodal. guest -> host: u32 kind (MP_HOLD_*, 0 = closed). host -> all: u32 count, then per
                             holding player u32 id, u32 kind (the whole list; a player not listed holds nothing) */
-    MPF_TYPE_MAX = 18
+    MPF_GAMEOVER = 19,   /* mpgameover. host -> all: u32 the host's game-over pick (1 Cargar, 2 Nueva: its next city comes
+                            to everyone by RESYNC "gameover <tab> ..."; 0 = the fired window is back, the host picks again) */
+    MPF_TYPE_MAX = 19
 };
 #define MPB_LEAVE    1   /* the player left (mp_leave) */
 #define MPB_HOSTEND  2   /* the host ended the session */
@@ -249,6 +251,15 @@ void  hold_at_boundary(long k);                /* sc3mp_turn.c after_apply */
 const char *mp_hold_name_en(int kind);
 /* sc3mp_session.c */
 void  mp_hold_local(int kind);                 /* this PC's holding dialog changed (sc3mp_hold.c) */
-void  mp_gameover_leave(void);                 /* the game-over dialog closed: guest leaves, host ends the session */
+void  mp_gameover_pick(int choice);            /* mpgameover: this PC's fired window closed with 1 Cargar / 2 Nueva / 3 Salir / 0 */
+int   mp_gameover_locked(void);                /* mpgameover: 1 = a guest in a session: its fired window takes no pick */
+void  mp_gameover_refused(int result);         /* mpgameover: a guest's pick was refused (sc3mp_hold.c hook) */
+const char *mp_gameover_line(void);            /* mpgameover: the Multiplayer window's game-over status text, or NULL */
+/* sc3mp_hold.c (mpgameover) */
+void  hold_tick(void);                         /* session tick: a pending close of the fired window */
+void  hold_gameover_close(void);               /* close this PC's fired window with no choice (the host's city comes) */
+int   hold_modal_nest(void);                   /* the SIMUI window manager's modal depth (-1 unknown) */
+/* sc3mp_turn.c (mpgameover) */
+void  turn_freeze(const char *why);            /* pause the clock of the city the engine ran (it is about to be replaced) */
 
 #endif

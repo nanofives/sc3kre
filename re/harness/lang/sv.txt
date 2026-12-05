@@ -1237,13 +1237,11 @@ mp.cp_hint=Esc: stäng
 # en: You were fired: you left the session
 mp.fired_guest=Du blev avskedad: du lämnade sessionen
 # en: You were fired: the session is over for everyone
-mp.fired_host=Du blev avskedad: sessionen är slut för alla
 # en: Budget
 mp.hold_budget=Budget
 # en: %s: You're fired! (the city is in debt)
 mp.hold_fired=%s: Du är avskedad! (staden är skuldsatt)
 # en: You were fired for debt: picking an option leaves the session
-mp.hold_fired_me=Du blev avskedad för skulder: väljer du ett alternativ lämnar du sessionen
 # en: You're fired!
 mp.hold_gameover=Du är avskedad!
 # en: Landmarks / Rewards
@@ -1334,3 +1332,45 @@ mp.rt_share=Till dina vänner: %s  port %d
 mp.rt_taken=Port %d är redan upptagen
 # en: It goes to another device %s: use another port
 mp.rt_taken2=Den går till en annan enhet %s: välj en annan port
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: The host's new city is on its way: the session goes on there
+mp.go_city_comes=Värdens nya stad är på väg: sessionen fortsätter där
+# en: You were fired for debt: the host picks for everyone, wait for the host
+mp.go_fired_guest=Du blev avskedad för skulderna: värden väljer för alla. Väntar på värden
+# en: You were fired for debt: your pick (Load / New / Quit) is for the whole session
+mp.go_fired_host=Du blev avskedad för skulderna: ditt val (Ladda, Ny eller Avsluta) gäller hela sessionen
+# en: You picked Load City: the city you load is everyone's
+mp.go_host_load=Du valde Ladda stad: staden du laddar blir allas
+# en: You picked New City: once it runs, it is everyone's
+mp.go_host_new=Du valde Ny stad: när den körs blir den allas
+# en: The host picked Quit SimCity 3000: the session is over
+mp.go_host_quit=Värden valde Avsluta SimCity 3000: sessionen är slut
+# en: %s is back at the fired window: still picking
+mp.go_news_back=%s är tillbaka i avskedsfönstret: väljer fortfarande
+# en: %s picked Load City: the city they load is everyone's
+mp.go_news_load=%s valde Ladda stad: staden som laddas blir allas
+# en: %s picked New City: once it runs, it is everyone's
+mp.go_news_new=%s valde Ny stad: när den körs blir den allas
+# en: You picked Quit: the session is over for everyone
+mp.go_quit_host=Du valde Avsluta: sessionen är slut för alla
+# en: Only the host picks: waiting for %s
+mp.go_refused=Bara värden väljer: väntar på %s
+# en: Your new city becomes the session's: sending it to everyone
+mp.go_sending=Din nya stad blir sessionens: skickas till alla
+# en: %s's city is on its way
+mp.go_st_city=%ss stad är på väg
+# en: Fired: you pick for everyone
+mp.go_st_host=Avskedade: du väljer för alla
+# en: You pick everyone's city
+mp.go_st_host_load=Du väljer allas stad
+# en: Your new city will be everyone's
+mp.go_st_host_new=Din nya stad blir allas
+# en: %s picks a city to load
+mp.go_st_load=%s väljer en stad att ladda
+# en: %s starts a new city
+mp.go_st_new=%s börjar en ny stad
+# en: Fired: %s picks for everyone
+mp.go_st_wait=Avskedade: %s väljer för alla
+# en: Your fired window works again: you pick
+mp.go_yours=Ditt avskedsfönster fungerar igen: du väljer

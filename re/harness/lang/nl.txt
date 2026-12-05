@@ -1237,13 +1237,11 @@ mp.cp_hint=Esc: sluiten
 # en: You were fired: you left the session
 mp.fired_guest=Je bent ontslagen: je hebt de sessie verlaten
 # en: You were fired: the session is over for everyone
-mp.fired_host=Je bent ontslagen: de sessie is voor iedereen voorbij
 # en: Budget
 mp.hold_budget=Begroting
 # en: %s: You're fired! (the city is in debt)
 mp.hold_fired=%s: Je bent ontslagen! (de stad heeft schulden)
 # en: You were fired for debt: picking an option leaves the session
-mp.hold_fired_me=Je bent ontslagen wegens schulden: een keuze maken verlaat de sessie
 # en: You're fired!
 mp.hold_gameover=Je bent ontslagen!
 # en: Landmarks / Rewards
@@ -1334,3 +1332,45 @@ mp.rt_share=Voor je vrienden: %s  poort %d
 mp.rt_taken=Poort %d is al in gebruik
 # en: It goes to another device %s: use another port
 mp.rt_taken2=Hij gaat naar een ander apparaat %s: kies een andere poort
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: The host's new city is on its way: the session goes on there
+mp.go_city_comes=De nieuwe stad van de host komt eraan: de sessie gaat daar verder
+# en: You were fired for debt: the host picks for everyone, wait for the host
+mp.go_fired_guest=Je bent ontslagen wegens schulden: de host kiest voor iedereen. Wachten op de host
+# en: You were fired for debt: your pick (Load / New / Quit) is for the whole session
+mp.go_fired_host=Je bent ontslagen wegens schulden: jouw keuze (Laden, Nieuw of Afsluiten) geldt voor de hele sessie
+# en: You picked Load City: the city you load is everyone's
+mp.go_host_load=Je koos Stad laden: de stad die je laadt is van iedereen
+# en: You picked New City: once it runs, it is everyone's
+mp.go_host_new=Je koos Nieuwe stad: zodra die loopt, is hij van iedereen
+# en: The host picked Quit SimCity 3000: the session is over
+mp.go_host_quit=De host koos SimCity 3000 afsluiten: de sessie is voorbij
+# en: %s is back at the fired window: still picking
+mp.go_news_back=%s is terug bij het ontslagvenster: kiest nog
+# en: %s picked Load City: the city they load is everyone's
+mp.go_news_load=%s koos Stad laden: de geladen stad is van iedereen
+# en: %s picked New City: once it runs, it is everyone's
+mp.go_news_new=%s koos Nieuwe stad: zodra die loopt, is hij van iedereen
+# en: You picked Quit: the session is over for everyone
+mp.go_quit_host=Je koos Afsluiten: de sessie is voorbij voor iedereen
+# en: Only the host picks: waiting for %s
+mp.go_refused=Alleen de host kiest: wachten op %s
+# en: Your new city becomes the session's: sending it to everyone
+mp.go_sending=Je nieuwe stad wordt de stad van de sessie: wordt naar iedereen gestuurd
+# en: %s's city is on its way
+mp.go_st_city=De stad van %s komt eraan
+# en: Fired: you pick for everyone
+mp.go_st_host=Ontslagen: jij kiest voor iedereen
+# en: You pick everyone's city
+mp.go_st_host_load=Jij kiest de stad van iedereen
+# en: Your new city will be everyone's
+mp.go_st_host_new=Je nieuwe stad wordt van iedereen
+# en: %s picks a city to load
+mp.go_st_load=%s kiest een stad om te laden
+# en: %s starts a new city
+mp.go_st_new=%s begint een nieuwe stad
+# en: Fired: %s picks for everyone
+mp.go_st_wait=Ontslagen: %s kiest voor iedereen
+# en: Your fired window works again: you pick
+mp.go_yours=Je ontslagvenster werkt weer: jij kiest

@@ -144,6 +144,16 @@ static int   g_resync_paused;              /* host: the session was paused when 
 static char  g_compare_ini[512] = "simrun.ini,bigcity.ini,landfill.ini,perf.ini";
 static char  g_ignore_files[512], g_ignore_env[512];
 static char  g_ignore_ini[512] = "perf.ini/perf/overlay,perf.ini/perf/profile,perf.ini/perf/busy_show,perf.ini/perf/rc_trace";
+/* mpgameover (owner 2026-12-05 "host decides for all") */
+static int   g_go;                         /* host: 1 = picked Cargar / Nueva, waiting for its next city to run */
+static int   g_go_pick;                    /* host: that pick (1 Cargar, 2 Nueva) */
+static BYTE *g_go_city;                    /* host: the fired city (pointer, day and name tell a new city apart) */
+static long  g_go_day;
+static char  g_go_name[MAX_PATH];
+static DWORD g_go_t, g_go_ready_t;
+static int   g_go_news;                    /* guest: the host's last pick news (MPF_GAMEOVER) 1 / 2, 0 = choosing */
+static int   g_go_resync;                  /* guest: a "gameover" RESYNC came: the host's next city is on its way */
+static DWORD g_go_refused_t;
 /* test auto actions */
 static char  g_auto[300];
 static int   g_auto_done, g_autostart = -1, g_autostart_done;
@@ -850,10 +860,14 @@ static void hold_set(player_t *p, int kind) {
         char loc[400], en[400];
         loc[0] = en[0] = 0;
         if (kind == MP_HOLD_GAMEOVER) {
-            if (p->id == g_my_id) {
-                _snprintf(en, sizeof(en) - 1, "You were fired for debt: picking an option leaves the session");
-                _snprintf(loc, sizeof(loc) - 1, "%s", TRL(SC3KEY("mp.hold_fired_me"), "Te despidieron por las deudas: al elegir una opci\xf3n dejas la partida",
-                                                          "You were fired for debt: picking an option leaves the session"));
+            if (p->id == g_my_id && g_role == 1) {   /* mpgameover: the host's pick is the session's */
+                _snprintf(en, sizeof(en) - 1, "You were fired for debt: your pick (Load / New / Quit) is for the whole session");
+                _snprintf(loc, sizeof(loc) - 1, "%s", TRL(SC3KEY("mp.go_fired_host"), "Te despidieron por las deudas: lo que elijas (Cargar, Nueva o Salir) vale para toda la partida",
+                                                          "You were fired for debt: your pick (Load / New / Quit) is for the whole session"));
+            } else if (p->id == g_my_id) {
+                _snprintf(en, sizeof(en) - 1, "You were fired for debt: the host picks for everyone, wait for the host");
+                _snprintf(loc, sizeof(loc) - 1, "%s", TRL(SC3KEY("mp.go_fired_guest"), "Te despidieron por las deudas: el anfitri\xf3n elige por todos. Esperando al anfitri\xf3n",
+                                                          "You were fired for debt: the host picks for everyone, wait for the host"));
             } else {
                 _snprintf(en, sizeof(en) - 1, "%s: You're fired! (the city is in debt)", p->name);
                 _snprintf(loc, sizeof(loc) - 1, TRL(SC3KEY("mp.hold_fired"), "%s: \xa1Quedas despedido! (la ciudad est\xe1 en deuda)",
@@ -899,6 +913,9 @@ static void holds_apply(const BYTE *d, DWORD len) {
         k[i] = 0;
         if (!g_pl[i].used) continue;
         for (j = 0; j < n; j++) if ((int)get32(d + 4 + 8 * j) == g_pl[i].id) k[i] = (int)get32(d + 8 + 8 * j);
+        /* my own row: what is open here wins. The host's list can trail my MPF_HOLD (mpgameover: the session closed my
+           fired window, the host's list sent before it heard that marked me fired again for the whole transfer) */
+        if (g_pl[i].id == g_my_id) k[i] = hold_local_kind();
     }
     for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used) hold_set(&g_pl[i], k[i]);
 }
@@ -1009,6 +1026,12 @@ static void status_write(void) {
         t = hold_status(buf + n, (int)sizeof(buf) - 1 - n);
         if (t > 0) n += t;
     }
+    if (n < (int)sizeof(buf) - 300) {   /* mpgameover */
+        const char *gl = mp_gameover_line();
+        int t = _snprintf(buf + n, (int)sizeof(buf) - 1 - n, "go_wait=%d\r\ngo_pick=%d\r\ngo_news=%d\r\ngo_resync=%d\r\ngo_locked=%d\r\ngo_line=%s\r\n",
+                          g_go, g_go_pick, g_go_news, g_go_resync, mp_gameover_locked(), gl ? gl : "");
+        if (t > 0) n += t;
+    }
     if (n < (int)sizeof(buf) - 400) {   /* mpinet: router mapping */
         char ext[32], model[96], detail[200], l1[96], l2[128];
         int t;
@@ -1047,6 +1070,7 @@ static void sess_reset(void) {
     for (i = 0; i < NET_MAX_CONN; i++) g_pend[i].used = 0;
     for (i = 0; i < 16; i++) g_gone[i].used = 0;
     g_late_req_t = 0;
+    g_go = 0; g_go_news = 0; g_go_resync = 0;   /* mpgameover */
     g_role = 0; g_my_id = -1; g_next_id = 1; g_host_conn = -1;
     g_host_loaded = 0; g_start_queued = 0; g_rx_loading = 0;
     if (g_host_mf) { free(g_host_mf); g_host_mf = NULL; }
@@ -1818,6 +1842,7 @@ static void guest_on_frame(mp_in_t *m) {
         if (m->len < 12) break;
         mp_log("START> seed 0x%08lX, start day %ld, turn %lu day(s)", get32(m->data), (long)get32(m->data + 4), get32(m->data + 8));
         set_state(MP_RUNNING);
+        g_go_news = 0; g_go_resync = 0;   /* mpgameover: the host's next city runs */
         notice_tr(SC3KEY("mp.started"), "La partida empez\xf3", "The session has started");
         c = city_get();
         if (g_start_unpause && c) {
@@ -1846,7 +1871,9 @@ static void guest_on_frame(mp_in_t *m) {
         if (was == MP_ERROR || was == MP_IDLE) break;
         lstrcpynA(reason, (const char *)m->data, sizeof(reason));   /* the net layer's reason, English detail */
         sess_reset();
-        if (m->type == MPF_BYE && m->len > 1 && !strncmp((const char *)m->data + 1, "fired", 5))   /* mpmodal */
+        if (m->type == MPF_BYE && m->len > 1 && !strncmp((const char *)m->data + 1, "fired quit", 10))   /* mpgameover */
+            fail_tr(SC3KEY("mp.go_host_quit"), "El anfitri\xf3n eligi\xf3 Salir de SimCity 3000: la partida termin\xf3", "The host picked Quit SimCity 3000: the session is over");
+        else if (m->type == MPF_BYE && m->len > 1 && !strncmp((const char *)m->data + 1, "fired", 5))   /* mpmodal (an older host) */
             fail_tr(SC3KEY("mp.host_fired"), "El anfitri\xf3n fue despedido: la partida termin\xf3", "The host was fired: the session is over");
         else if (m->type == MPF_BYE)
             fail_tr(SC3KEY("mp.host_ended"), "El anfitri\xf3n termin\xf3 la partida", "The host ended the session");
@@ -1865,7 +1892,28 @@ static void guest_on_frame(mp_in_t *m) {
             fail_tr(SC3KEY("mp.lost_host"), "Se perdi\xf3 la conexi\xf3n con el anfitri\xf3n (%s)", "Lost the connection to the host (%s)", reason);
         if (was == MP_RUNNING && !(hold_local_kind() == MP_HOLD_GAMEOVER))
             notice_tr(SC3KEY("mp.play_alone"), "Puedes seguir jugando esta ciudad por tu cuenta", "You can keep playing this city on your own");
+        if (hold_local_kind() == MP_HOLD_GAMEOVER) {   /* mpgameover: nobody picks for this mayor any more */
+            mp_log("GAMEOVER> the session ended while my fired window waited: it takes my pick again");
+            notice_tr(SC3KEY("mp.go_yours"), "Tu ventana de despido vuelve a funcionar: elige t\xfa", "Your fired window works again: you pick");
+        }
         break; }
+    case MPF_GAMEOVER:   /* mpgameover: the host's pick */
+        if (m->len >= 4) {
+            int c = (int)get32(m->data);
+            player_t *h = NULL;
+            int i;
+            for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && g_pl[i].is_host) h = &g_pl[i];
+            g_go_news = c == 1 || c == 2 ? c : 0;
+            g_status_dirty = 1;
+            mp_log("GAMEOVER> the host picked %s", c == 1 ? "Load City" : c == 2 ? "New City" : "nothing yet (its fired window is back)");
+            if (c == 1)
+                notice_tr(SC3KEY("mp.go_news_load"), "%s eligi\xf3 Cargar ciudad: la ciudad que cargue ser\xe1 la de todos", "%s picked Load City: the city they load is everyone's", h ? h->name : "?");
+            else if (c == 2)
+                notice_tr(SC3KEY("mp.go_news_new"), "%s eligi\xf3 Nueva ciudad: cuando empiece, ser\xe1 la de todos", "%s picked New City: once it runs, it is everyone's", h ? h->name : "?");
+            else
+                notice_tr(SC3KEY("mp.go_news_back"), "%s volvi\xf3 a la ventana de despido: sigue eligiendo", "%s is back at the fired window: still picking", h ? h->name : "?");
+        }
+        break;
     case MPF_HOLD:
         holds_apply(m->data, m->len);
         break;
@@ -1873,8 +1921,19 @@ static void guest_on_frame(mp_in_t *m) {
         if (m->type == MPF_RESYNC && m->len > 9 && !strncmp((const char *)m->data + 4, "join\t", 5))
             notice_tr(SC3KEY("mp.resync_join"), "%s entra a la partida: recargando la ciudad del anfitri\xf3n",
                       "%s is joining: reloading the host's city", (const char *)m->data + 9);
+        if (m->type == MPF_RESYNC && m->len > 13 && !strncmp((const char *)m->data + 4, "gameover\t", 9)) {   /* mpgameover */
+            g_go_resync = 1;
+            notice_tr(SC3KEY("mp.go_city_comes"), "Llega la nueva ciudad del anfitri\xf3n: la partida sigue en ella", "The host's new city is on its way: the session goes on there");
+        }
         if (m->type == MPF_RESYNC && g_state == MP_RUNNING) set_state(MP_RESYNC);
         turn_on_frame(0, m->type, m->data, m->len);
+        if (m->type == MPF_RESYNC && hold_local_kind() == MP_HOLD_GAMEOVER) {
+            /* mpgameover: this city is replaced by the host's; the fired window closes with no choice, and this city's
+             * clock stays stopped until the load (the advisor would otherwise run on a city nobody plays) */
+            mp_log("GAMEOVER> the host's city comes: closing my fired window");
+            turn_freeze("game over: the host's city comes");
+            hold_gameover_close();
+        } else if (m->type == MPF_RESYNC && g_go_resync) turn_freeze("game over: the host's city comes");
         break;
     default:
         mp_log("FRAME> unexpected type %d (%lu bytes) from the host", m->type, m->len);
@@ -1921,6 +1980,7 @@ static void auto_actions(void) {
     }
 }
 
+static void gameover_tick(void);
 void sess_tick(void) {
     DWORD now = GetTickCount();
     int i;
@@ -1928,6 +1988,8 @@ void sess_tick(void) {
     auto_actions();
     router_tick();   /* mpinet */
     if (g_state != MP_IDLE && city_get()) hold_install();   /* mpmodal: once, chained to what the slots hold */
+    hold_tick();                                             /* mpgameover: a pending close of the fired window */
+    if (g_role == 1 && g_go) gameover_tick();
     if ((g_state == MP_RUNNING) != was_running) { was_running = g_state == MP_RUNNING; if (was_running) hold_session_start(); }
     turn_tick();
     if (g_role == 1) {
@@ -2179,16 +2241,129 @@ void mp_notice(const char *key, const char *s_es, const char *s_en, ...) {
     notice2(loc, en);
 }
 
-/* mpmodal GAME OVER: the stock "You're fired!" window (SIMUI FUN_10004077) closed with Cargar / Nueva / Salir. Its
- * choice is posted and runs after this returns, on a city that is no longer in the session: a guest leaves (the host
- * and the others go on, and their own dialogs come at the same game day), the host ends the session for everyone. */
-void mp_gameover_leave(void) {
+/* mpgameover GAME OVER, owner decision 2026-12-05 "host decides for all" (MP_DESIGN.md, verify/mpgameover/RESULTS.md).
+ * Every mayor is fired on the same game day (lockstep). A guest's fired window takes no pick while the session lasts
+ * (sc3mp_hold.c refuses it) and closes when the host's next city comes. This PC's fired window closed (sc3mp_hold.c
+ * w_rel: the choice is posted and runs after this returns): choice = the window's result, 1 Cargar, 2 Nueva, 3 Salir.
+ *   host Salir    the session ends for everyone (BYE "fired quit"): guests are told and pick on their own
+ *   host Cargar / Nueva   the turns stop; the stock load or new-city flow runs on the host. A cancel in it shows the
+ *                 fired window again (stock: DoLoadCity SIMCITY 0x10007b28 / DoNewCity 0x10007a6d re-post 0x724a82e3 while
+ *                 the funds are under -100,000), and the host picks again. When the host's next city runs,
+ *                 gameover_tick sends it to every guest by the resync path (RESYNC "gameover\t...", then the start's
+ *                 transfer: save, send, everyone loads the same bytes, START opens the next epoch). */
+static const char *go_name_en(int c) { return c == 1 ? "Load City" : c == 2 ? "New City" : c == 3 ? "Quit" : "none"; }
+void mp_gameover_pick(int choice) {
     int role = g_role;
-    if (g_state == MP_IDLE || g_state == MP_ERROR || !role) return;
-    mp_log("GAMEOVER> the fired window closed in state %s: %s", k_state_name[g_state], role == 1 ? "the host ends the session" : "leaving the session");
-    session_end("fired");
-    g_err[0] = g_err_en[0] = 0;
-    set_state(MP_IDLE);
-    if (role == 1) notice_tr(SC3KEY("mp.fired_host"), "Te despidieron: la partida termin\xf3 para todos", "You were fired: the session is over for everyone");
-    else notice_tr(SC3KEY("mp.fired_guest"), "Te despidieron: dejaste la partida", "You were fired: you left the session");
+    if (g_state == MP_IDLE || g_state == MP_ERROR || !role) {
+        mp_log("GAMEOVER> fired window closed with %s outside a session: the stock action runs", go_name_en(choice));
+        return;
+    }
+    if (role == 2) {
+        if (!choice) { mp_log("GAMEOVER> my fired window closed with no choice (state %s)", k_state_name[g_state]); return; }
+        /* a pick that was not refused (the hook was missing): the session cannot follow this mayor, leave as mpmodal did */
+        mp_log("GAMEOVER> guest picked %s in state %s (not refused): leaving the session", go_name_en(choice), k_state_name[g_state]);
+        session_end("fired");
+        g_err[0] = g_err_en[0] = 0;
+        set_state(MP_IDLE);
+        notice_tr(SC3KEY("mp.fired_guest"), "Te despidieron: dejaste la partida", "You were fired: you left the session");
+        return;
+    }
+    if (choice == 3) {
+        mp_log("GAMEOVER> the host picked Quit in state %s: the session ends for everyone", k_state_name[g_state]);
+        notice_tr(SC3KEY("mp.go_quit_host"), "Elegiste Salir: la partida termin\xf3 para todos", "You picked Quit: the session is over for everyone");
+        session_end("fired quit");
+        g_err[0] = g_err_en[0] = 0;
+        set_state(MP_IDLE);
+        return;
+    }
+    if (choice == 1 || choice == 2) {
+        BYTE b[4], *c = city_get();
+        g_go = 1; g_go_pick = choice;
+        g_go_city = c; g_go_day = c ? city_day(c) : -1;
+        g_go_name[0] = 0;
+        if (c) city_name(c, g_go_name, sizeof(g_go_name));
+        g_go_t = GetTickCount(); g_go_ready_t = 0;
+        turn_stop(0, "game over: the host picked");   /* this city is about to be replaced; nobody waits at its boundaries */
+        put32(b, (DWORD)choice);
+        mp_broadcast(MPF_GAMEOVER, b, 4, NULL, 0);
+        g_status_dirty = 1;
+        mp_log("GAMEOVER> the host picked %s (fired city \"%s\" day %ld): waiting for its next city", go_name_en(choice), g_go_name, g_go_day);
+        if (choice == 1) notice_tr(SC3KEY("mp.go_host_load"), "Elegiste Cargar ciudad: la ciudad que cargues ser\xe1 la de todos", "You picked Load City: the city you load is everyone's");
+        else notice_tr(SC3KEY("mp.go_host_new"), "Elegiste Nueva ciudad: cuando empiece, ser\xe1 la de todos", "You picked New City: once it runs, it is everyone's");
+        return;
+    }
+    mp_log("GAMEOVER> the host's fired window closed with no choice: the session goes on");
+}
+/* host, every tick while g_go: a cancel brings the fired window back; a new city that runs goes to everyone */
+static void gameover_tick(void) {
+    BYTE *c = city_get();
+    DWORD now = GetTickCount();
+    char nm[MAX_PATH];
+    long d;
+    if (g_state != MP_RUNNING) { g_go = 0; return; }
+    if (hold_local_kind() == MP_HOLD_GAMEOVER) {   /* the stock re-post after a cancel: the host picks again */
+        BYTE b[4] = { 0, 0, 0, 0 };
+        g_go = 0;
+        mp_broadcast(MPF_GAMEOVER, b, 4, NULL, 0);
+        g_status_dirty = 1;
+        mp_log("GAMEOVER> the fired window is back (the %s flow was cancelled after %lu ms): the host picks again", go_name_en(g_go_pick), now - g_go_t);
+        return;
+    }
+    if (!c) { g_go_ready_t = 0; return; }   /* main menu, or between cities */
+    d = city_day(c);
+    nm[0] = 0;
+    city_name(c, nm, sizeof(nm));
+    if (c == g_go_city && d == g_go_day && !strcmp(nm, g_go_name)) return;   /* still the fired city */
+    if (!c[0x12c] || hold_modal_nest() != 0 || hold_local_kind() != MP_HOLD_NONE) { g_go_ready_t = 0; return; }   /* not running yet */
+    if (!g_go_ready_t) { g_go_ready_t = now; return; }
+    if (now - g_go_ready_t < 1500) return;   /* let the load's own posted work run first */
+    {   BYTE hdr[4];
+        char why[MAX_PATH + 32];
+        g_go = 0;
+        _snprintf(why, sizeof(why), "gameover\t%s\t%s", go_name_en(g_go_pick), nm);
+        why[sizeof(why) - 1] = 0;
+        put32(hdr, g_epoch);
+        mp_log("GAMEOVER> the host's next city runs (\"%s\", day %ld, %lu ms after the pick): sending it to everyone", nm, d, now - g_go_t);
+        mp_broadcast(MPF_RESYNC, hdr, 4, why, (DWORD)strlen(why) + 1);
+        notice_tr(SC3KEY("mp.go_sending"), "Tu nueva ciudad pasa a ser la de la partida: envi\xe1ndola a todos", "Your new city becomes the session's: sending it to everyone");
+        g_resync = 1;
+        g_resync_paused = 0;
+        host_transfer();
+    }
+}
+/* a guest in a session: its fired window takes no pick (the host picks for everyone) */
+int mp_gameover_locked(void) {
+    return g_role == 2 && g_my_id >= 0 && (g_state == MP_RUNNING || g_state == MP_RESYNC || g_state == MP_TRANSFER);
+}
+void mp_gameover_refused(int result) {
+    DWORD now = GetTickCount();
+    player_t *h = NULL;
+    int i;
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && g_pl[i].is_host) h = &g_pl[i];
+    mp_log("GAMEOVER> refused my pick %s (result %d): the host picks for everyone", go_name_en(result), result);
+    if (g_go_refused_t && now - g_go_refused_t < 3000) return;   /* one line per burst of clicks */
+    g_go_refused_t = now;
+    notice_tr(SC3KEY("mp.go_refused"), "Solo el anfitri\xf3n elige: esperando a %s", "Only the host picks: waiting for %s", h ? h->name : "?");
+}
+/* the Multiplayer window's status text while the session is at game over (sc3mp_ui.c), NULL otherwise */
+const char *mp_gameover_line(void) {
+    static char buf[200];
+    player_t *h = NULL;
+    int i;
+    if (g_state != MP_RUNNING && g_state != MP_RESYNC && g_state != MP_TRANSFER) return NULL;
+    for (i = 0; i < MP_MAX_PLAYERS; i++) if (g_pl[i].used && g_pl[i].is_host) h = &g_pl[i];
+    if (!h) return NULL;
+    if (g_role == 1) {
+        if (g_go == 1) return lstrcpynA(buf, g_go_pick == 1 ? TRL(SC3KEY("mp.go_st_host_load"), "Eliges la ciudad de todos", "You pick everyone's city")
+                                                          : TRL(SC3KEY("mp.go_st_host_new"), "Tu nueva ciudad ser\xe1 la de todos", "Your new city will be everyone's"), sizeof(buf));
+        if (h->hold == MP_HOLD_GAMEOVER) return lstrcpynA(buf, TRL(SC3KEY("mp.go_st_host"), "Despedidos: eliges por todos", "Fired: you pick for everyone"), sizeof(buf));
+        return NULL;
+    }
+    if (g_go_resync) _snprintf(buf, sizeof(buf) - 1, TRL(SC3KEY("mp.go_st_city"), "Llega la ciudad de %s", "%s's city is on its way"), h->name);
+    else if (g_go_news == 1) _snprintf(buf, sizeof(buf) - 1, TRL(SC3KEY("mp.go_st_load"), "%s elige qu\xe9 ciudad cargar", "%s picks a city to load"), h->name);
+    else if (g_go_news == 2) _snprintf(buf, sizeof(buf) - 1, TRL(SC3KEY("mp.go_st_new"), "%s empieza una ciudad nueva", "%s starts a new city"), h->name);
+    else if (h->hold == MP_HOLD_GAMEOVER) _snprintf(buf, sizeof(buf) - 1, TRL(SC3KEY("mp.go_st_wait"), "Despedidos: %s elige por todos", "Fired: %s picks for everyone"), h->name);
+    else return NULL;
+    buf[sizeof(buf) - 1] = 0;
+    return buf;
 }

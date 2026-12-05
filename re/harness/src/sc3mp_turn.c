@@ -521,6 +521,14 @@ void turn_stop(int release, const char *why) {
     g_paused = 0;
     if (release) { buf_free(&g_pending); lists_clear(); }
 }
+/* mpgameover: the city this engine ran is about to be replaced by the host's next city; its clock stops now
+ * (sc3_simclock_pause SIMCITY 0x1000a0ec, as the prestart hold). The load replaces the clock, so nothing resumes it. */
+void turn_freeze(const char *why) {
+    static BYTE *frozen;
+    if (!g_clk || !g_sc || mp_city() != g_city || frozen == g_clk) return;
+    __try { ((RESUMEF)((BYTE *)g_sc + 0xa0ec))(g_clk); frozen = g_clk; mp_log("TURN> clock stopped (%s)", why); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { mp_log("TURN> clock stop threw (%s)", why); }
+}
 void turn_set_config(int delay, int period, int credit, int hash, int autoresync, int hashlog) {
     g_cfg_delay = delay; g_cfg_period = period; g_cfg_credit = credit; g_cfg_hash = hash; g_cfg_autoresync = autoresync;
     g_cfg_hashlog = hashlog;
@@ -954,7 +962,8 @@ void turn_on_frame(int from, int type, const BYTE *d, DWORD len) {
         mp_log("TURN> RESYNC from the host: %s", len > 4 ? (const char *)d + 4 : "");
         g_resyncs++;
         turn_stop(0, "resync");
-        if (len <= 9 || strncmp((const char *)d + 4, "join\t", 5))   /* a join has its own line (sc3mp_session.c) */
+        /* a join and the host's game-over city (mpgameover) have their own lines (sc3mp_session.c) */
+        if ((len <= 9 || strncmp((const char *)d + 4, "join\t", 5)) && (len <= 13 || strncmp((const char *)d + 4, "gameover\t", 9)))
         mp_notice(SC3KEY("mp.resync"), "Las ciudades se desincronizaron: recargando la del anfitri\xf3n",
                   "The cities went out of sync: reloading the host's");
     }
