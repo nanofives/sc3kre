@@ -173,8 +173,14 @@ be one-way; otherwise it leaves the whole band stock two-way (owner decision).
     split pair (restored from the save's variant section), so an old city with two parallel bridges and two-way
     approaches does not change on load. The next road edit that retiles the band converts it (measured: a re-drag of
     one approach converted that side only). A band of one row between two bridge ends is refused.
-  - Off: `SC3NETMOD_AVBRIDGE=0` (bands at bridges revert to two-way on load). Not covered: boulevards (BV's three-row
-    bands) at parallel bridges.
+  - Off: `SC3NETMOD_AVBRIDGE=0` (bands at bridges revert to two-way on load). HOP span: the far ramp row is searched
+    over up to 1024 rows (round 4; it was 64).
+- **Boulevard bridge ends (BVB, stream roadmenu round 4, `sc3netmod_bv.c`, `bvb 21745 21746 21747`):** a BV run may
+  end on a column of three road bridge ramps. Its transition column (the last flat column, at most 4 slope columns
+  in, which go back to stock) gets 21745 MERGE / 21746 SPLIT on the outer rows (21743 / 21744's lanes under BV ids,
+  boulevard outer art) and 21747 on the middle row: its third lanes (+x z 14, -x z 241) move to the ramp slots (+x z 80,
+  -x z 175), same directions, so the middle bridge stays two-way. -s end = +s end turned half a circle. HOP marks the
+  slope columns, ramps and every deck column of all three rows. Load rule as AVB. Off: `SC3NETMOD_BVBRIDGE=0`.
 - **Why a band stays two-way** (task avpaint): every refused band logs one line, `avl: <who>: band along <axis> from
   (x,z) rows k0..k1 stays two-way: <reason>`, the first check that failed (an end that is not a U-turn pair / corner /
   join, with the corner check stage reached; join letters that do not fit; a crossing row without a variant; corner

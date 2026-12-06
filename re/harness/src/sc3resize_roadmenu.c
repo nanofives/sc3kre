@@ -36,15 +36,24 @@
  *     ROADOVER and sc3netmod unchanged), all inside one tool Apply (sc3undo: one undo step), one `net` record per row in
  *     a multiplayer session (sc3mp_cmd.c h_net records each call with its cells and codes; the replay needs no mode).
  *
- * Side rule (state it, keep it stable): the extra rows are offset across the drag's major axis. Avenue = the dragged
- * row + the row on the drag's right: x-major (|dx| >= |dz|) with dx >= 0 -> +z, dx < 0 -> -z; z-major dz > 0 -> -x,
- * dz < 0 -> +x. On an exact 45 degree drag both readings give the same parallel diagonal, so the side never jumps while
- * the cursor sweeps round the start. Boulevard = the dragged row in the middle, one row each side.
+ * Side rule (round 4, owner "always centred"): the extra rows are offset across the drag's major axis (x-major when
+ * |dx| >= |dz|, so an exact 45 degree drag takes the z offset). Boulevard = the dragged row in the middle, one row each
+ * side. Avenue (2 rows, no middle row) = the dragged row + the row on the side of the press point within its cell:
+ * the band's middle line is the cell edge nearest to where the player pressed (rdm_side). Fixed for the whole drag
+ * (the press point does not move) and the same in all four view rotations (a world position). Round 1's screen-right
+ * rule stays behind SC3RESIZE_ROADMENU_SIDE=0.
+ *
+ * TAB (round 4, owner "TAB when road is selected to switch between modes"): while the city view's current tool is the
+ * Road tool, TAB (no Ctrl / Alt, no text field focused) steps Road -> Avenue -> Boulevard -> Road, Shift+TAB back
+ * (rdm_key, rz_wndproc after ROTPLACE's rp_key). ROTPLACE takes TAB only for a building tool and this block only for
+ * the Road tool (SIMNTWRK vtable 0x1002bef8), so one press can never reach both; any other tool or a text field gets
+ * TAB as before. The panel's radio row follows the key (rdm_tick), and the cost label line names the width with
+ * "(TAB)". SC3RESIZE_ROADMENU_TAB=0: no key.
  *
  * Switches: sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0: nothing installed (stock road tool).
  * SC3RESIZE_ROADMENU_MODE=0|1|2 starts in Road / Avenue / Boulevard (tests). SC3RESIZE_ROADMENU_LOG=1: one line per
  * compute. The pick lives for the session (default Road). */
-static int   g_rdm = 1, g_rdm_log;
+static int   g_rdm = 1, g_rdm_log, g_rdm_tab = 1;   /* g_rdm_tab: round 4 TAB key */
 static volatile LONG g_rdm_mode;             /* 0 road, 1 avenue (2 rows), 2 boulevard (3 rows) */
 static BYTE *g_rdm_nt;                       /* SIMNTWRK base */
 static DWORD g_rdm_cmp_orig, g_rdm_b94_orig, g_rdm_ask_orig;
@@ -89,13 +98,86 @@ static DWORD rdm_code(BYTE *hl, const LONG *p) {
     return k;
 }
 
-/* the side offset for a drag from s to e (cells), see the header */
-static void rdm_side(LONG sx, LONG sz, LONG ex, LONG ez, LONG *ox, LONG *oz) {
-    LONG dx = ex - sx, dz = ez - sz, ax = dx < 0 ? -dx : dx, az = dz < 0 ? -dz : dz;
+/* the side offset for a drag from s to e (world units, cells << 8), see the header.
+   Round 4 (owner "always centred"): Avenue = the two rows whose shared edge is the cell edge nearest the press point
+   across the drag. The handler snaps its start to the cell (+0x40 low byte 0, measured: every press read 0x00), so the
+   press point inside the cell is measured at the mouse-down itself (rdm_down / rdm_probe below): the view's own pick
+   (handler +0xc vt+0x8c, SIMSPR sc3_cityviewiso_perform_pick 0x1001d698: whole cells) is asked a few pixels out along
+   the four screen diagonals, each of which crosses one edge of the cell's diamond; of two opposite edges the one
+   reached in fewer pixels is the nearer. That uses no projection numbers, so zoom, rotation and terrain height do not
+   enter, and it is fixed for the whole drag (the press does not move). The cursor's own cell is always one of the two
+   rows. A press not measured (another tool's start, a probe that found no edge): +z / +x. SC3RESIZE_ROADMENU_SIDE=0:
+   the round 1 rule (screen-right). */
+static int  g_rdm_centre = 1;
+static LONG g_rdm_pcx = -1, g_rdm_pcz = -1;   /* press cell of the last measured mouse-down */
+static int  g_rdm_psx, g_rdm_psz;             /* its nearer edge across x / across z: +1, -1, 0 = unknown */
+static void rdm_side(const LONG *st, const LONG *en, LONG *ox, LONG *oz) {
+    LONG sx = st[0] >> 8, sz = st[1] >> 8, dx = (en[0] >> 8) - sx, dz = (en[1] >> 8) - sz;
+    LONG ax = dx < 0 ? -dx : dx, az = dz < 0 ? -dz : dz;
+    if (g_rdm_centre) {
+        int known = sx == g_rdm_pcx && sz == g_rdm_pcz;
+        if (ax >= az) { *ox = 0; *oz = known && g_rdm_psz ? g_rdm_psz : 1; }
+        else          { *ox = known && g_rdm_psx ? g_rdm_psx : 1; *oz = 0; }
+        return;
+    }
     /* measured 2026-12-06 at rotation 0 (Roadless Paradise, drag (46,24)->(56,24) drawn down-left on screen): row +z drew
        below-right of it = the drag's LEFT, so the right is -z. The views are rotations (no mirror), so this holds in all four. */
     if (ax >= az) { *ox = 0; *oz = dx >= 0 ? -1 : 1; }
     else          { *ox = dz > 0 ? 1 : -1; *oz = 0; }
+}
+
+/* the view's pick at window point (x, y) -> cell, 0 = no cell there */
+static int rdm_pick(BYTE *t, LONG x, LONG y, LONG *cx, LONG *cz) {
+    void *v = *(void **)(t + 0xc);
+    LONG pt[3];
+    DWORD a[4];
+    if (!v || IsBadReadPtr(v, 4)) return 0;
+    pt[0] = pt[1] = pt[2] = 0x7fffffff;
+    a[0] = (DWORD)x; a[1] = (DWORD)y; a[2] = (DWORD)pt; a[3] = 0;
+    if (!(rz_thiscall_ret(v, (void *)(*(DWORD **)v)[0x8c / 4], a, 4) & 0xff)) return 0;
+    *cx = pt[0] >> 8; *cz = pt[1] >> 8;
+    return 1;
+}
+
+static void rdm_probe(BYTE *t, LONG x, LONG y) {
+    static const int dir[4][2] = { { 2, 1 }, { -2, -1 }, { 2, -1 }, { -2, 1 } };
+    LONG cx, cz, kx[2], kz[2];   /* pixels to the -1 / +1 edge across x and across z, 0 = not found */
+    int d, k;
+    g_rdm_pcx = g_rdm_pcz = -1; g_rdm_psx = g_rdm_psz = 0;
+    if (!rdm_pick(t, x, y, &cx, &cz)) return;
+    kx[0] = kx[1] = kz[0] = kz[1] = 0;
+    for (d = 0; d < 4; d++)
+        for (k = 1; k <= 160; k++) {   /* 160 px: half a cell at zoom 5 is 128 px across */
+            LONG nx, nz;
+            if (!rdm_pick(t, x + dir[d][0] * k, y + dir[d][1] * k / 2, &nx, &nz)) break;
+            if (nx == cx && nz == cz) continue;
+            if (nz == cz && (nx == cx + 1 || nx == cx - 1)) { LONG *q = &kx[nx > cx]; if (!*q || k < *q) *q = k; }
+            else if (nx == cx && (nz == cz + 1 || nz == cz - 1)) { LONG *q = &kz[nz > cz]; if (!*q || k < *q) *q = k; }
+            else if ((nx == cx + 1 || nx == cx - 1) && (nz == cz + 1 || nz == cz - 1)) {   /* through a corner: both edges */
+                LONG *q = &kx[nx > cx], *w = &kz[nz > cz];
+                if (!*q || k < *q) *q = k;
+                if (!*w || k < *w) *w = k;
+            }
+            break;
+        }
+    g_rdm_pcx = cx; g_rdm_pcz = cz;
+    if (kx[0] && kx[1]) g_rdm_psx = kx[1] <= kx[0] ? 1 : -1;
+    if (kz[0] && kz[1]) g_rdm_psz = kz[1] <= kz[0] ? 1 : -1;
+    if (g_rdm_log)
+        logf("ROADMENU> press (%ld,%ld) cell (%ld,%ld): px to edge -x %ld +x %ld -z %ld +z %ld -> nearer x %+d z %+d",
+             x, y, cx, cz, kx[0], kx[1], kz[0], kz[1], g_rdm_psx, g_rdm_psz);
+}
+
+/* road tool vtable 0x1002bef8 slot +0x20 CVOnMouseDownL (stock 0x10025aa9): the stock press, then the probe */
+static DWORD g_rdm_down_orig;
+static DWORD __fastcall rdm_down(BYTE *t, void *edx, LONG x, LONG y, DWORD fl) {
+    DWORD a[3], r;
+    (void)edx;
+    a[0] = (DWORD)x; a[1] = (DWORD)y; a[2] = fl;
+    r = rz_thiscall_ret(t, (void *)g_rdm_down_orig, a, 3);
+    if (g_rdm && g_rdm_centre && g_rdm_mode == 1)
+        __try { rdm_probe(t, x, y); } __except (EXCEPTION_EXECUTE_HANDLER) { g_rdm_pcx = -1; }
+    return r;
 }
 
 /* why stock refused cell (x, z) of a row: the parts of 0x10010731, in its order */
@@ -135,7 +217,7 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
     es = ho_spanish();
     hl = *(BYTE **)(path + 0x50); dirt = *(BYTE **)(path + 0x54);
     sx = st[0] >> 8; sz = st[1] >> 8; ex = en[0] >> 8; ez = en[1] >> 8;
-    rdm_side(sx, sz, ex, ez, &ox, &oz);
+    rdm_side(st, en, &ox, &oz);
     if (mode == 1) { off[0] = 1; nx = 1; } else { off[0] = -1; off[1] = 1; nx = 2; }
     g_rdm_why[0] = 0;
     u[0] = u[1] = 0x7fffffff; u[3] = u[4] = (LONG)0x80000000;
@@ -246,8 +328,8 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
         g_rdm_path = path;
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("ROADMENU> fault 0x%08lX merging rows", GetExceptionCode()); g_rdm_path = NULL; }
     if (g_rdm_log)
-        logf("ROADMENU> %s drag (%ld,%ld)->(%ld,%ld) side (%ld,%ld): %d rows, %d points, %ld valid, %s%s", rdm_mode_name(0, mode),
-             sx, sz, ex, ez, ox, oz, g_rdm_nrows, g_rdm_total, g_rdm_ncells, refused ? "REFUSED " : "ok", refused ? g_rdm_why : "");
+        logf("ROADMENU> %s drag (%ld,%ld)->(%ld,%ld) press 0x%02lX,0x%02lX side (%ld,%ld): %d rows, %d points, %ld valid, %s%s",
+             rdm_mode_name(0, mode), sx, sz, ex, ez, st[0] & 0xff, st[1] & 0xff, ox, oz, g_rdm_nrows, g_rdm_total, g_rdm_ncells, refused ? "REFUSED " : "ok", refused ? g_rdm_why : "");
     return r;
 }
 
@@ -303,6 +385,19 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
         bb = nm ? (RDM_BATCH)GetProcAddress(nm, "sc3_force_bridge_batch") : NULL; }
     if (bf) bf(1);
     if (bb) bb(1);
+    {   /* round 3 (forcetunnel): every forced row planned before row 1; 0 = refused or declined, build nothing */
+        typedef int (__cdecl *RDM_ROWS)(void *, int, int, const DWORD *, const int *, const int *, LONG);
+        HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+        RDM_ROWS rf = nm ? (RDM_ROWS)GetProcAddress(nm, "sc3_force_span_rows") : NULL;
+        if (rf && !rf(mgr, 1, g_rdm_nrows, (const DWORD *)b0, g_rdm_rb, g_rdm_re, *(LONG *)(path + 0x94))) {
+            if (bb) bb(0);
+            if (bf) bf(0);
+            if (cost) *cost = 0;
+            logf("ROADMENU> %s: forced rows refused or declined before row 1, nothing built", rdm_mode_name(0, g_rdm_mode));
+            g_rdm_path = NULL;
+            return 0;
+        }
+    }
     g_rdm_ask_n = 0;
     InterlockedExchange(&g_rdm_inb, g_rdm_nrows);
     for (k = 0; k < g_rdm_nrows; k++) {
@@ -341,9 +436,33 @@ static int rdm_label(BYTE *view, char *out, int cap) {
         t = *(BYTE **)(view + 0x228);
         if (!t || IsBadReadPtr(t, 0x118) || *(DWORD *)t != (DWORD)g_rdm_nt + 0x2bef8 || !g_rdm_mode) return 0;
         if (g_rdm_refused && g_rdm_why[0] && g_rdm_path == *(BYTE **)(t + 0x114)) lstrcpynA(out, g_rdm_why, cap);
-        else lstrcpynA(out, rdm_mode_name(es, g_rdm_mode), cap);
+        else { lstrcpynA(out, rdm_mode_name(es, g_rdm_mode), cap - 8); if (g_rdm_tab) lstrcatA(out, " (TAB)"); }
     } __except (EXCEPTION_EXECUTE_HANDLER) { out[0] = 0; return 0; }
     return out[0] != 0;
+}
+
+/* round 4: TAB steps the width while the Road tool is the current tool. rz_wndproc, game window thread. 1 = ours. */
+static int g_rdm_swallow;
+static int rdm_key(UINT m, WPARAM wp, LPARAM lp) {
+    BYTE *t, *view;
+    int back, mode;
+    if (!g_rdm || !g_rdm_tab || !g_rdm_nt || wp != VK_TAB) return 0;
+    if (m == WM_KEYUP || m == WM_CHAR) { if (g_rdm_swallow) { if (m == WM_KEYUP) g_rdm_swallow = 0; return 1; } return 0; }
+    if (m != WM_KEYDOWN) return 0;
+    g_rdm_swallow = 0;
+    if (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || rz_text_focus()) return 0;
+    t = rp_cur_tool(&view);
+    __try { if (!t || IsBadReadPtr(t, 4) || *(DWORD *)t != (DWORD)g_rdm_nt + 0x2bef8) return 0; }
+    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    g_rdm_swallow = 1;
+    if (lp & 0x40000000) return 1;   /* auto-repeat: one step per press */
+    back = GetKeyState(VK_SHIFT) < 0;
+    mode = ((int)g_rdm_mode + (back ? 2 : 1)) % 3;
+    InterlockedExchange(&g_rdm_mode, mode);
+    g_rdm_path = NULL;
+    logf("ROADMENU> TAB%s: width %s (road tool 0x%08lX)", back ? " (Shift, back)" : "", rdm_mode_name(0, mode), (DWORD)t);
+    __try { ph_repost(t); } __except (EXCEPTION_EXECUTE_HANDLER) { }   /* the drag / label are recomputed at once */
+    return 1;
 }
 
 static void rdm_install(void) {
@@ -353,6 +472,8 @@ static void rdm_install(void) {
     DWORD *cs, *bs;
     int st = 0;
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_LOG", v, sizeof(v))) g_rdm_log = atoi(v);
+    if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_TAB", v, sizeof(v))) g_rdm_tab = atoi(v);
+    if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_SIDE", v, sizeof(v))) g_rdm_centre = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_MODE", v, sizeof(v))) { int x = atoi(v); g_rdm_mode = x >= 0 && x <= 2 ? x : 0; }
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
     while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
@@ -377,9 +498,12 @@ static void rdm_install(void) {
         } }
     g_rdm_nt = m;
     if (!rl_patch_slot(cs, (void *)rdm_compute, &g_rdm_cmp_orig) || !rl_patch_slot(bs, (void *)rdm_build94, &g_rdm_b94_orig) ||
-        !rl_patch_slot((DWORD *)(m + 0x2c7bc + 0x140), (void *)rdm_ask, &g_rdm_ask_orig)) {
+        !rl_patch_slot((DWORD *)(m + 0x2c7bc + 0x140), (void *)rdm_ask, &g_rdm_ask_orig) ||
+        (g_rdm_centre && !rl_patch_slot((DWORD *)(m + 0x2bef8 + 0x20), (void *)rdm_down, &g_rdm_down_orig))) {
         logf("ROADMENU> VirtualProtect failed: off"); g_rdm = 0; return; }
-    logf("ROADMENU> on: road width pick (path compute +0xc, road build +0x94), start mode %s", rdm_mode_name(0, g_rdm_mode));
+    logf("ROADMENU> on: road width pick (path compute +0xc, road build +0x94), start mode %s, TAB %s, avenue side %s",
+         rdm_mode_name(0, g_rdm_mode), g_rdm_tab ? "on" : "off (SC3RESIZE_ROADMENU_TAB=0)",
+         g_rdm_centre ? "nearest cell edge to the press point (road tool vtable 0x1002bef8 +0x20 wrapped)" : "screen-right (SC3RESIZE_ROADMENU_SIDE=0)");
 }
 static DWORD WINAPI rdm_thread(LPVOID p) { (void)p; rdm_install(); return 0; }
 
@@ -570,7 +694,7 @@ static int rdm_build(void *rt) {
         for (k = 1; k < 4; k++) if (!g_rdm_bgk[k]) g_rdm_bgk[k] = g_rdm_bgk[0];
         *(void **)(p + 0xb4) = g_rdm_bgk[1]; *(DWORD *)(p + 0xd4) = 1;
         g_rdm_lay = -1; }
-    rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + 2, 200,
+    rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + 2, RDM_W - 2 * RDM_FRAME - 16,
                   22, rdm_col(0xde, 0xdf, 0xff), 0xd);
     g_rdm_selid = ids[g_rdm_mode];
     g_rdm_tun_on = g_rdm_bri_on = -1; g_rdm_en[0] = g_rdm_en[1] = -1;
@@ -664,7 +788,10 @@ static void rdm_tick(void) {
             mp_move(g_rdm_dlg, RDM_ID_TUN, 16, yf);                  /* rail: the force row moves up into the width row */
             mp_move(g_rdm_dlg, RDM_ID_BRI, 140, yf);
             mp_move(g_rdm_dlg, RDM_ID_HDR, 16, yf + 20);
-            ho_str(s2, kind == 1 ? SC3TR(es, "resize.roadmenu_title", "Calles", "Roads") : SC3TR(es, "resize.roadmenu_title_rail", "V\xed" "as", "Rail"));
+            {   char tt[96];   /* round 4: the road title names the key */
+                lstrcpynA(tt, kind == 1 ? SC3TR(es, "resize.roadmenu_title", "Calles", "Roads") : SC3TR(es, "resize.roadmenu_title_rail", "V\xed" "as", "Rail"), 80);
+                if (kind == 1 && g_rdm_tab) lstrcatA(tt, " (TAB)");
+                ho_str(s2, tt); }
             if (tl) ho_v(tl, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0);
             ho_v(g_rdm_dlg, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0);
             ho_str_free(s2);
@@ -680,14 +807,20 @@ static void rdm_tick(void) {
         o = NULL;
         if (kind == 1 && (ho_v(g_rdm_dlg, 0x80, 3, RDM_ID_GRP, 0xa1336cc0, (DWORD)&o, 0, 0) & 0xff) && o) {
             DWORD id = ho_v(o, 0x30, 0, 0, 0, 0, 0, 0);
-            ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
-            if (id != g_rdm_selid && (id == RDM_ID_ROAD || id == RDM_ID_AVE || id == RDM_ID_BLV)) {
+            DWORD want = g_rdm_mode == 1 ? RDM_ID_AVE : g_rdm_mode == 2 ? RDM_ID_BLV : RDM_ID_ROAD;
+            if (id != g_rdm_selid && (id == RDM_ID_ROAD || id == RDM_ID_AVE || id == RDM_ID_BLV)) {   /* a click on the row */
                 g_rdm_selid = id;
                 InterlockedExchange(&g_rdm_mode, id == RDM_ID_AVE ? 1 : id == RDM_ID_BLV ? 2 : 0);
                 logf("ROADMENU> width picked: %s", rdm_mode_name(0, g_rdm_mode));
                 g_rdm_path = NULL;
                 __try { ph_repost(t); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+            } else if (want != g_rdm_selid) {   /* round 4: TAB changed it, the row follows */
+                void *gw = mp_child(g_rdm_dlg, RDM_ID_GRP);
+                ho_v(o, 0x34, 1, want, 0, 0, 0, 0);
+                g_rdm_selid = want;
+                if (gw) ho_v(gw, 0x154, 0, 0, 0, 0, 0, 0);
             }
+            ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
         }
         /* force tunnel / bridge */
         rdm_spfn(&sset, &sget);

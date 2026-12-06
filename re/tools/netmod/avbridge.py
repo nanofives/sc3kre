@@ -23,7 +23,17 @@ reversed, lanekit MIRROR_LANGS) are the forward UK curves. No path keys: each la
 points (AVENUE_LANES.md 2). The straight curb lane uses stock 256 (English) and 29604 (geometry (0,175)->(255,175), the English-UK forward copy, the
 same role as avcore's 23603, so the package validates without avenue_lanes).
 
-  py -3.12 -m netmod.avbridge build <package dir>       write avb_21743.lanes.json, avb_21744.lanes.json
+Round 4 (2026-12-06, boulevards at three parallel bridges, sc3netmod BV block BVB, line `bvb 21745 21746 21747`):
+
+  21745 / 21746  BV's MERGE / SPLIT: the lanes of 21743 / 21744 under BV's own ids (AVL reverts its own pieces when they
+        are in no avenue band, and a boulevard's outer row is not one); art of the boulevard's outer row 20700
+  21747 BV MIDDLE TRANSITION (variant of 29, the boulevard middle's base): the middle's two third lanes, +x at z 14 and
+        -x at z 241 in its state-0 frame (boulevard bvl_20701), move to the stock road slots, +x at z 80 and -x at z 175
+        (the ramp's lanes, same directions, so they do not cross): (0,14)->(255,80) onto the bridge at +x, (255,175)->
+        (0,241) off it. At the -s end BV writes it at state 2 (the same piece turned half a circle). Two-way straight
+        matrix, plain road art (29). Curves 29605 / 29607 forward, 29606 / 29608 reversed (English-UK forward copies).
+
+  py -3.12 -m netmod.avbridge build <package dir>       write avb_21743..21747.lanes.json
   py -3.12 -m netmod.avbridge check [<overlay root>]   avlanes.check of every seam: 21700 -> merge -> ramp, ramp ->
                                                        split -> 21700, both axes, both directions (needs the package
                                                        installed in the game the lanekit Game reads)
@@ -36,6 +46,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
 MERGE, SPLIT = 21743, 21744
+BV_MERGE, BV_SPLIT, BV_MID = 21745, 21746, 21747                     # round 4: BVB
+SH_MIDIN, SH_MIDIN_UK, SH_MIDOUT, SH_MIDOUT_UK = 29605, 29606, 29607, 29608
 SH_MERGE, SH_MERGE_UK, SH_SPLIT, SH_SPLIT_UK, SH_CURB_UK = 29600, 29601, 29602, 29603, 29604
 RAMPS_X = (16067, 18051, 18052)        # ROAD_GRND_Bridges.txt records axis 0, A / E lists
 RAMPS_Z = (16070, 18050, 18053)        # axis 1
@@ -72,7 +84,23 @@ def specs():
                   [{"shape": SH_SPLIT, "pts": s}, {"shape": SH_SPLIT_UK, "pts": list(reversed(s))}, curb_uk],
                   "avbridge: one-way half whose entry side meets a road bridge ramp: traffic arrives in the curb slot and "
                   "splits over both lanes. Frame of 21700 at state 0.")
-    return merge, split
+    # round 4: BV's twins of the merge / split (same lanes) and the boulevard middle transition
+    bvm = dict(merge, piece=BV_MERGE, _comment="avbridge round 4 (BVB): " + merge["_comment"] + " BV's own id (boulevard outer row).")
+    bvs = dict(split, piece=BV_SPLIT, _comment="avbridge round 4 (BVB): " + split["_comment"] + " BV's own id (boulevard outer row).")
+    with open(os.path.join(HERE, "examples", "boulevard", "bvl_20701.lanes.json"), encoding="utf-8") as f:
+        mid = json.load(f)
+    a_in = list(reversed(_s_curve(80, 14)))       # (0,14) -> (255,80): +x lane onto the bridge
+    a_out = _s_curve(175, 241)                    # (255,175) -> (0,241): -x lane off the bridge
+    bvmid = {"piece": BV_MID, "states": [0, 1, 2, 3], "flag": mid.get("flag", 0), "mirror_uk": False,
+             "_comment": "avbridge round 4 (BVB): boulevard middle row on the transition column before three parallel road "
+                         "bridges: its third lanes (+x z 14, -x z 241, bvl_20701) move to the ramp's slots (+x z 80, -x z 175). "
+                         "State 0 = bridge at +x; BV writes state 2 at the -x end.",
+             "vehicle": {"class": "car", "speed": mid["vehicle"]["speed"],
+                         "lanes": [{"from": [0, 14], "to": [255, 80]}, {"from": [255, 175], "to": [0, 241]}]},
+             "pedestrian": mid["pedestrian"], "connects": mid["connects"],
+             "curves": [{"shape": SH_MIDIN, "pts": a_in}, {"shape": SH_MIDIN_UK, "pts": list(reversed(a_in))},
+                        {"shape": SH_MIDOUT, "pts": a_out}, {"shape": SH_MIDOUT_UK, "pts": list(reversed(a_out))}]}
+    return merge, split, bvm, bvs, bvmid
 
 
 def cmd_build(d):

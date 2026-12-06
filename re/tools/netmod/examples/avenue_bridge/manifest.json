@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "avenue_bridge",
- "version": "0.2.0",
- "author": "netmod (stream roadmenu round 3)",
- "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction.",
+ "version": "0.3.0",
+ "author": "netmod (stream roadmenu rounds 3 and 4)",
+ "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction. Round 4 (0.3.0, sc3netmod BV block BVB, line bvb 21745 21746 21747): a boulevard ending at three parallel road bridges. 21745 / 21746 = the merge / split lanes under BV's own ids, art of the boulevard's outer row (boulevard art/20700, copied into art/20700 at build); 21747 = the boulevard middle row on the transition column, its two third lanes (z 14 / z 241) moved to the ramp's slots (z 80 / z 175, same directions), plain road art (29), two-way, saved as 29.",
  "variants": [
   {
    "id": 21743,
@@ -33,6 +33,47 @@
     "from": 11204,
     "png_dir": "art/11204"
    }
+  },
+  {
+   "id": 21745,
+   "base": 11204,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard before a bridge",
+    "ENGLISH": "Bulevar antes de un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 29,
+    "png_dir": "art/20700"
+   }
+  },
+  {
+   "id": 21746,
+   "base": 11204,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard after a bridge",
+    "ENGLISH": "Bulevar despues de un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 29,
+    "png_dir": "art/20700"
+   }
+  },
+  {
+   "id": 21747,
+   "base": 29,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard middle at a bridge",
+    "ENGLISH": "Centro de bulevar en un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 29
+   }
   }
  ],
  "lanes": [
@@ -43,9 +84,24 @@
   {
    "piece": 21744,
    "spec": "avb_21744.lanes.json"
+  },
+  {
+   "piece": 21745,
+   "spec": "avb_21745.lanes.json"
+  },
+  {
+   "piece": 21746,
+   "spec": "avb_21746.lanes.json"
+  },
+  {
+   "piece": 21747,
+   "spec": "avb_21747.lanes.json"
   }
  ],
  "avenue_lines": [
   "avlb 21743 21744"
+ ],
+ "boulevard_slope_lines": [
+  "bvb 21745 21746 21747"
  ]
 }
