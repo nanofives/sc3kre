@@ -160,3 +160,92 @@ must be set on both games (players never set it).
 - `re/harness/lang/{es,en,de,fr,it,nl,sv}.txt` (resize.mt_page_next / mt_page_back / mt_mainmenu; `sc3lang.py check` 0 missing)
 - new (gitignored `re/tools/*`, `git add -f`): `re/tools/mtpages_shots.py`, `re/tools/sc3mp/roadmenu_mp_test.py`
 - `verify/roadmenu/RESULTS.md` (this section)
+
+## Round 3 (2026-12-06, worktree fast-forwarded to main 85aaad47): avenues up to and across parallel bridges
+
+Verdict: an avenue now stays one-way up to two parallel road bridges on both banks, and each bridge carries one
+direction. This works for forced bridges and for stock bridges over water (no force mode). The bridges stay stock
+two-way pieces: no new art. Trips across: both directions arrive at the control rate. Old cities do not change on
+load.
+
+### What was built (AVB block in `sc3netmod_avl.c`, off: `SC3NETMOD_AVBRIDGE=0`)
+
+- **Band end at bridge ramps.** A band may end on a row of two road bridge ramps along it. The ramps come from the 8
+  ROAD_GRND_Bridges.txt records, A / E lists: 16067 / 18051 / 18052 along x, 16070 / 18050 / 18053 along z. Each bank
+  is a band of its own.
+- **Merge / split pieces.** On the first flat straight row in from the ramps (past up to 4 slope rows), each half gets:
+  - 21743 MERGE: the median lane merges into the curb slot, the only slot where the two-way ramp carries that
+    direction, and
+  - 21744 SPLIT: from the curb slot over both lanes.
+  - Package `re/tools/netmod/examples/avenue_bridge` (0.2.0), variants of 11204 with 21700's art, lane specs from
+    `re/tools/netmod/avbridge.py`. `netpack validate` passes. `avbridge.py check` finds 0 problems on our lanes (48
+    expected notes: the ramp's opposite lane meeting a one-way cell).
+- **Slope rows.** Avenue slopes 11201 / 11202 between that row and the ramps get the band's one-way slope halves. Plain
+  road slopes 31 / 32 stay stock.
+- **AVB HOP** (`SC3NETMOD_AVBHOP=0` off). This is the part the lanes alone did not solve:
+  - The trip router steps to any road cell beside a road node (LANE_DENSITY.md), so two stock one-cell roads side by
+    side are one road to it.
+  - AVB marks the stock cells of an accepted bridge end: plain slope rows, ramps, and every deck row to the far ramps.
+  - LANEDENSITY (`sc3netmod_lanes.c` `ld_eval`, a small hook behind the switch) obeys the stock matrix on those cells when it
+    is a straight two-way one. Measured on every piece met here: 18051 / 18052 / 16067 / 87 / 88 / 18057..18069 / 31 /
+    32, all with no side arm.
+- **Decks.** Lanes one-way per bridge without new art: not needed. The merge / split cells let traffic onto each bridge
+  in one direction only, and HOP stops the side steps. So the stock two-way decks carry one direction each (measured
+  below). One-way deck variants would need deck-height curves for every bridge family plus English-UK twins. Not built.
+
+### Game checks (dev\roadmenu\tree, Roadless Paradise, posted input only)
+
+| check | result |
+|---|---|
+| forced pair (Avenida drag x 45..57 rows 23 / 24, Forzar puente on, forcebridge batch build) | 1 question, 2 of 2 rows. Approaches x 37..44 and 58..65 with force off: both bands one-way (`ends: U-turn / bridge`, `bridge / U-turn`) |
+| stock pair over water (Avenida drag x 28..44 rows 43 / 44, force off) | 1 stock question, `Avenida built: 2 of 2 rows`, ramps 18052, decks 18057..18069, both bands one-way |
+| hand-drawn one road at a time (z 41 / 42, earlier) | stock builds the first bridge, the second row turns red next to it (the first bridge's terraform), only a stub. The two-row drag above is the way to get a stock pair |
+| save + reload | 36 variant tiles saved, reload: both bands one-way, `0 cell(s) written`. Final city 52 tiles, reload `0 cell(s) written`, HOP spans rebuilt (4) |
+| old city rule | loaded with AVB off: 72 cells reverted, saved with no variant tiles. Reloaded with AVB on: both bands `not converted before this save`, 0 written. Re-drag of the east approach: east converts, west stays two-way until it is re-dragged |
+
+**Rule for old cities:** on load, a bridge end is accepted only when its merge / split pair is already in the save.
+An old city with two parallel bridges keeps its two-way approaches until the player re-drags a road there. Then that
+bank converts.
+
+### Traffic (lab town on the forced pair: homes west, jobs east, the bridges the only link, pop about 4,700, speed 4)
+
+Probe: `re/tools/netmod/avbridge_trips.py --box 48,23,54,24`. It reads the whole deposit path of every arrived trip that
+touches the bridges (SimTransit FUN_100070d0 / FUN_10006edd), in travel order. Trips per bridge = deck steps / 6.
+
+| build | secs | trips | arrived | bridge z 23 (eastbound half) | bridge z 24 (westbound half) | wrong-way steps | side steps |
+|---|---|---|---|---|---|---|---|
+| control, AVB off | 240 | 7,147 | 83.5% | 232 E + 53 W | 0 | stock two-way | 628 |
+| AVB, all slope rows stock | 90 | 2,672 | 83.1% | 90 E + 19 W | 0 | 152 | 19 at the 11202 pair |
+| AVB, 11202 converted | 180 | 4,289 | 83.4% | 138 E + 41 W | 0 | 287 | 41 at the 32 pair |
+| AVB, twins of 31 / 32 (dropped) | 240 | 7,596 | 83.6% | 203 E + 65 W | 0 | 390 | 65 at the ramp pair |
+| **AVB + HOP (final)** | 240 | 6,473 | **83.5%** | **195 E, 0 W** | **58 W, 0 E** | **0** | **0** |
+
+No trip lost at the ramp cells: the arrival rate equals the control's. LANEDENSITY in the final run counted 0
+wrong-way fails and 0 arrivals refused. Trips end on the first cells past the far ramps, the road cells nearest their
+destination lots. The probe outputs are `verify/roadmenu/work/avb_paths_*.json` (local).
+
+### Limits
+
+- Boulevards (BV's three-row bands) at parallel bridges: not covered.
+- HOP marks a span of up to 64 deck rows. A longer bridge still converts its approaches but is not marked.
+- AVB_MAXSLOPE 4: an approach climbing over more slope rows is refused, with the reason logged.
+
+### Pictures (local, never committed)
+
+- `verify/roadmenu/owner_shots/r3_stock_bridges_over_water.jpg`: the stock pair from one Avenida drag, and its west
+  end up close.
+- `verify/roadmenu/owner_shots/r3_forced_pair_town_traffic.jpg`: the lab town with cars on both bridges.
+
+### Files changed since 85aaad47
+
+- `re/harness/src/sc3netmod_avl.c` (AVB block: `avlb` line, band end kind 11, transition row, merge / split writes,
+  load rule, AVB HOP marks)
+- `re/harness/src/sc3netmod_lanes.c` (`ld_eval`: AVB HOP hook, off with `SC3NETMOD_AVBHOP=0`)
+- `re/tools/netmod/netpack.py` (`avlb` avenue line kind)
+- new: `re/tools/netmod/examples/avenue_bridge/` (manifest.json, avb_21743.lanes.json, avb_21744.lanes.json. `art/11204`
+  is gitignored, a copy of avenue_lanes' art/11204), `re/tools/netmod/avbridge.py`, `re/tools/netmod/avbridge_trips.py`,
+  `re/tools/avbridge_drive.py`
+- `re/analysis/AVENUE_LANES.md` (section 4, bridge ends), this section, `re/sessions/STATUS_roadmenu.md`
+- Merge: the forced-pair runs used a scratch build with forcebridge's round-2 batch (uncommitted in its worktree). The
+  worktree build without it compiles (592,896 bytes) and the stock pair needs nothing from it. The release needs
+  `netpack install avenue_bridge` in the stage tree.

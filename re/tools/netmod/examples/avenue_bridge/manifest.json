@@ -1,0 +1,51 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "avenue_bridge",
+ "version": "0.2.0",
+ "author": "netmod (stream roadmenu round 3)",
+ "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction.",
+ "variants": [
+  {
+   "id": 21743,
+   "base": 11204,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue before a bridge",
+    "ENGLISH": "Avenida antes de un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11204,
+    "png_dir": "art/11204"
+   }
+  },
+  {
+   "id": 21744,
+   "base": 11204,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue after a bridge",
+    "ENGLISH": "Avenida despues de un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11204,
+    "png_dir": "art/11204"
+   }
+  }
+ ],
+ "lanes": [
+  {
+   "piece": 21743,
+   "spec": "avb_21743.lanes.json"
+  },
+  {
+   "piece": 21744,
+   "spec": "avb_21744.lanes.json"
+  }
+ ],
+ "avenue_lines": [
+  "avlb 21743 21744"
+ ]
+}

@@ -147,6 +147,34 @@ be one-way; otherwise it leaves the whole band stock two-way (owner decision).
      band carries the band's direction (traffic of the half that flows into the piece = `I`, out of it = `O`);
   3. the map edge.
   Anything else (a stock T 39 / X 43 on a half, a plain road continuing a half, an undeclared variant) refuses the band.
+- **Bridge ends (AVB, stream roadmenu round 3, 2026-12-06, `sc3netmod_avl.c`, package `avenue_bridge`):** a band may
+  also end on a row of two road bridge ramps along it (ROAD_GRND_Bridges.txt A / E lists: 16067 / 18051 / 18052 along
+  x, 16070 / 18050 / 18053 along z, or a variant of one), that is two parallel one-cell road bridges, stock or forced.
+  Each side of the bridges is a band of its own. The bridges stay stock two-way pieces (no new art).
+  - Lanes: a stock ramp or deck has its -x lane at z 175 and its +x lane at z 80 (both states), so a one-way half meets
+    the lane of its own direction only in its curb slot. The TRANSITION row (first flat straight row in from the ramps,
+    past at most 4 slope rows of the climb) gets `avlb <merge> <split>`: 21743 MERGE where the half flows into its
+    bridge (median lane (255,80) -> curb (0,175) on S-curve 29600, curb lane straight), 21744 SPLIT where it comes off
+    (curb (255,175) -> both lanes, S-curve 29602). Frame of 21700 at state 0, no path keys, English-UK curves 29601 /
+    29603 / 29604. `re/tools/netmod/avbridge.py build | check` (check: 0 problems on our lanes; 48 notes, all the ramp's
+    opposite lane meeting a one-way cell, which the matrices keep out).
+  - Slope rows between the transition row and the ramps: avenue slopes 11201 / 11202 get the band's one-way slope halves
+    (21724 / 21725) as any band row, plain road slopes 31 / 32 stay stock.
+  - AVB HOP (`SC3NETMOD_AVBHOP=0` off): the trip router's ring scan steps to any road cell beside a road node, so two
+    stock one-cell roads side by side are one road to it (LANE_DENSITY.md). AVB marks the stock cells of an accepted
+    bridge end (plain slope rows, both ramp rows, every deck row up to the far ramps; a span is cleared only when
+    neither side is converted) and LANEDENSITY `ld_eval` obeys the stock matrix on a marked cell when it is a straight
+    two-way one (`avb_straight2`; measured: 18051 / 18052 / 16067 / 87 / 88 / 18057..18069 and 32 along x, 31 along z,
+    no side arm). Without it, measured in the lab town (`re/tools/netmod/avbridge_trips.py`, whole paths of the trips
+    touching the bridges): westbound trips stepped across to the eastbound approach on the first stock pair (16 of 109
+    at the 11202 pair, then 41 of 179 at the 32 pair, then 65 of 268 at the ramp pair as each was dealt with) and the
+    westbound bridge carried none.
+  - Load rule: in the city-load pass a bridge end is accepted only when its transition row already holds the merge /
+    split pair (restored from the save's variant section), so an old city with two parallel bridges and two-way
+    approaches does not change on load. The next road edit that retiles the band converts it (measured: a re-drag of
+    one approach converted that side only). A band of one row between two bridge ends is refused.
+  - Off: `SC3NETMOD_AVBRIDGE=0` (bands at bridges revert to two-way on load). Not covered: boulevards (BV's three-row
+    bands) at parallel bridges.
 - **Why a band stays two-way** (task avpaint): every refused band logs one line, `avl: <who>: band along <axis> from
   (x,z) rows k0..k1 stays two-way: <reason>`, the first check that failed (an end that is not a U-turn pair / corner /
   join, with the corner check stage reached; join letters that do not fit; a crossing row without a variant; corner

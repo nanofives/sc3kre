@@ -94,11 +94,98 @@ static int avl_is_m(WORD id) {
 }
 static void avp_line(const char *path, const char *line);     /* task avpaint: avlp (AVP block) */
 
+/* AVB (stream roadmenu round 3, 2026-12-06; orchestrator: "an avenue stays an avenue up to and across parallel bridges").
+   A band may END on a row of two road bridge ramps along the band (ROAD_GRND_Bridges.txt records, A / E lists: 16067 /
+   18051 / 18052 along x, 16070 / 18050 / 18053 along z, or a variant of one: a netpack bridge style), i.e. two parallel
+   one-cell road bridges, stock or forced, hand-drawn or from the road tool's width pick. The bridges stay stock two-way.
+   Their lanes (lanekit, both states): along x the -x lane at z 175 and the +x lane at z 80 of the cell, so a one-way
+   half meets the bridge lane of its own direction only in its CURB slot (AVENUE_LANES.md 2). The TRANSITION row (the
+   first flat straight row in from the ramps, past at most AVB_MAXSLOPE slope rows of the climb to the deck) therefore
+   gets, per half, `avlb <merge> <split>` (package avenue_bridge, variants of 11204 at the cell's state):
+   merge where the half flows into its bridge (median lane -> curb slot), split where it comes off it (curb slot ->
+   both lanes). Each bridge then carries one direction: the cells on both ends let traffic in or out one way only.
+   Between it and the ramps, avenue slope rows (11201 / 11202) get the band's one-way slope halves as usual, plain road
+   slope rows (31 / 32) stay stock and are marked for AVB HOP (below) with the ramps and decks.
+   Load rule: in the city-load pass the end is accepted only when that last row already holds the merge / split pieces
+   (restored from the save's variant section), so an old city with parallel bridges does not change on load; the next
+   road edit that retiles the band converts it. A band of one row between two bridge ends is refused. Each side of a
+   bridge is a band of its own, decided alone. Off: SC3NETMOD_AVBRIDGE=0. */
+static WORD g_avl_bmerge, g_avl_bsplit;
+/* AVB HOP: the trip router's ring scan steps to ANY road cell beside a road node (LANE_DENSITY.md), so two stock
+   one-cell roads side by side are one road to it; LANEDENSITY closes sides only on variant pieces. Measured
+   2026-12-06 (avbridge_trips.py, lab town): westbound trips stepped across to the eastbound approach on whatever stock
+   pair came first (the 11202 slope pair, then the 32 pair, then the ramp pair once each was dealt with) and crossed
+   on the eastbound bridge, the westbound one carried nothing. So AVB marks the cells of an accepted bridge end that
+   stay stock (plain road slope rows, both ramps, every deck row up to the far ramps) and LANEDENSITY (ld_eval) obeys
+   the stock matrix there when it is a straight two-way one (all road bridge ramps and decks measured: 18051 / 18052 /
+   16067 / 87 / 88 along x, 31 along z, 32 along x, no side arm): no sideways step, no U-turn, both directions along
+   the road. Off: SC3NETMOD_AVBHOP=0. */
+static BYTE g_avb_hon[1024 * 1024 / 8];
+static int g_avb_hop = -1;
+static volatile LONG g_avb_n_hon;
+static void avb_hon(int x, int z, int on) {
+    unsigned i;
+    if (x < 0 || z < 0 || x >= 1024 || z >= 1024) return;
+    i = (unsigned)z * 1024 + (unsigned)x;
+    if (on) g_avb_hon[i >> 3] |= (BYTE)(1 << (i & 7)); else g_avb_hon[i >> 3] &= (BYTE)~(1 << (i & 7));
+}
+static int avb_honoured(DWORD x, DWORD z) {                  /* called by LANEDENSITY on router threads: read only */
+    unsigned i;
+    if (g_avb_hop <= 0 || x >= 1024 || z >= 1024) return 0;
+    i = z * 1024 + x;
+    return (g_avb_hon[i >> 3] >> (i & 7)) & 1;
+}
+static int avb_straight2(DWORD m) {                          /* ld_rows form: bit 4 * entry + exit, sides W N E S */
+    int e;
+    for (e = 0; e < 4; e++) {
+        DWORD r = (m >> (4 * e)) & 0xf;
+        if (r && r != (1u << ((e + 2) & 3))) return 0;
+    }
+    return ((m & 0xf) && ((m >> 8) & 0xf)) || (((m >> 4) & 0xf) && ((m >> 12) & 0xf));
+}
+static int g_avl_bon = -1, g_avl_inload;
+static volatile LONG g_avl_n_bridge;
+static int avb_on(void) {
+    if (g_avl_bon < 0) {
+        g_avl_bon = !env_off("SC3NETMOD_AVBRIDGE");
+        g_avb_hop = g_avl_bon && !env_off("SC3NETMOD_AVBHOP");
+        logf("avl: AVB (bands ending at parallel road bridges) %s, merge %u split %u", g_avl_bon ? "on" : "off (SC3NETMOD_AVBRIDGE=0)",
+             g_avl_bmerge, g_avl_bsplit);
+    }
+    return g_avl_bon && g_avl_bmerge && g_avl_bsplit;
+}
+static int avb_is(WORD id) { return id && (id == g_avl_bmerge || id == g_avl_bsplit); }
+static int avb_ramp(WORD id, int axis) {                     /* axis as avl_row: 0 = band along z, 1 = along x */
+    WORD b = id < 20000 ? id : g_base[id];
+    if (axis) return b == 16067 || b == 18051 || b == 18052;
+    return b == 16070 || b == 18050 || b == 18053;
+}
+static int avb_slope(WORD id) {                              /* a stock road slope (or our one-way variant of one) */
+    WORD b = id < 20000 ? id : g_base[id];
+    return b == 31 || b == 32 || b == 11201 || b == 11202;
+}
+static int avb_road_slope(WORD id) {                         /* a plain road slope: no side link, no sideways hop */
+    WORD b = id < 20000 ? id : g_base[id];
+    return b == 31 || b == 32;
+}
+#define AVB_MAXSLOPE 4
+
 static void avl_line(const char *path, const char *line) {
     unsigned long v, b, s;
     char e[8];
     if (!strncmp(line, "avlt ", 5)) { avl_t_line(path, line); return; }
     if (!strncmp(line, "avlm ", 5)) { avl_m_line(path, line); return; }   /* task avsweep: AVMERGE */
+    if (!strncmp(line, "avlb ", 5)) {                                     /* roadmenu round 3: AVB */
+        unsigned long m, sp;
+        if (sscanf(line + 5, "%lu %lu", &m, &sp) != 2 || !m || m > 0xffff || !sp || sp > 0xffff || g_base[m] != 11204 ||
+            g_base[sp] != 11204) {
+            logf("### avl: %s: bad bridge-end line (pieces must be variants of 11204): '%s'", path, line);
+            return;
+        }
+        g_avl_bmerge = (WORD)m; g_avl_bsplit = (WORD)sp;
+        logf("avl: %s: bridge end pieces: merge %lu, split %lu", path, m, sp);
+        return;
+    }
     if (!strncmp(line, "avlp ", 5)) { avp_line(path, line); return; }
     if (!strncmp(line, "avls ", 5) || !strncmp(line, "avlu ", 5) || !strncmp(line, "avlk ", 5)) {
         int u = line[3] == 'u', kc = line[3] == 'k';
@@ -150,6 +237,7 @@ static int avl_own(WORD id) {
     int k;
     if (!id) return 0;
     if (id == g_avl_straight || id == g_avl_uturn || (g_avl_corner && id == g_avl_corner)) return 1;
+    if (avb_is(id)) return 1;                                       /* roadmenu round 3: AVB */
     for (k = 0; k < g_avl_nc; k++) if (g_avl_c[k].piece == id) return 1;
     if (avl_is_m(id)) return 1;                                     /* task avsweep: AVMERGE twins */
     return avl_is_t(id);
@@ -242,7 +330,7 @@ static DWORD avl_at(AvlPass *p, int x, int z) {
 #define AVL_ID(v) ((WORD)((v) & 0xffff))
 #define AVL_ST(v) ((int)(((v) >> 16) & 3))
 
-static int avl_is_straight(WORD id) { return id == 11204 || (g_avl_straight && id == g_avl_straight); }
+static int avl_is_straight(WORD id) { return id == 11204 || (g_avl_straight && id == g_avl_straight) || avb_is(id); }
 
 /* task avdiamond D4: a crossing FAMILY = another block's two-way crossing piece (hwt's 21227 crossing twin, base 15098)
    with its own one-way variants (avlc ... <family>). A cell holding the family piece is a crossing row like its base;
@@ -887,6 +975,38 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
        and a band decided outside hwave's pass box keeps a ground row of the other kind */
     /* orchestrator 2026-10-21: only a transition hwave_check accepts (hwave_row_ok, the same conditions), so a
        transition hwave refuses leaves the band, and the box that asks about it, stock */
+    if (a && b && avb_on() && avb_ramp(AVL_ID(a), axis) && avb_ramp(AVL_ID(b), axis)) {   /* roadmenu round 3: AVB */
+        /* the transition row: the first straight row in from the ramps, past at most AVB_MAXSLOPE slope rows (a forced
+           bridge's approach climbs to the deck on stock slopes 31 / 32 / 11201 / 11202; those rows stay stock two-way,
+           their lanes sit in the ramp's slots, so the merged curb lane runs straight through them) */
+        int ns = 0, lx, lz, lbx, lbz;
+        DWORD l1, l2;
+        for (;;) {
+            lx = x - dx * end * (ns + 1); lz = z - dz * end * (ns + 1);
+            lbx = bx - dx * end * (ns + 1); lbz = bz - dz * end * (ns + 1);
+            l1 = avl_at(p, lx, lz); l2 = avl_at(p, lbx, lbz);
+            if (ns < AVB_MAXSLOPE && l1 && l2 && avb_slope(AVL_ID(l1)) && avb_slope(AVL_ID(l2))) { ns++; continue; }
+            break;
+        }
+        if (dbv_claimed(x, z) || hwave_claimed(x, z) || dbv_claimed(bx, bz) || hwave_claimed(bx, bz)) {
+            avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d)/(%d,%d) claimed by another block",
+                    axis ? "x" : "z", ax, az, en, x, z, bx, bz);
+            return 0;
+        }
+        if (!avl_is_straight(AVL_ID(l1)) || !avl_is_straight(AVL_ID(l2))) {
+            avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d) %u / (%d,%d) %u: the row %d in (%u / %u) is "
+                    "not a straight half", axis ? "x" : "z", ax, az, en, x, z, AVL_ID(a), bx, bz, AVL_ID(b), ns + 1,
+                    AVL_ID(l1), AVL_ID(l2));
+            return 0;
+        }
+        if (g_avl_inload && (!avb_is(AVL_ID(l1)) || !avb_is(AVL_ID(l2)))) {
+            avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d)/(%d,%d): not converted before this save "
+                    "(AVB load rule: a road edit there converts it)", axis ? "x" : "z", ax, az, en, x, z, bx, bz);
+            return 0;
+        }
+        *u = 11;
+        return 1;
+    }
     hw = g_hwave_s[0] && g_hwave_p[2] && hwave_row_ok(p->mgr, x, z, a) && hwave_row_ok(p->mgr, bx, bz, b);
     if (hw) {
         if (AVL_ID(a) == g_hwave_p[2] || AVL_ID(a) == g_hwave_p[3])
@@ -920,6 +1040,50 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
 
 typedef struct { int x, z; DWORD want; } AvlW;
 
+/* AVB: offset (row k along the band from (ax, az)) of the transition row of the bridge end past row kend (end -1 / +1):
+   the first row in from the end whose cells are not both slopes, at most AVB_MAXSLOPE rows in */
+static int avb_trans_k(AvlPass *p, int axis, int ax, int az, int kend, int end) {
+    int dx = axis ? 1 : 0, dz = axis ? 0 : 1, n;
+    for (n = 1; n <= AVB_MAXSLOPE; n++) {
+        int k = kend - end * n, x = ax + dx * k, z = az + dz * k, bx = x + (axis ? 0 : 1), bz = z + (axis ? 1 : 0);
+        DWORD a = avl_at(p, x, z), b = avl_at(p, bx, bz);
+        if (!(a && b && avb_slope(AVL_ID(a)) && avb_slope(AVL_ID(b)))) return k;
+    }
+    return kend - end * (AVB_MAXSLOPE + 1);
+}
+
+/* AVB HOP: mark (on) or clear the cells of a bridge end past the transition row ktr: its slope rows, the ramp row kend
+   and the deck rows on to the far ramp row; the far side's slope rows belong to the band there. The span is cleared
+   only when the far side is not converted either (its transition row holds no merge / split pair). */
+static void avb_mark(AvlPass *p, int axis, int ax, int az, int ktr, int kend, int end, int on) {
+    int dx = axis ? 1 : 0, dz = axis ? 0 : 1, k, n, kf = 0, fconv = 0;
+#define AVB_ROW(K, A, B) { int x_ = ax + dx * (K), z_ = az + dz * (K); A = avl_at(p, x_, z_);         B = avl_at(p, x_ + (axis ? 0 : 1), z_ + (axis ? 1 : 0)); }
+#define AVB_SET(K, ON) { int x_ = ax + dx * (K), z_ = az + dz * (K); avb_hon(x_, z_, ON);         avb_hon(x_ + (axis ? 0 : 1), z_ + (axis ? 1 : 0), ON); }
+    if (g_avb_hop <= 0) return;
+    for (k = ktr + end; k != kend; k += end) AVB_SET(k, on)       /* slope rows */
+    for (n = 1; n <= 64; n++) {                                   /* the far ramp row */
+        DWORD a, b;
+        AVB_ROW(kend + end * n, a, b)
+        if (!a || !b) break;
+        if (avb_ramp(AVL_ID(a), axis) && avb_ramp(AVL_ID(b), axis)) { kf = kend + end * n; break; }
+    }
+    if (!kf) return;                                              /* not a span of two bridges: leave it alone */
+    if (!on) {                                                    /* is the far side converted? */
+        for (n = 1; n <= AVB_MAXSLOPE + 1; n++) {
+            DWORD a, b;
+            AVB_ROW(kf + end * n, a, b)
+            if (!a || !b) break;
+            if (avb_is(AVL_ID(a)) && avb_is(AVL_ID(b))) { fconv = 1; break; }
+            if (!avb_slope(AVL_ID(a)) || !avb_slope(AVL_ID(b))) break;
+        }
+        if (fconv) return;
+    }
+    for (k = kend; k != kf + end; k += end) AVB_SET(k, on)
+    if (on) InterlockedIncrement(&g_avb_n_hon);
+#undef AVB_ROW
+#undef AVB_SET
+}
+
 /* the decision for the band through first-half cell (ax, az): rows k0..k1, end kinds ub / uf (avl_end's *u); nothing
    written. Through a corner the band beyond is decided too (recursively, its corner end assumed): all or nothing. */
 static int avl_decide_r(AvlPass *p, int axis, int ax, int az, int *pk0, int *pk1, int *pub, int *puf, int assume,
@@ -934,6 +1098,12 @@ static int avl_decide_r(AvlPass *p, int axis, int ax, int az, int *pk0, int *pk1
         int okb = avl_end(p, axis, ax, az, k0 - 1, -1, pub, assume, stk);
         int okf = avl_end(p, axis, ax, az, k1 + 1, 1, puf, assume, stk);
         ok = okb && okf;
+        if (ok && *pub == 11 && *puf == 11 &&
+            avb_trans_k(p, axis, ax, az, k0 - 1, -1) >= avb_trans_k(p, axis, ax, az, k1 + 1, 1)) {   /* AVB: no room */
+            ok = 0;
+            avl_why(stk, "band along %s at (%d,%d): one row between two bridge ends (no room for merge and split)",
+                    axis ? "x" : "z", ax, az);
+        }
     }
     for (k = k0; ok && k <= k1; k++) {                             /* every crossing row needs a variant per direction */
         int c;
@@ -1032,7 +1202,7 @@ static void avl_corner_block(AvlPass *p, int ok, int axis, int ax, int az, int k
    band beyond is processed in the same run (it may lie outside the pass box) */
 static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int cap, int *rv, int *nrv, int rcap,
                      const char *who) {
-    int dx = axis ? 1 : 0, dz = axis ? 0 : 1, k0, k1, k, ub = 0, uf = 0, ok, e;
+    int dx = axis ? 1 : 0, dz = axis ? 0 : 1, k0, k1, k, ub = 0, uf = 0, ok, e, kbt, kft;
     int next[2][3], nnext = 0;
     char why[320];
     ok = avl_decide(p, axis, ax, az, &k0, &k1, &ub, &uf, 0, why);
@@ -1040,6 +1210,10 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
         int x = ax + dx * k, z = az + dz * k;
         p->seen[z * p->W + x] = 1;
         p->seen[(z + (axis ? 1 : 0)) * p->W + x + (axis ? 0 : 1)] = 1;
+    }
+    {   /* AVB: the transition rows of bridge ends (slope rows past them stay stock two-way) */
+        kbt = ub == 11 ? avb_trans_k(p, axis, ax, az, k0 - 1, -1) : k0 - 1;
+        kft = uf == 11 ? avb_trans_k(p, axis, ax, az, k1 + 1, 1) : k1 + 1;
     }
     for (k = k0; k <= k1; k++) {                                  /* the rows */
         int x = ax + dx * k, z = az + dz * k, c;
@@ -1050,6 +1224,18 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
             if (!v) continue;
             piece = avl_is_straight(id) ? g_avl_straight :
                     ok ? avl_cross_want_f(g_avl_c[avl_cross_of(id)].base, AVL_ST(v), dir, avl_fam_of(id)) : 0;
+            if (((uf == 11 && k > kft) || (ub == 11 && k < kbt)) && avb_road_slope(id)) {
+                /* AVB: a plain road slope row of a bridge approach (31 / 32) stays (or goes back to) stock two-way,
+                   AVB HOP marks it (below). An AVENUE slope row there (11201 / 11202) is converted like any band
+                   row: kept stock, its pair was where westbound trips stepped across (16 of 109 bridge trips). */
+                avl_cell(p, 0, cx, cz, 0, 0, w, nw, cap, rv, nrv, rcap);
+                continue;
+            }
+            if (avl_is_straight(id) && ((k == kft && uf == 11) || (k == kbt && ub == 11))) {   /* roadmenu round 3: AVB */
+                int toward = (k == kft && uf == 11) ? (axis ? 1 : 2) : (axis ? 3 : 0);       /* travel into that end */
+                piece = dir == toward ? g_avl_bmerge : g_avl_bsplit;
+                if (ok) InterlockedIncrement(&g_avl_n_bridge);
+            }
             avl_cell(p, ok, cx, cz, piece, 1 + dir, w, nw, cap, rv, nrv, rcap);
         }
     }
@@ -1059,6 +1245,8 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
         if (kind == 1) {
             avl_cell(p, ok, x, z, g_avl_uturn, 0xff, w, nw, cap, rv, nrv, rcap);
             avl_cell(p, ok, bx, bz, g_avl_uturn, 0xff, w, nw, cap, rv, nrv, rcap);
+        } else if (kind == 11) {                                   /* roadmenu round 3: AVB HOP marks */
+            avb_mark(p, axis, ax, az, e ? kft : kbt, kk, end, ok);
         } else if (kind == 2 || kind == 3 || kind == 5 || kind == 6) {
             avl_corner_block(p, ok, axis, ax, az, kk, end, kind, w, nw, cap, rv, nrv, rcap, next, &nnext, 0);
         } else if (kind == 7) {                                    /* task avpaint: a corner + T's T row: the corner band */
@@ -1110,12 +1298,12 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
     if (ok) InterlockedIncrement(&g_avl_n_bands); else InterlockedIncrement(&g_avl_n_refused);
     if (ok && k1 - k0 + 1 >= 1) {
         static volatile LONG nlog;
-        static const char *KIND[11] = { "join or edge", "U-turn", "corner", "corner", "highway ground row", "corner + T",
+        static const char *KIND[12] = { "join or edge", "U-turn", "corner", "corner", "highway ground row", "corner + T",
                                        "corner + T", "T row of a corner + T", "tight corner", "join + U-turn",
-                                       "U-turn with a road" };
+                                       "U-turn with a road", "bridge" };
         if (InterlockedIncrement(&nlog) <= 200 || strcmp(who, "load"))
             logf("avl: %s: band along %s from (%d,%d) rows %d..%d -> one-way (ends: %s / %s)", who, axis ? "x" : "z",
-                 ax, az, k0, k1, KIND[ub > 10 ? 0 : ub], KIND[uf > 10 ? 0 : uf]);
+                 ax, az, k0, k1, KIND[ub > 11 ? 0 : ub], KIND[uf > 11 ? 0 : uf]);
     }
     if (!ok) {                                                    /* task avpaint: the refusal reason */
         static volatile LONG nlogr;
@@ -1238,6 +1426,7 @@ static void avl_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
     AvlW *w;
     int *rv, nw = 0, nrv = 0, cap, rcap, x, z, k, n = 0, load = !strcmp(who, "load");
     if (!g_avl_on) return;
+    g_avl_inload = load;                                           /* roadmenu round 3: AVB load rule */
     P.mgr = mgr; P.lay = *(void **)(mgr + 0x3c);
     P.W = (*(int *)(mgr + 0x5c) >> 8) + 1; P.H = (*(int *)(mgr + 0x60) >> 8) + 1;
     if (P.W < 4 || P.H < 4 || P.W > 4096 || P.H > 4096) return;
@@ -1335,4 +1524,7 @@ static void avl_stats(void) {
          g_avl_n_cells, g_avl_n_rev);
     if (g_avl_n_merge)                                             /* task avsweep: AVMERGE */
         logf("stats: avl merge looks written=%ld", g_avl_n_merge);
+    if (g_avl_n_bridge)                                            /* roadmenu round 3: AVB */
+        logf("stats: avl bridge-end cells written=%ld (merge / split), bridge spans marked for HOP=%ld (%s)",
+             g_avl_n_bridge, g_avb_n_hon, g_avb_hop > 0 ? "on" : "off");
 }

@@ -71,3 +71,21 @@ DONE, built and checked in game (RESULTS.md has the table).
 - files changed since af6a1d00: sc3resize.c, sc3resize_roadmenu.c, lang x7, new re/tools/mtpages_shots.py,
   re/tools/sc3mp/roadmenu_mp_test.py (both gitignored: git add -f).
 - merge order: forcebridge round 2 (its batch export) with or before this.
+
+## round 3 (2026-12-06, on main 85aaad47) - DONE, see RESULTS.md "Round 3"
+- AVB (sc3netmod_avl.c, off SC3NETMOD_AVBRIDGE=0): a band ends on two parallel road bridge ramps. Merge 21743 / split
+  21744 go on the first flat row, avenue slope rows get one-way slopes, and plain road slopes stay stock. Package
+  avenue_bridge 0.2.0.
+- AVB HOP (off SC3NETMOD_AVBHOP=0): LANEDENSITY obeys the straight stock matrix on the marked slope / ramp / deck
+  cells. Without it the router stepped across to the other approach and the second bridge carried nothing.
+- Traffic (lab town, 240 s): bridge z 23 had 195 E, 0 W and bridge z 24 had 58 W, 0 E. Arrival 83.5% = control 83.5%.
+  0 wrong-way fails, 0 arrivals refused.
+- Stock pair over water from one Avenida drag (force off): 2 of 2 rows, both banks one-way. One road at a time: stock
+  refuses the second row beside the first bridge.
+- Load rule: accepted only when the merge / split pair is in the save. An old city does not change on load. A re-drag
+  converts that bank.
+- Not covered: boulevards at parallel bridges.
+- Open test-tool note from forcetunnel: GZ-direct drags (window manager vt+0x64) do not reach the city view while the
+  Road panel is shown. Posted window messages work. Not changed.
+- files: sc3netmod_avl.c, sc3netmod_lanes.c, netpack.py, new examples/avenue_bridge/, netmod/avbridge.py,
+  netmod/avbridge_trips.py, avbridge_drive.py, AVENUE_LANES.md, RESULTS.md.
