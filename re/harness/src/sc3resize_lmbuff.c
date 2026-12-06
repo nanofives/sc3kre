@@ -383,7 +383,14 @@ static void lmb_install(void) {
         for (k = 0; k < 600 && !g_lmb_done; k++) {
             int cnt = 0;
             __try {
-                void *cache = (A && A[0x29f5b] == 0xe8 && nt && nt() == 45) ? ((void *(__cdecl *)(void))(A + 0x29f5b))() : NULL;
+                /* the getter calls the app interface SIMADV keeps (FUN_10029e7e, vtable 0x004cf59c) at vt+0x44 =
+                   cSC3App::GetAppOccupantAttribCache (SC3U 0x0040632e), which reads [this+0xac]+0x18. That interface is
+                   app + 0x30 (app = [0x4fa86c], measured with Frida: app 0x00ead148, interface 0x00ead178). While the title
+                   screen / menu is up [this+0xac] is NULL and the call faulted every 100 ms (443 caught faults at
+                   SC3U.exe+0x6334 in 45 s, stylesets 2026-12-06): read it first and skip the call while it is NULL. */
+                BYTE *app = lmb_ok((void *)0x4fa86c, 4) ? *(BYTE **)0x4fa86c : NULL;
+                int ready = app && lmb_ok(app + 0x30 + 0xac, 4) && *(void **)(app + 0x30 + 0xac) != NULL;
+                void *cache = (ready && A && A[0x29f5b] == 0xe8 && nt && nt() == 45) ? ((void *(__cdecl *)(void))(A + 0x29f5b))() : NULL;
                 if (lmb_ok(cache, 0x30)) {
                     BYTE *b = *(BYTE **)((BYTE *)cache + 0x28), *e = *(BYTE **)((BYTE *)cache + 0x2c);
                     if (lmb_ok(b, 4) && e > b) cnt = (int)((e - b) / 0x1c);
