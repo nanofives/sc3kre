@@ -225,3 +225,16 @@ NicoMT (Spanish game): names of avenues, roundabouts and the other new network p
 English (they were Spanish). Find where the piece names come from (netpack tables / sc3netmod name hook / lang keys),
 make every new piece name follow the game's text language for all 7 tables, list any piece that still has no name.
 Check in a Spanish and an English tree (query tool + build menus). Workspace dev\netnames, results verify/netnames/RESULTS.md.
+
+## Stream relprep1206 (opus / medium): prepare sc3mods-2026-12-06 (owner 2026-12-06: "release y post")
+Latest published: sc3mods-2026-12-05c (tag target f2589da1). Since then on main: blitzfix (sc3resize BLTSHIM through the
+Windows 16-bit compat layer / sc3perf, sc3perf waits for sc3resize, second-pass patch lines, sc3bigcity, sc3mods_patch.ps1
+-Check 16BITCOLOR note), netnames (re/tools/netmod/netnames.py + netpack.py: piece names in all languages; the release
+overlay text containers must be REGENERATED from the packages with their art, netpack install/remanifest into stage\src,
+back up stage\src first). Follow verify/mods_release_1205c/RESULTS.md point by point. Label 2026-12-06.
+Smoke: usual list + Spanish and English (and one of fr/de) game showing translated piece names (diagonal boulevard,
+cloverleaf, one-way avenue), 16BITCOLOR on the tree's exe copy: menu scaled + stretched click opens New City + HUD scale,
+a 30-day two-game session, Load City x2. Jotti the changed DLLs. Leak-scan origin/main..main (never commit verify
+owner_shots or any jpg/png: memory project-verify-shots-stay-local). Notes verify/mods_release_1206/NOTES.md.
+This time the orchestrator publishes after your report: write the exact commands. Do NOT swap / deploy / push yourself.
+Workspace dev\relprep1206. Results verify/mods_release_1206/RESULTS.md. Max 2 games.
