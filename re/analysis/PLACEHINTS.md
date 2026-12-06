@@ -208,7 +208,10 @@ commands (MenuItem.INI names): Bus Stop `0x10004004` -> 12210, Train Station `0x
 vtable SIMGEOM `0x10029504`), Subway Station `0x10004202` -> 12360, Rail To Subway `0x10004009` -> 12361 (vtable
 `0x1002968c`). With Shift: the cells within the Res reach (layer+0xc5) of the footprint, corners skipped, drawn in the
 tool colour, green where TRIPCELLS has trips from that cell that used bus, rail or subway, and the label sums the trips
-starting in the area. Always: footprint red when `ph_station_links` = 0. The onward step from a station node (same
+starting in the area. Until ghostfix (2026-12-05) the footprint was drawn red whenever `ph_station_links` = 0 (or
+`ph_station_dest` = 0), over a spot the stock tool accepts; the owner read it as "cannot place". Since then red is only the
+stock verdict (tool `+0x38..+0x3a`) and the reason is in the Shift label (`SC3RESIZE_PLACEHINTS_STATIONRED=1` restores the
+old red; `verify/ghostfix/RESULTS.md`). The onward step from a station node (same
 function, generic ring branch: rect + 1, corners skipped) goes to a cell that lacks 0x10 and has: bus stop 0x50 ->
 road 1 (node 0x41), rail station 0x14 -> rail 4, subway station 0x18 -> tunnel 8, rail-subway 0x30 -> 4 or 8
 `[CONFIRMED @ SimTransit 0x1000755e]`. Measured in Berlin: a 2x2 train station touching a new rail line gives links 2,

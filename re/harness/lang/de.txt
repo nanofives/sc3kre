@@ -591,13 +591,13 @@ placehints.in_green=grün
 # en: Bus stop
 placehints.st_bus=Bushaltestelle
 # en: touches no road: 0 trips (red)
-placehints.st_dead_bus=berührt keine Straße: 0 Fahrten (rot)
+placehints.st_dead_bus=berührt keine Straße: 0 Fahrten
 # en: touches no rail: 0 trips (red)
-placehints.st_dead_rail=berührt kein Gleis: 0 Fahrten (rot)
+placehints.st_dead_rail=berührt kein Gleis: 0 Fahrten
 # en: touches no rail or subway: 0 trips (red)
-placehints.st_dead_railsub=berührt weder Gleis noch Tunnel: 0 Fahrten (rot)
+placehints.st_dead_railsub=berührt weder Gleis noch Tunnel: 0 Fahrten
 # en: touches no subway: 0 trips (red)
-placehints.st_dead_subway=berührt keinen Tunnel: 0 Fahrten (rot)
+placehints.st_dead_subway=berührt keinen Tunnel: 0 Fahrten
 # en: connects through %d cells
 placehints.st_links=verbunden über %d Felder
 # en: no trip data (TRIPCELLS off)
@@ -641,11 +641,11 @@ stationwarn.subway_no_track=nicht an der U-Bahn
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the rail leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_rail=das Gleis führt zu keinem anderen Bahnhof und keinem Rand: 0 Fahrten (rot)
+placehints.st_nodest_rail=das Gleis führt zu keinem anderen Bahnhof und keinem Rand: 0 Fahrten
 # en: neither rail nor subway leads to another station or a map edge: 0 trips (red)
-placehints.st_nodest_railsub=weder Gleis noch Tunnel führen zu einer anderen Station oder zum Rand: 0 Fahrten (rot)
+placehints.st_nodest_railsub=weder Gleis noch Tunnel führen zu einer anderen Station oder zum Rand: 0 Fahrten
 # en: the subway leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_subway=der Tunnel führt zu keiner anderen Station und keinem Rand: 0 Fahrten (rot)
+placehints.st_nodest_subway=der Tunnel führt zu keiner anderen Station und keinem Rand: 0 Fahrten
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Autosave
