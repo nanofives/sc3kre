@@ -99,3 +99,24 @@ re/sessions/STATUS_menubtn.md; MAIN verify/menubtn/RESULTS.md (Round 2 section),
 (never committed).
 
 blocked on: nothing. owner call: font option A / B / none.
+
+## round 3 (2026-12-06, owner: "la hoja de maxis en la animación no sigue el estilo de la hoja") - DONE (merge-ready, not committed)
+
+verdict: fixed + checked in game (verify/menubtn/RESULTS.md "Round 3").
+- Measured: round 2's stamp slid 1.2..3.9 px inside its block per frame (3-corner affine on a curved paper), the near
+  edge turned 8.6 deg over the loop (stock 2.5..3.4), the block sat 6.5 deg off the paper edges, 1..4 px off the border,
+  1 px heavy sides of (74,84,190) (stock 2..3 px of (33..41,43..53,137..161)), a lighter fill greyed by Cargar's clouds.
+- Generator: rigid near corner (plane + wave value at the block centre + rock + tilt 3.4/2.6), block on the border
+  (TB_UV 0.535,0.680,0.934,0.934), stock weights and ink, no fill, grid cleared in the block, "MBTS" v2 = 17 x 9 mesh per
+  frame (0.01 px from the drawn paper).
+- Mod: trailer v2 reader, Cargar ink coverage (7x7 paper max, floor 0.11 span 0.45), mesh rasterized at 4x4 sub-samples,
+  ink K = our block ink / our paper. 4.4 ms once + 1.7..6.2 ms per sheet.
+- In game: stamp dy 2.6 px dx <= 0.3 (stock 1.9..2.6 / <= 0.4), edge turn 2.9 deg, ink (31,44,139). Checks: clicks on
+  menu A and B (city -> menu -> city -> menu), 19 children each, MENUMASK once, Salir clean, STAMP=0 empty block,
+  MENUBTN=0 stock menu, x1.5 picture, loader + 12 mods build.
+
+files owned (dev\menubtn\wt, uncommitted): re/tools/menubtn_render.py, re/harness/src/sc3resize_menubtn.c,
+re/harness/art/menubtn_mp.bmp, re/harness/art/menubtn_styles.bmp, re/sessions/STATUS_menubtn.md; MAIN
+verify/menubtn/RESULTS.md (Round 3 section), MAIN verify/menubtn/owner_shots/r3_* (never committed).
+
+blocked on: nothing.

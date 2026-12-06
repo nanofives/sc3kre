@@ -93,7 +93,9 @@ static void mbt_config(void) {
 
 /* ---- the sheet: 32-bit BMP (BI_RGB, bottom-up or top-down), straight alpha in the 4th byte. Returns BGRA top-down. */
 #define MBT_NFR 8
-static BYTE *mbt_load_bmp(const char *leaf, LONG *w, LONG *h, float (*smap)[6], int *nsmap) {
+/* round 3: the title block's surface per frame, (ns+1) x (nt+1) frame-pixel points, row-major by t ("MBTS" v2) */
+typedef struct { int ns, nt; float *pts; } MBT_MESH;
+static BYTE *mbt_load_bmp(const char *leaf, LONG *w, LONG *h, MBT_MESH *mesh) {
     char path[MAX_PATH];
     DWORD len = 0, off;
     BYTE *f, *out;
@@ -111,14 +113,19 @@ static BYTE *mbt_load_bmp(const char *leaf, LONG *w, LONG *h, float (*smap)[6], 
     }
     out = (BYTE *)malloc((size_t)bw * *h * 4);
     if (out) for (y = 0; y < *h; y++) memcpy(out + (size_t)y * bw * 4, f + off + (size_t)(bh < 0 ? y : *h - 1 - y) * bw * 4, (size_t)bw * 4);
-    *nsmap = 0;
-    {   /* round 2: the stamp map menubtn_render.py appends after the pixels ("MBTS", 1, frames, 6 floats per frame) */
-        DWORD t = off + (DWORD)(bw * *h * 4);
-        if (t + 12 <= len && !memcmp(f + t, "MBTS", 4) && *(DWORD *)(f + t + 4) == 1 && *(DWORD *)(f + t + 8) == MBT_NFR &&
-            t + 12 + MBT_NFR * 24 <= len) {
-            memcpy(smap, f + t + 12, MBT_NFR * 24);
-            *nsmap = MBT_NFR;
-        }
+    mesh->ns = mesh->nt = 0; mesh->pts = NULL;
+    {   /* the stamp map menubtn_render.py appends after the pixels: "MBTS", 2, frames, ns, nt, then per frame
+           (ns+1)*(nt+1) points of 2 float32. Version 1 (round 2, 3 corners per frame) is no longer read. */
+        DWORD t = off + (DWORD)(bw * *h * 4), ns, nt, n;
+        if (t + 20 <= len && !memcmp(f + t, "MBTS", 4) && *(DWORD *)(f + t + 4) == 2 && *(DWORD *)(f + t + 8) == MBT_NFR) {
+            ns = *(DWORD *)(f + t + 12); nt = *(DWORD *)(f + t + 16);
+            n = (ns + 1) * (nt + 1) * 2 * MBT_NFR;
+            if (ns >= 1 && nt >= 1 && ns <= 64 && nt <= 64 && t + 20 + n * 4 <= len && (mesh->pts = (float *)malloc(n * 4)) != NULL) {
+                memcpy(mesh->pts, f + t + 20, n * 4);
+                mesh->ns = (int)ns; mesh->nt = (int)nt;
+            }
+        } else if (t + 8 <= len && !memcmp(f + t, "MBTS", 4))
+            logf("MENUBTN> %s: stamp map version %lu, expected 2 (rebuild the art with menubtn_render.py)", path, *(DWORD *)(f + t + 4));
     }
     free(f);
     return out;
@@ -145,28 +152,42 @@ static void mbt_mask_add(void) {
     logf("MENUBTN> %d of %d edge pixels registered with MENUMASK", n, g_mbt_nring);
 }
 
-/* ---- MAXIS stamp (round 2, owner: "they have the maxis logo at the bottom the same way the others do").
- * Every stock sheet has a title block in the paper's near corner: two heavy short sides, two thin long sides, and inside
- * it the MAXIS ring with the five letters M A X I S along its centre line. Our sheets draw the block (re/tools/
- * menubtn_render.py, same place and proportions) and leave it empty: the ring and letters are copied here, at run time,
- * from the game's own Cargar sheet (MAIN.IXF {0x82b9b75c, 0x22729932}, 1092x436, frame 0), so no EA mark ships in our
- * files. Measured on that frame: block corner TL (155.5,160.5), long side (41,20.5), short side (-13.5,22.5) px; the logo
+/* ---- MAXIS stamp (round 2, owner: "they have the maxis logo at the bottom the same way the others do"; round 3, owner:
+ * "la hoja de maxis en la animacion no sigue el estilo de la hoja").
+ * Every stock sheet has a title block in the paper's near corner: its bottom side is the inset border, its right heavy
+ * side lies on the right border, a heavy left side and a thin top side close it, and inside it the MAXIS ring with the
+ * five letters M A X I S along its centre line. Our sheets draw the block (re/tools/menubtn_render.py) and leave it
+ * empty: the ring and letters are copied here, at run time, from the game's own Cargar sheet (MAIN.IXF {0x82b9b75c,
+ * 0x22729932}, 1092x436, frame 0, the largest stock block: 46 x 26 px), so no EA mark ships in our files.
+ * Measured on that frame: block corner TL (155.5,160.5), long side (41,20.5), short side (-13.5,22.5) px; the logo
  * window is s 0.05..0.96 along the long side, t 0.12..0.90 along the short one (it keeps the block's own strokes out).
- * Transfer: each of our pixels in the window, 3 x 3 sub-samples mapped back through the frame's block corners (the map
- * the generator appends to the BMP) to the stock frame, bilinear; our colour is multiplied by stock / paper white per
- * channel (white = the 90th percentile of the window), so only the ink comes over and our paper keeps its own tint.
+ * Round 3 transfer (round 2 mapped 3 corners affinely, which missed our curved paper by 1.2..3.9 px per frame, and
+ * multiplied our colour by stock / paper white, which carried Cargar's cloud blotches in as grey smudges):
+ *  - source: ink coverage per Cargar pixel, a = (P - R) / (P - 41) with P the brightest red in its 7 x 7 neighbourhood
+ *    (the paper there) and 41 the red of the stock heavy strokes; then (a - 0.11) / 0.45, clamped, drops the paper haze
+ *    (median coverage in the window 0.10; 0.16 also cut the faint right arc of the ring, 0.08 let haze through)
+ *    and brings the letter cores to full ink;
+ *  - map: the generator sends the block's surface per frame as a grid of frame-pixel points (MBT_MESH, the same surface
+ *    it draws the paper with, 0.01 px apart); each grid triangle is rasterized at 4 x 4 sub-samples, the sub-sample's
+ *    (s, t) is interpolated, and the source coverage is read there (bilinear, through Cargar's block corners);
+ *  - ink: our pixel times (1 - a * (1 - K)), K = our block ink (36,46,150) over our paper (244,248,255), so the letters
+ *    are the same ink as the block strokes and take the paper's light and ripple like them.
  * SC3RESIZE_MENUBTN_STAMP=0: no copy (the block stays empty). */
 #define MBT_STAMP_INST 0x22729932u
-static float *g_mbt_src;          /* Cargar frame 0 as RGB float, MBT_SRC_W x MBT_SRC_H; NULL = not read (yet) */
+static float *g_mbt_src;          /* Cargar frame 0 ink coverage 0..1, MBT_SRC_W x MBT_SRC_H; NULL = not read (yet) */
 static int    g_mbt_src_state;    /* 0 not tried, 1 ok, -1 failed */
-static float  g_mbt_white[3];
 #define MBT_SRC_W 273
 #define MBT_SRC_H 218
 static const float k_mbt_stl[2] = { 155.5f, 160.5f }, k_mbt_su[2] = { 41.0f, 20.5f }, k_mbt_sv[2] = { -13.5f, 22.5f };
+static const float k_mbt_ink[3] = { 36.0f / 244.0f, 46.0f / 248.0f, 150.0f / 255.0f };
 #define MBT_S0 0.05f
 #define MBT_S1 0.96f
 #define MBT_T0 0.12f
 #define MBT_T1 0.90f
+#define MBT_RINK 41.0f
+#define MBT_A_LO 0.11f
+#define MBT_A_SPAN 0.45f
+#define MBT_SS 4
 
 static double mbt_ms(void) {
     LARGE_INTEGER q, f;
@@ -174,14 +195,17 @@ static double mbt_ms(void) {
     return (double)q.QuadPart * 1000.0 / (double)f.QuadPart;
 }
 
-static void mbt_src_px(float x, float y, float *o) {
-    int x0 = (int)x, y0 = (int)y, k;
-    float ax = x - x0, ay = y - y0;
-    const float *a, *b, *c, *d;
-    if (x0 < 0) { x0 = 0; ax = 0; } if (y0 < 0) { y0 = 0; ay = 0; }
-    if (x0 > MBT_SRC_W - 2) { x0 = MBT_SRC_W - 2; ax = 1; } if (y0 > MBT_SRC_H - 2) { y0 = MBT_SRC_H - 2; ay = 1; }
-    a = g_mbt_src + (y0 * MBT_SRC_W + x0) * 3; b = a + 3; c = a + MBT_SRC_W * 3; d = c + 3;
-    for (k = 0; k < 3; k++) o[k] = (a[k] * (1 - ax) + b[k] * ax) * (1 - ay) + (c[k] * (1 - ax) + d[k] * ax) * ay;
+static LONG mbt_floor(float v) { LONG i = (LONG)v; return (float)i > v ? i - 1 : i; }
+
+static float mbt_src_a(float x, float y) {
+    int x0, y0;
+    float ax, ay;
+    const float *a;
+    if (x < 0) x = 0; if (y < 0) y = 0;
+    if (x > MBT_SRC_W - 1.001f) x = MBT_SRC_W - 1.001f; if (y > MBT_SRC_H - 1.001f) y = MBT_SRC_H - 1.001f;
+    x0 = (int)x; y0 = (int)y; ax = x - x0; ay = y - y0;
+    a = g_mbt_src + y0 * MBT_SRC_W + x0;
+    return (a[0] * (1 - ax) + a[1] * ax) * (1 - ay) + (a[MBT_SRC_W] * (1 - ax) + a[MBT_SRC_W + 1] * ax) * ay;
 }
 
 static int mbt_src_load(void) {
@@ -190,8 +214,8 @@ static int mbt_src_load(void) {
     DWORD rec[5], got, magic = 0, n = 0, off = 0, size = 0;
     BYTE *pay = NULL;
     WORD *px = NULL;
-    LONG dec, w, hh, x, y, k;
-    int hist[3][256], i, j;
+    BYTE *red = NULL;
+    LONG dec, w, hh, x, y;
     double t0 = mbt_ms();
     if (g_mbt_src_state) return g_mbt_src_state > 0;
     g_mbt_src_state = -1;
@@ -212,77 +236,113 @@ static int mbt_src_load(void) {
         w = (LONG)((DWORD *)pay)[2]; hh = (LONG)((DWORD *)pay)[3];
         if (((DWORD *)pay)[4] == 7 && w == MBT_SRC_W * 4 && hh == MBT_SRC_H * 2 && (px = (WORD *)malloc((size_t)w * hh * 2)) != NULL) {
             dec = rz_qfs_decode(pay + 0x18, size - 0x18, (BYTE *)px, (DWORD)w * hh * 2);
-            if (dec == w * hh * 2 && (g_mbt_src = (float *)malloc(MBT_SRC_W * MBT_SRC_H * 3 * sizeof(float))) != NULL) {
+            if (dec == w * hh * 2 && (red = (BYTE *)malloc(MBT_SRC_W * MBT_SRC_H)) != NULL &&
+                (g_mbt_src = (float *)malloc(MBT_SRC_W * MBT_SRC_H * sizeof(float))) != NULL) {
                 for (y = 0; y < MBT_SRC_H; y++)
                     for (x = 0; x < MBT_SRC_W; x++) {
                         LONG c[3];
                         rz_mk_rgb(px[y * w + x], c);
-                        for (k = 0; k < 3; k++) g_mbt_src[(y * MBT_SRC_W + x) * 3 + k] = (float)c[k];
+                        red[y * MBT_SRC_W + x] = (BYTE)c[0];
+                    }
+                for (y = 0; y < MBT_SRC_H; y++)
+                    for (x = 0; x < MBT_SRC_W; x++) {
+                        int i, j, pmax = 0;
+                        float a, r = red[y * MBT_SRC_W + x];
+                        for (j = -3; j <= 3; j++)
+                            for (i = -3; i <= 3; i++) {
+                                LONG xx = x + i, yy = y + j, q;
+                                if (xx < 0) xx = 0; if (yy < 0) yy = 0; if (xx >= MBT_SRC_W) xx = MBT_SRC_W - 1; if (yy >= MBT_SRC_H) yy = MBT_SRC_H - 1;
+                                q = red[yy * MBT_SRC_W + xx]; if (q > pmax) pmax = q;
+                            }
+                        a = (pmax - r) / (pmax - MBT_RINK > 1.0f ? pmax - MBT_RINK : 1.0f);
+                        if (a < 0) a = 0; if (a > 1) a = 1;
+                        a = (a - MBT_A_LO) / MBT_A_SPAN;
+                        g_mbt_src[y * MBT_SRC_W + x] = a < 0 ? 0 : a > 1 ? 1 : a;
                     }
             } else logf("MENUBTN> stamp: sheet 0x%08lX decode gave %ld", MBT_STAMP_INST, dec);
         } else logf("MENUBTN> stamp: sheet 0x%08lX is %ldx%ld format %lu, not the measured %dx%d", MBT_STAMP_INST, w, hh,
                     ((DWORD *)pay)[4], MBT_SRC_W * 4, MBT_SRC_H * 2);
     } else logf("MENUBTN> stamp: sheet 0x%08lX not read from %s", MBT_STAMP_INST, path);
     CloseHandle(h);
-    free(pay); free(px);
+    free(pay); free(px); free(red);
     if (!g_mbt_src) return 0;
-    /* paper white: the 90th percentile of the window, per channel */
-    memset(hist, 0, sizeof(hist));
-    for (j = 0; j < 30; j++)
-        for (i = 0; i < 40; i++) {
-            float s = MBT_S0 + (MBT_S1 - MBT_S0) * i / 39.0f, t = MBT_T0 + (MBT_T1 - MBT_T0) * j / 29.0f, o[3];
-            mbt_src_px(k_mbt_stl[0] + s * k_mbt_su[0] + t * k_mbt_sv[0], k_mbt_stl[1] + s * k_mbt_su[1] + t * k_mbt_sv[1], o);
-            for (k = 0; k < 3; k++) hist[k][(int)(o[k] + 0.5f) & 255]++;
-        }
-    for (k = 0; k < 3; k++) {
-        int acc = 0, lim = 1200 * 90 / 100;
-        for (i = 0; i < 256 && acc + hist[k][i] < lim; i++) acc += hist[k][i];
-        g_mbt_white[k] = (float)(i < 1 ? 1 : i);
-    }
     g_mbt_src_state = 1;
-    logf("MENUBTN> stamp source: MAIN.IXF sheet 0x%08lX frame 0, paper white (%.0f,%.0f,%.0f), read in %.1f ms", MBT_STAMP_INST,
-         g_mbt_white[0], g_mbt_white[1], g_mbt_white[2], mbt_ms() - t0);
+    logf("MENUBTN> stamp source: MAIN.IXF sheet 0x%08lX frame 0, ink coverage built in %.1f ms", MBT_STAMP_INST, mbt_ms() - t0);
     return 1;
 }
 
-/* px: BGRA top-down sheet (4 x 2 frames); smap: per frame the block corners TL, TR, BL in frame pixels */
-static int mbt_stamp(BYTE *px, LONG w, LONG h, float (*smap)[6]) {
-    LONG fw = w / 4, fh = h / 2, f, x, y, n = 0;
-    if (!mbt_src_load()) return 0;
+/* px: BGRA top-down sheet (4 x 2 frames); mesh: per frame the block's surface (see MBT_MESH) */
+static int mbt_stamp(BYTE *px, LONG w, LONG h, const MBT_MESH *mesh) {
+    LONG fw = w / 4, fh = h / 2, f, n = 0;
+    int ns = mesh->ns, nt = mesh->nt, np = (ns + 1) * (nt + 1);
+    float *sub = NULL;
+    if (!mbt_src_load() || !mesh->pts) return 0;
     for (f = 0; f < MBT_NFR; f++) {
-        float tlx = smap[f][0], tly = smap[f][1], ux = smap[f][2] - tlx, uy = smap[f][3] - tly, vx = smap[f][4] - tlx, vy = smap[f][5] - tly;
-        float det = ux * vy - uy * vx, minx, maxx, miny, maxy;
-        LONG ox = (f % 4) * fw, oy = (f / 4) * fh;
-        if (det > -1e-3f && det < 1e-3f) continue;
-        minx = maxx = tlx; miny = maxy = tly;
-#define MBT_EXT(X, Y) { if ((X) < minx) minx = (X); if ((X) > maxx) maxx = (X); if ((Y) < miny) miny = (Y); if ((Y) > maxy) maxy = (Y); }
-        MBT_EXT(tlx + ux, tly + uy) MBT_EXT(tlx + vx, tly + vy) MBT_EXT(tlx + ux + vx, tly + uy + vy)
-#undef MBT_EXT
-        for (y = (LONG)miny - 1; y <= (LONG)maxy + 1; y++) {
-            if (y < 0 || y >= fh) continue;
-            for (x = (LONG)minx - 1; x <= (LONG)maxx + 1; x++) {
-                float r[3] = { 0, 0, 0 };
-                int sx, sy, k, hit = 0;
-                BYTE *d;
-                if (x < 0 || x >= fw) continue;
-                for (sy = 0; sy < 3; sy++)
-                    for (sx = 0; sx < 3; sx++) {
-                        float qx = x + (sx + 0.5f) / 3 - tlx, qy = y + (sy + 0.5f) / 3 - tly;
-                        float s = (qx * vy - qy * vx) / det, t = (ux * qy - uy * qx) / det, o[3];
-                        if (s >= MBT_S0 && s <= MBT_S1 && t >= MBT_T0 && t <= MBT_T1) {
-                            mbt_src_px(k_mbt_stl[0] + s * k_mbt_su[0] + t * k_mbt_sv[0], k_mbt_stl[1] + s * k_mbt_su[1] + t * k_mbt_sv[1], o);
-                            for (k = 0; k < 3; k++) r[k] += o[k] / g_mbt_white[k] < 1.0f ? o[k] / g_mbt_white[k] : 1.0f;
-                            hit = 1;
-                        } else for (k = 0; k < 3; k++) r[k] += 1.0f;
+        const float *M = mesh->pts + (size_t)f * np * 2;
+        float minx = 1e9f, maxx = -1e9f, miny = 1e9f, maxy = -1e9f;
+        LONG bx0, by0, bx1, by1, bw, bh, ox = (f % 4) * fw, oy = (f / 4) * fh, x, y;
+        int i, j, k;
+        for (k = 0; k < np; k++) {
+            if (M[2 * k] < minx) minx = M[2 * k]; if (M[2 * k] > maxx) maxx = M[2 * k];
+            if (M[2 * k + 1] < miny) miny = M[2 * k + 1]; if (M[2 * k + 1] > maxy) maxy = M[2 * k + 1];
+        }
+        bx0 = (LONG)minx - 1; by0 = (LONG)miny - 1; bx1 = (LONG)maxx + 2; by1 = (LONG)maxy + 2;
+        if (bx0 < 0) bx0 = 0; if (by0 < 0) by0 = 0; if (bx1 > fw) bx1 = fw; if (by1 > fh) by1 = fh;
+        if (bx1 <= bx0 || by1 <= by0) continue;
+        bw = bx1 - bx0; bh = by1 - by0;
+        free(sub);
+        if (!(sub = (float *)calloc((size_t)bw * bh * MBT_SS * MBT_SS, sizeof(float)))) return (int)n;
+        /* rasterize every grid triangle, as draw_paper splits its quads: (00,01,11) and (00,11,10) */
+        for (j = 0; j < nt; j++)
+            for (i = 0; i < ns; i++) {
+                int q[4][2] = { { j, i }, { j, i + 1 }, { j + 1, i + 1 }, { j + 1, i } }, tri[2][3] = { { 0, 1, 2 }, { 0, 2, 3 } }, tt;
+                for (tt = 0; tt < 2; tt++) {
+                    float P[3][2], ST[3][2], ar, x0f = 1e9f, x1f = -1e9f, y0f = 1e9f, y1f = -1e9f;
+                    LONG sx0, sx1, sy0, sy1, sx, sy;
+                    for (k = 0; k < 3; k++) {
+                        int jj = q[tri[tt][k]][0], ii = q[tri[tt][k]][1];
+                        P[k][0] = (M[2 * (jj * (ns + 1) + ii)] - bx0) * MBT_SS;
+                        P[k][1] = (M[2 * (jj * (ns + 1) + ii) + 1] - by0) * MBT_SS;
+                        ST[k][0] = (float)ii / ns; ST[k][1] = (float)jj / nt;
+                        if (P[k][0] < x0f) x0f = P[k][0]; if (P[k][0] > x1f) x1f = P[k][0];
+                        if (P[k][1] < y0f) y0f = P[k][1]; if (P[k][1] > y1f) y1f = P[k][1];
                     }
-                if (!hit) continue;
-                d = px + ((size_t)(oy + y) * w + ox + x) * 4;
+                    ar = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1]);
+                    if (ar > -1e-6f && ar < 1e-6f) continue;
+                    sx0 = mbt_floor(x0f); sx1 = mbt_floor(x1f) + 1; sy0 = mbt_floor(y0f); sy1 = mbt_floor(y1f) + 1;
+                    if (sx0 < 0) sx0 = 0; if (sy0 < 0) sy0 = 0;
+                    if (sx1 > bw * MBT_SS - 1) sx1 = bw * MBT_SS - 1; if (sy1 > bh * MBT_SS - 1) sy1 = bh * MBT_SS - 1;
+                    for (sy = sy0; sy <= sy1; sy++)
+                        for (sx = sx0; sx <= sx1; sx++) {
+                            float gx = sx + 0.5f, gy = sy + 0.5f, w0, w1, w2, s, t;
+                            w0 = ((P[1][0] - gx) * (P[2][1] - gy) - (P[2][0] - gx) * (P[1][1] - gy)) / ar;
+                            w1 = ((P[2][0] - gx) * (P[0][1] - gy) - (P[0][0] - gx) * (P[2][1] - gy)) / ar;
+                            w2 = 1.0f - w0 - w1;
+                            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+                            s = w0 * ST[0][0] + w1 * ST[1][0] + w2 * ST[2][0];
+                            t = w0 * ST[0][1] + w1 * ST[1][1] + w2 * ST[2][1];
+                            if (s < MBT_S0 || s > MBT_S1 || t < MBT_T0 || t > MBT_T1) continue;
+                            sub[sy * bw * MBT_SS + sx] = mbt_src_a(k_mbt_stl[0] + s * k_mbt_su[0] + t * k_mbt_sv[0],
+                                                                   k_mbt_stl[1] + s * k_mbt_su[1] + t * k_mbt_sv[1]);
+                        }
+                }
+            }
+        for (y = 0; y < bh; y++)
+            for (x = 0; x < bw; x++) {
+                float a = 0;
+                int sx, sy;
+                BYTE *d;
+                for (sy = 0; sy < MBT_SS; sy++)
+                    for (sx = 0; sx < MBT_SS; sx++) a += sub[(y * MBT_SS + sy) * bw * MBT_SS + x * MBT_SS + sx];
+                a /= (float)(MBT_SS * MBT_SS);
+                if (a <= 0) continue;
+                d = px + ((size_t)(oy + by0 + y) * w + ox + bx0 + x) * 4;
                 if (!d[3]) continue;
-                for (k = 0; k < 3; k++) d[2 - k] = (BYTE)(d[2 - k] * (r[k] / 9.0f) + 0.5f);   /* BGRA: r[0] is red */
+                for (k = 0; k < 3; k++) d[2 - k] = (BYTE)(d[2 - k] * (1.0f - a * (1.0f - k_mbt_ink[k])) + 0.5f);   /* BGRA */
                 n++;
             }
-        }
     }
+    free(sub);
     return (int)n;
 }
 
@@ -294,15 +354,16 @@ static void *mbt_raster(BYTE *menu, MBT_BTN *b) {
     WORD keyv;
     void *R;
     int locked = 0;
-    float smap[MBT_NFR][6];
-    int nsmap = 0, nst;
+    MBT_MESH mesh;
+    int nst;
     double t0 = mbt_ms(), t1, t2;   /* QPC: GetTickCount in this process is not wall time (measured: 0 ms over 1.1 s) */
-    if (!(px = mbt_load_bmp(b->file, &w, &h, smap, &nsmap))) return NULL;
+    if (!(px = mbt_load_bmp(b->file, &w, &h, &mesh))) return NULL;
     fw = w / 4; fh = h / 2;
     t1 = mbt_ms();
-    nst = nsmap ? mbt_stamp(px, w, h, smap) : 0;
+    nst = mesh.pts ? mbt_stamp(px, w, h, &mesh) : 0;
+    free(mesh.pts);
     t2 = mbt_ms();
-    if (nsmap) logf("MENUBTN> %s: read in %.1f ms, MAXIS stamp copied into %d pixels in %.1f ms", b->file, t1 - t0, nst, t2 - t1);
+    if (mesh.ns) logf("MENUBTN> %s: read in %.1f ms, MAXIS stamp copied into %d pixels in %.1f ms", b->file, t1 - t0, nst, t2 - t1);
     else logf("MENUBTN> %s: no stamp map (an older sheet), block left as drawn", b->file);
     if (!(R = rcb_newraster(menu, w, h))) { logf("MENUBTN> no raster %ldx%ld", w, h); free(px); return NULL; }
     __try {

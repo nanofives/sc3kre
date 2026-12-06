@@ -13,7 +13,9 @@ sheets with menubtn_art.py (MAIN.IXF 0x22729932..38), see verify/menubtn/RESULTS
     animated (round 2: stock frames change 7.6..16.8 grey levels on 27..49% of their pixels per step, ours 9..11 on 36..45%);
   - transparent outside (the game keys magenta; the edge ring is blended with the picture behind at run time);
   - the title block is drawn empty: the mod copies the MAXIS ring and letters into it at run time from the game's own
-    sheet, using the per-frame block corners appended after the BMP pixels ("MBTS" trailer, see write_bmp32).
+    sheet, using the per-frame block surface appended after the BMP pixels ("MBTS" trailer v2, see write_bmp32);
+  - round 3: the near corner with the block moves as one rigid piece (paper_height), the block's bottom and right sides
+    lie on the inset border, stock stroke weights and ink, no fill, no grid inside the block.
 
 Output per button: an RGBA sheet of 4 x 2 frames (frame 0..3 top row, 4..7 bottom row, as tImageInfo::SetFrame
 0x0043a252 reads it), written as a 32-bit BMP the mod loads at run time (straight alpha, bottom-up).
@@ -37,9 +39,18 @@ AMP, WAVE_K = 2.6, 10.0           # flutter height (px) and wave number (radians
 PAPER_AMB, PAPER_DIF, SHEEN = 0.62, 0.50, 0.75
 HALF = LIGHT + np.array([0.0, -0.64, 0.77])   # Blinn half vector (the viewer is above, toward -Y)
 HALF = HALF / np.linalg.norm(HALF)
-TB_UV = (0.505, 0.650, 0.905, 0.905)   # title block (u0, v0, u1, v1). Stock blocks keep about the same SCREEN size on
+TB_UV = (0.535, 0.680, 0.934, 0.934)   # title block (u0, v0, u1, v1). Stock blocks keep about the same SCREEN size on
                                         # every sheet (Cargar 46 x 26 px, Escenario 41 x 22, Inicial 36 x 19), not a share
-                                        # of the paper, so ours is sized to Escenario (same frame height): about 40 x 22 px
+                                        # of the paper, so ours is sized to Escenario (same frame height): about 40 x 22 px.
+                                        # Round 3: u1 = v1 = the centre of the inset border (0.9235..0.945), because on every
+                                        # stock sheet the block's bottom side IS the border and its right heavy side sits on
+                                        # the right border (round 2 floated it 1..4 px inside, on the faint inner line)
+TB_MESH = (16, 8)                       # round 3: the block is sent to the mod as a (16+1) x (8+1) grid of screen points per
+                                        # frame, the paper surface itself, so the stamp rides the ripple (round 2 sent 3
+                                        # corners: an affine map that missed the curved paper by 1.2..3.9 px per frame)
+RIGID_M, RIGID_FALL, RIGID_TILT = 0.05, 0.22, (3.4, 2.6)       # round 3: the near corner moves as one rigid piece like stock (margin around the
+                                        # block, then a smooth fall-off to the free ripple, in UV)
+
 
 
 # --------------------------------------------------------------------------------------------- rasterizer
@@ -172,30 +183,40 @@ def paper_texture(size, seed, shadows, ao=None, deco=None):
     t = np.clip((n - 0.34) * 2.0 + 0.22 * (xx + yy - 1.0), 0, 1) ** 1.1
     img = base[None, None, :] * (1 - t[..., None]) + cloud[None, None, :] * t[..., None]
     im = Image.fromarray(img.clip(0, 255).astype(np.uint8))
-    dr = ImageDraw.Draw(im)
     S = size
-    grid = (166, 178, 248)
+    u0, v0, u1, v1 = TB_UV
+    tb = [u0 * S, v0 * S, u1 * S, v1 * S]
+    # grid and the faint inner border go on their own layer, cleared inside the title block: on the stock sheets no grid
+    # line runs through the block (Cargar 0x22729932, Inicial 0x22729937), the paper inside it is the same paper as
+    # around it (Cargar: inside (192,205,255), beside it (198,214,255)). Round 2 filled the block lighter (240,245,255).
+    lay = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dl = ImageDraw.Draw(lay)
+    grid = (166, 178, 248, 255)
     lw = max(1, S // 130)
     for k in range(1, 8):
         p = int(S * (0.07 + 0.86 * k / 8))
-        dr.line([(p, int(S * 0.07)), (p, int(S * 0.93))], fill=grid, width=lw)
-        dr.line([(int(S * 0.07), p), (int(S * 0.93), p)], fill=grid, width=lw)
+        dl.line([(p, int(S * 0.07)), (p, int(S * 0.93))], fill=grid, width=lw)
+        dl.line([(int(S * 0.07), p), (int(S * 0.93), p)], fill=grid, width=lw)
+    b1 = int(S * 0.085)
+    dl.rectangle([b1, b1, S - b1, S - b1], outline=(130, 142, 236, 255), width=lw)
+    dl.rectangle([tb[0] - 1, tb[1] - 1, S, S], fill=(0, 0, 0, 0))
+    im = Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
+    dr = ImageDraw.Draw(im)
     bord = (92, 104, 222)
     b0 = int(S * 0.055)
     dr.rectangle([b0, b0, S - b0, S - b0], outline=bord, width=max(2, S // 45))
-    b1 = int(S * 0.085)
-    dr.rectangle([b1, b1, S - b1, S - b1], outline=(130, 142, 236), width=lw)
-    # title block, near corner, in the stock layout (measured on Cargar 0x22729932, Escenario 0x22729938 and Inicial
-    # 0x22729937 frame 0: two heavy short sides (along v), two thin long sides (along u), and inside it the MAXIS ring
-    # and letters, which are NOT drawn here: the mod copies them from the game's own sheet at run time)
-    u0, v0, u1, v1 = TB_UV
-    tb = [u0 * S, v0 * S, u1 * S, v1 * S]
-    dr.rectangle(tb, fill=(240, 245, 255))
-    dr.line([(tb[0], tb[1]), (tb[2], tb[1])], fill=(112, 124, 228), width=max(1, S // 200))
-    dr.line([(tb[0], tb[3]), (tb[2], tb[3])], fill=(112, 124, 228), width=max(1, S // 200))
-    hw = max(3, S // 70)
-    dr.line([(tb[0] + hw / 2, tb[1]), (tb[0] + hw / 2, tb[3])], fill=(56, 66, 200), width=hw)
-    dr.line([(tb[2] - hw / 2, tb[1]), (tb[2] - hw / 2, tb[3])], fill=(56, 66, 200), width=hw)
+    # title block in the stock layout (measured on Cargar, Escenario, Inicial and Nueva frame 0): its bottom side is the
+    # inset border itself, its right heavy side lies on the right border, a heavy left side and a thin top side close it.
+    # Stock weights and ink: heavy sides 2..3 px of (33..41, 43..53, 137..161), thin sides 1 px; round 2 drew 1 px heavy
+    # sides of (74,84,190) and a 0.4 px top side that the blur erased. The MAXIS ring and letters are NOT drawn here: the
+    # mod copies them from the game's own sheet at run time.
+    ink = (36, 46, 150)
+    hw = max(3, round(S * 0.027))                     # 14 px of 512 = 2.8 px on the 104 px paper
+    tw = max(1, round(S * 0.0095))                    # 5 px = 1 px
+    dr.line([(tb[0], tb[1] + tw / 2), (tb[2], tb[1] + tw / 2)], fill=(64, 76, 190), width=tw)
+    dr.line([(tb[0], tb[3]), (tb[2], tb[3])], fill=(64, 76, 190), width=tw)
+    dr.line([(tb[0] + hw / 2, tb[1]), (tb[0] + hw / 2, tb[3] + tw / 2)], fill=ink, width=hw)
+    dr.line([(tb[2], tb[1]), (tb[2], tb[3] + tw / 2)], fill=ink, width=hw)
     if deco:
         deco(dr, S)
     im = im.filter(ImageFilter.GaussianBlur(S / 400))           # the stock print is soft, not crisp vector lines
@@ -227,16 +248,50 @@ def paper_texture(size, seed, shadows, ao=None, deco=None):
     return np.asarray(im, np.float32)
 
 
+def _curl(u, v):
+    return 3.2 * (np.abs(2 * u - 1) ** 3 + np.abs(2 * v - 1) ** 3) + 2.4 * ((u + v - 1.0) ** 2)
+
+
+def _rigid_plane():
+    """Least-squares plane of the curl over the near-corner region (the block plus RIGID_M, out to the paper edges)."""
+    u0, v0 = TB_UV[0] - RIGID_M, TB_UV[1] - RIGID_M
+    uu, vv = np.meshgrid(np.linspace(u0, 1, 24), np.linspace(v0, 1, 24))
+    A = np.stack([np.ones(uu.size), uu.ravel() - 1, vv.ravel() - 1], 1)
+    return np.linalg.lstsq(A, _curl(uu, vv).ravel(), rcond=None)[0]
+
+
+RIGID_PLANE = _rigid_plane()
+
+
+def rigid_weight(u, v):
+    """1 on the near corner (block + RIGID_M, to the paper edges), smooth fall-off to 0 over RIGID_FALL of UV."""
+    du = np.maximum(0.0, (TB_UV[0] - RIGID_M) - u)
+    dv = np.maximum(0.0, (TB_UV[1] - RIGID_M) - v)
+    x = np.clip(1.0 - np.sqrt(du * du + dv * dv) / RIGID_FALL, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
 def paper_height(u, v, f, amp=AMP):
     """Flutter: a wave travelling across the sheet (1.4 crests on the diagonal), one loop over 8 frames, larger at the
     free corners, plus a slow rock. Round 2 (owner: "make sure they are animated"): the stock sheets change 10..17 grey
     levels on 28..49% of their pixels from one frame to the next, round 1 changed 5 on 12%, so the slope of the wave
-    (what moves the light on the paper) is 3x round 1's while the corner travel stays 0..3 px like stock."""
+    (what moves the light on the paper) is 3x round 1's while the corner travel stays 0..3 px like stock.
+    Round 3 (owner: the MAXIS stamp does not follow the sheet): on the stock sheets the near corner with the stamp moves
+    as one rigid piece (stamp dy 2.2..2.4 px, dx <= 0.4 px, the near edge turns 2.5..3.4 deg over the loop), while ours
+    curled and rippled under the block (the near edge turned 8.6 deg and the block sat 6.5 deg off the paper edges
+    beside it). So the near corner is a plane (the curl's plane fit there) that rises and falls with the wave's value at
+    the block centre and keeps the slow rock; the free ripple takes over beyond RIGID_FALL."""
     ph = 2 * math.pi * f / NFR
     env = 0.45 + 0.55 * (np.abs(u - 0.5) + np.abs(v - 0.5))
-    curl = 3.2 * (np.abs(2 * u - 1) ** 3 + np.abs(2 * v - 1) ** 3) + 2.4 * ((u + v - 1.0) ** 2)
-    return (curl + amp * env * np.sin(ph - WAVE_K * (0.8 * u + 0.6 * v))
-            + 0.9 * np.sin(ph + 1.0) * (u - 0.5) + 0.7 * np.cos(ph) * (v - 0.5))
+    rock = 0.9 * np.sin(ph + 1.0) * (u - 0.5) + 0.7 * np.cos(ph) * (v - 0.5)
+    free = _curl(u, v) + amp * env * np.sin(ph - WAVE_K * (0.8 * u + 0.6 * v)) + rock
+    uc, vc = (TB_UV[0] + TB_UV[2]) / 2, (TB_UV[1] + TB_UV[3]) / 2
+    envc = 0.45 + 0.55 * (abs(uc - 0.5) + abs(vc - 0.5))
+    a, b, c = RIGID_PLANE
+    tilt = RIGID_TILT[0] * math.sin(ph + 1.0) * (u - uc) + RIGID_TILT[1] * math.cos(ph) * (v - vc)   # stock: 2.5..3.4 deg
+    rigid = a + b * (u - 1) + c * (v - 1) + amp * envc * math.sin(ph - WAVE_K * (0.8 * uc + 0.6 * vc)) + rock + tilt
+    w = rigid_weight(u, v)
+    return free * (1 - w) + rigid * w
 
 
 def draw_paper(cv, cam, side, f, tex, n=22):
@@ -675,7 +730,8 @@ def stamp_check(cv, cam, side, f, key):
 
 
 def render_button(key, ss=4):
-    """-> (sheet RGBA, stamp map: per frame the title block corners TL, TR, BL in frame pixels)."""
+    """-> (sheet RGBA, stamp map: per frame the title block as a (ns+1) x (nt+1) grid of frame-pixel points, s along the
+    long side (u), t along the short side (v), row-major by t; the same surface the paper is drawn with)."""
     spec = BUTTONS[key]
     side = spec["side"]
     cam = Camera(yaw_deg=spec["yaw"], cy=FH / 2 + 10)
@@ -701,10 +757,11 @@ def render_button(key, ss=4):
             fr = composite_puffs(fr, spec["smoke"](side, f, cam))
         frames.append(fr)
         u0, v0, u1, v1 = TB_UV
-        cs = []
-        for uu, vv in ((u0, v0), (u1, v0), (u0, v1)):
-            P = cam.project(np.array((uu - 0.5) * side), np.array((0.5 - vv) * side), paper_height(np.array(uu), np.array(vv), f))
-            cs += [float(P[0]), float(P[1])]
+        ns, nt = TB_MESH
+        S_, T_ = np.meshgrid(np.linspace(0, 1, ns + 1), np.linspace(0, 1, nt + 1))   # row-major: t rows, s columns
+        uu, vv = u0 + S_ * (u1 - u0), v0 + T_ * (v1 - v0)
+        P = cam.project((uu - 0.5) * side, (0.5 - vv) * side, paper_height(uu, vv, f))
+        cs = [float(c) for c in P[..., :2].reshape(-1)]
         smap.append(cs)
     sheet = np.zeros((FH * 2, FW * 4, 4), np.uint8)
     for k, fr in enumerate(frames):
@@ -715,13 +772,16 @@ def render_button(key, ss=4):
 
 def write_bmp32(path, rgba, smap=None):
     """32-bit BI_RGB BMP, bottom-up, BGRA with straight alpha in the 4th byte (the mod reads it as is). smap: appended
-    after the pixels as "MBTS", u32 version 1, u32 frames, then per frame 6 float32 (title block TL, TR, BL in
-    frame pixels). Image readers stop at the pixels; the mod reads it to place the MAXIS stamp it copies at run time."""
+    after the pixels as "MBTS", u32 version 2, u32 frames, u32 ns, u32 nt, then per frame (ns+1)*(nt+1) points of 2
+    float32 (the title block's surface in frame pixels, row-major by t). Image readers stop at the pixels; the mod reads
+    it to place the MAXIS stamp it copies at run time. (Version 1, round 2: 3 corners per frame.)"""
     h, w = rgba.shape[:2]
     bgra = rgba[::-1, :, [2, 1, 0, 3]].tobytes()
     tail = b""
     if smap:
-        tail = struct.pack("<4sII", b"MBTS", 1, len(smap)) + b"".join(struct.pack("<6f", *c) for c in smap)
+        ns, nt = TB_MESH
+        assert all(len(c) == (ns + 1) * (nt + 1) * 2 for c in smap)
+        tail = struct.pack("<4sIIII", b"MBTS", 2, len(smap), ns, nt) + b"".join(struct.pack("<%df" % len(c), *c) for c in smap)
     hdr = struct.pack("<2sIHHI", b"BM", 14 + 40 + len(bgra) + len(tail), 0, 0, 54)
     info = struct.pack("<IiiHHIIiiII", 40, w, h, 1, 32, 0, len(bgra), 2835, 2835, 0, 0)
     with open(path, "wb") as fh:
