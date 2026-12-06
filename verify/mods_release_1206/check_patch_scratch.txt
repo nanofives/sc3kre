@@ -1,0 +1,13 @@
+Stock SC3U.exe build 2.0.0.3 recognised.
+Backed up stock SC3U.exe -> SC3U.exe.orig
+Found 13 existing import descriptors.
+Patched SC3U.exe: added import of sc3mods.dll (new section .sc3mod at RVA 0x11B000).
+  new SHA-256: E5B6330C46E3A3C80769EB8172D21EFE339D8FC626D7364A60F924CCD5727BE2
+
+Install check (stage/chk_1206/Apps):
+  game DLLs: all 30 match the known build
+  mod DLLs: all 13 present, none from before 2026-10-27
+  community add-ons (community_patch.ps1, optional): SC3KCivicDeals.dll, SC3KExtraCheats.dll, SC3KUApacheFlyover.dll
+  no warnings.
+
+Start the game normally (SC3U.exe or your shortcut). To go back to stock: run this with -Restore.
