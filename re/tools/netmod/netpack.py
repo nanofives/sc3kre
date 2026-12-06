@@ -66,6 +66,7 @@ import sprite_patch     # noqa: E402
 import syspak_parse     # noqa: E402
 import ixf_insert       # noqa: E402
 import newpiece as NP   # noqa: E402
+import netnames as NN   # noqa: E402  task netnames: piece names in every language
 import netpack_rules as NR  # noqa: E402
 import netpack_bridges as NB  # noqa: E402  task netbridge: inheritance, replace_base, bridges, crossings
 import netramp as RAMP  # noqa: E402  ramps / on-ramps / tunnels / slopes (NET_RAMPS.md)
@@ -109,6 +110,7 @@ TEXTS_FILE = "SC3StringsNetpack_%08X.IXF"   # task hwask: "texts" records of one
 # Opt-in per package: manifest "lang_twin": true (orchestrator 2026-12-01: the 11-17 "English only" was the owner's
 # call, so only landmark_petitions sets it; another package gets twins by adding the flag and reinstalling).
 LANGTWIN = "langtwin"
+LANG_CODE = {"FRENCH": "fr", "GERMAN": "de", "ITALIAN": "it", "DUTCH": "nl", "SWEDISH": "sv"}   # task netnames
 TWINS = {"ENGLISH": "es"}                       # text folder -> language its manifest key is written in
 SYSPAK = "Apps/Sys/SYS.PAK"
 NETS = ("ROAD", "RAIL", "POWR", "HWAY", "PIPE", "SUBW")
@@ -599,15 +601,24 @@ def _names(v, langs):
         # Owner 2026-11-17 ("English only"): the manifests' "ENGLISH" values are Spanish, written for the owner's
         # install, which keeps Spanish text in the ENGLISH folder. US-English games read that folder too, so it
         # takes the "*" (English) text. The other per-language keys still apply.
+        # Task netnames 2026-12-06: a language the manifest does not give takes netnames.tr() of the "*" text (es for
+        # the twin of ENGLISH, fr/de/it/nl/sv for their folders); a text without a row stays as the manifest wrote it.
+        star = nm.get("*", nm.get("English-UK"))
         if lang.upper() == "ENGLISH":
-            t = nm.get("*", nm.get("English-UK"))
+            t = star
         else:
-            t = nm.get(lang, nm.get(lang.upper(), nm.get("*")))
+            t = nm.get(lang, nm.get(lang.upper()))
+            if t is None:
+                t = NN.tr(star, LANG_CODE[lang.upper()]) if lang.upper() in LANG_CODE and isinstance(star, str) else None
+                if t is None:
+                    t = star
         if t is not None:
             out[lang] = t
             # task lmlang: the folder's own key, when it differs, goes to the twin "@<code>/<folder>" (never a folder name)
             code = TWINS.get(lang.upper())
             tw = nm.get(lang, nm.get(lang.upper())) if code else None
+            if code and tw is None and isinstance(star, str):
+                tw = NN.tr(star, code)
             if tw is not None and tw != t:
                 out["@%s/%s" % (code, lang)] = tw
     return out

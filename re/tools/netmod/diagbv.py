@@ -1002,7 +1002,7 @@ def write_manifest(pack, pieces, stamps):
     inner = stamps["band"][1]
     for pc in pieces:
         variants.append({"id": pc["id"], "base": pc["base"], "network": "ROAD",
-                         "name": {"*": "Diagonal boulevard", "ENGLISH": "Diagonal boulevard"},
+                         "name": {"*": "Diagonal boulevard"},
                          "art": {"from": art_table(pc), "png_dir": "art/%d" % pc["id"]},
                          "trblkatt": "copy_base"})
     # the inner band cell holds one carriageway (C's half of the d2 cell: 35 at state 2) and the median: own lanes
