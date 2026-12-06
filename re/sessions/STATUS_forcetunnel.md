@@ -138,7 +138,8 @@ NEW: re/tools/netmod/ft_r3.py
 MODIFIED: re/harness/src/sc3netmod_forcetunnel.c, re/harness/src/sc3netmod.c (+1 include line),
 re/harness/lang/{es,en,fr,de,it,nl,sv}.txt (+2 keys each), re/tools/netmod/ft_r2.py (aim-miss refusals answered
 in-process, FT_AIM_MODE / FT_FINAL_MODE), verify/forcetunnel/RESULTS.md, re/sessions/STATUS_forcetunnel.md.
-TEST ONLY (roadmenu's file): re/harness/src/sc3resize_roadmenu.c (+14 lines in rdm_build94).
+TEST ONLY (roadmenu's file): re/harness/src/sc3resize_roadmenu.c (+13 lines in rdm_build94). roadmenu r4 carries the
+same hunk byte-identical in dev/roadmenu/wt (confirmed 2026-12-06): either branch's copy merges cleanly.
 Not committed: verify/forcetunnel/owner_shots/r3/*.jpg.
 
 ## asks of other sessions
