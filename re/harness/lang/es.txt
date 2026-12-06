@@ -127,6 +127,12 @@ dataview.yes=sí
 forcebridge.mp=El puente forzado no está disponible en una partida multijugador
 forcebridge.net=Puente forzado: solo carreteras y vías de tren
 forcebridge.off=Puente forzado no disponible: los archivos del juego no son los esperados
+forcebridge.r_column=No se puede forzar el puente: una columna caería sobre otra red
+forcebridge.r_edge=No se puede forzar el puente: el arrastre sale del mapa
+forcebridge.r_occupied=No se puede forzar el puente: hay un edificio u otra red bajo el tramo
+forcebridge.r_pier=No se puede cruzar aquí: una columna del puente está en el camino
+forcebridge.r_ridge=No se puede forzar el puente: el suelo supera a ambos extremos (Forzar túnel)
+forcebridge.r_under=No se puede pasar esta red bajo el puente aquí (tipo de puente o nivel del suelo)
 
 # ---- graphs
 graphs.abandoned=Abandonados

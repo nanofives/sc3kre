@@ -1414,3 +1414,19 @@ forcebridge.mp=Le pont forcé n'est pas disponible en partie multijoueur
 forcebridge.net=Pont forcé : routes et voies ferrées uniquement
 # en: Force bridge is not available: the game files differ from the expected version
 forcebridge.off=Pont forcé indisponible : les fichiers du jeu ne sont pas ceux attendus
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot force the bridge: a column would stand on another network
+forcebridge.r_column=Impossible de forcer le pont : une pile tomberait sur un autre réseau
+# en: Cannot force the bridge: the drag leaves the map
+forcebridge.r_edge=Impossible de forcer le pont : le tracé sort de la carte
+# en: Cannot force the bridge: a building or another network is under the span
+forcebridge.r_occupied=Impossible de forcer le pont : bâtiment ou autre réseau sous la travée
+# en: Cannot force the bridge: the ground under the span is higher than both ends (use Force tunnel)
+forcebridge.r_ridge=Impossible de forcer le pont : le sol dépasse les deux extrémités (Forcer le tunnel)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot cross here: a bridge column stands in the way
+forcebridge.r_pier=Impossible de traverser ici : une pile du pont est sur le chemin
+# en: Cannot pass this network under the bridge here (bridge type or ground level)
+forcebridge.r_under=Impossible de passer ce réseau sous le pont ici (type de pont ou niveau du sol)

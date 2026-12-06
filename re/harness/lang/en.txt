@@ -239,6 +239,18 @@ forcebridge.mp=Force bridge is not available in a multiplayer session
 forcebridge.net=Force bridge: roads and rail only
 # sc3netmod_forcebridge.c
 forcebridge.off=Force bridge is not available: the game files differ from the expected version
+# sc3netmod_forcebridge.c
+forcebridge.r_column=Cannot force the bridge: a column would stand on another network
+# sc3netmod_forcebridge.c
+forcebridge.r_edge=Cannot force the bridge: the drag leaves the map
+# sc3netmod_forcebridge.c
+forcebridge.r_occupied=Cannot force the bridge: a building or another network is under the span
+# sc3netmod_forcebridge.c
+forcebridge.r_pier=Cannot cross here: a bridge column stands in the way
+# sc3netmod_forcebridge.c
+forcebridge.r_ridge=Cannot force the bridge: the ground is higher than both ends (Force tunnel)
+# sc3netmod_forcebridge.c
+forcebridge.r_under=Cannot pass this network under the bridge here (bridge type or ground level)
 
 # ---- graphs
 # sc3resize_graphs.c

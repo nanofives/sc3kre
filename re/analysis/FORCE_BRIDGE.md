@@ -59,31 +59,62 @@ In mode 2, for road and rail, `FUN_1000122a` is wrapped (manager vtable 0x1002c7
 | Berlin: 11 road cells demolished, forced bridge over the gap | the bridge joins both halves; after 26 game months the 11 bridge cells hold traffic density 62, the same as the road on both sides (surf_live and surf_snap) |
 | removing one span tile | the whole bridge goes (stock Collapse walk), slopes stay |
 
-## 4. Networks under the deck (owner call 2026-12-06: networks only, never on a column cell)
+## 4. Networks under the deck (owner call 2026-12-06: networks only, never on a column cell) - BUILT in round 2
 
-The blocker, measured: a cell has one surface occupant (layer manager +0x3c, read by vt+0x78), every bridge piece
-is Protected, and the crossing matrix at 0x100318ac (`FUN_100167d4`) has no (bridge piece, network) crossing. A road
-dragged under a land bridge stops on both sides of the deck. Options, cheapest first:
+Why the stock game cannot: the run split `FUN_1000938b` cuts a drag at any cell where manager vt+0x158
+`FUN_10014939` sees another network or a Protected piece (every bridge piece is Protected); the road / rail tool marks
+its drag path in SIMSPR's highlight grid only up to that cell and `FUN_10014a23` keeps only marked cells, so the far
+side is dropped; the tiler's crossing pre-pass (`FUN_1001547b`, predicate `DAT_100323d8`, surface flag 0x800) sends
+only plain straights to the crossing switch `FUN_100167d4` (ids 0x1d, 0x2bc4, 0xe, 0xf, 0x2c, 0x5c, 0x49, 0x3acb pick
+the matrix row at 0x100318ac). A chained hook on the switch's own id read and value decode (0x10016821 / 0x10016953)
+was tried first and never fired: the bridge cell never reaches it.
 
-| option | what it takes | traffic | mods-off save |
-|---|---|---|---|
-| A. Rail under a road bridge, road under a rail bridge | new crossing pieces = variants of the level crossing 69 (road x rail) with two-layer art (ground network + deck: the bridge pieces already have two layers, `l1_zZ_rR.png`), one per span piece x axis, only for span pieces with no column (11268 / 11269 / 18051 have towers or ramps: excluded). A DLL predicate lets the drag replace a non-column span piece (Protected test `FUN_1001a7f7`), XCROSS maps (span piece, 69) to the art variant, Collapse.txt adds the variants to the bridge group | the level crossing's: cars and trains each keep their axis, no interchange is possible between road and rail anyway | SAVEBASE stores 69: a stock game shows a level crossing in the middle of the bridge (deck art lost) |
-| B. Road under a road bridge | the same art, but both networks are ROAD: one ROAD piece per cell, so a crossing is an intersection and cars could turn between deck and ground. Needs a new piece class whose turn matrix allows straight-through only (re/analysis/NET_LANES.md: road density follows per-piece turn matrices; whether trip routing honours them too is not measured) | unproven: the router may still join the two levels | stores a stock 4-way piece: a stock game shows an intersection |
-| C. Highway under a road / rail bridge | highway is netType 4 with its own crossing pieces (road x highway 11258); a third combination of art per span piece | as 11258 | as 11258 |
-| D. Nothing under the deck, a gap the player can see | today's behaviour, no work | - | - |
+What UNDER does (sc3netmod FORCEBRIDGE, off: `SC3NETMOD_FBUNDER=0`):
 
-Columns: in the suspension families the towers stand on fixed list positions (11268 / 11269 pairs), the plain and
-layered families have pylons drawn on every span piece (90 / 16002 on rail, 11300..11304), so "between the columns"
-depends on the family: per piece id, from the art (not measured this round).
+| part | where | what |
+|---|---|---|
+| deck table | `g_fbx` | 12 deck pieces: rail 16002 / 16003; road suspension and plain 88, 11268, 11269, 82, 81 (x) and 11271, 11270, 11272, 11274, 11273 (z). Columns (piers / towers) 90, 91, 87, 11265, 83, 11275. From the frames (zoom 4) |
+| the tool's path | manager slot +0x158 | a deck cell of the OTHER network does not stop the path; the run split (return address inside `FUN_1000938b`) keeps the stock answer, so both sides are built as two runs (passing it there makes the straight-run builder stop at the deck and drop the far side, measured) |
+| the commit | manager slot +0xf0 | path cells after the deck marked in the highlight grid for the call (stopping at the next cell that blocks for any other reason), bytes put back after; a column of the other network on the path refuses the drag first (FB_R_PIER) |
+| the crossing | after the drag, deck cells with the dragged network on both sides across the deck | the stock switch's own calls: manager vt+0x48 new occupant {0xc14f8955, variant, state}, old vt+0x74, layer vt+0x48 remove, new vt+0xec position {x, z, ground}, layer vt+0x3c insert, manager +0x34 vt+0x3c notify; only where ground = deck surface + 2 (the art's assumption) |
+| order b | `fb_forced` | a span cell holding the other network's straight running across the span is kept (walk occupant check reads it as empty); the stock layout of the chosen Bridges record is predicted (`fbx_layout`: B[0] x ac, C x (L / nC), D[0] x a0) and a column there refuses (FB_R_COLUMN), a piece without a crossing or ground not 2 above refuses (FB_R_UNDER), both before the build; after the build the crossing is written |
+| art | package `bridge_underpass`, `fb_underart.py` | variant of 69 per deck piece (ids 30100..30111, grant 30100..30149); frame = the under straight (29 / 44) at its anchor, then the deck frame (2 << zoom) px lower; written at 69.0 (road along x / rail along z) or 69.1 |
 
-Not done this round: highway bridges (vt+0x148 `FUN_10002693` not wrapped), power-line bridges, the multiplayer
-replay (section 5).
+Traffic: the router sends road trips under (Berlin, 12 of 12 trips through the crossing along the road, 0 turns, 0
+along the viaduct). Saves: the variant comes back with the mod (SAVEBASE); without the mod the cell is a stock level
+crossing 69 (road and rail both keep running).
+
+Road under a road bridge: not built. Both are ROAD, one piece per cell; the switch has no road x road entry (the tiler
+makes an intersection joining both axes), and the trip router does not follow lane joins: it hops between road cells
+the lanes never join (CAR_TRIPS.md verdicts 4 and 6). A road under a road deck would be a junction to the router.
+What it would take: a router-side rule refusing the step between the deck and the road under it, per crossing id.
+Highway under: not this round. Not covered: the long layered families (16067 / 11300..11304 / 16048..16053, two
+layers, states 0 / 2) and 18052 / 18053 (min length 6).
+
+## 4b. Round 2 additions
+
+- Undo (sc3undo): a forced bridge is one journal entry; undo restores the save exactly except the known benign
+  flammability section, redo is byte-identical (flat land and dry valley, the real Road tool drag).
+- Refusal reasons reach the player in the game's Engineer's Report: the text hook at 0x100060dc (basic_string copy of
+  the looked-up string) lives in the shared `sc3netmod_forcespan.c` (`force_span_dialog_install` /
+  `force_span_dialog`), used by forcetunnel too. Keys `forcebridge.r_occupied / r_edge / r_ridge / r_column / r_pier /
+  r_under` in the 7 tables.
+- A stock refusal after terraforming (the approach road `FUN_100077e7` failing) used to leave the near approach
+  raised; a forced run now saves the drag box's vertex heights and puts them back (Europolis 1024: 4 vertices).
+- 1024 maps: Big One (787..805, 701) builds; Europolis 1024 (flat clone, land 4 above its water level) refuses at
+  SIMDIRT `CanPrepareForRoad` with the deck at lower end - 2 and builds with `SC3NETMOD_FBRAISE=-4`.
+- Multi-row drags (road tool panel avenue / boulevard rows): `sc3_force_bridge_batch(begin)`; rows after the first on
+  the same span reuse its deck surface (row 2 used to read row 1's approach terraform as a ridge).
+- Stock rules found on the way: the approach terraform refuses over water pipes / subway under the approach cells
+  (validate 0x1000986f checks layers +0x40 / +0x44 too); demolished buildings leave rubble that blocks it as well.
+- Diagnostics: `SC3NETMOD_FBTRACE=1` logs every validate / place / approach call of a forced run, the path a drag hands
+  to +0xf0, the deck passes and the highlight marks.
 
 ## 5. Multiplayer
 
 A session replays a network drag from its Apply arguments (manager vt+0xf0, MP_COMMANDS.md `net`) on every PC, each
 with its own local mode, and the mode is not in the record. So in a session the block does nothing (stock drags, logged
-once) and `sc3_force_bridge_blocked` gives the reason, as forcetunnel does. **Forced bridges are not replayed.** What a
+once; UNDER is off in a session too) and `sc3_force_bridge_blocked` gives the reason, as forcetunnel does. **Forced bridges are not replayed.** What a
 replay would take: record the mode with the `net` command and set it around the apply on every PC (the band, heights
 and refusals are computed from the cells and the terrain, which a session keeps identical).
 

@@ -1414,3 +1414,19 @@ forcebridge.mp=Tvingad bro är inte tillgänglig i ett flerspelarspel
 forcebridge.net=Tvingad bro: bara vägar och järnväg
 # en: Force bridge is not available: the game files differ from the expected version
 forcebridge.off=Tvingad bro är inte tillgänglig: spelfilerna skiljer sig från den väntade versionen
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot force the bridge: a column would stand on another network
+forcebridge.r_column=Kan inte tvinga bron: en pelare skulle stå på ett annat nät
+# en: Cannot force the bridge: the drag leaves the map
+forcebridge.r_edge=Kan inte tvinga bron: dragningen går utanför kartan
+# en: Cannot force the bridge: a building or another network is under the span
+forcebridge.r_occupied=Kan inte tvinga bron: en byggnad eller ett annat nät finns under spannet
+# en: Cannot force the bridge: the ground under the span is higher than both ends (use Force tunnel)
+forcebridge.r_ridge=Kan inte tvinga bron: marken är högre än båda ändarna (Tvinga tunnel)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot cross here: a bridge column stands in the way
+forcebridge.r_pier=Kan inte korsa här: en bropelare står i vägen
+# en: Cannot pass this network under the bridge here (bridge type or ground level)
+forcebridge.r_under=Kan inte dra nätet under bron här (brotyp eller marknivå)
