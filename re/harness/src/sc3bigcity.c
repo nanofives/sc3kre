@@ -448,6 +448,7 @@ typedef void * (__cdecl    *PFN_GetWinMgr)(void);
 typedef void * (__fastcall *PFN_WM_Get)(void *);
 
 static void *g_gz_found;
+static int   g_sizeopt = 1;   /* SIZEOPT block below; SC3BIGCITY_SIZEOPT=0 = shipped behaviour */
 
 static void *gz_winmgr(void) {
     static void *cached;
@@ -472,10 +473,12 @@ static int gz_find_by_id_quiet(void *win, DWORD id, int depth) {
     DWORD *w = (DWORD *)win;
     DWORD sentinel, node;
     int guard = 0;
-    if (!win || IsBadReadPtr(win, 0xd8) || depth > 12) return 0;
+    if (!win || depth > 12) return 0;
+    /* SIZEOPT: read only +0x10 (id) and +0x34 (child list); the shipped guard asked for 0xd8 bytes */
+    if (g_sizeopt ? IsBadReadPtr((BYTE *)win + 0x10, 4) || IsBadReadPtr((BYTE *)win + 0x34, 4) : IsBadReadPtr(win, 0xd8)) return 0;
     if (w[0x10 / 4] == id) { g_gz_found = win; return 1; }
     sentinel = w[0x34 / 4];
-    if (!sentinel || IsBadReadPtr((void *)sentinel, 0xc)) return 0;
+    if (!sentinel || IsBadReadPtr((void *)sentinel, g_sizeopt ? 4 : 0xc)) return 0;
     for (node = *(DWORD *)sentinel;
          node && node != sentinel && guard < 400;
          node = *(DWORD *)node, guard++) {
@@ -624,6 +627,11 @@ static void label_text(void *labelwin, const char *text) {
 
 static int   g_ui_on;
 static DWORD g_next_poll;
+/* Test only (sizeopt 2026-12-06): SC3BIGCITY_TEST_TICKADD=0x80000000 adds that to every tick the New City UI code
+   reads, which is what a PC up 24.9 to 49.7 days returns from GetTickCount. Default 0. */
+static DWORD g_tick_add;
+static int   g_test_noaug;   /* test only: SC3BIGCITY_TEST_NOAUG=1 never adds the radio (proves the 2 s line) */
+static DWORD ui_ticks(void) { return GetTickCount() + g_tick_add; }
 static int   g_shown_n = -1;
 static int   g_aug_fail;
 
@@ -819,24 +827,17 @@ static void show_child(void *dlg, DWORD id, int show) {
     }
 }
 
-static void ui_tick(void) {
-    void *root, *gwin, *dlg;
-    DWORD now = GetTickCount();
+/* The per-tick work once the size group and its dialog are known. Returns 1 when our radio is in the
+   group after the call (added now or already there). Shared by the heartbeat root walk and, with
+   SIZEOPT, the dialog's own message hook. */
+static int ui_work(void *gwin, void *dlg) {
     int v = 0, n;
-    if ((int)(now - g_next_poll) < 0) return;
-    g_next_poll = now + 100;
-
-    root = gz_root();
-    gwin = find_id(root, SIZE_GROUP_ID);
-    if (!gwin || !win_visible(gwin)) return;
-    dlg = *(void **)((BYTE *)gwin + 0x3c);
-    if (!dlg || IsBadReadPtr(dlg, 0xd8)) return;
-
     {
         void *r = find_id(gwin, BIG_RADIO_ID);
         if (!r) {                       /* first opening, or the game rebuilt the dialog */
+            if (g_test_noaug) return 0;
             if (g_aug_fail < 3 && !augment(gwin)) g_aug_fail++;
-            return;
+            return find_id(gwin, BIG_RADIO_ID) != NULL;
         }
         if (lrect(r)[1] != RADIO_Y) {   /* the game re-laid the dialog out on reopening */
             logf("### UI: layout reset by the game (radio y %d), re-applying", lrect(r)[1]);
@@ -848,7 +849,7 @@ static void ui_tick(void) {
         show_child(dlg, BIG_PANEL_ID, show);
         show_child(dlg, BIG_SLIDER_ID, show);
     }
-    if (!read_slider(dlg, &v)) return;
+    if (!read_slider(dlg, &v)) return 1;
     n = snap_size(v);
     if (n != g_shown_n) {
         char txt[32];
@@ -859,6 +860,381 @@ static void ui_tick(void) {
         radio_caption(gwin, n);
         if (!first && group_selected(gwin) != BIG_RADIO_ID) group_select(gwin, BIG_RADIO_ID);
         logf("### UI: slider %d -> %s", v, txt);
+    }
+    return 1;
+}
+
+/* The shipped poll (SC3BIGCITY_SIZEOPT=0): root walk, silent on every early return. */
+static void ui_tick(void) {
+    void *root, *gwin, *dlg;
+    DWORD now = ui_ticks();
+    if ((int)(now - g_next_poll) < 0) return;
+    g_next_poll = now + 100;
+
+    root = gz_root();
+    gwin = find_id(root, SIZE_GROUP_ID);
+    if (!gwin || !win_visible(gwin)) return;
+    dlg = *(void **)((BYTE *)gwin + 0x3c);
+    if (!dlg || IsBadReadPtr(dlg, 0xd8)) return;
+    ui_work(gwin, dlg);
+}
+
+/* ============================================================ SIZEOPT (2026-12-06)
+ * Player report (Simtropolis, Steam, English, sc3mods-2026-12-06): "the new city sizes still do not appear".
+ * His sc3bigcity.log had `UI: first heartbeat tick` and nothing after it, so the shipped poll above returned
+ * early on every tick without a word: root NULL, the group not found by the root walk, found but not
+ * visible, a bad dialog pointer, or the heartbeat (GZGraphicD+0x18c58, which sc3resize detours too, from
+ * another thread) no longer reaching us.
+ *
+ * 0. UPTIME, the cause that fits the log: the shipped poll's `(int)(now - g_next_poll) < 0` with g_next_poll = 0
+ *    at start returns on EVERY call once GetTickCount() >= 2^31 (PC up 24.9 to 49.7 days), before it ever sets
+ *    g_next_poll. First tick logged, then nothing, on that PC only. Same bug as sc3simrun LGTICK (mpmods
+ *    2026-12-03). Fixed here by sz_due(); SC3BIGCITY_TEST_TICKADD=0x80000000 reproduces it on any PC.
+ * 1. Dialog hook. The New City / City Properties dialog's message handler cIGZWinProc::DoWinMsg is SIMUI
+ *    0x1005bb2e, slot 0xc of the proc vtable 0x100aa878 [CONFIRMED @ SIMUI .rdata 0x100aa884 = 0x1005bb2e].
+ *    We swap that vtable slot (one aligned DWORD). sc3resize's stylepick detours the same function's
+ *    prologue, so the slot chains in front of it without touching its bytes, whatever the install order.
+ *    Message 0xa2bf8ace builds the controls (FUN_1005e570 -> sc3_ui_populate_newgame_window 0x1005bbd5,
+ *    which creates the size group 0x2552484e through the resource provider vt+0x48 only when dialog+0xf2
+ *    != 0 and dialog+0xf3 == 0) [CONFIRMED @ SIMUI 0x1005bbd5]. The OK path finds that group with the
+ *    dialog's own vt+0x78(id) [CONFIRMED @ SIMUI 0x1005eb40]; we do the same, a walk of the dialog as
+ *    fallback. Paint (0xa2bf8acf) and child notifications (msg 3, handled BEFORE the game's handler so the
+ *    dialog is alive) run the same work as the poll, at most every 100 ms. So the option no longer needs
+ *    the root walk nor the heartbeat.
+ * 2. The root walk stays as a second source. It now prefers a VISIBLE match (the shipped walk stops at the
+ *    first match, visible or not), reads only the fields it uses (+0x10 id, +0x34 child list, +0xa0 flags)
+ *    instead of IsBadReadPtr(win, 0xd8), and says once per reason why it gave up while the dialog is open.
+ * 3. A heartbeat count 10 s after the first tick, and on every dialog build: the count, the age of the last
+ *    tick and whether GZGraphicD+0x18c58 still leads to our stub. One line when the dialog was opened but the
+ *    option was not added within 2 s.
+ * SC3BIGCITY_SIZEOPT=0: none of this, the shipped poll above. */
+
+static DWORD g_sz_orig;                 /* SIMUI+0x5bb2e, the slot's original value */
+static BYTE *g_hb_site, *g_hb_stub;     /* install_heartbeat: GZGraphicD+0x18c58 and our stub */
+static volatile LONG g_hb_count;
+static volatile DWORD g_hb_first, g_hb_last;
+static DWORD g_sz_next;                 /* hook-path rate limit */
+static DWORD g_sz_hook_ok;              /* last tick the hook path found the group */
+static int   g_sz_in;                   /* re-entrancy: work runs on the game thread, from two sources */
+static unsigned g_sz_said;              /* reasons already logged (bit per reason) */
+static void *volatile g_sz_open_dlg;    /* the last New City dialog the hook saw built */
+static volatile DWORD g_sz_open_t;      /* its build time, 0 = none */
+static volatile int g_sz_open_added, g_sz_open_warned;
+static char  g_sz_last[200];            /* the last reason the root walk gave up, for the 2 s line */
+
+#define SZ_MSG_BUILD 0xa2bf8ace
+#define SZ_MSG_PAINT 0xa2bf8acf
+#define SZ_OK_ID     0x2552483d
+#define SZ_PROC_SLOT 0xaa884            /* proc vtable 0x100aa878 + 0xc */
+#define SZ_DOWINMSG  0x5bb2e
+
+enum { SZR_ROOT = 1, SZR_NOTFOUND = 2, SZR_HIDDEN = 4, SZR_DLGBAD = 8, SZR_MULTI = 16, SZR_FAULT = 32,
+       SZR_VT = 64, SZR_WIN = 128, SZR_NOGROUP = 256, SZR_HOOKHIDDEN = 512, SZR_WALKFIX = 1024, SZR_VIA = 2048 };
+
+typedef DWORD (__fastcall *PFN_DoWinMsg)(void *, void *, DWORD, DWORD, DWORD, DWORD, DWORD);
+typedef void *(__fastcall *PFN_ChildById)(void *, void *, DWORD);
+
+/* UPTIME: "is a 100 ms poll due". The shipped test `(int)(now - next) < 0` with next = 0 at start is true for
+   every now >= 2^31, i.e. on any PC that has been up 24.9 to 49.7 days (GetTickCount counts from boot, and Fast
+   Startup shutdowns do not reset it): the first poll returned before setting next, and so did every later one.
+   Here a zero deadline always counts as due, and a deadline is never stored as 0. */
+static int sz_due(DWORD *next, DWORD now, DWORD period) {
+    if (*next && (int)(now - *next) < 0) return 0;
+    *next = (now + period) | 1;
+    return 1;
+}
+
+static int sz_rd(const void *p, unsigned off, unsigned n) {
+    return p && !IsBadReadPtr((const BYTE *)p + off, n);
+}
+static int sz_visible(void *w) {
+    return sz_rd(w, 0xa0, 4) && (*(DWORD *)((BYTE *)w + 0xa0) & 1);
+}
+static int sz_dlg_open(void) {
+    void *d = g_sz_open_dlg;
+    return g_sz_open_t && d && sz_visible(d);
+}
+
+static void sz_say(unsigned bit, const char *fmt, ...) {
+    char buf[200];
+    va_list ap;
+    va_start(ap, fmt);
+    _vsnprintf(buf, sizeof(buf) - 1, fmt, ap);
+    buf[sizeof(buf) - 1] = 0;
+    va_end(ap);
+    lstrcpynA(g_sz_last, buf, sizeof(g_sz_last));
+    if (g_sz_said & bit) return;
+    g_sz_said |= bit;
+    logf("### UI: %s", buf);
+}
+
+/* Where GZGraphicD+0x18c58 leads: our stub, through any number of jumps and fnlog-style stubs
+   (60 9C 8B C4 50 68 <idx> E8 <rel> 9D 61 E9 <rel>, the layout sc3resize uses too). */
+static const char *sz_chain(char *out, int n) {
+    BYTE *p = g_hb_site;
+    int hops;
+    for (hops = 0; hops < 8 && p && sz_rd(p, 0, 22); hops++) {
+        if (p == g_hb_stub) { _snprintf(out, n - 1, "reaches our stub after %d jump(s)", hops); out[n - 1] = 0; return out; }
+        if (p[0] == 0xE9) { p = p + 5 + *(LONG *)(p + 1); continue; }
+        if (p[0] == 0x60 && p[1] == 0x9C && p[15] == 0x9D && p[16] == 0x61 && p[17] == 0xE9) {
+            p = p + 22 + *(LONG *)(p + 18);
+            continue;
+        }
+        break;
+    }
+    if (p && sz_rd(p, 0, 5))
+        _snprintf(out, n - 1, "LOST: stops at 0x%08lX (%02X %02X %02X %02X %02X) after %d jump(s)",
+                  (DWORD)p, p[0], p[1], p[2], p[3], p[4], hops);
+    else
+        _snprintf(out, n - 1, "LOST: unreadable at 0x%08lX after %d jump(s)", (DWORD)p, hops);
+    out[n - 1] = 0;
+    return out;
+}
+
+static void sz_hb_count(void) {
+    DWORD now = ui_ticks();
+    if (!g_hb_first) g_hb_first = now ? now : 1;
+    g_hb_last = now;
+    InterlockedIncrement(&g_hb_count);
+}
+
+/* the root walk, with what it saw */
+typedef struct { int walked, deepest, depthcut, childcut, badwin, badlist, matches, visible; void *first, *firstvis; } SZWALK;
+
+static void sz_walk(void *win, DWORD id, int depth, SZWALK *st) {
+    DWORD sentinel, node;
+    int guard = 0;
+    if (!win) return;
+    if (depth > 12) { st->depthcut++; return; }
+    if (!sz_rd(win, 0x10, 4) || !sz_rd(win, 0x34, 4)) { st->badwin++; return; }
+    st->walked++;
+    if (depth > st->deepest) st->deepest = depth;
+    if (*(DWORD *)((BYTE *)win + 0x10) == id) {
+        st->matches++;
+        if (!st->first) st->first = win;
+        if (sz_visible(win)) { st->visible++; if (!st->firstvis) st->firstvis = win; }
+        return;                         /* as the shipped walk: no descent into a match */
+    }
+    sentinel = *(DWORD *)((BYTE *)win + 0x34);
+    if (!sentinel) return;
+    if (!sz_rd((void *)sentinel, 0, 4)) { st->badlist++; return; }
+    for (node = *(DWORD *)sentinel; node && node != sentinel; node = *(DWORD *)node) {
+        if (++guard > 400) { st->childcut++; break; }
+        if (!sz_rd((void *)node, 0, 0xc)) { st->badlist++; break; }
+        sz_walk(*(void **)(node + 8), id, depth + 1, st);
+        if (st->firstvis) return;
+    }
+}
+
+/* the group as the game finds it: the dialog's vt+0x78(id), else a walk of the dialog */
+static void *sz_group_of(void *dlg) {
+    PFN_ChildById f = (PFN_ChildById)gz_vslot(dlg, 0x78);
+    void *g = NULL, *v78 = NULL;
+    SZWALK st;
+    if (f) {
+        __try { v78 = f(dlg, NULL, SIZE_GROUP_ID); } __except (EXCEPTION_EXECUTE_HANDLER) { v78 = NULL; }
+        if (v78 && sz_rd(v78, 0x10, 4) && *(DWORD *)((BYTE *)v78 + 0x10) == SIZE_GROUP_ID) return v78;
+    }
+    memset(&st, 0, sizeof(st));
+    sz_walk(dlg, SIZE_GROUP_ID, 0, &st);
+    g = st.firstvis ? st.firstvis : st.first;
+    if (g) sz_say(SZR_VIA, "size group found by walking the dialog (vt+0x78 gave 0x%08lX)", (DWORD)v78);
+    return g;
+}
+
+static void sz_check_late(DWORD now) {
+    char ch[120];
+    if (!g_sz_open_t || g_sz_open_added || g_sz_open_warned || now - g_sz_open_t < 2000 || !sz_dlg_open()) return;
+    g_sz_open_warned = 1;
+    logf("### UI: New City dialog open %lu ms (dialog hook) and the option is NOT added. Last UI note: %s. "
+         "Heartbeats %ld, last %lu ms ago, chain %s", now - g_sz_open_t, g_sz_last[0] ? g_sz_last : "(none logged)",
+         g_hb_count, g_hb_last ? now - g_hb_last : 0, sz_chain(ch, sizeof(ch)));
+}
+
+static void sz_work(void *gwin, void *dlg, const char *src) {
+    static const char *said_src;
+    int ok;
+    if (find_id(gwin, BIG_RADIO_ID) == NULL && said_src != src) {
+        said_src = src;
+        logf("### UI: size group 0x%08lX found through the %s (dialog 0x%08lX)", (DWORD)SIZE_GROUP_ID, src, (DWORD)dlg);
+    }
+    ok = ui_work(gwin, dlg);
+    if (ok && g_sz_open_t && !g_sz_open_added) {
+        g_sz_open_added = 1;
+        logf("### UI: option shown %lu ms after the dialog was built (%s)", ui_ticks() - g_sz_open_t, src);
+    }
+}
+
+/* heartbeat path (game thread) */
+static void sz_tick_root(void) {
+    void *root, *gwin, *dlg;
+    DWORD now = ui_ticks();
+    int open, hook_live;
+    static int fails;
+    SZWALK st;
+    sz_check_late(now);
+    if (!sz_due(&g_next_poll, now, 100)) return;
+    open = sz_dlg_open();
+    hook_live = g_sz_hook_ok && now - g_sz_hook_ok < 300;
+    if (hook_live && (g_sz_said & SZR_WALKFIX)) return;   /* the hook drives it, the walk already diagnosed */
+
+    root = gz_root();
+    if (!root) {
+        sz_say(SZR_ROOT, "root walk: root window NULL (window manager 0x%08lX)", (DWORD)gz_winmgr());
+        return;
+    }
+    memset(&st, 0, sizeof(st));
+    sz_walk(root, SIZE_GROUP_ID, 0, &st);
+    gwin = st.firstvis;
+    if (!gwin) {
+        /* not finding it is the normal state with no New City dialog up, and for a moment after Escape (the closed
+           dialog keeps its visible bit). So a reason is logged only after 5 failed walks in a row (500 ms) while the
+           hook keeps seeing the dialog, or while the option is still missing from an open dialog. */
+        if (!(hook_live || (open && !g_sz_open_added))) { fails = 0; return; }
+        if (++fails < 5) return;
+        if (st.matches)
+            sz_say(SZR_HIDDEN, "root walk: size group found %d time(s), none visible (first 0x%08lX, flags +0xa0 = 0x%08lX)",
+                   st.matches, (DWORD)st.first, sz_rd(st.first, 0xa0, 4) ? *(DWORD *)((BYTE *)st.first + 0xa0) : 0xFFFFFFFF);
+        else
+            sz_say(SZR_NOTFOUND, "root walk: size group not in the tree (%d windows walked, deepest %d, %d past depth 12, "
+                   "%d past 400 children, %d unreadable windows, %d unreadable lists; root 0x%08lX)",
+                   st.walked, st.deepest, st.depthcut, st.childcut, st.badwin, st.badlist, (DWORD)root);
+        return;
+    }
+    fails = 0;
+    if (st.matches > 1)
+        sz_say(SZR_MULTI, "root walk: %d windows with id 0x%08lX, %d visible: the shipped walk took the first (0x%08lX, %s)",
+               st.matches, (DWORD)SIZE_GROUP_ID, st.visible, (DWORD)st.first, st.first == gwin ? "visible" : "HIDDEN");
+    dlg = *(void **)((BYTE *)gwin + 0x3c);
+    if (!sz_rd(dlg, 0, 0x90)) {
+        sz_say(SZR_DLGBAD, "root walk: size group 0x%08lX has a bad parent pointer +0x3c = 0x%08lX", (DWORD)gwin, (DWORD)dlg);
+        return;
+    }
+    if (hook_live) {                    /* diagnosis only: say once that the walk agrees */
+        sz_say(SZR_WALKFIX, "root walk also finds the size group (%d windows walked, deepest %d), parent 0x%08lX%s",
+               st.walked, st.deepest, (DWORD)dlg, dlg == g_sz_open_dlg ? " = the hook's dialog" : " - NOT the hook's dialog");
+        return;
+    }
+    if (g_sz_in) return;
+    g_sz_in = 1;
+    sz_work(gwin, dlg, "root walk");
+    g_sz_in = 0;
+}
+
+/* dialog hook path (game thread). self = dialog + 0xe4 (the proc sub-object). */
+static void sz_on_msg(void *self, void *win, DWORD msg, int before) {
+    HMODULE simui = GetModuleHandleA("SIMUI.DLL");
+    BYTE *dlg = (BYTE *)self - 0xe4;
+    DWORD now = ui_ticks(), vt;
+    void *gwin;
+    if (!simui || !sz_rd(dlg, 0, 0xf4)) return;
+    vt = *(DWORD *)dlg - (DWORD)simui;
+    if (vt != NEWCITY_DLG_VT) {
+        sz_say(SZR_VT, "dialog hook: proc 0x%08lX belongs to vtable SIMUI+0x%lX, not the New City dialog 0x%X - skipped",
+               (DWORD)self, vt, NEWCITY_DLG_VT);
+        return;
+    }
+    if (win && (BYTE *)win != dlg)
+        sz_say(SZR_WIN, "dialog hook: message window 0x%08lX is not the dialog 0x%08lX (proc - 0xe4); using the window",
+               (DWORD)win, (DWORD)dlg);
+    if (!win) win = dlg;
+    if (msg == SZ_MSG_BUILD && !before) {
+        char ch[120];
+        void *g = sz_group_of(win);
+        int newcity = g != NULL;        /* the group is what matters (+0xf2/+0xf3 are both 1 at New City) */
+        logf("### UI: dialog built (hook): 0x%08lX (+0xf2 %u +0xf3 %u), %s; heartbeats %ld, last %lu ms ago, chain %s",
+             (DWORD)win, dlg[0xf2], dlg[0xf3], newcity ? "size group present = New City" : "no size group (City Properties)",
+             g_hb_count, g_hb_last ? now - g_hb_last : 0, sz_chain(ch, sizeof(ch)));
+        if (newcity) {
+            g_sz_open_dlg = win;
+            g_sz_open_added = 0;
+            g_sz_open_warned = 0;
+            g_sz_last[0] = 0;
+            g_sz_open_t = now ? now : 1;
+        }
+        g_sz_next = 0;                  /* work at the first paint */
+        return;
+    }
+    sz_check_late(now);
+    if (!sz_due(&g_sz_next, now, 100)) return;
+    if (!sz_visible(win)) return;       /* closed or not shown yet */
+    gwin = sz_group_of(win);
+    if (!gwin) {
+        if (g_sz_open_t && g_sz_open_dlg == win)
+            sz_say(SZR_NOGROUP, "dialog hook: New City dialog 0x%08lX has no size group 0x%08lX (vt+0x78 and walk)",
+                   (DWORD)win, (DWORD)SIZE_GROUP_ID);
+        return;
+    }
+    if (!sz_visible(gwin)) {
+        sz_say(SZR_HOOKHIDDEN, "dialog hook: size group 0x%08lX not visible (flags +0xa0 = 0x%08lX)", (DWORD)gwin,
+               sz_rd(gwin, 0xa0, 4) ? *(DWORD *)((BYTE *)gwin + 0xa0) : 0xFFFFFFFF);
+        return;
+    }
+    g_sz_hook_ok = now ? now : 1;
+    sz_work(gwin, win, "dialog hook");
+}
+
+static DWORD __fastcall sz_msg(void *self, void *edx, DWORD win, DWORD msg, DWORD p3, DWORD p4, DWORD p5) {
+    DWORD r;
+    /* child notifications (radio, slider): before the game's handler, while the dialog is certainly alive;
+       not the OK command (the OK path reads the slider itself, big_resolve) */
+    int pre = (msg == 3 && p4 != SZ_OK_ID), post = (msg == SZ_MSG_BUILD || msg == SZ_MSG_PAINT);
+    if (pre && g_ui_on && !g_sz_in) {
+        g_sz_in = 1;
+        __try { sz_on_msg(self, (void *)win, msg, 1); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { sz_say(SZR_FAULT, "dialog hook: fault 0x%08lX in our part, skipped", GetExceptionCode()); }
+        g_sz_in = 0;
+    }
+    r = ((PFN_DoWinMsg)g_sz_orig)(self, edx, win, msg, p3, p4, p5);
+    if (post && g_ui_on && !g_sz_in) {
+        g_sz_in = 1;
+        __try { sz_on_msg(self, (void *)win, msg, 0); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { sz_say(SZR_FAULT, "dialog hook: fault 0x%08lX in our part, skipped", GetExceptionCode()); }
+        g_sz_in = 0;
+    }
+    return r;
+}
+
+static void sz_install(HMODULE simui) {
+    DWORD *slot = (DWORD *)((BYTE *)simui + SZ_PROC_SLOT), want = (DWORD)simui + SZ_DOWINMSG, old;
+    int i;
+    for (i = 0; i < 500 && *slot != want; i++) Sleep(10);      /* relocations not applied yet */
+    if (*slot != want) {
+        logf("### UI: dialog hook NOT installed: SIMUI+0x%X = 0x%08lX, expected 0x%08lX - root walk only",
+             SZ_PROC_SLOT, *slot, want);
+        return;
+    }
+    if (!VirtualProtect(slot, 4, PAGE_READWRITE, &old)) {
+        logf("### UI: dialog hook NOT installed: VirtualProtect %lu - root walk only", GetLastError());
+        return;
+    }
+    g_sz_orig = want;
+    InterlockedExchange((LONG *)slot, (LONG)(DWORD)sz_msg);
+    /* protection left writable on purpose, as the other patches here (mods patch shared pages from their threads) */
+    logf("### UI: dialog hook on: SIMUI proc vtable slot +0x%X -> the New City option is added from the dialog itself "
+         "(SC3BIGCITY_SIZEOPT=0 = root walk only, silent)", SZ_PROC_SLOT);
+}
+
+/* the watcher thread stays as a monitor: heartbeat count, the 2 s line when no message or heartbeat comes */
+static void sz_monitor(DWORD ready) {
+    int counted = 0, none = 0;
+    for (;;) {
+        DWORD now, first;
+        char ch[120];
+        Sleep(250);
+        now = ui_ticks();
+        first = g_hb_first;
+        if (!counted && first && now - first >= 10000) {
+            DWORD last = g_hb_last;
+            counted = 1;
+            logf("### UI: %ld heartbeats in the first 10 s after the first tick, last %ld ms ago, chain %s",
+                 g_hb_count, (long)(now - last), sz_chain(ch, sizeof(ch)));
+        }
+        if (!none && !first && now - ready >= 30000) {
+            none = 1;
+            logf("### UI: no heartbeat in 30 s after READY, chain %s", sz_chain(ch, sizeof(ch)));
+        }
+        sz_check_late(now);
     }
 }
 
@@ -950,6 +1326,7 @@ static void __stdcall heartbeat(int idx, DWORD *f) {
     static int first = 1;
     (void)idx; (void)f;
     if (first) { first = 0; logf("### UI: first heartbeat tick (New City option polled from here)"); }   /* steamfix 2026-12-02 */
+    if (g_sizeopt) { sz_hb_count(); if (g_ui_on) sz_tick_root(); return; }   /* SIZEOPT */
     if (g_ui_on) ui_tick();
 }
 
@@ -976,6 +1353,7 @@ static int install_heartbeat(BYTE *t) {
     stub[15] = 0x9D; stub[16] = 0x61;
     stub[17] = 0xE9; *(DWORD *)(stub + 18) = (DWORD)tr - (DWORD)(stub + 22);
 
+    g_hb_site = t; g_hb_stub = stub;    /* SIZEOPT chain check */
     return write_jmp(t, stub, len);
 }
 
@@ -1620,6 +1998,12 @@ static DWORD WINAPI watcher(LPVOID param) {
         if (GetEnvironmentVariableA("SC3BIGCITY_SPRJOURNAL", v, sizeof(v))) g_sprjournal = atoi(v);
         if (GetEnvironmentVariableA("SC3BIGCITY_ECOCURSOR", v, sizeof(v))) g_ecocursor = atoi(v);
         if (GetEnvironmentVariableA("SC3BIGCITY_GRIDCAP", v, sizeof(v))) g_gridcap = atoi(v);
+        if (GetEnvironmentVariableA("SC3BIGCITY_SIZEOPT", v, sizeof(v))) g_sizeopt = atoi(v);   /* SIZEOPT */
+        if (GetEnvironmentVariableA("SC3BIGCITY_TEST_TICKADD", v, sizeof(v))) g_tick_add = strtoul(v, NULL, 0);
+        if (GetEnvironmentVariableA("SC3BIGCITY_TEST_NOAUG", v, sizeof(v))) g_test_noaug = atoi(v);
+        if (g_test_noaug) logf("--- TEST: the New City radio is never added (SC3BIGCITY_TEST_NOAUG)");
+        if (g_tick_add) logf("--- TEST: New City UI ticks offset by 0x%08lX (SC3BIGCITY_TEST_TICKADD), GetTickCount now 0x%08lX -> 0x%08lX",
+                             g_tick_add, GetTickCount(), ui_ticks());
         if (GetEnvironmentVariableA("SC3MODS_LOCKSTEP", v, sizeof(v))) g_lockstep = v[0] == '1';
         if (GetEnvironmentVariableA("SC3BIGCITY_LOCKSTEP", v, sizeof(v))) g_lockstep = atoi(v);
         if (g_lockstep) logf("--- LOCKSTEP: TRAVERSE pass start and ECOCURSOR shuffle without the wall clock");
@@ -1654,6 +2038,12 @@ static DWORD WINAPI watcher(LPVOID param) {
     }
     logf("### READY: windowed=%d simdirt=%d siminit=%d simui=%d simspr=%d ui=%d size=%d selected=%d",
          g_windowed, dirt, dims, ui, anchors, g_ui_on, g_big_n, g_last_big);
+    if (!g_sizeopt) { logf("### UI: SIZEOPT off (SC3BIGCITY_SIZEOPT=0): root walk only, silent"); return 0; }
+    {   DWORD t = ui_ticks();
+        logf("### UI: GetTickCount 0x%08lX = PC up %lu.%lu days%s", t, t / 86400000UL, (t % 86400000UL) / 8640000UL,
+             (int)t < 0 ? " (past 2^31 ms: the pre-2026-12-06 New City poll never ran on this PC until a restart)" : ""); }
+    if (g_ui_on) sz_install(uim);
+    sz_monitor(ui_ticks());         /* never returns: heartbeat count + the 2 s line */
     return 0;
 }
 
