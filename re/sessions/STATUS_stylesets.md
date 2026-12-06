@@ -33,6 +33,17 @@ window in a city and at the main menu (clicks, typing, capture release), duplica
 defaults -> New City, English at 200%, system-memory switch (1.4..3.1 ms/frame with the window open).
 Static only: older build reading mode 5 as "all three"; edit refusal during an MP session; sc3_styles_set export.
 
+## final round (after merge 5df43fb8)
+Done, verify/stylesets/RESULTS.md "Final round" + "Round smoke". Real Estilos button path works; system-memory switch has
+no effect at the menu (resurface needs a city view) - measured 57-66 -> 56.6 ms per redraw; Description.<lang> + wrap;
+MP edit refusal PASS (two games); sc3_styles_set via Frida: dialog, filter, growth and save follow; mode-5 save on the
+released 12-06 build: loads as "all three", no fault, box set lost on a round trip. Smoke: everything ran except Forzar
+tunel on a gentle slope in a new city (question asked, Si, "### forcetunnel: the drag build returned 0" -> for forcetunnel).
+Files changed since 5df43fb8 (worktree): re/harness/src/sc3netmod_stylesets.c, re/harness/src/sc3resize_stylesets.c,
+re/tools/styles/stylepack.py, re/tools/styles/examples/brick_lane/style.json, re/tools/sc3mp/mpstyles_test.py,
+re/analysis/STYLESETS_FORMAT.md. MAIN: verify/stylesets/RESULTS.md, re/sessions/STATUS_stylesets.md, owner_shots (not committed).
+Not to commit: dev/stylesets/mp_out, smoke_logs*, relinst (logs carry paths).
+
 ## blocked on
 (nothing)
 

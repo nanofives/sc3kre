@@ -1,8 +1,25 @@
 {
  "file": "brick_lane",
- "name": {"*": "Brick Lane", "en": "Brick Lane", "es": "Calle de ladrillo", "de": "Backsteingasse",
-          "fr": "Rue de briques", "it": "Via dei mattoni", "nl": "Baksteenstraat", "sv": "Teglgatan"},
+ "name": {
+  "*": "Brick Lane",
+  "en": "Brick Lane",
+  "es": "Calle de ladrillo",
+  "de": "Backsteingasse",
+  "fr": "Rue de briques",
+  "it": "Via dei mattoni",
+  "nl": "Baksteenstraat",
+  "sv": "Teglgatan"
+ },
  "author": "sc3kre (worked example, models written from code by make_models.py)",
- "description": "Red brick houses and shops: 6 residential, 3 commercial, no industry.",
+ "description": {
+  "*": "Red brick houses and shops: 6 residential, 3 commercial, no industry.",
+  "en": "Red brick houses and shops: 6 residential, 3 commercial, no industry.",
+  "es": "Casas y tiendas de ladrillo rojo: 6 residenciales, 3 comerciales, sin industria.",
+  "de": "Häuser und Läden aus rotem Backstein: 6 Wohn-, 3 Gewerbebauten, keine Industrie.",
+  "fr": "Maisons et boutiques en brique rouge : 6 résidentiels, 3 commerces, pas d'industrie.",
+  "it": "Case e negozi in mattoni rossi: 6 residenziali, 3 commerciali, nessuna industria.",
+  "nl": "Huizen en winkels van rode baksteen: 6 woningen, 3 winkels, geen industrie.",
+  "sv": "Hus och butiker i rött tegel: 6 bostäder, 3 butiker, ingen industri."
+ },
  "default": 1
 }

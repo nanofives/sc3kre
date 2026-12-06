@@ -53,6 +53,7 @@ Default=1                          ticked for new cities
 Id=0x20DA6061                      optional (see 1); keep it stable, cities save it
 Author=...
 Description=...
+Description.es=...                 as Name.<lang> (the Styles window wraps it on two lines)
 Source=stylepack                   stylepack = a package style, editor = made in the game's Styles window
 
 [Residential]                      every value is an id list: 38000-38005, 36001

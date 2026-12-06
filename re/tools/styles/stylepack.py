@@ -13,12 +13,12 @@ not install art. The game side reads every <game>\mods\styles\*.ini at start (sc
   py -3.12 re/tools/styles/stylepack.py remove --game <tree> --name "My style"
 
 --meta: a JSON file {"name": {"*": "Brick Lane", "es": "Calle de ladrillo", ...}, "author": "...", "description":
-"...", "icon": "<png/bmp>", "default": 1, "id": "0x..."} merged into the [Style] section. An icon is converted to a
+"..." or {"*": "...", "es": "..."}, "icon": "<png/bmp>", "default": 1, "id": "0x..."} merged into the [Style] section. An icon is converted to a
 32x32 24-bit BMP next to the ini (the Styles window draws it). With no icon given, from-bldimport takes the zoom-3 front
 frame of the style's first model.
 
 Style ini (UTF-8):
-  [Style]  Name=  Name.<es|en|de|fr|it|nl|sv>=  Icon=<bmp next to the ini>  Default=1|0  Id=0x<hex>  Author=  Description=
+  [Style]  Name=  Name.<es|en|de|fr|it|nl|sv>=  Icon=<bmp next to the ini>  Default=1|0  Id=0x<hex>  Author=  Description=  Description.<lang>=
            Source=<tool> (who wrote it: "stylepack" = a package style, "editor" = made in the game's Styles window;
            the editor never overwrites a package style and this tool never overwrites an editor one)
   [Residential] [Commercial] [Industrial] [Other] [Civic] [Rewards]   Ids=<list: 38000-38003, 38006>
@@ -134,9 +134,16 @@ def write_style(game, name, zones, meta, source="stylepack", icon_src=None, forc
     lines.append("Default=%d" % int(meta.get("default", 1)))
     key = int(str(meta["id"]), 0) if meta.get("id") else fnv(base + ".ini")
     lines.append("Id=0x%08X" % key)
-    for k in ("author", "description"):
-        if meta.get(k):
-            lines.append("%s=%s" % (k.capitalize(), meta[k].replace("\n", " ")))
+    if meta.get("author"):
+        lines.append("Author=%s" % meta["author"].replace("\n", " "))
+    desc = meta.get("description") or {}
+    if isinstance(desc, str):
+        desc = {"*": desc}
+    if desc.get("*"):
+        lines.append("Description=%s" % desc["*"].replace("\n", " "))
+    for lg in LANGS:                                   # Description.<lang>, as Name.<lang>
+        if desc.get(lg):
+            lines.append("Description.%s=%s" % (lg, desc[lg].replace("\n", " ")))
     lines.append("Source=%s" % source)
     n = 0
     for z in ("Residential", "Commercial", "Industrial", "Other", "Civic", "Rewards"):

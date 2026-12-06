@@ -165,3 +165,73 @@ mine, for review).
   compares styles when a player joins. Final-build rerun of `mpstyles_test.py mismatch boxes`: both PASS
   (`mp/*.log`, 15:02-15:04).
 - The window over the SC3KU package's menu changes.
+
+## Final round (main 5df43fb8 + every stream of the round, all mods rebuilt)
+
+### 1. Styles from the real main-menu button
+
+menubtn's "Estilos" sheet (frame 84,60) calls `sc3_styles_open()`: log `MENUBTN> sc3_styles_open() opened the Styles window`,
+window built "in the main menu" (child of pMainMenuWin). In the smoke run below: Duplicate, edit (one building added),
+Save (`mine_a782f5c7.ini` written, styles re-read), "Ticked in new cities" off for Asian (`_defaults.ini AS=0`), Close;
+then "Nueva Ciudad" from the menu opened with boxes `0000001B` = NA + EU + Brick Lane + the new style, Asian unticked
+(`smoke_newcity.jpg`).
+
+System-memory switch at the menu, measured with the window open (FPS line of the frame dumps):
+
+| build | ms per frame | note |
+|---|---|---|
+| switch off (`SC3RESIZE_STYLES_SYSMEM=0`) | 57.1 / 65.9 | `f1_styles_menu_before_switch.jpg` |
+| switch on (`sc3perf_sysmem_set(1) = 1` logged) | 56.6 / 56.6 / 56.6 | three dumps 2 to 8 s apart |
+
+**No gain at the menu.** The switch only takes effect through sc3resize's resurface pass, which recreates the city
+view's render target; `rz_poll` returns when there is no city view (`iso` NULL), so at the menu the log has
+`RESURFACE> requested` and no pass. The menu presents only on change (memory project-mpwinclose-mainmenu-modal): the
+cost is per redraw while the window changes (a click, a list scroll), not a steady frame rate; the FPS line stays frozen
+between changes. In a city the switch gives 1.4..3.1 ms per frame (part 3). Left as is (owner call): making the menu
+cheaper means recreating the menu's own surfaces, outside this stream.
+
+### 2. Description in the game's language, wrapped
+
+`Description.<lang>=` in the style ini, read as `Name.<lang>` (`sc3netmod_stylesets.c`, field `ldesc`), written by
+stylepack from `style.json` (`description` may be a per-language map). Brick Lane has all 7. The Styles window wraps the
+text on two lines at a space (44 characters a line, the 302 px panel), the checkbox moved down 8 px. Spanish game:
+"Casas y tiendas de ladrillo rojo: 6 / residenciales, 3 comerciales, sin industria." (`f2_description_spanish_wrapped.jpg`).
+
+### 3. The three checks left from round 1
+
+| check | result |
+|---|---|
+| Edit refused in a multiplayer session (two games, Frankfurt, `mpstyles_test.py editrefuse`) | session RUNNING with turns, Styles window opened on the host, posted Duplicate: `STYLES> edit refused: multiplayer session running`, no file in `mods\styles`. PASS |
+| A caller of `sc3_styles_set` (Frida, `NativeFunction` on the game thread inside DispatchMessageA, stock 1 + Brick Lane) | returned 0 missing; `sc3_styles_get` -> stock 1, keys [0x20da6061]; log `sc3_styles_set: boxes 00000009`, families re-read (`family LandUse 3100 ... boxes 00000009`); City Properties then opened with mask 00000009 (`f3_styles_set_dialog_follows.jpg`); two autosaves: record `boxes: stock NA; added 20da6061 (Brick Lane)`; new buildings between them: Brick Lane 155 (68 R, 87 C), base 3,596, European 0, Asian 0 |
+| A mode-5 save on the published 12-06 build (stage\release mods + its loader, run on my tree with SC3MODS_DIR) | `SS mode5.sc3` (NA + Brick Lane, mode 5): released stylepick logs `load: the city has a saved style` and `style North American + mix (all three)`, no fault (only the known `0xC0000096 at SC3U.exe+0x84122` start-up line), `f3_mode5_save_on_released_1206.jpg`. Its autosave writes `mix (all three)`: the record is mode 1 with no v2 block. Reopened here: `no boxes (every added style ticked)` -> boxes 0000000F. **What survives a round trip through the 12-06 build: the city loads and plays; the box set does not (NA + Brick Lane comes back as all three + every added style).** |
+
+## Round smoke (one start of the full round build, posted input only)
+
+Start with no city, everything through the game's own UI and the streams' drivers; pictures `owner_shots/smoke_*.jpg`.
+
+| step | result | picture |
+|---|---|---|
+| main menu | Estilos (top left) and Multijugador (top right) sheets drawn with the stock ones | smoke_menu |
+| Multiplayer from its button | sc3mp window inside the menu (`UI> window shown in the main menu`), Close works | smoke_mp |
+| Styles from its button | as in 1 above; edit + save + defaults + close; first menu click afterwards works | smoke_styles, smoke_styles_edit, smoke_styles_saved |
+| New City | boxes from the defaults (mask 1B); OK -> `SetCityScheme from New City ... boxes 0000001B`; terrain editor; accepted | smoke_newcity, smoke_terrain, smoke_city0 |
+| Road panel, Avenida drag (70,24)-(82,24) | `Avenida built: 2 of 2 rows, 26 points, cost 260`, AVL converted the band (26 cells) | smoke_roadpanel, smoke_avenue_hold, smoke_avenue_built |
+| Road panel, Bulevar drag | first try (70,34)-(82,34) refused in preview: "No se puede: fila 2, celda 71,35 (regla de la calle)"; on a flat strip (94,27)-(106,27): `Bulevar (3 filas) built: 3 of 3 rows, 39 points, cost 390`, BV wrote 39 | smoke_boulevard_built |
+| Forzar puente on flat land, road (42,29)-(60,29) | `forcebridge: ... span 46..56 (11 cells), deck surface 62: stock builder runs`, engineering question $1,100, Si: suspension bridge on land, $1,290 charged | smoke_bridge_hold, smoke_bridge_ask, smoke_bridge_built |
+| Forzar tunel on a slope, road (179,152)-(192,152) (rise 4 levels; the map's steepest 10-cell run is 4.5) | question "Construir un tunel de 12 celdas por $11,320? Incluye mover el terreno en 18 puntos", Si -> **nothing built**: `### forcetunnel: the drag build returned 0 without reaching the tunnel call`, funds unchanged. An earlier drag near the river previewed red (water at the end). **Report for forcetunnel** | smoke_tunnel_hold, smoke_tunnel_ask, smoke_tunnel_built |
+| water pump hint near the river (120,60) | "Agua: bombeara al 20% (agua dulce a 2 celdas)", produce 300 of 1500, needs power | smoke_pump_hint |
+| rail-to-subway station hint (menu command 0x10004009) | "Transbordo: NO, no toca via ni metro" on open land (state 0, as expected with no rail or subway) | smoke_station_hint |
+| Opciones de mods / Activar mods page 1 / page 2 | all three pages drawn, Escape closes | smoke_prefs, smoke_modsopts, smoke_activar1, smoke_activar2 |
+| save | sc3autosave every 60 s (#10 at 840 s), copied as `SS smoke.sc3` | |
+| quit | flyout Salir -> "Saliendo de Sim City 3000" OK -> "Quieres guardar el juego?" No -> process ended | smoke_quit, q2 |
+| reload `SS smoke.sc3` | `load: the city has a saved style with boxes`, boxes 0000001B; network layer of the save: 84 surface tiles = 26 avenue + 39 boulevard + 19 bridge (pieces 11225 11202 32 18051 11268 11269 83 82 ...), the land bridge kept. (The reload pictures were taken while the camera calls were refused, game paused: not usable) | |
+
+Fault lines (RZ VEH logger, sc3resize.log). Sites, counts and first stack:
+
+| site | smoke start (no city, 15 min) | reload start (city) | what it is |
+|---|---|---|---|
+| `0xC0000096 SC3U.exe+0x84122` | 1 | 1 | the known start-up line |
+| `0xC0000005 SC3U.exe+0x6334`, tid of the loader thread | 405 (0.28 s .. 41 s, every ~100 ms, title / intro only) | 9 | start-up only, stops before the menu / city; same site in both runs |
+| `0xC0000005 KERNEL32.DLL+0x1CA9E`, reads of 0x1 / 0x4 / 0xD35 | 56 (4 at 42 s on the loader thread, 52 on the UI thread at 53 / 63-65 / 119-142 s) | 8 | **IsBadReadPtr probes** (the access violation is raised and caught inside KERNEL32): at 53 and 63 s `sc3mp.dll+0x322FB` is on the stack (Multiplayer window open / closed), at 42 s `sc3resize.dll+0x25A93` (start-up), at 119..142 s `sc3resize.dll+0x832DE` (while the Styles window was open, its pointer checks). Logged by the VEH, not faults of the game |
+
+No other site appeared. The game never stopped, and quit by its own command.
