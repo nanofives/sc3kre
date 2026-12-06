@@ -1,0 +1,61 @@
+    [21:23:14] TEST two60: two mayors build through the game's tools for 60 game days; hashes equal every boundary; saves equal at 60
+    [21:23:17] A frida: bind + listen hooks on ws2_32 0x773c0000
+    [21:23:17] A: pid 8 (Frida spawn, bind -> loopback), mods inst_A, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': ''}
+    [21:23:22] A: city loaded after 4.5 s
+    [21:23:22] A ctl: host 30310 Ana
+    [21:23:22] A frida: bind socket 0xe10 0.0.0.0:30310 rewritten to 127.0.0.1, from sc3mp.dll+0x1a527 < WS2_32.dll+0xed80
+    [21:23:22] A frida: listen socket 0xe10 from sc3mp.dll+0x1a57a < WS2_32.dll+0x17900
+    [21:23:23] A: hosting after 1.0 s
+    [21:23:23] ok   host A is hosting
+    [21:23:41] B frida: bind + listen hooks on ws2_32 0x773c0000
+    [21:23:41] B: pid 8196 (Frida spawn, bind -> loopback), mods inst_B, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '1', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': ''}
+    [21:23:46] B: city loaded after 4.5 s
+    [21:23:46] B ctl: join 127.0.0.1 30310 Beto
+    [21:23:47] B: welcomed after 1.0 s
+    [21:23:47] ok   B welcomed
+    [21:23:47] A ctl: start
+    [21:23:48] A frida: bind socket 0xe78 0.0.0.0:0 rewritten to 127.0.0.1, from SC3U.exe+0x9c5a3 < WS2_32.dll+0xed80 < SC3U.exe+0xb8f86 < SC3U.exe+0xb8c6a
+    [21:23:48] A frida: bind socket 0xe78 0.0.0.0:0 rewritten to 127.0.0.1, from SC3U.exe+0x9c5a3 < WS2_32.dll+0xed80 < SC3U.exe+0xb8f86 < SC3U.exe+0xb8c6a
+    [21:23:48] A frida: bind socket 0xe78 0.0.0.0:0 rewritten to 127.0.0.1, from SC3U.exe+0x9c5a3 < WS2_32.dll+0xed80 < SC3U.exe+0xb8f86 < SC3U.exe+0xb8c6a
+    [21:23:52] A: A running + turns after 5.5 s
+    [21:23:52] ok   A RUNNING with turns
+    [21:23:53] B: B running + turns after 0.5 s
+    [21:23:53] ok   B RUNNING with turns
+    [21:23:53] A ctl: saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mods_release_1205c\two60\two60_A.sc3
+    [21:23:53] B ctl: saveat 60 <home>\Desktop\Proyectos\Simcity\verify\mods_release_1205c\two60\two60_B.sc3
+    [21:23:53] A: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=57 mismatch=
+    [21:23:53] B: state=RUNNING turn_state=PRESTART epoch=1 boundary=0 turn_day=0 turns=0 cmds_recorded=0 cmds_applied=0 hash_ok=0 hash_bad=0 hash_last=0000000000000000 hash_ms_avg=0.0 resyncs=0 paused=0 hold_ms_max=0 seed_calls=65 mismatch=
+    [21:23:53] A ctl: speed 4
+    [21:23:53] A ctl: tool SIMRCI.DLL b7d0 10003101 166 5 171 9
+    [21:23:54] B ctl: road 1 166 10 171 10
+    [21:23:55] B ctl: tool SIMGEOM.DLL 970f 10006201 131 7
+    [21:23:55] A ctl: tool SIMGEOM.DLL 8ee8 10002006 167 12 169 14
+    [21:23:55] B ctl: funding a2963983 80
+    [21:23:55] A ctl: ordinance a0d07129 1
+    [21:23:55] A ctl: tool SIMRCI.DLL b7d0 10003201 174 24 178 28
+    [21:23:57] B ctl: tool SIMRCI.DLL b7d0 10003301 144 24 148 28
+    [21:23:57] B ctl: tool SIMGEOM.DLL 970f 10006601 214 66
+    [21:23:57] A ctl: road 1 172 5 172 20
+    [21:23:58] B ctl: bond 10000
+    [21:23:59] A ctl: tool SIMRCI.DLL b7d0 10003007 175 25 176 26
+    [21:24:00] B ctl: road 1 144 23 150 23
+    [21:24:05] 60 days in 13 s
+    [21:24:05] ok   script ran to day 60
+    [21:24:05] A: A saved after 0.0 s
+    [21:24:05] ok   A saved at 60
+    [21:24:05] B: B saved after 0.0 s
+    [21:24:05] ok   B saved at 60
+    [21:24:07] A: state=RUNNING turn_state=STOPPED epoch=1 boundary=60 turn_day=60 turns=59 cmds_recorded=7 cmds_applied=14 hash_ok=61 hash_bad=0 hash_last=3813557FA097A4EC hash_ms_avg=2.1 resyncs=0 paused=0 hold_ms_max=195 seed_calls=119 mismatch=
+    [21:24:07] B: state=RUNNING turn_state=STOPPED epoch=1 boundary=60 turn_day=60 turns=59 cmds_recorded=7 cmds_applied=14 hash_ok=0 hash_bad=0 hash_last=3813557FA097A4EC hash_ms_avg=2.1 resyncs=0 paused=0 hold_ms_max=99 seed_calls=119 mismatch=
+    [21:24:07] ok   two60: last boundary hash equal (3813557FA097A4EC / 3813557FA097A4EC)
+    [21:24:07] ok   two60: host saw no hash mismatch after the last start (hash_bad 0, hash_ok 61)
+    [21:24:07] ok   two60: both applied the same number of commands (14 / 14)
+    [21:24:07] ok   two60: host compared >= 55 boundaries equal (61)
+    [21:24:07] ok   two60: 14 commands applied (script 14)
+    [21:24:07] ok   two60: both saves written
+    [21:24:07] cmpsec two60:
+IDENTICAL (byte for byte, 711413 bytes)
+    [21:24:07] ok   two60: saves at boundary 60 equal (byte-identical, or only the camera record differs)
+    [21:24:07] A: killed pid 8
+    [21:24:08] B: killed pid 8196
+[1/1] two60 PASS

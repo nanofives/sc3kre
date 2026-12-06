@@ -1,0 +1,31 @@
+    [21:24:24] TEST load: n 2 per 2 idle 8.0 run 3.0 mods all12 env []
+    [21:24:27] L1 frida: bind + listen hooks on ws2_32 0x773c0000
+    [21:24:27] L1: pid 8300 (Frida spawn, bind -> loopback), mods inst_L1, city Frankfurt, Germany.sc3, env {'SC3MODS_LOCKSTEP': '0', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3RESIZE_CIVDLG': '0', 'SC3MODS_LIST': 'sc3autosave.dll;sc3bigcity.dll;sc3dataview.dll;sc3landfill.dll;sc3mp.dll;sc3netmod.dll;sc3overscroll.dll;sc3perf.dll;sc3resize.dll;sc3restore.dll;sc3simrun.dll;sc3undo.dll'}
+    [21:24:31] L1: city loaded after 4.5 s
+    [21:24:39] L1 ctl: load <tree>\Cities\Frankfurt, Germany.sc3
+[1/2] reload ok (game 1 load 1)
+    [21:24:42] [1/2] reload ok (game 1 load 1)
+    [21:24:50] L1 ctl: load <tree>\Cities\Frankfurt, Germany.sc3
+[2/2] reload ok (game 1 load 2)
+    [21:24:52] [2/2] reload ok (game 1 load 2)
+    [21:24:52] L1: killed pid 8300
+    [21:24:55] RESULT loads 2, failed 0
+    [21:24:55] ok   0 of 2 loads failed
+[1/1] load PASS
+    [21:24:55] TEST load: n 2 per 2 idle 10.0 run 3.0 mods all12 env []
+    [21:24:58] L1 frida: bind + listen hooks on ws2_32 0x773c0000
+    [21:24:58] L1: pid 10512 (Frida spawn, bind -> loopback), mods inst_L1, city Europolis 1024.sc3, env {'SC3MODS_LOCKSTEP': '0', 'SC3MP_TEST': '1', 'SC3MP_HASHDUMP': '', 'SC3RESIZE_CIVDLG': '0', 'SC3MODS_LIST': 'sc3autosave.dll;sc3bigcity.dll;sc3dataview.dll;sc3landfill.dll;sc3mp.dll;sc3netmod.dll;sc3overscroll.dll;sc3perf.dll;sc3resize.dll;sc3restore.dll;sc3simrun.dll;sc3undo.dll'}
+    [21:25:04] L1: city loaded after 6.0 s
+    [21:25:14] L1 ctl: load <tree>\Cities\Europolis 1024.sc3
+[1/2] reload ok (game 1 load 1)
+    [21:25:22] [1/2] reload ok (game 1 load 1)
+    [21:25:32] L1 ctl: load <tree>\Cities\Europolis 1024.sc3
+    [21:25:36] L1 frida: bind socket 0xf04 0.0.0.0:0 rewritten to 127.0.0.1, from SC3U.exe+0x9c5a3 < WS2_32.dll+0xed80 < SC3U.exe+0xb8f86 < SC3U.exe+0xb8c6a
+    [21:25:36] L1 frida: bind socket 0xf04 0.0.0.0:0 rewritten to 127.0.0.1, from SC3U.exe+0x9c5a3 < WS2_32.dll+0xed80 < SC3U.exe+0xb8f86 < SC3U.exe+0xb8c6a
+    [21:25:36] L1 frida: bind socket 0xf04 0.0.0.0:0 rewritten to 127.0.0.1, from SC3U.exe+0x9c5a3 < WS2_32.dll+0xed80 < SC3U.exe+0xb8f86 < SC3U.exe+0xb8c6a
+[2/2] reload ok (game 1 load 2)
+    [21:25:39] [2/2] reload ok (game 1 load 2)
+    [21:25:39] L1: killed pid 10512
+    [21:25:42] RESULT loads 2, failed 0
+    [21:25:42] ok   0 of 2 loads failed
+[1/1] load PASS

@@ -1,0 +1,14 @@
+SC3U.exe: patched (imports sc3mods.dll).
+SC3U.exe.orig: build 2.0.0.3
+
+Install check (stage/chk_1205c/Apps):
+  game DLLs: all 30 match the known build
+  mod DLLs: all 13 present, none from before 2026-10-27
+  note: SC3KCivicDeals.dll is not part of the current release (the game maps every DLL in Apps).
+  note: SC3KExtraCheats.dll is not part of the current release (the game maps every DLL in Apps).
+  note: SC3KUApacheFlyover.dll is not part of the current release (the game maps every DLL in Apps).
+  log lines (last start):
+    sc3mods.log: not found
+    sc3resize.log: not found
+    sc3bigcity.log: not found
+  no warnings.

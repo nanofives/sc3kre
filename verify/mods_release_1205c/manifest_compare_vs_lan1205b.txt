@@ -1,0 +1,14 @@
+old 2026-12-05b (LAN only) 3718 new 2026-12-05c 3718
+CHANGED 10
+   Apps/sc3lang/de.txt 47150 -> 53580
+   Apps/sc3lang/en.txt 37547 -> 41776
+   Apps/sc3lang/es.txt 27561 -> 30842
+   Apps/sc3lang/fr.txt 47658 -> 54241
+   Apps/sc3lang/it.txt 46983 -> 53366
+   Apps/sc3lang/nl.txt 46541 -> 52888
+   Apps/sc3lang/sv.txt 46263 -> 52532
+   Apps/sc3mp.dll 445440 -> 503808
+   Apps/sc3netmod.dll 564736 -> 564736
+   Apps/sc3resize.dll 860672 -> 868352
+ADDED 0
+REMOVED 0

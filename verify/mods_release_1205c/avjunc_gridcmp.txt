@@ -1,0 +1,2 @@
+jog steps 3 3 differing cells per step [0, 0, 0] stays two-way 0
+avbv steps 3 3 differing cells per step [0, 0, 0] stays two-way 0
