@@ -15,6 +15,27 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Round 2026-12-06: build tools, styles, main menu (merged on main, NOT released, NOT pushed)
+
+Brief with owner calls: `re/sessions/ROUND_2026-12-06_build_tools_styles_menu.md`. All seven streams merged, all 12 mods build.
+
+| stream | what is on main | record |
+|---|---|---|
+| placehints5 | water building validity highlight (pump / desalination / tower), rail-subway interchange hint | `verify/placehints5/RESULTS.md` |
+| roadmenu | Road panel: road / avenue / boulevard rows, Force tunnel and Force bridge boxes; "Activar mods" on two pages; avenue one-way up to two parallel bridges (AVB, `SC3NETMOD_AVBRIDGE`, `SC3NETMOD_AVBHOP`) | `verify/roadmenu/RESULTS.md`, `re/analysis/AVENUE_LANES.md` 4 |
+| forcetunnel | forced tunnels with terrain reshaped around them (ridge or cut by fewest points), undo, avenue batch, refusals shown after the drag | `verify/forcetunnel/RESULTS.md`, `re/analysis/FORCE_TUNNEL.md` |
+| forcebridge | bridges on land, undo, reasons in the Engineer's Report, road under rail viaduct / rail under road bridge | `verify/forcebridge/RESULTS.md`, `re/analysis/FORCE_BRIDGE.md` |
+| stylesets | style checkboxes at New City, styles as ini data in `mods\styles\`, Styles window + in-game editor, Brick Lane example | `verify/stylesets/RESULTS.md`, `re/analysis/STYLESETS_FORMAT.md` |
+| menubtn | Multiplayer and Styles buttons on the main menu with generated sheet art | `verify/menubtn/RESULTS.md` |
+| sc3kuint | plan for thronekidd's SC3KU v2026.12.03 (collisions, draft note) | `re/analysis/SC3KU_INTEGRATION.md` |
+
+Open before a release:
+- Install into `stage\src`: netpack `avenue_bridge` (art in MAIN `re/tools/netmod/examples/avenue_bridge/art`, gitignored), `bridge_underpass` (art + ledger only in `dev\forcebridge`, kept for this), Brick Lane style (ini, bmp, 9 buildings).
+- de / fr / it / nl / sv text of the round not reviewed.
+- Not built: road under a road bridge (router hops adjacent road cells), boulevards at parallel bridges, AVB HOP past 64 deck rows, earlier avenue rows stay when a later forced row is refused (needs `sc3_force_span_rows`), forced-bridge avenue with row 2 refused not tested, Europolis 1024 forced bridge refused at SIMDIRT CanPrepareForRoad (cause not found).
+- Owner calls not answered: dropdown vs panel for road widths, avenue side rule, ridge vs cut on flat land, menu button placement and default, water hint defaults, style defaults, SC3KU (extra load list, LICENSE scope, sending the note, installing his Nano edition for three runs).
+- Player report 2026-12-06 (Blitzprog, Steam, English): New City sizes still absent on 12-06; stream `sizeopt`, `verify/sizeopt/RESULTS.md`.
+
 ## Current state, 2026-12-01 (read this first)
 
 **Latest published release: `sc3mods-2026-12-02`** (below). Before it: `sc3mods-2026-12-01` (GitHub + LAN, target `76f752c8`, 3,715 files,
