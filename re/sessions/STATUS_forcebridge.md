@@ -67,3 +67,11 @@ because of that ledger: move it away first.
 ## asks of other sessions
 - roadmenu: sc3_force_bridge_batch wired on their side; their round-2 commit should merge with or after this one.
 - Needs owner: the Windows Firewall prompt over dev\forcebridge\tree\Apps\SC3U.exe (real mouse only).
+
+
+## Round 3 (2026-12-06)
+Done, uncommitted in devorcebridge\wt (main merged in at 8ee97190): Europolis 1024 refusal = water pipes under the
+approach (stock validate 0x1000986f); FBPIPES names it before anything is built and runs per row in forcerows; road under
+a road bridge (FBSAME, bridge_underpass 0.3.0 ids 30112..30121, straight-only lanes; Berlin traffic 147 deck / 110 under /
+0 turns); drop-3 crossings 30122..30143 (packs smoke). Detail and release needs: verify/forcebridge/RESULTS.md "Round 3".
+Harness claim released. devorcebridge	ree holds bridge_underpass 0.3.0 (ledger: move it away before sc3dev remove).
