@@ -1406,3 +1406,172 @@ caphint.water=Eau : %s + jusqu'à %s (livrée %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Déchets le mois dernier : %s, en énergie %s  |  celui-ci brûle jusqu'à %s par mois
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: building style %s: its buildings differ from the host's
+mp.rj_ydiff=style de bâtiments %s : ses bâtiments diffèrent de ceux de l'hôte
+# en: building style %s: the host has it installed, you do not
+mp.rj_yhost=style de bâtiments %s : l'hôte l'a installé, pas vous
+# en: building style %s: you have it installed, the host does not
+mp.rj_yyou=style de bâtiments %s : vous l'avez installé, pas l'hôte
+# en: Asian
+resize.ss_as=Asiatique
+# en: European
+resize.ss_eu=Européen
+# en: North American
+resize.ss_na=Nord-américain
+# en: Res. light, low wealth
+resize.ssw_c3100=Rés. faible, pauvre
+# en: Res. light, mid wealth
+resize.ssw_c3300=Rés. faible, moyen
+# en: Res. light, high wealth
+resize.ssw_c3500=Rés. faible, riche
+# en: Res. medium, low wealth
+resize.ssw_c3700=Rés. moyenne, pauvre
+# en: Res. medium, mid wealth
+resize.ssw_c3900=Rés. moyenne, moyen
+# en: Res. medium, high wealth
+resize.ssw_c4100=Rés. moyenne, riche
+# en: Res. dense, low wealth
+resize.ssw_c4300=Rés. dense, pauvre
+# en: Res. dense, mid wealth
+resize.ssw_c4500=Rés. dense, moyen
+# en: Res. dense, high wealth
+resize.ssw_c4700=Rés. dense, riche
+# en: Comm. light, low wealth
+resize.ssw_c5100=Com. faible, pauvre
+# en: Comm. light, high wealth
+resize.ssw_c5500=Com. faible, riche
+# en: Comm. medium, low wealth
+resize.ssw_c5700=Com. moyen, pauvre
+# en: Comm. medium, high wealth
+resize.ssw_c6100=Com. moyen, riche
+# en: Comm. dense, low wealth
+resize.ssw_c6300=Com. dense, pauvre
+# en: Comm. dense, high wealth
+resize.ssw_c6700=Com. dense, riche
+# en: Ind. dirty, light
+resize.ssw_c8100=Ind. sale, faible
+# en: Ind. dirty, medium
+resize.ssw_c8300=Ind. sale, moyenne
+# en: Ind. dirty, dense
+resize.ssw_c8500=Ind. sale, dense
+# en: Ind. clean, light
+resize.ssw_c8700=Ind. propre, faible
+# en: Ind. clean, medium
+resize.ssw_c8900=Ind. propre, moyenne
+# en: Ind. clean, dense
+resize.ssw_c9100=Ind. propre, dense
+# en: Farm
+resize.ssw_c9300=Ferme
+# en: This city: %s (City Properties)
+resize.ssw_city=Cette ville : %s (Options de la ville)
+# en: Close
+resize.ssw_close=Fermer
+# en: Residential %d, commercial %d, industrial %d, other %d
+resize.ssw_cnt1=Rés. %d, com. %d, ind. %d, autres %d
+# en: Civic %d, rewards %d
+resize.ssw_cnt2=Civiques %d, récompenses %d
+# en: Civic %d, rewards %d; %d not installed
+resize.ssw_cnt_miss=Civiques %d, récompenses %d ; %d non installé(s)
+# en: (BUILDFAM family lines)
+resize.ssw_cnt_stock=(lignes de famille de BUILDFAM)
+# en: %s (copy)
+resize.ssw_copy=%s (copie)
+# en: Other class
+resize.ssw_cother=Autre classe
+# en: Ticked in new cities
+resize.ssw_def=Coché dans les nouvelles villes
+# en: Delete
+resize.ssw_del=Supprimer
+# en: Deleted: %s
+resize.ssw_deleted=Supprimé : %s
+# en: Changes discarded
+resize.ssw_discard=Modifications abandonnées
+# en: Duplicate
+resize.ssw_dup=Dupliquer
+# en: All shown
+resize.ssw_e_all=Tous affichés
+# en: Back
+resize.ssw_e_back=Retour
+# en: In the style: residential %d, commercial %d, industrial %d, other %d%s
+resize.ssw_e_cnt=Dans le style : résidentiel %d, commercial %d, industriel %d, autres %d%s
+# en: Add to the style
+resize.ssw_e_in=Ajouter au style
+# en: None shown
+resize.ssw_e_none=Aucun
+# en: Saved changes apply at once, no restart.
+resize.ssw_e_note=Enregistré, cela s'applique aussitôt, sans redémarrer.
+# en: Remove from the style
+resize.ssw_e_out=Retirer du style
+# en: Save
+resize.ssw_e_save=Enregistrer
+# en: Edit: %s
+resize.ssw_e_title=Modifier : %s
+# en: " (not saved)"
+resize.ssw_e_unsaved=" (non enregistré)"
+# en: View: %s (read-only: duplicate it to change it)
+resize.ssw_e_view=Voir : %s (lecture seule : dupliquez-le pour le modifier)
+# en: Edit...
+resize.ssw_edit=Modifier...
+# en: The style file could not be written
+resize.ssw_err_write=Le fichier du style n'a pas pu être écrit
+# en: Class: all
+resize.ssw_f_cls_all=Classe : toutes
+# en: Size: all
+resize.ssw_f_size_all=Taille : toutes
+# en: Source: all
+resize.ssw_f_src_all=Origine : toutes
+# en: Only the style's
+resize.ssw_f_src_in=Seulement ceux du style
+# en: Zone: %s
+resize.ssw_f_zone=Zone : %s
+# en: Style "%s" made (%s)
+resize.ssw_made=Style "%s" créé (%s)
+# en: Tick the styles new cities start with.
+resize.ssw_menu=Cochez les styles avec lesquels commencent les nouvelles villes.
+# en: "  (mine)"
+resize.ssw_mine_tag="  (le mien)"
+# en: Name:
+resize.ssw_name=Nom :
+# en: Type the new name in the Name line
+resize.ssw_need_name=Tapez le nouveau nom dans la ligne Nom
+# en: New
+resize.ssw_new=Nouveau
+# en: My style %d
+resize.ssw_newname=Mon style %d
+# en: Rename
+resize.ssw_ren=Renommer
+# en: Renamed: %s
+resize.ssw_renamed=Renommé : %s
+# en: Game: Asian
+resize.ssw_s_as=Jeu : Asiatique
+# en: BAT Slots
+resize.ssw_s_bat=Emplacements BAT
+# en: Converted BAT
+resize.ssw_s_batc=BAT convertis
+# en: Game: European
+resize.ssw_s_eu=Jeu : Européen
+# en: Imported (bldimport)
+resize.ssw_s_imp=Importés (bldimport)
+# en: Game: North American
+resize.ssw_s_na=Jeu : Nord-américain
+# en: North American copies
+resize.ssw_s_nac=Copies nord-américaines
+# en: Other packages
+resize.ssw_s_other=Autres paquets
+# en: Saved: %s
+resize.ssw_saved=Enregistré : %s
+# en: The game's own set
+resize.ssw_src_game=Ensemble du jeu
+# en: Made in the game
+resize.ssw_src_mine=Créé dans le jeu
+# en: Package
+resize.ssw_src_pack=Paquet
+# en: Building styles
+resize.ssw_title=Styles de bâtiments
+# en: View...
+resize.ssw_view=Voir...
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Styles cannot be edited during a multiplayer session
+resize.ssw_mp_refuse=Les styles ne se modifient pas pendant une partie multijoueur

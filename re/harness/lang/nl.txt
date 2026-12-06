@@ -1406,3 +1406,172 @@ caphint.water=Water: %s + tot %s (geleverd %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Afval vorige maand: %s, naar energie %s  |  deze verbrandt tot %s per maand
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: building style %s: its buildings differ from the host's
+mp.rj_ydiff=gebouwstijl %s: de gebouwen verschillen van die van de host
+# en: building style %s: the host has it installed, you do not
+mp.rj_yhost=gebouwstijl %s: de host heeft hem geïnstalleerd, jij niet
+# en: building style %s: you have it installed, the host does not
+mp.rj_yyou=gebouwstijl %s: jij hebt hem geïnstalleerd, de host niet
+# en: Asian
+resize.ss_as=Aziatisch
+# en: European
+resize.ss_eu=Europees
+# en: North American
+resize.ss_na=Noord-Amerikaans
+# en: Res. light, low wealth
+resize.ssw_c3100=Woon laag, arm
+# en: Res. light, mid wealth
+resize.ssw_c3300=Woon laag, midden
+# en: Res. light, high wealth
+resize.ssw_c3500=Woon laag, rijk
+# en: Res. medium, low wealth
+resize.ssw_c3700=Woon midden, arm
+# en: Res. medium, mid wealth
+resize.ssw_c3900=Woon midden, midden
+# en: Res. medium, high wealth
+resize.ssw_c4100=Woon midden, rijk
+# en: Res. dense, low wealth
+resize.ssw_c4300=Woon dicht, arm
+# en: Res. dense, mid wealth
+resize.ssw_c4500=Woon dicht, midden
+# en: Res. dense, high wealth
+resize.ssw_c4700=Woon dicht, rijk
+# en: Comm. light, low wealth
+resize.ssw_c5100=Comm. laag, arm
+# en: Comm. light, high wealth
+resize.ssw_c5500=Comm. laag, rijk
+# en: Comm. medium, low wealth
+resize.ssw_c5700=Comm. midden, arm
+# en: Comm. medium, high wealth
+resize.ssw_c6100=Comm. midden, rijk
+# en: Comm. dense, low wealth
+resize.ssw_c6300=Comm. dicht, arm
+# en: Comm. dense, high wealth
+resize.ssw_c6700=Comm. dicht, rijk
+# en: Ind. dirty, light
+resize.ssw_c8100=Ind. vuil, laag
+# en: Ind. dirty, medium
+resize.ssw_c8300=Ind. vuil, midden
+# en: Ind. dirty, dense
+resize.ssw_c8500=Ind. vuil, dicht
+# en: Ind. clean, light
+resize.ssw_c8700=Ind. schoon, laag
+# en: Ind. clean, medium
+resize.ssw_c8900=Ind. schoon, midden
+# en: Ind. clean, dense
+resize.ssw_c9100=Ind. schoon, dicht
+# en: Farm
+resize.ssw_c9300=Boerderij
+# en: This city: %s (City Properties)
+resize.ssw_city=Deze stad: %s (Stadsopties)
+# en: Close
+resize.ssw_close=Sluiten
+# en: Residential %d, commercial %d, industrial %d, other %d
+resize.ssw_cnt1=Woon %d, comm. %d, ind. %d, overig %d
+# en: Civic %d, rewards %d
+resize.ssw_cnt2=Openbaar %d, beloningen %d
+# en: Civic %d, rewards %d; %d not installed
+resize.ssw_cnt_miss=Openbaar %d, beloningen %d; %d niet geïnstalleerd
+# en: (BUILDFAM family lines)
+resize.ssw_cnt_stock=(familieregels van BUILDFAM)
+# en: %s (copy)
+resize.ssw_copy=%s (kopie)
+# en: Other class
+resize.ssw_cother=Andere klasse
+# en: Ticked in new cities
+resize.ssw_def=Aangevinkt in nieuwe steden
+# en: Delete
+resize.ssw_del=Verwijderen
+# en: Deleted: %s
+resize.ssw_deleted=Verwijderd: %s
+# en: Changes discarded
+resize.ssw_discard=Wijzigingen verworpen
+# en: Duplicate
+resize.ssw_dup=Dupliceren
+# en: All shown
+resize.ssw_e_all=Alle getoonde
+# en: Back
+resize.ssw_e_back=Terug
+# en: In the style: residential %d, commercial %d, industrial %d, other %d%s
+resize.ssw_e_cnt=In de stijl: woon %d, commercieel %d, industrie %d, overig %d%s
+# en: Add to the style
+resize.ssw_e_in=Aan de stijl toevoegen
+# en: None shown
+resize.ssw_e_none=Geen
+# en: Saved changes apply at once, no restart.
+resize.ssw_e_note=Opgeslagen geldt meteen, zonder herstart.
+# en: Remove from the style
+resize.ssw_e_out=Uit de stijl halen
+# en: Save
+resize.ssw_e_save=Opslaan
+# en: Edit: %s
+resize.ssw_e_title=Bewerken: %s
+# en: " (not saved)"
+resize.ssw_e_unsaved=" (niet opgeslagen)"
+# en: View: %s (read-only: duplicate it to change it)
+resize.ssw_e_view=Bekijken: %s (alleen-lezen: dupliceer om te wijzigen)
+# en: Edit...
+resize.ssw_edit=Bewerken...
+# en: The style file could not be written
+resize.ssw_err_write=Het stijlbestand kon niet worden geschreven
+# en: Class: all
+resize.ssw_f_cls_all=Klasse: alle
+# en: Size: all
+resize.ssw_f_size_all=Grootte: alle
+# en: Source: all
+resize.ssw_f_src_all=Herkomst: alle
+# en: Only the style's
+resize.ssw_f_src_in=Alleen die van de stijl
+# en: Zone: %s
+resize.ssw_f_zone=Zone: %s
+# en: Style "%s" made (%s)
+resize.ssw_made=Stijl "%s" gemaakt (%s)
+# en: Tick the styles new cities start with.
+resize.ssw_menu=Vink de stijlen aan waarmee nieuwe steden beginnen.
+# en: "  (mine)"
+resize.ssw_mine_tag="  (mijn)"
+# en: Name:
+resize.ssw_name=Naam:
+# en: Type the new name in the Name line
+resize.ssw_need_name=Typ de nieuwe naam in de regel Naam
+# en: New
+resize.ssw_new=Nieuw
+# en: My style %d
+resize.ssw_newname=Mijn stijl %d
+# en: Rename
+resize.ssw_ren=Hernoemen
+# en: Renamed: %s
+resize.ssw_renamed=Hernoemd: %s
+# en: Game: Asian
+resize.ssw_s_as=Spel: Aziatisch
+# en: BAT Slots
+resize.ssw_s_bat=BAT-plaatsen
+# en: Converted BAT
+resize.ssw_s_batc=Omgezette BAT
+# en: Game: European
+resize.ssw_s_eu=Spel: Europees
+# en: Imported (bldimport)
+resize.ssw_s_imp=Geïmporteerd (bldimport)
+# en: Game: North American
+resize.ssw_s_na=Spel: Noord-Amerikaans
+# en: North American copies
+resize.ssw_s_nac=Noord-Amerikaanse kopieën
+# en: Other packages
+resize.ssw_s_other=Andere pakketten
+# en: Saved: %s
+resize.ssw_saved=Opgeslagen: %s
+# en: The game's own set
+resize.ssw_src_game=Set van het spel
+# en: Made in the game
+resize.ssw_src_mine=In het spel gemaakt
+# en: Package
+resize.ssw_src_pack=Pakket
+# en: Building styles
+resize.ssw_title=Gebouwstijlen
+# en: View...
+resize.ssw_view=Bekijken...
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Styles cannot be edited during a multiplayer session
+resize.ssw_mp_refuse=Stijlen worden niet bewerkt tijdens een multiplayersessie

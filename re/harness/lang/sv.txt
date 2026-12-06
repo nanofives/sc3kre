@@ -1406,3 +1406,172 @@ caphint.water=Vatten: %s + upp till %s (levererat %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: building style %s: its buildings differ from the host's
+mp.rj_ydiff=byggnadsstil %s: dess byggnader skiljer sig från värdens
+# en: building style %s: the host has it installed, you do not
+mp.rj_yhost=byggnadsstil %s: värden har den installerad, inte du
+# en: building style %s: you have it installed, the host does not
+mp.rj_yyou=byggnadsstil %s: du har den installerad, inte värden
+# en: Asian
+resize.ss_as=Asiatisk
+# en: European
+resize.ss_eu=Europeisk
+# en: North American
+resize.ss_na=Nordamerikansk
+# en: Res. light, low wealth
+resize.ssw_c3100=Bost. låg, fattig
+# en: Res. light, mid wealth
+resize.ssw_c3300=Bost. låg, medel
+# en: Res. light, high wealth
+resize.ssw_c3500=Bost. låg, rik
+# en: Res. medium, low wealth
+resize.ssw_c3700=Bost. medel, fattig
+# en: Res. medium, mid wealth
+resize.ssw_c3900=Bost. medel, medel
+# en: Res. medium, high wealth
+resize.ssw_c4100=Bost. medel, rik
+# en: Res. dense, low wealth
+resize.ssw_c4300=Bost. tät, fattig
+# en: Res. dense, mid wealth
+resize.ssw_c4500=Bost. tät, medel
+# en: Res. dense, high wealth
+resize.ssw_c4700=Bost. tät, rik
+# en: Comm. light, low wealth
+resize.ssw_c5100=Handel låg, fattig
+# en: Comm. light, high wealth
+resize.ssw_c5500=Handel låg, rik
+# en: Comm. medium, low wealth
+resize.ssw_c5700=Handel medel, fattig
+# en: Comm. medium, high wealth
+resize.ssw_c6100=Handel medel, rik
+# en: Comm. dense, low wealth
+resize.ssw_c6300=Handel tät, fattig
+# en: Comm. dense, high wealth
+resize.ssw_c6700=Handel tät, rik
+# en: Ind. dirty, light
+resize.ssw_c8100=Ind. smutsig, låg
+# en: Ind. dirty, medium
+resize.ssw_c8300=Ind. smutsig, medel
+# en: Ind. dirty, dense
+resize.ssw_c8500=Ind. smutsig, tät
+# en: Ind. clean, light
+resize.ssw_c8700=Ind. ren, låg
+# en: Ind. clean, medium
+resize.ssw_c8900=Ind. ren, medel
+# en: Ind. clean, dense
+resize.ssw_c9100=Ind. ren, tät
+# en: Farm
+resize.ssw_c9300=Bondgård
+# en: This city: %s (City Properties)
+resize.ssw_city=Den här staden: %s (Stadsalternativ)
+# en: Close
+resize.ssw_close=Stäng
+# en: Residential %d, commercial %d, industrial %d, other %d
+resize.ssw_cnt1=Bost. %d, handel %d, ind. %d, övrigt %d
+# en: Civic %d, rewards %d
+resize.ssw_cnt2=Offentliga %d, belöningar %d
+# en: Civic %d, rewards %d; %d not installed
+resize.ssw_cnt_miss=Offentliga %d, belöningar %d; %d inte installerad(e)
+# en: (BUILDFAM family lines)
+resize.ssw_cnt_stock=(familjerader i BUILDFAM)
+# en: %s (copy)
+resize.ssw_copy=%s (kopia)
+# en: Other class
+resize.ssw_cother=Annan klass
+# en: Ticked in new cities
+resize.ssw_def=Ikryssad i nya städer
+# en: Delete
+resize.ssw_del=Ta bort
+# en: Deleted: %s
+resize.ssw_deleted=Borttagen: %s
+# en: Changes discarded
+resize.ssw_discard=Ändringar kasserade
+# en: Duplicate
+resize.ssw_dup=Duplicera
+# en: All shown
+resize.ssw_e_all=Alla visade
+# en: Back
+resize.ssw_e_back=Tillbaka
+# en: In the style: residential %d, commercial %d, industrial %d, other %d%s
+resize.ssw_e_cnt=I stilen: bostäder %d, handel %d, industri %d, övrigt %d%s
+# en: Add to the style
+resize.ssw_e_in=Lägg till i stilen
+# en: None shown
+resize.ssw_e_none=Inga
+# en: Saved changes apply at once, no restart.
+resize.ssw_e_note=Sparat gäller direkt, utan omstart.
+# en: Remove from the style
+resize.ssw_e_out=Ta bort ur stilen
+# en: Save
+resize.ssw_e_save=Spara
+# en: Edit: %s
+resize.ssw_e_title=Redigera: %s
+# en: " (not saved)"
+resize.ssw_e_unsaved=" (inte sparat)"
+# en: View: %s (read-only: duplicate it to change it)
+resize.ssw_e_view=Visa: %s (skrivskyddad: duplicera den för att ändra)
+# en: Edit...
+resize.ssw_edit=Redigera...
+# en: The style file could not be written
+resize.ssw_err_write=Stilfilen kunde inte skrivas
+# en: Class: all
+resize.ssw_f_cls_all=Klass: alla
+# en: Size: all
+resize.ssw_f_size_all=Storlek: alla
+# en: Source: all
+resize.ssw_f_src_all=Ursprung: alla
+# en: Only the style's
+resize.ssw_f_src_in=Bara stilens
+# en: Zone: %s
+resize.ssw_f_zone=Zon: %s
+# en: Style "%s" made (%s)
+resize.ssw_made=Stil "%s" skapad (%s)
+# en: Tick the styles new cities start with.
+resize.ssw_menu=Kryssa i stilarna som nya städer börjar med.
+# en: "  (mine)"
+resize.ssw_mine_tag="  (min)"
+# en: Name:
+resize.ssw_name=Namn:
+# en: Type the new name in the Name line
+resize.ssw_need_name=Skriv det nya namnet på raden Namn
+# en: New
+resize.ssw_new=Ny
+# en: My style %d
+resize.ssw_newname=Min stil %d
+# en: Rename
+resize.ssw_ren=Byt namn
+# en: Renamed: %s
+resize.ssw_renamed=Nytt namn: %s
+# en: Game: Asian
+resize.ssw_s_as=Spel: Asiatisk
+# en: BAT Slots
+resize.ssw_s_bat=BAT-platser
+# en: Converted BAT
+resize.ssw_s_batc=Konverterade BAT
+# en: Game: European
+resize.ssw_s_eu=Spel: Europeisk
+# en: Imported (bldimport)
+resize.ssw_s_imp=Importerade (bldimport)
+# en: Game: North American
+resize.ssw_s_na=Spel: Nordamerikansk
+# en: North American copies
+resize.ssw_s_nac=Nordamerikanska kopior
+# en: Other packages
+resize.ssw_s_other=Andra paket
+# en: Saved: %s
+resize.ssw_saved=Sparat: %s
+# en: The game's own set
+resize.ssw_src_game=Spelets uppsättning
+# en: Made in the game
+resize.ssw_src_mine=Skapad i spelet
+# en: Package
+resize.ssw_src_pack=Paket
+# en: Building styles
+resize.ssw_title=Byggnadsstilar
+# en: View...
+resize.ssw_view=Visa...
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Styles cannot be edited during a multiplayer session
+resize.ssw_mp_refuse=Stilar kan inte redigeras under en flerspelarsession

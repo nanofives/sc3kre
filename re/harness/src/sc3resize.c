@@ -10450,6 +10450,7 @@ static void gx_install(HMODULE sui) {
 #include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
 #include "sc3resize_lmbuff.c"   /* LMBUFF: landmark buffs by purpose and size, on by default (SC3RESIZE_LMBUFF=0); after lmsel, before lmlock */
 #include "sc3resize_lmlock.c"   /* LMLOCK: landmarks locked until city milestones, off by default (SC3RESIZE_LMLOCK=1); after sc3resize_lmsel.c */
+#include "sc3resize_stylesets.c" /* STYLESETS: the Styles window, export sc3_styles_open (SC3RESIZE_STYLESETS=0) */
 #include "sc3resize_rewlock.c"  /* REWLOCK: locked rewards listed greyed with their condition, on by default (SC3RESIZE_REWLOCK=0); after sc3resize_lmlock.c */
 
 /* ================= RELOCATE + PLOPOVER (task relocate 2026-10-28, re/analysis/RELOCATE.md)
@@ -16746,6 +16747,7 @@ static void __stdcall fnlog_enter(int idx, DWORD *f) {
         cd_tick();   /* CIVDLG: select the entry once the civic list window has built its controls */
         wx_tick();   /* WEATHER: re-request rain on a new city view */
         ft_tick();   /* FORESTTOOL: paint the 7th Paisaje button when its flyout opens */
+        ssw_tick();  /* STYLESETS: start the Styles window UI timer */
         if (g_census_ms && GetTickCount() >= g_census_ms) { g_census_ms = 0; rz_census(); }
         if (g_hudlab) rz_hudlab_tick();
         return;
@@ -19237,6 +19239,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_MODSUI", v, sizeof(v))) g_modsui = atoi(v);   /* owner 2026-10-27 */
           if (GetEnvironmentVariableA("SC3RESIZE_QUERYID", v, sizeof(v))) g_queryid = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_SPMIX", v, sizeof(v))) g_spmix = atoi(v);   /* task stylepick */
+          if (GetEnvironmentVariableA("SC3RESIZE_SPCHECK", v, sizeof(v))) g_spcheck = atoi(v);   /* stylesets: style boxes */
+          if (GetEnvironmentVariableA("SC3RESIZE_STYLESETS", v, sizeof(v))) g_ssw = atoi(v);     /* stylesets: Styles window */
           if (GetEnvironmentVariableA("SC3RESIZE_LANDFILL", v, sizeof(v))) g_landfill = atoi(v);   /* task landfill */
           if (GetEnvironmentVariableA("SC3RESIZE_RESTORE", v, sizeof(v))) g_restore = atoi(v);     /* task restore */
           if (GetEnvironmentVariableA("SC3RESIZE_RSICON", v, sizeof(v))) g_rs_icon = atoi(v);      /* round restoreui */

@@ -1,0 +1,8 @@
+{
+ "file": "brick_lane",
+ "name": {"*": "Brick Lane", "en": "Brick Lane", "es": "Calle de ladrillo", "de": "Backsteingasse",
+          "fr": "Rue de briques", "it": "Via dei mattoni", "nl": "Baksteenstraat", "sv": "Teglgatan"},
+ "author": "sc3kre (worked example, models written from code by make_models.py)",
+ "description": "Red brick houses and shops: 6 residential, 3 commercial, no industry.",
+ "default": 1
+}

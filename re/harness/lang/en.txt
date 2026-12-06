@@ -706,6 +706,12 @@ mp.rj_started=the session has already started and the host does not take new pla
 # sc3mp_session.c
 mp.rj_syou=switch %s: yours is %s, the host does not set it
 # sc3mp_session.c
+mp.rj_ydiff=building style %s: its buildings differ from the host's
+# sc3mp_session.c
+mp.rj_yhost=building style %s: the host has it installed, you do not
+# sc3mp_session.c
+mp.rj_yyou=building style %s: you have it installed, the host does not
+# sc3mp_session.c
 mp.rt_ask=Friends outside your network
 # sc3mp_session.c
 mp.rt_auto=Opens when you host
@@ -1199,6 +1205,166 @@ resize.sp_na=NA+Asia
 resize.sp_ne=NA+EU
 # sc3resize_stylepick.c
 resize.sp_one=Picked
+# sc3resize_stylepick.c
+resize.ss_as=Asian
+# sc3resize_stylepick.c
+resize.ss_eu=European
+# sc3resize_stylepick.c
+resize.ss_na=North American
+# sc3resize_stylesets.c
+resize.ssw_c3100=Res. light, low wealth
+# sc3resize_stylesets.c
+resize.ssw_c3300=Res. light, mid wealth
+# sc3resize_stylesets.c
+resize.ssw_c3500=Res. light, high wealth
+# sc3resize_stylesets.c
+resize.ssw_c3700=Res. medium, low wealth
+# sc3resize_stylesets.c
+resize.ssw_c3900=Res. medium, mid wealth
+# sc3resize_stylesets.c
+resize.ssw_c4100=Res. medium, high wealth
+# sc3resize_stylesets.c
+resize.ssw_c4300=Res. dense, low wealth
+# sc3resize_stylesets.c
+resize.ssw_c4500=Res. dense, mid wealth
+# sc3resize_stylesets.c
+resize.ssw_c4700=Res. dense, high wealth
+# sc3resize_stylesets.c
+resize.ssw_c5100=Comm. light, low wealth
+# sc3resize_stylesets.c
+resize.ssw_c5500=Comm. light, high wealth
+# sc3resize_stylesets.c
+resize.ssw_c5700=Comm. medium, low wealth
+# sc3resize_stylesets.c
+resize.ssw_c6100=Comm. medium, high wealth
+# sc3resize_stylesets.c
+resize.ssw_c6300=Comm. dense, low wealth
+# sc3resize_stylesets.c
+resize.ssw_c6700=Comm. dense, high wealth
+# sc3resize_stylesets.c
+resize.ssw_c8100=Ind. dirty, light
+# sc3resize_stylesets.c
+resize.ssw_c8300=Ind. dirty, medium
+# sc3resize_stylesets.c
+resize.ssw_c8500=Ind. dirty, dense
+# sc3resize_stylesets.c
+resize.ssw_c8700=Ind. clean, light
+# sc3resize_stylesets.c
+resize.ssw_c8900=Ind. clean, medium
+# sc3resize_stylesets.c
+resize.ssw_c9100=Ind. clean, dense
+# sc3resize_stylesets.c
+resize.ssw_c9300=Farm
+# sc3resize_stylesets.c
+resize.ssw_city=This city: %s (City Properties)
+# sc3resize_stylesets.c
+resize.ssw_close=Close
+# sc3resize_stylesets.c
+resize.ssw_cnt1=Resid. %d, comm. %d, indust. %d, other %d
+# sc3resize_stylesets.c
+resize.ssw_cnt2=Civic %d, rewards %d
+# sc3resize_stylesets.c
+resize.ssw_cnt_miss=Civic %d, rewards %d; %d not installed
+# sc3resize_stylesets.c
+resize.ssw_cnt_stock=(BUILDFAM family lines)
+# sc3resize_stylesets.c
+resize.ssw_copy=%s (copy)
+# sc3resize_stylesets.c
+resize.ssw_cother=Other class
+# sc3resize_stylesets.c
+resize.ssw_def=Ticked in new cities
+# sc3resize_stylesets.c
+resize.ssw_del=Delete
+# sc3resize_stylesets.c
+resize.ssw_deleted=Deleted: %s
+# sc3resize_stylesets.c
+resize.ssw_discard=Changes discarded
+# sc3resize_stylesets.c
+resize.ssw_dup=Duplicate
+# sc3resize_stylesets.c
+resize.ssw_e_all=All shown
+# sc3resize_stylesets.c
+resize.ssw_e_back=Back
+# sc3resize_stylesets.c
+resize.ssw_e_cnt=In the style: residential %d, commercial %d, industrial %d, other %d%s
+# sc3resize_stylesets.c
+resize.ssw_e_in=Add to the style
+# sc3resize_stylesets.c
+resize.ssw_e_none=None shown
+# sc3resize_stylesets.c
+resize.ssw_e_note=Saved changes apply at once, no restart.
+# sc3resize_stylesets.c
+resize.ssw_e_out=Remove from the style
+# sc3resize_stylesets.c
+resize.ssw_e_save=Save
+# sc3resize_stylesets.c
+resize.ssw_e_title=Edit: %s
+# sc3resize_stylesets.c
+resize.ssw_e_unsaved=" (not saved)"
+# sc3resize_stylesets.c
+resize.ssw_e_view=View: %s (read-only: duplicate it to change it)
+# sc3resize_stylesets.c
+resize.ssw_edit=Edit...
+# sc3resize_stylesets.c
+resize.ssw_err_write=The style file could not be written
+# sc3resize_stylesets.c
+resize.ssw_f_cls_all=Class: all
+# sc3resize_stylesets.c
+resize.ssw_f_size_all=Size: all
+# sc3resize_stylesets.c
+resize.ssw_f_src_all=Source: all
+# sc3resize_stylesets.c
+resize.ssw_f_src_in=Only the style's
+# sc3resize_stylesets.c
+resize.ssw_f_zone=Zone: %s
+# sc3resize_stylesets.c
+resize.ssw_made=Style "%s" made (%s)
+# sc3resize_stylesets.c
+resize.ssw_menu=Tick the styles new cities start with.
+# sc3resize_stylesets.c
+resize.ssw_mine_tag="  (mine)"
+# sc3resize_stylesets.c
+resize.ssw_mp_refuse=Styles cannot be edited during a multiplayer session
+# sc3resize_stylesets.c
+resize.ssw_name=Name:
+# sc3resize_stylesets.c
+resize.ssw_need_name=Type the new name in the Name line
+# sc3resize_stylesets.c
+resize.ssw_new=New
+# sc3resize_stylesets.c
+resize.ssw_newname=My style %d
+# sc3resize_stylesets.c
+resize.ssw_ren=Rename
+# sc3resize_stylesets.c
+resize.ssw_renamed=Renamed: %s
+# sc3resize_stylesets.c
+resize.ssw_s_as=Game: Asian
+# sc3resize_stylesets.c
+resize.ssw_s_bat=BAT Slots
+# sc3resize_stylesets.c
+resize.ssw_s_batc=Converted BAT
+# sc3resize_stylesets.c
+resize.ssw_s_eu=Game: European
+# sc3resize_stylesets.c
+resize.ssw_s_imp=Imported (bldimport)
+# sc3resize_stylesets.c
+resize.ssw_s_na=Game: North American
+# sc3resize_stylesets.c
+resize.ssw_s_nac=North American copies
+# sc3resize_stylesets.c
+resize.ssw_s_other=Other packages
+# sc3resize_stylesets.c
+resize.ssw_saved=Saved: %s
+# sc3resize_stylesets.c
+resize.ssw_src_game=The game's own set
+# sc3resize_stylesets.c
+resize.ssw_src_mine=Made in the game
+# sc3resize_stylesets.c
+resize.ssw_src_pack=Package
+# sc3resize_stylesets.c
+resize.ssw_title=Building styles
+# sc3resize_stylesets.c
+resize.ssw_view=View...
 # sc3resize_terrpanel.c
 resize.tp_forest=Dense forest
 # sc3resize_terrpanel.c
