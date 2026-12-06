@@ -53,10 +53,23 @@ Terraform prices: Raise / LowerTerrain add `units x BudgetLayer GetCost(9) / 4` 
   Apply with its own local mode; terrain is not in the record). Rail stays stock while SIMNTWRK+0x1c102 is detoured by
   another DLL (thronekidd's MoonRailNative.dll returns "no tunnel" there for network 2 while Lay Moonrail is on).
 
+## 2b. Round 2 rules (2026-12-06, verify/forcetunnel/RESULTS.md "Round 2")
+
+- The question is modal and comes before FUN_10014a23's point filter (FUN_10021b37()->vt+0x8c vt+0x30 == 0x23, the drag
+  highlighter grid at [[[obj+0x6c]+0xc]+0xc], code at obj+0x2c). The 4 cells passed and the code are saved before the
+  question and put back after it; without that, answering it with the mouse left no valid cell and nothing was built.
+  A Yes that still does not reach the tunnel call shows a reason; nothing of ours is charged then.
+- Refusals are shown after the drag: `force_span_dialog_later` (sc3netmod_forcespan.c) posts WM_APP+0x5F8 to the game
+  window; both window procedures show it with `force_span_dialog_msg`. A modal refusal inside the Road tool's Apply
+  (Avenue row 2) faulted in the line-selection mouse-up handler (SIMNTWRK+0x2597F). Forcebridge refusals use the same path.
+- A single off-axis last cell of the drag (the mouse-up over relief) is dropped.
+- Batch (`sc3_force_span_batch`, roadmenu Avenue / Boulevard rows): later rows reuse row 1's level, keep earlier rows'
+  portal and cover points fixed, may reshape their slope spread, may sit next to their road / portal cells.
+- Measured: undo is one sc3undo step (terrain, pieces, money); trips use a forced tunnel (Berlin control: the same gap
+  without it carries 0).
+
 ## 3. Open
 
 - Highway forced tunnels (`FUN_1001ca1a`, 2 lanes, the 4 HWAY tables): not done.
-- Undo (sc3undo) of a forced tunnel through the real Road tool: not measured (posted drags do not build; needs the
-  real mouse). Static: the terrain writes go through DirtBag vt+0x84 and the pieces through occupant Insert, both
-  journaled by sc3undo inside a tool Apply.
-- Traffic through a forced tunnel: not measured (the test city's density grid was empty around the test links).
+- Avenue rows are planned one at a time: a refused later row leaves the earlier rows built. Planning all rows first
+  needs the row count and side from roadmenu before row 1.

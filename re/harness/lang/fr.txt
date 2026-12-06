@@ -1736,3 +1736,9 @@ forcebridge.r_ridge=Impossible de forcer le pont : le sol dépasse les deux extr
 forcebridge.r_pier=Impossible de traverser ici : une pile du pont est sur le chemin
 # en: Cannot pass this network under the bridge here (bridge type or ground level)
 forcebridge.r_under=Impossible de passer ce réseau sous le pont ici (type de pont ou niveau du sol)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: the game did not accept the drag, nothing was built
+forcetunnel.notbuilt=le jeu n'a pas accepté le tracé, rien n'a été construit
+# en: the avenue's rows need different ground
+forcetunnel.rows=les voies de l'avenue demandent des terrains différents

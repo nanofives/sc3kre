@@ -88,8 +88,40 @@ static struct {
 /* batch (roadmenu avenue rows): -1 no batch, 0 = rows declined / refused, 1 = accepted, 2 = batch open, not asked */
 static volatile LONG g_ft_batch = -1;
 
+/* rows already built in this batch (roadmenu avenue / boulevard: one vt+0xf0 per row, dragged row first, the next one
+   cell to the side). Later rows reuse the first row's portal level, never move an earlier row's run vertices (portal
+   edges and tunnel cover; its slope spread may be re-shaped), and may sit next to the earlier rows' road / portal cells. */
+#define FTB_MAXV 8192
+#define FTB_MAXC 64
+static struct { int rows, h, nv, nc; short vx[FTB_MAXV], vz[FTB_MAXV]; short cx[FTB_MAXC], cz[FTB_MAXC]; } g_ftb;
+
 __declspec(dllexport) void __cdecl sc3_force_span_batch(int begin) {
     InterlockedExchange(&g_ft_batch, begin ? 2 : -1);
+    g_ftb.rows = g_ftb.nv = g_ftb.nc = 0; g_ftb.h = -1;
+}
+
+static int ftb_has_cell(int cx, int cz) {
+    int k;
+    for (k = 0; k < g_ftb.nc; k++) if (g_ftb.cx[k] == cx && g_ftb.cz[k] == cz) return 1;
+    return 0;
+}
+
+/* after a row is built inside a batch: remember its level, its run-edge vertices, its moved vertices, its 4 end cells */
+static void ftb_add_row(void) {
+    int i, s, k;
+    if (g_ft_batch < 0) return;
+    g_ftb.h = g_ft.h; g_ftb.rows++;
+    for (i = 0; i <= g_ft.n; i++) {
+        int ex = g_ft.x0 + i * g_ft.dx + (g_ft.dx < 0 ? 1 : 0), ez = g_ft.z0 + i * g_ft.dz + (g_ft.dz < 0 ? 1 : 0);
+        for (s = 0; s < 2 && g_ftb.nv < FTB_MAXV; s++) {
+            g_ftb.vx[g_ftb.nv] = (short)(g_ft.dx ? ex : g_ft.x0 + s); g_ftb.vz[g_ftb.nv] = (short)(g_ft.dx ? g_ft.z0 + s : ez);
+            g_ftb.nv++;
+        }
+    }
+    (void)k;   /* its slope spread is not kept: a later row may re-shape it (measured: row 1's spread had set a vertex of
+                  row 2's apron to 74, row 2 needs 70); the run vertices (portal edges, cover) stay fixed */
+    for (i = 0; i < g_ft.n && g_ftb.nc < FTB_MAXC; i++)
+        if (i <= 1 || i >= g_ft.n - 2) { g_ftb.cx[g_ftb.nc] = (short)(g_ft.x0 + i * g_ft.dx); g_ftb.cz[g_ftb.nc] = (short)(g_ft.z0 + i * g_ft.dz); g_ftb.nc++; }
 }
 
 static int ft_es(void) {
@@ -114,6 +146,13 @@ static void ft_fmt_money(char *dst, int cap, const char *src, int money) {
     dst[j] = 0;
 }
 
+/* Refusals are NOT shown inside the drag: they happen inside the Road tool's mouse-up Apply (and inside roadmenu's
+   per-row loop), and a modal dialog there let the click that closes it reach the line-selection handler again
+   (measured 2026-12-06: Avenue, row 2 refused, OK clicked -> fault at SIMNTWRK+0x2597F in the mouse-up handler on a freed
+   object, game closed). The text is kept and posted to the game window; ft_wndproc shows it once the Apply has returned.
+   The Yes / No question stays synchronous, before the build, as the stock tunnel question is. */
+static HWND g_ft_hwnd;
+
 static void ft_refuse(void *mgr, const char *why) {
     char b[400], f[400];
     InterlockedIncrement(&g_ft_n_refused);
@@ -122,8 +161,8 @@ static void ft_refuse(void *mgr, const char *why) {
     _snprintf(b, sizeof(b), SC3TR(ft_es(), "forcetunnel.refused", "No se puede forzar el túnel: %s", "Cannot force a tunnel: %s"), why);
     b[sizeof(b) - 1] = 0;
     ft_fmt_money(f, sizeof(f), b, 0);                 /* no money in a refusal: every % doubled */
-    ft_dialog(mgr, f, 0);
     if (g_ft_batch >= 1) InterlockedExchange(&g_ft_batch, 0);
+    force_span_dialog_later(g_ft_hwnd, mgr, f, 0x284); /* shown after the drag (sc3netmod_forcespan.c) */
 }
 
 /* ---------------------------------------------------------------- plan */
@@ -198,6 +237,29 @@ static int ft_try(int h, DWORD *units, char *why, int cap, int fill) {
             if (g_ft_tgt[t] != g_ft_cur[t] && !(g_ft_fl[t] & FL_Q)) { g_ft_fl[t] |= FL_Q; g_ft_q[qt++] = t; }
         }
     }
+    if (g_ft_batch >= 0 && g_ftb.rows) {   /* earlier rows of this batch: their vertices stay where they are */
+        for (k = 0; k < g_ftb.nv; k++) {
+            int vx = g_ftb.vx[k], vz = g_ftb.vz[k], t;
+            if (vx < gx0 || vz < gz0 || vx >= gx0 + gw || vz >= gz0 + gh) continue;
+            t = FTI(vx, vz);
+            if (!(g_ft_fl[t] & FL_VALID)) continue;
+            if ((g_ft_fl[t] & (FL_PIN | FL_COVER)) && g_ft_tgt[t] != g_ft_cur[t] &&
+                !((g_ft_fl[t] & FL_COVER) && g_ft_cur[t] >= h + 4)) {
+                _snprintf(why, cap, SC3TR(ft_es(), "forcetunnel.rows", "las filas de la avenida necesitan terrenos distintos",
+                          "the avenue's rows need different ground"));
+                logf("forcetunnel: batch row %d: vertex %d,%d set to %d by an earlier row, this row wants %d", g_ftb.rows + 1,
+                     vx, vz, g_ft_cur[t], g_ft_tgt[t]);
+                return -1;
+            }
+            g_ft_tgt[t] = g_ft_cur[t];
+            g_ft_fl[t] = (BYTE)((g_ft_fl[t] & ~(FL_COVER | FL_Q)) | FL_PIN);
+        }
+        {   int j = 0;                              /* drop queued vertices the pins put back to their height */
+            for (k = 0; k < qt; k++) if (g_ft_tgt[g_ft_q[k]] != g_ft_cur[g_ft_q[k]]) g_ft_q[j++] = g_ft_q[k];
+                                     else g_ft_fl[g_ft_q[k]] &= ~FL_Q;
+            qt = j;
+        }
+    }
 #undef FTI
     /* spread: no two neighbours (8-connected) differ by more than D next to a changed vertex */
     while (qh < qt) {
@@ -253,6 +315,7 @@ static int ft_try(int h, DWORD *units, char *why, int cap, int fill) {
         for (c = 0; c < 4; c++) {
             int cx = vx - 1 + (c & 1), cz = vz - 1 + (c >> 1), i2 = g_ftc.dx ? (cx - x0) * g_ftc.dx : (cz - z0) * g_ftc.dz;
             int onrun = (g_ftc.dx ? cz == z0 : cx == x0) && (i2 == 0 || i2 == 1 || i2 == n - 2 || i2 == n - 1);
+            if (!onrun && g_ft_batch >= 0 && ftb_has_cell(cx, cz)) continue;   /* an earlier row's road / portal cell */
             if (!ft_cell_free(g_ftc.mgr, g_ftc.net, cx, cz, !onrun, why, cap)) return -1;
         }
         if (g_ft_tgt[k] > g_ft_cur[k]) up += g_ft_tgt[k] - g_ft_cur[k]; else down += g_ft_cur[k] - g_ft_tgt[k];
@@ -312,6 +375,15 @@ static int ft_plan(void *mgr, int net, DWORD *pts, DWORD cnt, DWORD road_cost, c
         return 0;
     }
     x0 = (int)pts[0] >> 8; z0 = (int)pts[1] >> 8;
+    if (n >= 6) {   /* over relief the mouse-up can add one cell beside the run's end (measured: 43..52,39 then 52,38): drop it */
+        int ax = (int)pts[3 * (n - 2)] >> 8, az = (int)pts[3 * (n - 2) + 1] >> 8, bx = (int)pts[3 * (n - 1)] >> 8,
+            az0 = ((int)pts[3 * (n - 3) + 1] >> 8), ax0 = ((int)pts[3 * (n - 3)] >> 8), bz = (int)pts[3 * (n - 1) + 1] >> 8;
+        int run_x = az0 == az && ax0 != ax, run_z = ax0 == ax && az0 != az;
+        if ((run_x && bx == ax && abs(bz - az) == 1) || (run_z && bz == az && abs(bx - ax) == 1)) {
+            logf("forcetunnel: dropped the off-axis last cell %d,%d of the drag", bx, bz);
+            n--;
+        }
+    }
     dx = ((int)pts[3 * (n - 1)] >> 8) - x0; dz = ((int)pts[3 * (n - 1) + 1] >> 8) - z0;
     if ((dx && dz) || (abs(dx) + abs(dz)) != n - 1) goto bent;
     dx = dx > 0 ? 1 : dx < 0 ? -1 : 0; dz = dz > 0 ? 1 : dz < 0 ? -1 : 0;
@@ -374,6 +446,7 @@ static int ft_plan(void *mgr, int net, DWORD *pts, DWORD cnt, DWORD road_cost, c
         if (hlo < 0) hlo = 0;
         if (hhi > 255 - 4) hhi = 255 - 4;
         if (hhi - hlo > 24) hhi = hlo + 24;
+        if (g_ft_batch >= 0 && g_ftb.rows && g_ftb.h >= 0) hlo = hhi = g_ftb.h;   /* later rows of an avenue: the first row's level */
         {   /* test switch (pictures for the mound / cut owner call): SC3NETMOD_FORCETUNNEL_LEVEL=stock tries only the stock
                level (the lower portal corner, a mound on flat land), =cut only that level minus 4 */
             char e[16];
@@ -414,6 +487,12 @@ static int ft_plan(void *mgr, int net, DWORD *pts, DWORD cnt, DWORD road_cost, c
     }
     return 1;
 bent:
+    {   char b[400]; int k2, o = 0;
+        for (k2 = 0; k2 < n && k2 < 24 && o < 360; k2++)
+            o += _snprintf(b + o, sizeof(b) - o, " %d,%d", (int)pts[3 * k2] >> 8, (int)pts[3 * k2 + 1] >> 8);
+        b[sizeof(b) - 1] = 0;
+        logf("forcetunnel: not a straight run, %d point(s):%s", n, b);
+    }
     _snprintf(why, cap, SC3TR(ft_es(), "forcetunnel.straight", "el túnel debe ir en línea recta sobre la cuadrícula",
               "a tunnel must run in a straight line along the grid"));
     return 0;
@@ -457,11 +536,58 @@ __declspec(dllexport) const char *__cdecl sc3_force_tunnel_blocked(int net) {
     return ft_blocked_why();
 }
 
+/* ---------------------------------------------------------------- the drag highlighter across the question */
+/* The stock drag build keeps only the cells the drag highlighter still marks valid (FUN_10014a23: SIMNTWRK
+   FUN_10021b37()->vt+0x8c vt+0x30 answers 0x23 when the cell's grid byte has low nibble 1; grid rows at
+   [[[obj+0x6c]+0xc]+0xc], the code at obj+0x2c; re/tools/netmod/nb_drive.py). Our question is modal and comes BEFORE
+   that filter (the stock tunnel question comes after it): moving the mouse to answer it redraws the highlighter, then
+   no cell is valid and the build returns 0 (measured 2026-12-06 with the real Road tool: "Si", nothing built, funds
+   unchanged). So the cells we pass and the code are saved before the question and put back after it. */
+typedef void *(__cdecl *PFN_FtGet0)(void);
+typedef BYTE *(__fastcall *PFN_FtHlObj)(void *o, void *edx);
+static BYTE *ft_hl_obj(void) {
+    __try {
+        void *g0 = ((PFN_FtGet0)(g_ft_m + 0x21b37))();
+        return g0 ? ((PFN_FtHlObj)FTV(g0, 0x8c))(g0, 0) : NULL;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return NULL; }
+}
+static BYTE *ft_hl_byte(BYTE *g, int x, int z) {
+    BYTE **rows = *(BYTE ***)(*(BYTE **)(*(BYTE **)(g + 0x6c) + 0xc) + 0xc);
+    return rows[x] + z;
+}
+static struct { BYTE *g; DWORD code; int n, x[4], z[4]; BYTE b[4]; } g_ft_hl;
+static void ft_hl_save(DWORD *sub) {
+    int k;
+    g_ft_hl.g = ft_hl_obj(); g_ft_hl.n = 0;
+    if (!g_ft_hl.g) return;
+    __try {
+        g_ft_hl.code = *(DWORD *)(g_ft_hl.g + 0x2c);
+        for (k = 0; k < 4; k++) {
+            g_ft_hl.x[k] = (int)sub[3 * k] >> 8; g_ft_hl.z[k] = (int)sub[3 * k + 1] >> 8;
+            g_ft_hl.b[k] = *ft_hl_byte(g_ft_hl.g, g_ft_hl.x[k], g_ft_hl.z[k]);
+        }
+        g_ft_hl.n = 4;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { g_ft_hl.n = 0; }
+}
+static void ft_hl_restore(void) {
+    int k, changed = 0;
+    if (!g_ft_hl.g || !g_ft_hl.n) return;
+    __try {
+        if (*(DWORD *)(g_ft_hl.g + 0x2c) != g_ft_hl.code) { *(DWORD *)(g_ft_hl.g + 0x2c) = g_ft_hl.code; changed++; }
+        for (k = 0; k < g_ft_hl.n; k++) {
+            BYTE *p = ft_hl_byte(g_ft_hl.g, g_ft_hl.x[k], g_ft_hl.z[k]);
+            if (*p != g_ft_hl.b[k]) { *p = g_ft_hl.b[k]; changed++; }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcetunnel: the drag highlighter could not be put back"); }
+    if (changed) logf("forcetunnel: the question changed the drag highlighter (%d value(s)), put back", changed);
+}
+
 /* ---------------------------------------------------------------- slot +0xf0: the drag build */
 static char __fastcall ft_drag(void *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5,
                                DWORD *pts, DWORD cnt, DWORD a8) {
     char why[300], q[400], f[400];
     char r;
+    DWORD sub[12];
     (void)edx;
     if (force_span_load() != 1 || (net != 1 && net != 2) || !pts || !cnt || (net == 2 && ft_rail_detoured()))
         return ((PFN_FtDrag)g_ft_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
@@ -478,6 +604,9 @@ static char __fastcall ft_drag(void *mgr, void *edx, DWORD a1, DWORD a2, DWORD n
     logf("forcetunnel: plan net=%d cells (%d,%d)+%d x (%d,%d): h=%d, tunnel %d cells, %d vertices move (+%lu -%lu units), "
          "cost tunnel %lu + earth %lu + road %lu (stock road cost %lu)", (int)net, g_ft.x0, g_ft.z0, g_ft.n, g_ft.dx, g_ft.dz,
          g_ft.h, g_ft.L, g_ft.nv, g_ft.up, g_ft.down, g_ft.c_tun, g_ft.c_earth, g_ft.c_road, cost);
+    memcpy(sub, pts, 24);
+    memcpy(sub + 6, pts + 3 * (g_ft.n - 2), 24);               /* g_ft.n: a dropped off-axis last cell is not passed */
+    ft_hl_save(sub);
     if (g_ft_batch != 1) {
         InterlockedIncrement(&g_ft_n_ask);
         if (g_ft.up + g_ft.down)
@@ -498,18 +627,27 @@ static char __fastcall ft_drag(void *mgr, void *edx, DWORD a1, DWORD a2, DWORD n
         }
         InterlockedIncrement(&g_ft_n_yes);
         if (g_ft_batch == 2) InterlockedExchange(&g_ft_batch, 1);
+        ft_hl_restore();
     }
     g_ft.armed = 1;
     {   /* the stock drag gets only the run's four end cells (road, portal, portal, road): given every cell it consumes
            existing pieces on the cells above the tunnel (measured: a road dead end on the run line, piece 11225 at
            74,20, was gone after the build; crossings 76,26 rail and 80,26 road survived). The +0x13c hook then keeps
            only the two road cells. */
-        DWORD sub[12];
-        memcpy(sub, pts, 24);
-        memcpy(sub + 6, pts + 3 * (cnt - 2), 24);
+        void *bud = *(void **)((BYTE *)mgr + 0x38);
+        __int64 f0 = ((PFN_FtFunds)FTV(bud, 0x10))(bud, 0), f1;
         r = ((PFN_FtDrag)g_ft_orig_drag)(mgr, 0, a1, a2, net, g_ft.c_road, a5, sub, 4, a8);
+        f1 = ((PFN_FtFunds)FTV(bud, 0x10))(bud, 0);
+        if (g_ft.armed) {
+            /* a Yes must build or say why: the stock drag stopped before its tunnel call (no valid cell left, or the
+               funds test); nothing of ours was charged (our charge is in the +0x13c hook) */
+            logf("### forcetunnel: the drag build returned %d without reaching the tunnel call; funds %I64d -> %I64d",
+                 (int)r, f0, f1);
+            g_ft.armed = 0;
+            ft_refuse(mgr, SC3TR(ft_es(), "forcetunnel.notbuilt", "el juego no aceptó el arrastre, no se construyó nada",
+                                 "the game did not accept the drag, nothing was built"));
+        }
     }
-    if (g_ft.armed) logf("### forcetunnel: the drag build returned %d without reaching the tunnel call", (int)r);
     g_ft.armed = 0;
     return r;
 }
@@ -566,6 +704,7 @@ static char __fastcall ft_tun(void *mgr, void *edx, DWORD occ, DWORD cnt, DWORD 
     ((PFN_FtPush)(g_ft_m + 0x4136))(list, 0, last);
     out[0] = last[0]; out[1] = last[1]; out[2] = last[2];
     InterlockedIncrement(&g_ft_n_built);
+    ftb_add_row();
     logf("forcetunnel: built: portals (%d,%d) and (%d,%d) at h=%d, length %d, dir %d, %d vertices moved, charged %lu",
          xe, ze, xx, zx, g_ft.h, g_ft.L, g_ft.dir, g_ft.nv, g_ft.c_tun + g_ft.c_earth);
     return 1;
@@ -596,9 +735,9 @@ static __declspec(naked) void ft_tun_thunk(void) {
 
 /* ---------------------------------------------------------------- temporary key F9 */
 static WNDPROC g_ft_oldproc;
-static HWND g_ft_hwnd;
 
 static LRESULT CALLBACK ft_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (force_span_dialog_msg(m)) return 0;           /* a refusal posted from inside a drag */
     if (m == WM_KEYDOWN && wp == VK_F9 && !(lp & 0x40000000)) {
         const char *why = ft_blocked_why();
         if (why && sc3_force_span_get() != 1) { logf("forcetunnel: F9 refused: %s", why); MessageBeep(MB_ICONHAND); return 0; }

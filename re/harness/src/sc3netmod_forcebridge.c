@@ -146,7 +146,7 @@ static int fb_refuse(BYTE *mgr, int reason, const char *detail, int a, int b) {
         body[j++] = t[k];
     }
     body[j] = 0;
-    force_span_dialog(mgr, body, 0, 0x285);
+    force_span_dialog_later(g_fb_hwnd, mgr, body, 0x285);   /* shown after the drag (sc3netmod_forcespan.c, round 2) */
     return 1;
 }
 
@@ -790,6 +790,7 @@ static void fb_trace_install(BYTE *m) {
 
 /* ---------------------------------------------------------------- F10 key: toggle mode 2 (temporary, until roadmenu) */
 static LRESULT CALLBACK fb_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (force_span_dialog_msg(m)) return 0;           /* a refusal posted from inside a drag (forcespan.c) */
     if ((m == WM_SYSKEYDOWN || m == WM_SYSKEYUP || m == WM_KEYDOWN || m == WM_KEYUP) && wp == VK_F10) {
         if ((m == WM_SYSKEYDOWN || m == WM_KEYDOWN) && !(lp & 0x40000000)) {
             sc3_force_span_set(sc3_force_span_get() == 2 ? 0 : 2);
