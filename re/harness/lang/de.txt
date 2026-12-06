@@ -1722,3 +1722,17 @@ resize.ssw_view=Ansehen...
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Styles cannot be edited during a multiplayer session
 resize.ssw_mp_refuse=Während einer Mehrspielerpartie werden keine Stile bearbeitet
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot force the bridge: a column would stand on another network
+forcebridge.r_column=Brücke nicht erzwingbar: ein Pfeiler stünde auf einem anderen Netz
+# en: Cannot force the bridge: the drag leaves the map
+forcebridge.r_edge=Brücke nicht erzwingbar: die Strecke verlässt die Karte
+# en: Cannot force the bridge: a building or another network is under the span
+forcebridge.r_occupied=Brücke nicht erzwingbar: Gebäude oder anderes Netz unter dem Brückenfeld
+# en: Cannot force the bridge: the ground under the span is higher than both ends (use Force tunnel)
+forcebridge.r_ridge=Brücke nicht erzwingbar: Gelände höher als beide Enden (Tunnel erzwingen)
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot cross here: a bridge column stands in the way
+forcebridge.r_pier=Hier nicht kreuzbar: ein Brückenpfeiler steht im Weg
+# en: Cannot pass this network under the bridge here (bridge type or ground level)
+forcebridge.r_under=Dieses Netz kann hier nicht unter der Brücke durch (Brückentyp oder Geländehöhe)

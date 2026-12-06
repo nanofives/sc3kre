@@ -1,0 +1,193 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_underpass",
+ "version": "0.1.0",
+ "author": "netmod (task forcebridge)",
+ "description": "A road under a rail viaduct, a rail line under a road bridge, on the deck cells of a bridge (columns excluded). Variants of the level crossing 69: road and rail both keep running, and a save loads without the mod as a stock level crossing. sc3netmod's FORCEBRIDGE UNDER block writes them (SC3NETMOD_FBUNDER=0: off). Art built by `py -3.12 fb_underart.py <this folder>` from the game's frames (not shipped).",
+ "game": {
+  "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
+ },
+ "variants": [
+  {
+   "id": 30100,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a rail viaduct",
+    "ENGLISH": "Carretera bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30100",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30101,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a rail viaduct",
+    "ENGLISH": "Carretera bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30101",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30102,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30102",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30103,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30103",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30104,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30104",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30105,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30105",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30106,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30106",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30107,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30107",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30108,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30108",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30109,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30109",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30110,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30110",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30111,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30111",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  }
+ ]
+}

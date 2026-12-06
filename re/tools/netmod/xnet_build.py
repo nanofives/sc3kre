@@ -4,7 +4,7 @@ level crossing and the diagonal underpass as variants of the stock crossing piec
 
   py -3.12 -m netmod.xnet_build examples/diagonal_xnet [--only rail|hwy] [--keep]     (run from re/tools)
 
-Pieces (ids from 30000, grant 30000..30199), one per band cell role:
+Pieces (ids from 30000, grant 30000..30099; 30100..30149 went to bridge_underpass 2026-12-06), one per band cell role:
   rail   variant of 69, written at state 1 (rail along x); the same piece at state 0 = the scene turned one state back
          (rail along z, the band on the other axis). DA axis 0 / 1: 3 + 3, DB: 4 + 4.
   hwy    variant of 15098 (highway along x: rows m state 2, m + 1 state 0) and of 11258 (highway along z: columns
@@ -28,7 +28,7 @@ from netmod import diagave as D
 from netmod import diagave_paint as P
 from netmod import xnet_paint as X
 
-IDS = (30000, 30199)
+IDS = (30000, 30099)   # 30100..30149 granted to bridge_underpass 2026-12-06 (NETPACK.md 11)
 # canonical band pieces per cell offset d = x - z - c (axis 0), from the xsect grids (68 / 69 / 72 / 73)
 WANT = {"da": [(20505, 2), (20500, 0), (20505, 0)],
         "db": [(20950, 2), (20951, 2), (20951, 0), (20950, 0)]}

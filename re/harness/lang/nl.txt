@@ -1722,3 +1722,17 @@ resize.ssw_view=Bekijken...
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Styles cannot be edited during a multiplayer session
 resize.ssw_mp_refuse=Stijlen worden niet bewerkt tijdens een multiplayersessie
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot force the bridge: a column would stand on another network
+forcebridge.r_column=Brug forceren kan niet: een pijler zou op een ander netwerk staan
+# en: Cannot force the bridge: the drag leaves the map
+forcebridge.r_edge=Brug forceren kan niet: het traject gaat buiten de kaart
+# en: Cannot force the bridge: a building or another network is under the span
+forcebridge.r_occupied=Brug forceren kan niet: gebouw of ander netwerk onder de overspanning
+# en: Cannot force the bridge: the ground under the span is higher than both ends (use Force tunnel)
+forcebridge.r_ridge=Brug forceren kan niet: grond hoger dan beide uiteinden (Tunnel forceren)
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot cross here: a bridge column stands in the way
+forcebridge.r_pier=Hier kan niet worden gekruist: een brugpijler staat in de weg
+# en: Cannot pass this network under the bridge here (bridge type or ground level)
+forcebridge.r_under=Dit netwerk kan hier niet onder de brug door (brugtype of grondhoogte)

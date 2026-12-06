@@ -1,64 +1,69 @@
-# STATUS forcebridge (round 2026-12-06) - DONE, merge-ready
+# STATUS forcebridge (round 2026-12-06) - round 2 DONE, merge-ready (round 1 merged as bea36d1e)
 
 Orchestrator: "SC3 round 12-06: build tools, styles, main menu". Workspace dev\forcebridge\{wt,tree,inst}, branch
-child/forcebridge. Results: verify/forcebridge/RESULTS.md (pictures in verify/forcebridge/owner_shots/, 8 JPEG, not
-committed). Notes: re/analysis/FORCE_BRIDGE.md.
+child/forcebridge (round 2 changes uncommitted on top of d73e5ad0). Results: verify/forcebridge/RESULTS.md ("Round 2"
+R2-1..R2-4), pictures verify/forcebridge/owner_shots/ 09..19 (JPEG, not committed). Notes: re/analysis/FORCE_BRIDGE.md
+(section 4 rewritten, 4b new).
 
 ## goal
-Force-bridge mode (`sc3_force_span_get() == 2`, env `SC3NETMOD_FORCESPAN=2`, temporary key F10): the dragged span
-becomes a bridge over land as well as water. Own file `sc3netmod_forcebridge.c`.
+Round 1: forced bridges over land. Round 2: (1) undo, (2) refusal reason shown to the player, (3) 1024 map,
+(4) networks under the deck (owner call: networks only, never on a column cell).
 
 ## verdict + deciding RVA
-Works for road and rail: flat land, dry valley, land + water span, a gap in a populated city (trips use it: 26 game
-months, bridge cells hold the same traffic density as the road either side). Save / load with and without mods: 0
-differences. Removal collapses the whole bridge as stock.
+1. Undo: works unchanged, one journal entry per forced bridge, undo exact except the benign flammability section.
+2. Reasons: the game's Engineer's Report (vt+0x140, text hook 0x100060dc shared with forcetunnel in forcespan.c).
+3. 1024: Big One high coordinates builds. Europolis 1024 refuses at SIMDIRT CanPrepareForRoad (0x1000add0) with the
+   deck at lower end - 2, builds with FBRAISE=-4; refusals now put the terraformed vertices back.
+4. Under: built for road-under-rail-viaduct and rail-under-road-bridge (suspension / plain), both orders. Blockers
+   found: run split FUN_1000938b at vt+0x158 FUN_10014939, the tool's highlight path (FUN_10014a23 keeps only marked
+   cells), the crossing pre-pass FUN_1001547b only offering straights to FUN_100167d4. Router: 12 of 12 Berlin trips
+   through the crossing ran along the road, 0 turns. Road under road bridge: not built, measured blocker (same
+   network = one ROAD piece = a junction to the router, which hops between road cells; CAR_TRIPS.md 4 / 6).
 
-Stock rule (SIMNTWRK): drag commit FUN_10014a23 -> manager vt+0x144 = FUN_1000122a; span = first IsWater run (call
-0x100012eb), occupant check 0x10001302, deck surface = lowest vertex (0x10001368 / 0x100013b9), record by axis + minLen,
-cost 0x3e82 x (run+1), question 0x28b, approach road vt+0x150 = FUN_100077e7 (first test terrain vt+0x104), refusal
-0x285, lowering loop 0x10001dbb / 0x10001df4. Force mode answers those reads for the span (drag minus 4 cells per end)
-with deck surface = lower end - 2 (measured: surface = ground fails in FUN_100077e7).
-
-## built
-`sc3netmod_forcebridge.c`: slot +0x144 wrap with pre-checks (straight, >= 9 cells, span free of non-tree occupants,
-not a ridge; every refusal before any terraform or charge, stock dialog 0x285, reason in the log), water test, occupant
-check, four altitude reads. F10 toggles 0/2. Multiplayer session: ignored (stock drags). Export
-`sc3_force_bridge_blocked(int net)` for the road panel (texts in all 7 tables, `sc3lang.py check` 0 missing).
-Off: `SC3NETMOD_FORCEBRIDGE=0` (env or sc3mods.ini [env]); `SC3NETMOD_FORCEBRIDGE_KEYS=0` drops F10;
-`SC3NETMOD_FBRAISE=n` deck offset (default -2).
+## built (round 2)
+- sc3netmod_forcebridge.c: dialog reasons (6 keys), batch plan export sc3_force_bridge_batch (asked by roadmenu, wired
+  there), terrain put back on a stock refusal, SC3NETMOD_FBTRACE diagnostics, UNDER block (slots +0xf0 and +0x158
+  wrapped in forcebridge_xinstall after bridge_patch, layout prediction for order b, direct crossing writes).
+- sc3netmod_forcespan.c: force_span_dialog_install / force_span_dialog (shared, forcetunnel adopted byte-identical;
+  equals main's copy).
+- package re/tools/netmod/examples/bridge_underpass (manifest; art/ is built from the game frames by fb_underart.py,
+  ignored, not shipped), 12 variants of 69, ids 30100..30111.
+- id grant 30100..30149 recorded in NETPACK.md section 11; xnet_build.py IDS narrowed to 30000..30099.
 
 ## proven game-side vs static only
-Game: everything in RESULTS.md (A1..A7, S1, S2, T1, R1, E1). Static only: why the stock approach needs the 2-unit step
-(measured outcome, terrain vt+0x104 body not read); column positions per bridge family (section 4 of the notes).
+Game: everything in RESULTS round 2 tables. Static only: r_edge reason (no off-map drag made); why Europolis' flat
+clone fails CanPrepareForRoad (body not read further).
 
 ## owner calls
-- ANSWERED 2026-12-06: under a forced land bridge only networks may sit, never on a column cell; zones and buildings
-  no. Built: the span must be free of buildings and networks (trees are cleared as a road clears them). Networks under
-  the deck are NOT built: blocker measured (one surface occupant per cell, every bridge piece Protected, no crossing
-  entry; a road dragged under stops on both sides), options A..D costed in FORCE_BRIDGE.md section 4.
-- Open (default built): a drag shorter than 9 cells or not straight in force mode builds the stock road.
-- Open (default built): the drag is the whole bridge, ramps included (4 approach cells each end inside the drag).
-- Open (default built): the player sees the stock bridge refusal dialog; the specific reason is only in sc3netmod.log
-  (custom dialog text = the forcetunnel dialog-text override could be shared).
-- Open (default built): a ridge is refused (tunnel territory), not cut.
+- ANSWERED 2026-12-06: networks only under the deck, never on a column cell -> built for road/rail across each other.
+- Open (default built): a drag across a column of the other network is refused whole (not cut at the column).
+- Open (default built): order b refuses the whole forced bridge when its layout puts a column on the existing network
+  (the column is not moved; the stock layout is fixed by the record and the span length).
+- Open: road under road bridge needs a router-side change (not built).
+- Round 1 calls still open as listed in round 1 (short drags = road, drag = whole bridge, ridge refused).
 
 ## blocked on
 (nothing)
 
-## files owned (worktree dev\forcebridge\wt; new harness sources are ignored by `/re/*`: `git add -f` as the others)
-- re/harness/src/sc3netmod_forcebridge.c (new)
-- re/harness/src/sc3netmod_forcespan.c (new, byte-identical to forcetunnel's copy, owner forcetunnel)
-- re/harness/src/sc3netmod.c (3 lines: include, install call, stats call)
-- re/harness/lang/{es,en,fr,de,it,nl,sv}.txt (3 keys forcebridge.*)
-- re/analysis/FORCE_BRIDGE.md (new)
-- re/tools/netmod/fb_probe.py, fb_drive.py, fb_terrain.py (new test tools)
+## files owned (worktree dev\forcebridge\wt; harness sources need `git add -f` as before)
+- re/harness/src/sc3netmod_forcebridge.c, sc3netmod_forcespan.c, sc3netmod.c (+1 line: forcebridge_xinstall after
+  bridge_patch)
+- re/harness/lang/{es,en,fr,de,it,nl,sv}.txt (+ r_occupied, r_edge, r_ridge, r_column, r_pier, r_under; CRLF kept,
+  diff additive only)
+- re/analysis/FORCE_BRIDGE.md, re/analysis/NETPACK.md
+- re/tools/netmod/fb_drive.py (gzdrag, --real-ask, dezone, demolish --pipes/--subway), fb_trips.py (new),
+  fb_underart.py (new), xnet_build.py (IDS)
+- re/tools/netmod/examples/bridge_underpass/manifest.json (new; art/ ignored)
 In MAIN: verify/forcebridge/RESULTS.md, re/sessions/STATUS_forcebridge.md. Not to commit: verify/forcebridge/*.png,
-*.jsonl, owner_shots/.
+*.jsonl, *.json, owner_shots/.
 
 ## game-harness need
-None left running. Harness claim released. Test cities in dev\forcebridge\tree\Cities (fb_*.sc3).
+None running; claim released. Release note: bridge_underpass is installed in dev\forcebridge\tree only (its
+mods\netmod got stage\src's ledger.json + packs\ copied first, as the trap note says). For a release it must be
+installed into stage\src (`netpack.py install examples/bridge_underpass --tree stage/src` after building its art with
+`py -3.12 fb_underart.py examples/bridge_underpass --game <tree>`). sc3dev remove will refuse dev\forcebridge\tree
+because of that ledger: move it away first.
 
 ## asks of other sessions
-- roadmenu: `sc3_force_bridge_blocked(int net)` exported; enable "Force bridge" on road + rail, highway gets a reason.
-- Needs owner: a Windows Firewall prompt for dev\forcebridge\tree\Apps\SC3U.exe is open over the game window (real
-  mouse only).
+- roadmenu: sc3_force_bridge_batch wired on their side; their round-2 commit should merge with or after this one.
+- Needs owner: the Windows Firewall prompt over dev\forcebridge\tree\Apps\SC3U.exe (real mouse only).
