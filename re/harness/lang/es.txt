@@ -137,6 +137,7 @@ forcebridge.r_under=No se puede pasar esta red bajo el puente aquí (tipo de pue
 # ---- forcetunnel
 forcetunnel.ask=¿Construir un túnel de %d celdas por %%s?
 forcetunnel.ask_earth=¿Construir un túnel de %d celdas por %%s? Incluye mover el terreno en %d puntos.
+forcetunnel.ask_rows=¿Construir %d túneles de %d celdas por %%s? Incluye mover el terreno en %d puntos.
 forcetunnel.edge=el túnel sale del mapa
 forcetunnel.high=el terreno es demasiado alto
 forcetunnel.long=el arrastre tiene más de %d celdas
@@ -148,6 +149,7 @@ forcetunnel.occupied=hay un edificio u otra red donde habría que mover el terre
 forcetunnel.off=Túnel forzado desactivado (SC3NETMOD_FORCETUNNEL=0)
 forcetunnel.refused=No se puede forzar el túnel: %s
 forcetunnel.rows=las filas de la avenida necesitan terrenos distintos
+forcetunnel.rowwhy=fila %d de %d: %s
 forcetunnel.short=el arrastre debe tener al menos 5 celdas (calle, boca, túnel, boca, calle)
 forcetunnel.straight=el túnel debe ir en línea recta sobre la cuadrícula
 forcetunnel.toomany=habría que mover el terreno en %d puntos (el límite es %d)

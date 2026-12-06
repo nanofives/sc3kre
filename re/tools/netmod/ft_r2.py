@@ -169,6 +169,14 @@ class R2:
             return [q for q in c if (q[1] == a[1] if a[1] == b[1] else q[0] == a[0])]
 
         p0 = est(*a)
+        # round 3: an aim miss is released as a 1-cell drag, which force mode refuses with a dialog posted after the
+        # Apply; answer those in-process (askset) so no dialog is left open to block the next press
+        self.s.job({"kind": "askset"})
+        # FT_AIM_MODE=1 FT_FINAL_MODE=2: aim in force-tunnel mode (a miss is refused as too short) and switch to the
+        # final mode only for the last mouse-up (force-bridge mode builds a 2-cell stub on every miss)
+        aim_mode, final_mode = os.environ.get("FT_AIM_MODE"), os.environ.get("FT_FINAL_MODE")
+        if aim_mode and final_mode:
+            self.s.job({"kind": "mode", "mode": int(aim_mode)})
         for _ in range(16):
             ev(11, p0, 0); ev(7, p0, 0x10); ev(11, p0, 0x10)
             time.sleep(0.2)
@@ -178,11 +186,13 @@ class R2:
             ev(9, p0, 0)                                   # release: 1 cell, refused as too short
             time.sleep(1.0)
             if not c:
+                self.s.job({"kind": "askreset"})
                 return {"error": "start", "lit": c}
             q = c[0] if len(c) == 1 else min(c, key=lambda t: abs(t[0] - a[0]) + abs(t[1] - a[1]))
             dx, dz = a[0] - q[0], a[1] - q[1]
             p0 = [p0[0] + damp(-16 * dx + 16 * dz), p0[1] + damp(8 * dx + 8 * dz)]
         else:
+            self.s.job({"kind": "askreset"})
             return {"error": "start not reached"}
         p1 = est(*b)
         for _ in range(16):
@@ -198,8 +208,15 @@ class R2:
             p1 = [p1[0] + damp(-16 * dx + 16 * dz), p1[1] + damp(8 * dx + 8 * dz)]
         else:
             ev(11, p0, 0x10); ev(9, p0, 0)
+            time.sleep(1.0)
+            self.s.job({"kind": "askreset"})
             return {"error": "end not reached", "lit": c}
         info = {"px": [p0, p1], "lit": len(c)}
+        if aim_mode and final_mode:
+            self.s.job({"kind": "mode", "mode": int(final_mode)})
+        aim = self.s.job({"kind": "askreset"})
+        if aim.get("asked"):
+            info["aim_dialogs"] = aim["asked"]
         if not real:
             self.s.job({"kind": "askset"})
             ev(9, p1, 0)

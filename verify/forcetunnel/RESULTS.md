@@ -153,3 +153,58 @@ un edificio u otra red bajo el tramo" (`b1_bridge_refusal_after_drag`). Not chec
 - Engine GZ events (window manager SC3U 0x004703a7 vt+0x64) stop reaching the view while the Road panel is shown;
   posted window messages work (roadmenu confirms). `ft_r2.py` uses posted messages.
 - A modal dialog left open blocks every later drag (it looked like "drags do nothing" on Seoul for a while).
+
+# Round 3 (2026-12-06): every forced row planned before row 1
+
+Owner ask: when a later forced Avenue row is refused, the earlier rows stayed built (round 2 limit R2-4). Now nothing
+is built, nothing is charged and one reason is shown. Tree `dev\forcetunnel` from main 560e084e, all 12 mods + loader
+rebuilt. City: Mount Herrang (dev tree), Road tool held, width Avenida from the panel (`SC3RESIZE_ROADMENU_MODE=1`),
+drags with posted window messages (`ft_r2.py drag`, aimed from the lit cells), the game paused for each case so the
+treasury is compared with no monthly change between. Driver `re/tools/netmod/ft_r3.py case` (state of a box before /
+after / after one Undo: funds, every occupant, every vertex height, sc3undo journal count). Pictures
+`owner_shots/r3/` (JPEG, not committed).
+
+## The call (agreed with roadmenu, export of sc3netmod.dll, new file `sc3netmod_forcerows.c`)
+
+`int sc3_force_span_rows(void *mgr, int net, int nrows, const DWORD *pts, const int *rb, const int *re, LONG cell_cost)`:
+roadmenu's road build wrapper (manager vt+0x94) calls it after `sc3_force_span_batch(1)` / `sc3_force_bridge_batch(1)`
+and before row 1, with the path's own 12-byte points (row k = `pts[rb[k] .. re[k]-1]`, build order) and the per-cell
+road price (path +0x94). 1 = build the rows; 0 = build nothing (roadmenu skips the loop, cost 0). Rows come from the
+points, not an offset, so roadmenu's centred layout and boulevard rows need nothing more (up to 8 rows).
+
+- Force tunnel: every row is planned with the single-drag rule; a later row sees the terrain the earlier PLANNED rows
+  will leave (overlay of their moved vertices) and their level, as round 2's row-by-row build saw the BUILT rows. One
+  question with the total of all rows, then each row's vt+0xf0 builds its stored plan (no second plan, no second
+  question).
+- Force bridge: fb_prepare's refusal tests (sc3netmod_forcebridge.c statics, file not edited) on every row's points:
+  straight and >= 9 cells, span cells free (or kept for an under-crossing), edge / ridge heights for the first forced
+  row and any row that will not reuse its deck. The stock question stays the stock one, asked once by roadmenu.
+- Off: `SC3NETMOD_FORCEROWS=0` (round 2 behaviour).
+
+## Cases (all with the real Road tool)
+
+| case | drag (rows) | result | treasury | occupants / vertices | undo journal | pictures |
+|---|---|---|---|---|---|---|
+| tunnel, row 2 refused | (22..31, 17), rows z 17 / 16 | row 1 planned (h 84, 14 vertices), row 2 refused: its mound reaches the building at 23,15. One dialog "No se puede forzar el túnel: fila 2 de 2: hay un edificio u otra red donde habría que mover el terreno" | 68,347 -> 68,347 | 113 -> 113, 0 vertices | 0 of 0 -> 0 of 0 | t_row2_refused_dialog |
+| tunnel, pass | (22..31, 20), rows 20 / 19 | ONE question "¿Construir 2 túneles de 8 celdas por §14,565? Incluye mover el terreno en 21 puntos.", Sí: both rows built, portals 23 / 30 on both rows at h 84 | 68,347 -> 53,782 (= 14,565 shown) | +8 pieces (4 portals 64, 4 road ends 11203), 21 vertices +4 | 0 of 0 -> 1 of 1 | t_pass_question, t_pass_after |
+| tunnel, pass, one Undo | same | sc3undo "entry 1 (road): 33 op(s), 0 failed, $14565 refunded" | back to 68,367 (before of that run) | 0 pieces, 0 vertices differ from before | 1 of 1 -> 0 of 1 | |
+| bridge, row 2 refused | (28..40, 13), rows z 13 / 12 | row 1 passes (span 32..36), row 2's span is on the road at z 12: one dialog "No se puede forzar el puente: hay un edificio u otra red bajo el tramo" | 68,347 -> 68,347 | 96 -> 96, 0 vertices | 0 of 0 -> 0 of 0 | b_row2_refused_dialog |
+| bridge, pass | (24..36, 17), rows 17 / 16 | roadmenu "question 0x28B asked once for 2 row(s): price 500 shown as 1000, answer 1"; both rows bridged on deck 82 (row 2 reuses row 1's deck) | 68,347 -> 67,087 (1,000 bridges + 260 road: the stock question leaves the road price out, as stock) | +27 / -1 pieces, 18 vertices | 0 of 0 -> 1 of 1 | b_pass_question, b_pass_after |
+| bridge, pass, one Undo | same | "entry 1 (road): 102 op(s), 0 failed, $1260 refunded" | back to 68,347 | 0 differ | 1 of 1 -> 0 of 1 | |
+| short Avenue in force tunnel (an aim miss, 1 cell) | | refused before row 1 "fila 1 de 2: el arrastre debe tener al menos 5 celdas", nothing built | unchanged | unchanged | unchanged | |
+
+Every number is from `sc3netmod.log` / `sc3resize.log` / `sc3undo.log` and the before / after states of the same run.
+
+## Not covered
+
+- Bridges: the stock builder's own refusals (approach builder, 0x285) and FB_R_COLUMN / FB_R_UNDER (they need the
+  Bridges record) are not predicted before row 1: on row 2+ they still stop the later rows only (logged). Not seen in
+  these runs. The bridge refusal text has no "fila N de M" (it is forcebridge's text).
+- Tunnels: a vertex FUN_10009613 refuses at build time after the plan passed (logged `###`, round 1 rule), or the stock
+  drag not reaching the tunnel call on row 2 (round 2 rule: says why) would still stop at that row. Not seen.
+- Boulevard (3 rows): the code path is the same loop (nrows up to 8); not run in game this round.
+- Test damage in the dev tree city only: aim misses in force-bridge mode before the driver fix built a 2-cell avenue
+  stub at (21..22, 23..24); sc3undo clears its history on unpause, so it stayed. The driver now aims in mode 1 and
+  switches to mode 2 for the last mouse-up (`FT_AIM_MODE=1 FT_FINAL_MODE=2`), and answers aim-miss refusals in-process.
+- The in-process Yes hook of the driver replaces the question slot, so roadmenu's ask-once wrapper is bypassed there;
+  the "one question" checks above are from the real-dialog runs.
