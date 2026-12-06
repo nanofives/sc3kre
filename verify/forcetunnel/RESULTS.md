@@ -71,3 +71,85 @@ Measured counts for the mound / cut call, same runs, all portal levels tried:
   their length field and the writer are the stock tunnel's own, so pathing is the stock tunnel's.
 - **Highway** forced tunnels.
 - A real drag in the game window (the drag tests went through vt+0xf0 with Frida, the way nb_drive builds).
+
+# Round 2 (2026-12-06)
+
+Tree: `dev\forcetunnel` fast-forwarded to main 901cd741, then 638ce767 (roadmenu round 3), all 12 mods rebuilt.
+Driver: `re/tools/netmod/ft_r2.py` (real tool drags with posted window messages, aimed from the cells the tool lights,
+sc3undo test saves / undo / redo, zoom, avenue rows through `sc3_force_span_batch`). Pictures:
+`owner_shots/r2/` (PNG + JPEG, `*_pair.jpg` = before | after side by side).
+
+## R2-0 "Sí, nothing built" (round smoke): found and fixed
+
+| step | result |
+|---|---|
+| repro, Mount Herrang, real Road tool drag (22,17)-(31,17), real question, posted click on Sí | `### forcetunnel: the drag build returned 0 without reaching the tunnel call`, funds unchanged (same as the smoke run) |
+| cause | our question is modal and comes BEFORE the stock drag build; FUN_10014a23 keeps only the points the drag highlighter still marks valid (FUN_10021b37()->vt+0x8c vt+0x30 == 0x23). Moving the mouse to answer redraws the highlighter, no point is valid, the build returns before its tunnel call. The stock tunnel question comes after that filter. Not roadmenu / forcebridge |
+| fix | the 4 cells we pass and the highlighter code are saved before the question and put back after it |
+| same drag after the fix | `the question changed the drag highlighter (4 value(s)), put back` -> built, charged 7,350 |
+| rule added | a Yes that still does not reach the tunnel call shows "No se puede forzar el túnel: el juego no aceptó el arrastre, no se construyó nada" and logs funds before / after. Treasury in the failed case: unchanged (our charge is in the +0x13c hook; the stock drag returns before its road charge) |
+
+## R2-1 Undo (sc3undo), real Road tool, paused, test saves, `cmp_saves.py` (before the R2-0 / crash fixes; neither touches what is journaled)
+
+| case | journal entry | undo (S0 vs S2) | redo (S1 vs S3) |
+|---|---|---|---|
+| flat land 22..31,17 (ridge) | road: 4 inserted, 0 removed, 14 terrain ops, $7,370 | byte-identical | byte-identical |
+| hill 43..52,39 | road: 4 inserted, 5 terrain ops, $7,084 | exact except the known benign section (flammability) | byte-identical |
+
+One step undoes terrain, pieces and money. Found on the way: over relief the mouse-up adds one cell beside the run's end
+(43..52,39 then 52,38); a single off-axis last cell is now dropped (logged) instead of refusing the drag as bent.
+
+## R2-2 Traffic (Berlin copy, road x=63, z 15..44)
+
+Bulldozer's own call on (63,21)-(63,37), then a forced tunnel (63,20)-(63,38): portals 21 and 37, ridge +4 over 15 cells
+(32 points, $16,800; flat at 32, water 30, so a cut was not possible). Top speed 29 game months. `surf_live` on the line
+(grid cell (x, z) = CSV (z, N-1-x)):
+
+| run | z 15..20 | portals + tunnel 21..37 | z 38..45 |
+|---|---|---|---|
+| original road | 71, 104 x5 | 104 | 104 |
+| forced tunnel, 4/2068 -> 9/2070 | 36, 56 x4, 57 | 0 (not a surface cell) | 56 |
+| control: same cut, no tunnel, 4/2067 -> 9/2069 | 0 | 0 | 0 |
+
+With the gap the whole line goes to 0; with the tunnel both halves carry 56: trips run through it.
+
+## R2-3 Pictures the owner can read (Seoul, green, zoom 3)
+
+| case | run | stock | plan | pictures |
+|---|---|---|---|---|
+| hill | 217..226,153 | refused (entry rise -1) | h=73, 10 points | s1_hill_pair |
+| gentle slope | 239..248,147 | - | h=78, 18 points | s2_slope_pair |
+| flat, ridge (ground 73, water 69) | 231..240,41 | - | h=73, ridge to 77, 14 points | s3_flat_ridge_pair |
+| plateau, CUT (ground 75, water 69) | 219..228,69 | - | rule picks portals at 71: 8 points (a ridge would be 14) | s4_plateau_cut_pair |
+| avenue | 217..226, rows 153 / 154 | - | row 2 at row 1's level, 5 points | s5_avenue_pair |
+
+Zoom 4 is the closest stock zoom but a 10-cell run does not fit; `SetZoomAndRotation(5)` killed the game (do not).
+
+## R2-4 Road panel and Avenue
+
+- Panel box -> `sc3_force_span_set(1)` (roadmenu log), F9 flips the box back: `p_panel_states.jpg` (off / on / off).
+- Avenue + forced tunnel through the real Road tool (Mount Herrang, rows 20 / 19): ONE question (roadmenu: "0x253 asked
+  once for 2 row(s): price 7370 shown as 14740, answer 1"), both rows at h=84, row 2 moved 7 points; heights after: both
+  rows' portal points 84 and cover 88 on rows 19-21 intact.
+- Batch rule: later rows reuse row 1's level, never move an earlier row's portal or cover points (they may reshape its
+  slope spread), and may sit next to its road / portal cells.
+- CRASH found and fixed: Avenue where row 2 is refused (rows 17 / 16, its ridge reaches an occupant at 23,15). The refusal
+  dialog opened inside the Road tool's mouse-up Apply (inside roadmenu's row loop); OK -> fault at SIMNTWRK+0x2597F in the
+  line-selection mouse-up handler on a freed object, game closed. Refusals are now posted to the game window and shown
+  after the Apply returns (shared `force_span_dialog_later` in sc3netmod_forcespan.c); the Yes / No question stays
+  synchronous. After the fix: dialog after "Avenida built: 1 of 2 rows", OK, game keeps running.
+- Limit: we plan row by row, so when a later row is refused the earlier rows stay built (the player gets the reason).
+  Planning all rows first needs roadmenu to pass rows and side before row 1 (e.g. `sc3_force_span_rows(n, ox, oz)`).
+
+## R2-5 Forced-bridge refusals (forcebridge child closed)
+
+`fb_refuse` opened its Engineer's Report synchronously inside the same Apply: same risk. Routed through the shared
+deferral (`force_span_dialog_later`, 1 line in sc3netmod_forcebridge.c, plus `force_span_dialog_msg` in fb_wndproc).
+Checked: Berlin, mode 2, a span over buildings -> the build call returned first, then "No se puede forzar el puente: hay
+un edificio u otra red bajo el tramo" (`b1_bridge_refusal_after_drag`). Not checked: a bridge Avenue with row 2 refused.
+
+## Test-tool notes
+
+- Engine GZ events (window manager SC3U 0x004703a7 vt+0x64) stop reaching the view while the Road panel is shown;
+  posted window messages work (roadmenu confirms). `ft_r2.py` uses posted messages.
+- A modal dialog left open blocks every later drag (it looked like "drags do nothing" on Seoul for a while).
