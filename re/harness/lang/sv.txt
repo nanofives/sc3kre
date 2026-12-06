@@ -1406,3 +1406,41 @@ caphint.water=Vatten: %s + upp till %s (levererat %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build a %d-cell tunnel for %%s?
+forcetunnel.ask=Bygga en tunnel på %d rutor för %%s?
+# en: Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
+forcetunnel.ask_earth=Bygga en tunnel på %d rutor för %%s? Det innebär att marken flyttas på %d punkter.
+# en: the tunnel leaves the map
+forcetunnel.edge=tunneln går utanför kartan
+# en: the ground is too high
+forcetunnel.high=marken är för hög
+# en: the drag is longer than %d cells
+forcetunnel.long=sträckan är längre än %d rutor
+# en: there is not enough money
+forcetunnel.money=det finns inte tillräckligt med pengar
+# en: Another mod handles rail tunnels (monorail)
+forcetunnel.monorail=En annan mod hanterar järnvägstunnlar (monorail)
+# en: Force tunnel is not available in a multiplayer session
+forcetunnel.mp=Tvingad tunnel finns inte i ett flerspelarspel
+# en: a building or another network is where the ground would have to move
+forcetunnel.occupied=en byggnad eller ett annat nät står där marken skulle behöva flyttas
+# en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
+forcetunnel.off=Tvingad tunnel är avstängd (SC3NETMOD_FORCETUNNEL=0)
+# en: Cannot force a tunnel: %s
+forcetunnel.refused=Kan inte tvinga fram en tunnel: %s
+# en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
+forcetunnel.short=sträckan måste vara minst 5 rutor (väg, mynning, tunnel, mynning, väg)
+# en: a tunnel must run in a straight line along the grid
+forcetunnel.straight=en tunnel måste gå i rak linje längs rutnätet
+# en: the ground would have to move at %d points (the limit is %d)
+forcetunnel.toomany=marken skulle behöva flyttas på %d punkter (gränsen är %d)
+# en: the ground would have to move more than %d cells away from the tunnel
+forcetunnel.toomuch=marken skulle behöva flyttas mer än %d rutor från tunneln
+# en: there is already a tunnel on that line
+forcetunnel.tunnel=det finns redan en tunnel på den linjen
+# en: there is water in the way
+forcetunnel.water=det finns vatten i vägen
+# en: it would have to dig below the water level
+forcetunnel.watertable=det skulle behöva grävas under vattennivån

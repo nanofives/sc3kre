@@ -1501,6 +1501,7 @@ static int netramp_install(BYTE *m) {
 }
 /* ==== NETRAMP end ======================================================================================= */
 #include "sc3netmod_tmpl.c"         /* task multitile: TMPL, multi-cell templates (SC3NETMOD_TMPL=0) */
+#include "sc3netmod_forcetunnel.c"  /* round 12-06 forcetunnel: FORCETUNNEL, "Force tunnel" drags (SC3NETMOD_FORCETUNNEL=0) */
 #include "sc3netmod_rbt.c"          /* task roundabout3: RBT, automatic 2x2 roundabouts (SC3NETMOD_RBT=0) */
 #include "sc3netmod_cut.c"          /* task avdiagbreak: CUT, revert guard for DAV (SC3NETMOD_CUTGUARD=0) */
 #include "sc3netmod_dav.c"          /* task diagave: DAV, automatic diagonal avenues on RBT's hooks (SC3NETMOD_DAV=0) */
@@ -1536,6 +1537,7 @@ static DWORD WINAPI watcher(LPVOID param) {
     table_load();
     netramp_install(m);                                          /* NETRAMP: table slots + classifier (section 4) */
     tmpl_install(m);                                             /* TMPL: multi-cell templates (task multitile) */
+    forcetunnel_install(m);                                      /* FORCETUNNEL: "Force tunnel" drags (round 12-06) */
     CreateThread(NULL, 0, lanedensity_thread, NULL, 0, NULL);   /* LANEDENSITY (task lanedensity) */
     if (!g_nvariants) { logf("### READY: no variants in the table, nothing patched"); return 0; }
     rbt_install(m);                                              /* RBT: automatic 2x2 roundabouts (task roundabout3) */

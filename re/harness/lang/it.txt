@@ -1406,3 +1406,41 @@ caphint.water=Acqua: %s + fino a %s (erogata %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Rifiuti il mese scorso: %s, in energia %s  |  questo brucia fino a %s al mese
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build a %d-cell tunnel for %%s?
+forcetunnel.ask=Costruire un tunnel di %d caselle per %%s?
+# en: Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
+forcetunnel.ask_earth=Costruire un tunnel di %d caselle per %%s? Include lo spostamento del terreno in %d punti.
+# en: the tunnel leaves the map
+forcetunnel.edge=il tunnel esce dalla mappa
+# en: the ground is too high
+forcetunnel.high=il terreno è troppo alto
+# en: the drag is longer than %d cells
+forcetunnel.long=il percorso supera %d caselle
+# en: there is not enough money
+forcetunnel.money=non ci sono abbastanza soldi
+# en: Another mod handles rail tunnels (monorail)
+forcetunnel.monorail=Un altro mod gestisce le gallerie ferroviarie (monorotaia)
+# en: Force tunnel is not available in a multiplayer session
+forcetunnel.mp=Il tunnel forzato non è disponibile in una partita multigiocatore
+# en: a building or another network is where the ground would have to move
+forcetunnel.occupied=c'è un edificio o un'altra rete dove il terreno dovrebbe muoversi
+# en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
+forcetunnel.off=Il tunnel forzato è disattivato (SC3NETMOD_FORCETUNNEL=0)
+# en: Cannot force a tunnel: %s
+forcetunnel.refused=Impossibile forzare il tunnel: %s
+# en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
+forcetunnel.short=il percorso deve essere lungo almeno 5 caselle (strada, imbocco, tunnel, imbocco, strada)
+# en: a tunnel must run in a straight line along the grid
+forcetunnel.straight=un tunnel deve andare in linea retta lungo la griglia
+# en: the ground would have to move at %d points (the limit is %d)
+forcetunnel.toomany=bisognerebbe spostare il terreno in %d punti (il limite è %d)
+# en: the ground would have to move more than %d cells away from the tunnel
+forcetunnel.toomuch=bisognerebbe spostare il terreno a più di %d caselle dal tunnel
+# en: there is already a tunnel on that line
+forcetunnel.tunnel=su quella linea c'è già un tunnel
+# en: there is water in the way
+forcetunnel.water=c'è acqua sul percorso
+# en: it would have to dig below the water level
+forcetunnel.watertable=bisognerebbe scavare sotto il livello dell'acqua

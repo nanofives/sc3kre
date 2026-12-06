@@ -397,7 +397,7 @@ def main(argv):
         s.close()
     elif cmd == "isoinfo":
         s = Session()
-        r = s.job({"kind": "isoinfo", "iso": iso_cache()}, timeout=400)
+        r = s.job({"kind": "isoinfo", "iso": iso_cache()}, timeout=int(os.environ.get("NB_ISO_TIMEOUT", "400")))
         iso_cache(r.get("iso"))
         print(json.dumps(r))
         s.close()
