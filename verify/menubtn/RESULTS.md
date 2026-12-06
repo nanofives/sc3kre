@@ -296,3 +296,106 @@ A/B run.
 - `re/tools/mbt_lab.py`: steps `burst:`, `size:`, `msdump:`
 - `re/sessions/STATUS_menubtn.md`
 - MAIN `verify/menubtn/RESULTS.md` (this section), `verify/menubtn/owner_shots/r2_*` (never committed)
+
+# Round 3 (2026-12-06): the MAXIS stamp follows the sheet
+
+Owner, verbatim: "la hoja de maxis en la animación no sigue el estilo de la hoja".
+
+Verdict: fixed and checked in game. The stamp on our two sheets was not part of the paper. It slid inside its block
+by up to 3.9 px during the hover, its corner of the paper twisted 3x more than stock, the block floated off the border
+with pale thin strokes, and the copied letters carried Cargar's paper blotches. Now the block sits on the border with
+the stock stroke weights and ink, the near corner moves as one piece like stock, and the ring and letters are mapped
+through the same surface the paper is drawn with (0.01 px apart). Pictures `r3_00` to `r3_03`.
+
+## 1. Measured first (stock sheets from MAIN.IXF, ours = round 2 as the game showed it)
+
+Tools (scratch, they read stock pixels): per-frame sub-pixel match of the block's ink, paper-edge line fits at the near
+corner, cross profiles through the block. Stock = Cargar, Jugar escenario, Ciudad inicial, Nueva ciudad.
+
+| what | stock | ours, round 2 | ours, round 3 (in game) |
+|---|---|---|---|
+| stamp travel over the 8 steps | dy 1.9..2.6 px, dx <= 0.4 px, one smooth rise and fall | dx 0.9..1.1, dy 1.4..1.5 px | dy 2.6 px, dx <= 0.3 px, same shape as stock |
+| near edge turn over the loop | 2.5..3.4 deg | 8.6 deg (both sheets) | 2.9 deg |
+| stamp position against the paper corner, spread over the loop | 2.1..4.5 px across, 1.3..2.9 px down | 4.6..8.9 / 5.4..7.4 px | 4.3..4.4 / 2.4..2.5 px |
+| ring and letters against the paper under them | printed on it (0 px) | 1.2..3.9 px off, a different amount every frame (3-corner affine copy on a curved surface) | 0.01 px (the paper's own surface) |
+| block sides against the paper edges beside them | Cargar 0.8 / 0.5 deg | 6.5 / 6.6 deg (the corner curl lifted the edges, the block lay flatter) | 0.2..0.4 deg (bottom side), 1.4..1.5 deg (right side) |
+| block corner angle on screen | 94..112 deg (paper's own projection: Cargar 93, Escenario 107.5, Nueva 112.5) | 111 deg | 105..106 deg |
+| where the block sits | its bottom side IS the inset border, its right heavy side lies on the right border | 1 px inside the faint inner line, 4 px inside the border | on the border (u1 = v1 = border centre) |
+| heavy short sides | 2..3 px of (33..41, 43..53, 137..161) | 1 px of (74..75, 83..84, 190..193) | 2.8 px, ink (31, 43..44, 138..139) |
+| thin top side | 1 px, visible | 0.4 px, erased by the blur | 1 px |
+| paper inside the block | the same paper (Cargar inside (192,205,255), beside (198,214,255)), no grid lines | filled lighter (240,245,255), then darkened 19..23 levels and greyed by Cargar's clouds (inside (192,200,233), beside (211..215,218..222,255)) | the same paper (Estilos inside (198,202,235), beside (205,213,248) and (198,205,233)), grid stops at the block |
+
+Cause of the slide: round 2 sent the block's three corners per frame and copied the stamp with one affine map, but the
+paper under the block was curved (the travelling wave crosses the block, wavelength 0.63 of the paper against a block of
+0.40 x 0.25), so the inside of the block moved differently from its corners every frame. Cause of the grey look: the
+ink was transferred as "stock pixel / Cargar paper white", which also brought Cargar's paper variation across.
+
+## 2. Fix
+
+Generator (`re/tools/menubtn_render.py`, our own art, no stock pixel read):
+- **Rigid near corner.** Within the block plus 0.05 of the paper, out to the edges, the height is a plane (the curl's
+  least-squares plane there) that rises and falls with the wave's value at the block centre, plus the slow rock and a
+  small tilt (3.4 / 2.6, tuned to the stock 2.5..3.4 deg edge turn). A smooth step over 0.22 of the paper hands over to
+  the free ripple (`RIGID_M`, `RIGID_FALL`, `RIGID_TILT`, `rigid_weight`).
+- **Block on the border.** `TB_UV` (0.535, 0.680, 0.934, 0.934): bottom side on the border, right heavy side on the right
+  border, heavy sides 14/512 of the paper (2.8 px) in (36,46,150), thin top side 5/512 (1 px). No fill. The grid and the
+  faint inner line are drawn on their own layer and cleared inside the block.
+- **Mesh trailer.** "MBTS" version 2: per frame the block as a 17 x 9 grid of frame-pixel points, from the same
+  projection and height the paper is drawn with (`TB_MESH`). Measured against the paper as drawn (22 x 22 piecewise
+  linear): 0.01 px in every frame.
+- Animation strength after the change: 7.8..12.2 grey levels on 30..42% of the pixels per step (stock 7.6..16.8 on
+  27..49%, round 2 8.9..11.4 on 36..45%).
+
+Mod (`re/harness/src/sc3resize_menubtn.c`):
+- Reads trailer v2 (`MBT_MESH`). A v1 trailer is logged and ignored.
+- Source: Cargar frame 0 is still the source (the largest stock block, 46 x 26 px). It is rectified through its own
+  block corners, so its tilt does not come over, and turned into ink coverage once: a = (P - R) / (P - 41), P = the
+  brightest red in the 7 x 7 neighbourhood, then (a - 0.11) / 0.45 clamped. The median coverage of its paper is 0.10.
+  A 0.16 floor also cut the faint right arc of the ring, 0.08 let haze through (compared on the same frames).
+- Copy: every grid triangle rasterized at 4 x 4 sub-samples, (s, t) interpolated, coverage read there. Ink = our
+  pixel x (1 - a (1 - K)), K = our block ink over our paper (36/244, 46/248, 150/255), so the letters are the same ink as
+  the strokes and take the paper's light like them.
+- Cost in game: coverage built in 4.4 ms once, 1.7..6.2 ms per sheet. No EA pixels in our files, as before: with
+  `SC3RESIZE_MENUBTN_STAMP=0` the block stays empty.
+- The C copy against the Python model of it, in-game idle frame: identical apart from RGB565 rounding and the labels.
+
+The run-time copy from Cargar warps well enough: once rectified through Cargar's block and mapped through our mesh, the
+letters and ring land on our surface with no visible residue of Cargar's perspective. Copying from the stock sheet
+closest in tilt was not needed.
+
+## 3. Checks (dev\menubtn tree, posted input + SC3RESIZE_FRAMEDUMP / MENUSCALE_DUMP)
+
+| run | case | result |
+|---|---|---|
+| r3a | 800x600, stock picture, hover bursts on our two and on Cargar, Escenario, Inicial, Nueva | all six play their 8 steps. Measurements above taken on these in-game frames |
+| r3c | start in Craterville, test trigger to menu A, Styles (real stylesets window opens, Cerrar), Multiplayer (window opens, Cerrar), Cargar ciudad, No, Craterville, trigger to menu B, hover, both clicks again, Salir, OK, No | menu A and B each 19 children, MENUMASK registered once, the stamp copied again on B (1.7 ms per sheet), both windows open on both menus, exit 2 s after the last No |
+| r3c faults | 42 handled first-chance faults | 41 are the KERNEL32+0x1CA9E IsBadReadPtr probe seen in every run, 1 is C0000096 at SC3U.exe+0x84122, 59 ms after start, before any menu (stock startup). None in the MENUBTN code |
+| r3d | fresh start at the menu, client 1200x900 (MENUSCALE x1.5) | picture `r3_02`. Note: a menu reached from a city does not go through MENUSCALE (it draws over the city view), so x1.5 needs a fresh start |
+| r3_stamp0 | `SC3RESIZE_MENUBTN_STAMP=0` | log `stamp copy off`, 0 pixels copied, blocks empty, both buttons there |
+| r3_menubtn0 | `SC3RESIZE_MENUBTN=0` | log `MENUBTN> off`, stock menu |
+| build | `sc3dev build menubtn` | loader + 12 mods built, no warning |
+
+## Honest read
+
+At 2x, next to Cargar and Nueva, our block now reads as printed on our paper: it shares the border, the ink and the
+motion. Remaining differences a careful eye can find:
+- our ring's right arc is fainter than Cargar's (it is faint in the source too, and the haze floor trims it);
+- our paper has a heavy border plus a faint inner line, stock has one line (round 1 design, unchanged here apart from the
+  block);
+- our block's right side is 1.4..1.5 deg off the paper's right edge, Cargar's 0.5 deg;
+- outside the near corner our paper still ripples harder than stock (round 2's animation request).
+
+## Pictures (`owner_shots\`)
+
+`r3_00` GIF, the hover loop in game: stock Jugar escenario next to Estilos and Multijugador at 2x, then the block of all
+four stock sheets and of ours at 3x. `r3_01` the 8 steps as a strip, block crops at 2x, six rows (four stock, two ours).
+`r3_02` full menu at x1.5. `r3_03` round 2 vs round 3 vs `STAMP=0` at rest, 3x, with stock Cargar and Escenario.
+
+## Files (dev\menubtn\wt, uncommitted)
+
+- `re/tools/menubtn_render.py`: rigid near corner, block on the border, stock weights and ink, no fill, grid cleared in the
+  block, trailer v2
+- `re/harness/art/menubtn_mp.bmp`, `menubtn_styles.bmp`: regenerated (trailer v2), byte-identical on a second render
+- `re/harness/src/sc3resize_menubtn.c`: trailer v2 reader, coverage source, mesh rasterizer
+- `re/sessions/STATUS_menubtn.md`
+- MAIN `verify/menubtn/RESULTS.md` (this section), `verify/menubtn/owner_shots/r3_*` (never committed)
