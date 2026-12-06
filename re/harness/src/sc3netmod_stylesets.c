@@ -15,7 +15,7 @@
  *   Icon=bricklane.bmp           optional, next to the ini (Styles window)
  *   Default=1                    ticked for new cities (until the Styles window changes it)
  *   Id=0x5C3D7001                optional; else FNV-1a 32 of the lower-case file name (saved in cities: keep it stable)
- *   Author=...  Description=...  free text, shown in the Styles window
+ *   Author=...  Description=...  free text, shown in the Styles window; Description.<lang>= as Name.<lang>
  *   [Residential] / [Commercial] / [Industrial] / [Other]   every value is an id list: 38000-38011, 36001
  *   [Civic] / [Rewards]                                      looks the style lists (counted; see verify/stylesets)
  *
@@ -48,7 +48,7 @@ typedef struct {
     int   n[6];                         /* 0 residential, 1 commercial, 2 industrial, 3 other, 4 civic, 5 rewards (listed) */
     int   nfam;                         /* listed growables found in a BUILDFAM family */
     int   nmissing;                     /* listed growables found in no family (not installed) */
-    char  file[64], name[64], lname[SS_NLANG][64], icon[MAX_PATH], author[64], desc[160];
+    char  file[64], name[64], lname[SS_NLANG][64], icon[MAX_PATH], author[64], desc[160], ldesc[SS_NLANG][160];
 } SS_STYLE;
 typedef struct { DWORD id, mask; } SS_ID;
 
@@ -242,6 +242,9 @@ static int ss_load_one(const char *file, SS_STYLE *st, int bit) {
             else if (!lstrcmpiA(k, "Id")) key = strtoul(v, NULL, 0);
             else if (!lstrcmpiA(k, "Author")) ss_utf8_to_1252(v, st->author, sizeof(st->author));
             else if (!lstrcmpiA(k, "Description")) ss_utf8_to_1252(v, st->desc, sizeof(st->desc));
+            else if (!_strnicmp(k, "Description.", 12)) {   /* the description in the mods' language, as Name.<lang> */
+                for (i = 0; i < SS_NLANG; i++) if (!lstrcmpiA(k + 12, k_ss_lang[i])) ss_utf8_to_1252(v, st->ldesc[i], sizeof(st->ldesc[i]));
+            }
             else if (!lstrcmpiA(k, "Source")) st->editor = !lstrcmpiA(v, "editor");
             continue;
         }
@@ -410,6 +413,7 @@ __declspec(dllexport) int sc3netmod_styles_info(int i, SS_INFO *o, int cb, const
         lstrcpynA(o->icon, s->icon, sizeof(o->icon));
         lstrcpynA(o->author, s->author, sizeof(o->author));
         lstrcpynA(o->desc, s->desc, sizeof(o->desc));
+        for (j = 0; lang && j < SS_NLANG; j++) if (!lstrcmpiA(lang, k_ss_lang[j]) && s->ldesc[j][0]) lstrcpynA(o->desc, s->ldesc[j], sizeof(o->desc));
     }
     return 1;
 }

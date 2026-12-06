@@ -7,6 +7,7 @@ tests:
             calls the dialog's OK makes (sc3mp test line "scheme cur boxes <mask>", sc3netmod_styles_pending_mask, then
             SetCityScheme from sc3mp); the session records it with the style keys and applies it on both PCs: "props"
             reports the same boxes in both games, the APPLY lines match.
+  editrefuse  in a running session, a posted Duplicate click on the host's Styles window is refused and writes nothing
   mismatch  a guest whose added styles differ (SC3NETMOD_STYLESETS=0: none loaded) is refused, and the reason names the
             style file, not only the switch.
 Prints one "[N/M] name PASS|FAIL" line per test.
@@ -70,7 +71,40 @@ def t_mismatch(ctx):
     ctx.check(a.wait_log(r"MISMATCH> yhost\t[^\r\n]+", 5, "host log"), "host logged the missing style")
 
 
-TESTS = {"boxes": t_boxes, "mismatch": t_mismatch}
+def t_editrefuse(ctx):
+    """in a running session the Styles window refuses edits (Duplicate posted on the host's window)"""
+    import subprocess
+    a, b = MT.session_up(ctx)
+    if not (a and b) or a.status().get("state") != "RUNNING":
+        return
+    open(os.path.join(a.inst, "styles_open.req"), "w").write("x")
+    ctx.check(wait_file_log(a, "sc3resize.log", r"STYLES> window shown", 20), "A: Styles window open in the session")
+    env = dict(os.environ)
+    env["SC3_PID"] = str(a.pid)
+    io = os.path.join(HERE, "..", "sc3io_cli.py")
+    for verb in ("move", "click"):
+        subprocess.run([sys.executable, io, verb, "532", "270"], env=env, capture_output=True)   # Duplicar
+    ctx.check(wait_file_log(a, "sc3resize.log", r"STYLES> edit refused: multiplayer session running", 10), "A: Duplicate refused")
+    made = [f for f in os.listdir(os.path.join(ctx.tree, "mods", "styles")) if f.startswith("mine_")]
+    ctx.check(not made, "no style file written (%s)" % made)
+
+
+def wait_file_log(g, leaf, rx, timeout):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            m = re.search(rx, open(os.path.join(g.inst, leaf), encoding="latin-1").read())
+        except OSError:
+            m = None
+        if m:
+            g.ctx.say("%s: %s" % (g.tag, m.group(0)))
+            return m
+        time.sleep(0.5)
+    g.ctx.say("%s: TIMEOUT waiting for %s in %s" % (g.tag, rx, leaf))
+    return None
+
+
+TESTS = {"boxes": t_boxes, "mismatch": t_mismatch, "editrefuse": t_editrefuse}
 
 
 def main():

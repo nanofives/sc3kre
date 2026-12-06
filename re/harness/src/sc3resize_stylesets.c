@@ -39,11 +39,12 @@ static int   g_ssw = 1;                     /* SC3RESIZE_STYLESETS */
 #define SSW_FRAME      8
 #define SSW_TITLE      30
 #define SSW_ID         0x5C3D5400
+#define SSW_DESC_CH    44                    /* characters per description line (panel 302 px, font 0xf) */
 /* page 0 (styles) and page 1 (editor) controls; ids are what the command callback gets (non-zero, our block) */
 enum { SSW_ID_TITLE = SSW_ID + 1, SSW_ID_CLOSE, SSW_ID_CITY,
        /* page 0 */
        SSW_ID_P0 = SSW_ID + 0x10, SSW_ID_LIST, SSW_ID_NAME, SSW_ID_SRC, SSW_ID_CNT1, SSW_ID_CNT2, SSW_ID_DESC, SSW_ID_DEF,
-       SSW_ID_NEW, SSW_ID_DUP, SSW_ID_EDIT, SSW_ID_REN, SSW_ID_DEL, SSW_ID_NAME_L, SSW_ID_NAME_IN, SSW_ID_MSG, SSW_ID_P0END,
+       SSW_ID_DESC2, SSW_ID_NEW, SSW_ID_DUP, SSW_ID_EDIT, SSW_ID_REN, SSW_ID_DEL, SSW_ID_NAME_L, SSW_ID_NAME_IN, SSW_ID_MSG, SSW_ID_P0END,
        /* page 1 */
        SSW_ID_P1 = SSW_ID + 0x40, SSW_ID_E_TITLE, SSW_ID_E_ZONE, SSW_ID_E_Z0, SSW_ID_E_Z1, SSW_ID_E_Z2, SSW_ID_E_Z3, SSW_ID_E_Z4,
        SSW_ID_E_SRC, SSW_ID_E_CLS, SSW_ID_E_SIZE, SSW_ID_E_LIST, SSW_ID_E_PIC, SSW_ID_E_BNAME, SSW_ID_E_BINFO, SSW_ID_E_TOGGLE,
@@ -468,7 +469,25 @@ static void ssw_detail(void) {
     else _snprintf(t, sizeof(t) - 1, SC3TR(g_ssw_es, "resize.ssw_cnt2", "C\xedvicos %d, recompensas %d", "Civic %d, rewards %d"), in->n[4], in->n[5]);
     t[sizeof(t) - 1] = 0;
     ssw_caption(SSW_ID_CNT2, t);
-    ssw_caption(SSW_ID_DESC, in->desc);
+    {   /* the description on two lines of the panel width (about 44 characters each at font 0xf; the 12-06 picture
+           clipped one line), broken at a space; a longer text stops at the end of the second line */
+        char l1[96], l2[96];
+        const char *d = in->desc;
+        int n = lstrlenA(d), cut = n;
+        l1[0] = l2[0] = 0;
+        if (n > SSW_DESC_CH) { for (cut = SSW_DESC_CH; cut > 0 && d[cut] != ' '; cut--) { } if (!cut) cut = SSW_DESC_CH; }
+        lstrcpynA(l1, d, cut + 1 < (int)sizeof(l1) ? cut + 1 : (int)sizeof(l1));
+        if (cut < n) {
+            const char *r = d + cut;
+            int m;
+            while (*r == ' ') r++;
+            m = lstrlenA(r);
+            if (m > SSW_DESC_CH) { for (m = SSW_DESC_CH; m > 0 && r[m] != ' '; m--) { } if (!m) m = SSW_DESC_CH; }
+            lstrcpynA(l2, r, m + 1 < (int)sizeof(l2) ? m + 1 : (int)sizeof(l2));
+        }
+        ssw_caption(SSW_ID_DESC, l1);
+        ssw_caption(SSW_ID_DESC2, l2);
+    }
     ssw_check(SSW_ID_DEF, in->def);
     ssw_show(SSW_ID_REN, src == 2); ssw_show(SSW_ID_DEL, src == 2); ssw_show(SSW_ID_DUP, 1);
     ssw_caption(SSW_ID_EDIT, src == 2 ? SC3TR(g_ssw_es, "resize.ssw_edit", "Editar...", "Edit...") : SC3TR(g_ssw_es, "resize.ssw_view", "Ver...", "View..."));
@@ -977,7 +996,8 @@ static int ssw_build(void *parent) {
     ssw_label(SSW_ID_CNT1, "", X, 94, SSW_W - X - 16, txt, 0xf, 16);
     ssw_label(SSW_ID_CNT2, "", X, 112, SSW_W - X - 16, txt, 0xf, 16);
     ssw_label(SSW_ID_DESC, "", X, 130, SSW_W - X - 16, lab, 0xf, 16);
-    mp_checkbox(f, p, SSW_ID_DEF, SC3TR(g_ssw_es, "resize.ssw_def", "Marcado en las ciudades nuevas", "Ticked in new cities"), 0, X, 158, SSW_W - X - 16, txt);
+    ssw_label(SSW_ID_DESC2, "", X, 145, SSW_W - X - 16, lab, 0xf, 16);
+    mp_checkbox(f, p, SSW_ID_DEF, SC3TR(g_ssw_es, "resize.ssw_def", "Marcado en las ciudades nuevas", "Ticked in new cities"), 0, X, 166, SSW_W - X - 16, txt);
     ssw_button(SSW_ID_NEW, SC3TR(g_ssw_es, "resize.ssw_new", "Nuevo", "New"), X, 192, 96, 26);
     ssw_button(SSW_ID_DUP, SC3TR(g_ssw_es, "resize.ssw_dup", "Duplicar", "Duplicate"), X + 102, 192, 96, 26);
     ssw_button(SSW_ID_EDIT, SC3TR(g_ssw_es, "resize.ssw_edit", "Editar...", "Edit..."), X + 204, 192, 96, 26);
@@ -1036,6 +1056,8 @@ static int ssw_open_now(void) {
             static int done;
             HMODULE pf = GetModuleHandleA("sc3perf.dll");
             int (__cdecl *sm)(int) = pf ? (int (__cdecl *)(int))GetProcAddress(pf, "sc3perf_sysmem_set") : NULL;
+            char ev[8];
+            if (!done && GetEnvironmentVariableA("SC3RESIZE_STYLES_SYSMEM", ev, sizeof(ev)) && ev[0] == '0') { done = 1; logf("STYLES> system-memory switch off (SC3RESIZE_STYLES_SYSMEM=0)"); }
             if (!done && sm) { int r = sm(1); done = 1; if (r == 1) sc3resize_resurface(); logf("STYLES> system-memory surfaces: sc3perf_sysmem_set(1) = %d", r); }
         }
         ssw_fill();
