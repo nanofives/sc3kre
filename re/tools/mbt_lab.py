@@ -15,6 +15,9 @@ steps (default: menu idle hover_mp hover_sty click_sty close_stub click_mp):
   click_mp    posted click on Multiplayer, dump after 1 s (the window opens on sc3mp's next tick)
   away        move the pointer to an empty spot, dump
   click:x,y  move:x,y  dump:tag  key:0x1b  sleep:s    generic steps
+  burst:tag:n   the next n presents (SC3PERF_OVERLAY=1 presents every frame: 60 = about 1 s, 10 hover steps)
+  size:w,h      client size via sc3io.resize_client (no activation); 1200,900 = MENUSCALE x1.5
+  msdump:tag    one scaled client picture (needs SC3RESIZE_MENUSCALE_DUMP=<prefix>), the other dump files deleted
 The click points are paper points of each sheet (screen coords at Normal scale = client coords).
 """
 import os
@@ -48,6 +51,24 @@ def dump(prefix, outdir, tag, n=1, timeout=6.0):
             outs.append(png)
     print("dump %s -> %d file(s)" % (tag, len(outs)), flush=True)
     return outs
+
+
+def msdump(msprefix, outdir, tag, timeout=6.0):
+    """MENUSCALE dump: <prefix>req -> <prefix>NNN_client.bmp (+ frame, picture, mask, ring: deleted here)."""
+    d = os.path.dirname(msprefix)
+    base = os.path.basename(msprefix)
+    before = set(os.listdir(d))
+    open(msprefix + "req", "w").close()
+    t0 = time.time()
+    while os.path.exists(msprefix + "req") and time.time() - t0 < timeout:
+        time.sleep(0.1)
+    time.sleep(0.8)
+    new = [f for f in os.listdir(d) if f.startswith(base) and f not in before]
+    for f in new:
+        if f.endswith("_client.bmp"):
+            Image.open(os.path.join(d, f)).convert("RGB").save(os.path.join(outdir, tag + ".png"))
+        os.remove(os.path.join(d, f))
+    print("msdump %s -> %d file(s)" % (tag, len(new)), flush=True)
 
 
 def wait_log(log, needle, timeout=90):
@@ -118,6 +139,15 @@ def main(argv):
         elif st.startswith("key:"):
             sc3io.key(h, int(st[4:], 0))
             time.sleep(0.8)
+        elif st.startswith("burst:"):
+            _, tag, n = st.split(":")
+            dump(prefix, outdir, tag, n=int(n), timeout=10.0)
+        elif st.startswith("size:"):
+            w, hh = map(int, st[5:].split(","))
+            print("client now %dx%d" % sc3io.resize_client(h, w, hh), flush=True)
+            time.sleep(2.0)
+        elif st.startswith("msdump:"):
+            msdump(os.environ["SC3RESIZE_MENUSCALE_DUMP"], outdir, st[7:])
         elif st.startswith("sleep:"):
             time.sleep(float(st[6:]))
         else:
