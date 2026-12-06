@@ -1753,3 +1753,8 @@ forcetunnel.rowwhy=fila %d di %d: %s
 resize.mt_extra=Altri pacchetti
 # en: and %d more (see sc3mods.log)
 resize.mt_extra_more=e altri %d (vedi sc3mods.log)
+# ---- added by forcebridge round 3 (machine translation, needs native review)
+# en: Cannot force the bridge: water pipes or subway under an approach
+forcebridge.r_pipes=Impossibile forzare il ponte: tubature o metropolitana sotto un accesso
+# en: Cannot force the bridge: something beside an approach blocks the earthworks
+forcebridge.r_beside=Impossibile forzare il ponte: qualcosa accanto a un accesso blocca i lavori di terra

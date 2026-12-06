@@ -255,7 +255,7 @@ id another installed package holds; this list is the record of what is reserved 
 |---|---|---|
 | 20400.. 29999 | netmod packages of the 2026-10 rounds (roundabouts, avenues, boulevards, highways, bridge styles, ...) | 2026-10 |
 | 30000..30069 (used), 30070..30099 (spare) | `diagonal_xnet` (task diagxnet; `xnet_build.py` IDS narrowed from 30000..30199 to 30000..30099 on 2026-12-06) | 2026-11-16 |
-| 30100..30149 | `bridge_underpass` (task forcebridge): a network under a bridge deck, variants of 69; 30100..30111 used | 2026-12-06 (orchestrator, round 12-06) |
+| 30100..30149 | `bridge_underpass` (task forcebridge): a network under a bridge deck; 30100..30111 variants of 69, 30112..30121 road under a road deck (variants of the deck pieces, round 3), 30122..30143 the same 22 drawn for a drop of 3 | 2026-12-06 (orchestrator, round 12-06) |
 | 30200..30376, 30400..30403 | avenue / boulevard packages (dbv, diagonal sets) | 2026-11 |
 | 36000.. | landmark / growable packages (36001, 36100..36121) | 2026-11 / 12 |
 | 45000..54103, 60000..60090 | third party: thronekidd's SC3KU (Estate / farm roads, monorail; re/analysis/SC3KU_INTEGRATION.md 3.11) | not ours |

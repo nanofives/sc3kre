@@ -5,6 +5,8 @@ SC3_PID picks the instance. Reads only: no game action, no cursor.
 
   py fb_probe.py alt X0,Z0 X1,Z1     # vertex altitude per cell corner (x, z) over the box, '~' marks IsWater cells
   py fb_probe.py line X0,Z0 X1,Z1    # one straight line: x, z, water, alt(x,z), surface occupant class / piece id
+  py fb_probe.py under X0,Z0 X1,Z1   # map of the network manager's pipe (+0x40, 'p') and subway (+0x44, 's') layers,
+                                     # 'B' both: what validate 0x1000986f refuses to terraform over (round 3)
 
 Calls: city = [SC3U+0xFA86C]+0x48; DirtBag = city vt+0x13c; vt+0x48(x, z, &byte) vertex altitude, vt+0x54(x, z)
 IsWater, vt+0xd8(x, z) in bounds (re/analysis/QUERY_ID.md, SIMNTWRK FUN_1001a5b5 / FUN_10016d69). Surface occupant:
@@ -26,7 +28,27 @@ function vfn(obj, off, ret, args) {
 }
 function city() { return exe.add(0x4fa86c - 0x400000).readPointer().add(0x48).readPointer(); }
 function modname(p) { var m = Process.findModuleByAddress(p); return m ? m.name + '+0x' + p.sub(m.base).toString(16) : '' + p; }
+function netmgr() {          /* city vt+0x140 / +0x144 whose vtable is SIMNTWRK+0x2c7bc (mpcmd.js mcNetManager) */
+  var c = city(), ntw = Process.getModuleByName('SIMNTWRK.DLL').base;
+  var r = null;
+  [0x140, 0x144].forEach(function (off) { if (r) return; try { var o = vfn(c, off, 'pointer', [])(c);
+    if (!o.isNull() && o.readPointer().equals(ntw.add(0x2c7bc))) r = o; } catch (e) {} });
+  return r;
+}
 rpc.exports = {
+  under: function (x0, z0, x1, z1) {
+    var m = netmgr(); if (!m) return null;
+    var c = Memory.alloc(12), o = Memory.alloc(4), rows = [];
+    for (var z = z0; z <= z1; z++) { var s = '';
+      for (var x = x0; x <= x1; x++) { var ch = '.';
+        [[0x40, 'p'], [0x44, 's']].forEach(function (L) { var lay = m.add(L[0]).readPointer();
+          c.writeS32(x << 8); c.add(4).writeS32(z << 8); c.add(8).writeS32(0); o.writePointer(ptr(0));
+          if (vfn(lay, 0x78, 'uint8', ['pointer', 'pointer'])(lay, c, o) && !o.readPointer().isNull()) {
+            ch = ch === '.' ? L[1] : 'B'; vfn(o.readPointer(), 8, 'void', [])(o.readPointer()); } });
+        s += ch; }
+      rows.push(s); }
+    return rows;
+  },
   probe: function (x0, z0, x1, z1) {
     var c = city(), db = vfn(c, 0x13c, 'pointer', [])(c);
     var alt = vfn(db, 0x48, 'uint8', ['int32', 'int32', 'pointer']), wet = vfn(db, 0x54, 'uint8', ['int32', 'int32']);
@@ -57,7 +79,7 @@ def xy(s):
 
 
 def main(argv):
-    if len(argv) < 4 or argv[1] not in ("alt", "line"):
+    if len(argv) < 4 or argv[1] not in ("alt", "line", "under"):
         print(__doc__)
         return 2
     import frida
@@ -69,6 +91,17 @@ def main(argv):
     (x0, z0), (x1, z1) = xy(argv[2]), xy(argv[3])
     x0, x1 = min(x0, x1), max(x0, x1)
     z0, z1 = min(z0, z1), max(z0, z1)
+    if argv[1] == "under":
+        rows = sc.exports_sync.under(x0, z0, x1, z1)
+        sc.unload()
+        s.detach()
+        if rows is None:
+            print("network manager not found")
+            return 1
+        print("x %d..%d" % (x0, x1))
+        for z, r in zip(range(z0, z1 + 1), rows):
+            print("%5d %s" % (z, r))
+        return 0
     cells = sc.exports_sync.probe(x0, z0, x1, z1)
     sc.unload()
     s.detach()

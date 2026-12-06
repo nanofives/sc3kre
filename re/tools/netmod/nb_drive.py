@@ -15,6 +15,7 @@ SC3_PID picks the instance (set it: this tool only touches that pid).
   py nb_drive.py remove X,Z               # bulldoze one cell through the network manager (vt+0x100 path, see notes)
   py nb_drive.py retile MASK X0,Z0,X1,Z1  # GZ message 0x637c0dab (nr_drive.py retile)
   py nb_drive.py save                     # menu command 0x10009002
+  (build ... --slot: call manager vtable slot +0xf0 instead of FUN_10014a23, so mod wrappers on the slot run)
   py nb_drive.py shot OUT.png             # in-process frame dump (np_drive.py shot)
 """
 import json
@@ -103,6 +104,9 @@ function build(j) {
   for (var k = 0; k < n; k++) { buf.add(12 * k).writeS32(j.cells[k][0] << 8); buf.add(12 * k + 4).writeS32(j.cells[k][1] << 8); buf.add(12 * k + 8).writeS32(j.cells[k][2]); }
   for (var b = 0; b < 6; b++) box.add(4 * b).writeU32(0x7fffffff);
   var f = new NativeFunction(ntw.add(0x14a23), 'uint8', ['pointer', 'pointer', 'pointer', 'uint32', 'uint32', 'pointer', 'pointer', 'uint32', 'pointer'], {abi: 'thiscall', exceptions: 'propagate'});
+  /* --slot (forcebridge round 3): through the manager's vtable slot +0xf0, so mod wrappers on it run as for the tool
+     (ft_drive.py patches the line above by text: keep it as it is) */
+  if (j.slot) f = new NativeFunction(MGR.readPointer().add(0xf0).readPointer(), 'uint8', ['pointer', 'pointer', 'pointer', 'uint32', 'uint32', 'pointer', 'pointer', 'uint32', 'pointer'], {abi: 'thiscall', exceptions: 'propagate'});
   var tr = [], hooks = [];
   (j.trace || []).forEach(function (rva) {
     hooks.push(Interceptor.attach(ntw.add(rva), {
@@ -374,7 +378,7 @@ def main(argv):
         s = Session()
         s.job({"kind": "post4", "w": [0x637C0DAB, 0, 0, 0]})     # empty retile: the handler hook learns the manager
         trace = [int(v, 16) for v in argv[argv.index("--trace") + 1].split(",")] if "--trace" in argv else []
-        r = s.job(timeout=300, j={"kind": "build", "net": net, "cost": cost or 10 * len(cells), "cells": [[x, z, 0] for x, z in cells],
+        r = s.job(timeout=300, j={"kind": "build", "net": net, "cost": cost or 10 * len(cells), "cells": [[x, z, 0] for x, z in cells], "slot": "--slot" in argv,
                    "trace": trace})
         s.close()
         print(json.dumps(r))

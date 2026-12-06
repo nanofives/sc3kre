@@ -151,3 +151,133 @@ expansion) that refuses the step between the deck and the road under it, per cro
 
 Not done: the long layered families (16067 / 11300..11304 / 16048..16053, two-layer art at states 0 / 2) and the
 18052 / 18053 family: their deck cells are not in the table, a drag across them behaves as stock.
+
+# Round 3 (2026-12-06)
+
+## R3-1 Europolis 1024: why the forced bridge was refused
+
+Cause, measured: **water pipes under the approach**, the stock rule, not the map size. Round 2's reading
+("SIMDIRT CanPrepareForRoad refuses") was wrong: with `SC3NETMOD_FBTRACE=1` on a fresh copy of `Europolis 1024.sc3`
+the refusal comes earlier, in `validate_tile_placement` 0x1000986f, before the approach road is called.
+
+- The stock builder `FUN_1000122a` moves these vertices of a drag lo..hi (span lo+4..hi-4), on both vertex lines across
+  the road: lo+3 / hi-2 to deck + 5 and lo+4 / hi-3 to deck + 3 (validate, then place 0x10009613); the approach road
+  (manager vt+0x150 `FUN_100077e7`, SIMDIRT `CanPrepareForRoad` 0x1000add0) grades lo+2 / hi-1 in steps of at most 2;
+  lo, lo+1, hi, hi+1 stay at the end height. Same set on a stock water bridge (Big One x=750: z 762 graded to 91, 763
+  at 93 = water 88 + 5, 764 at 91 = + 3).
+- validate refuses to move a vertex when one of its 4 cells holds, on the surface (+0x3c), pipe (+0x40) or subway
+  (+0x44) layer, an occupant that is neither major type 5 nor an unprotected piece of the dragged network
+  [CONFIRMED @ 0x1000986f]; `FUN_100077e7` applies the same test to the cells around every vertex its grade moves
+  [CONFIRMED @ 0x100077e7].
+- Europolis 1024 has a water pipe line every 10 to 12 cells under the whole city (`fb_probe.py under`, new): drag
+  (771..789, z 962): `validate(774,962) h=78 -> 0`, a Frida read of the 4 cells found pipe piece 334 on layer +0x40 at
+  (774,961) and (774,962). Drag (770..788): `validate(774,962) h=76 -> 0`, same pipe (now the abutment vertex).
+- A/B on the same map, default deck rule (lower end - 2 = 73): drag (776..789, z 962), whose 6 approach cells per side
+  miss the pipe lines at x 774 / 783 / 794 and the subway at 791: every validate / place / approach call returned 1,
+  built 11225 11202 32 18052 / 18067 18065 18063 18061 18059 18057 / 18052 32 11202 11225. Shot 20.
+- Coordinates and 1024 are not involved: the same rule at (86..104, 247) (pipe columns there too), Big One (787..805,
+  701) builds (no pipes). No 8-bit coordinate or 256-limit pattern on this path: the builder's coordinates are x << 8
+  ints and its point table holds 16-bit shorts (`sc3_dirt_tessellate_edgespans` 0x10007dc0).
+- Round 2's "builds with SC3NETMOD_FBRAISE=-4" is not explained by this and was not re-run; nothing in the round 3
+  change depends on it.
+
+Stock bridge over water on the same map: not possible, Europolis 1024 has no water body (every vertex 75, water level
+71; the only IsWater cells are 3 x 3 features on land at the clone seams, e.g. (1..3, 129..131)). Done on Big One
+instead, force mode off, the round 2 control drag x=750 z 758..777:
+
+| case | result |
+|---|---|
+| fresh copy, no pipes | stock question $800, built 11225 29 29 11201 31 18053 / 18070 18058..18068 18070 / 18053 31 11201 29 29 11225 |
+| fresh copy, water pipes laid along z 760 and 761 (x 744..756, manager drag net 5) | stock question $800, then the stock refusal 0x285, nothing built; the stock builder leaves its half-done earthworks (z 763: 89 -> 93, z 764: 88 -> 91), as round 2 noted for stock refusals |
+
+Fix (ours, FORCEBRIDGE FBPIPES, `SC3NETMOD_FBPIPES=0` off): the stock rule stays (a forced bridge does not dig up the
+player's pipes). Before the stock builder runs, `fb_prepare` asks validate 0x1000986f itself for each vertex the
+builder will move (targets deck + 5 / deck + 3, the graded vertex only when it is more than 2 from the end or from
+deck + 5) and refuses with a reason in the game's Engineer's Report: `forcebridge.r_pipes` (a pipe or subway on one of
+the 4 cells) or `forcebridge.r_beside` (another occupant there). Nothing is terraformed or charged.
+
+| case (Europolis 1024 fresh copy, FBPIPES on) | result |
+|---|---|
+| drag (771..789, z 962) | refused before the builder: "approach vertex (774,962) must move and a pipe or subway lies on one of its 4 cells"; terrain over (768..792, 960..965) read before / after: identical. Dialog: "No se puede forzar el puente: hay tuberías o metro bajo un acceso". Shot 21 |
+| drag (776..789, z 966), beside a row of buildings at z 967 | refused, r_beside, vertex (778,967) (buildings SIMECO major 1 on z 967: the stock validate refuses them too) |
+| drag (776..789, z 962) | not refused, built (same pieces as the A/B above): no false refusal |
+
+## R3-2 Road under a road bridge
+
+Built on stream roadmenu's AVB HOP base (`AVENUE_LANES.md` 4): LANEDENSITY `ld_eval` evaluates every variant piece
+with its own turn matrix, and the trip router's ring scan (0x10007a63, `LANE_DENSITY.md`: the rect grown by one,
+corners excluded) only steps to 4-neighbours. So the crossing is one variant whose matrix is straight-only, and it is
+the only cell the deck and the road under it share (the deck cells beside it touch the road's cells only diagonally).
+
+- Pieces: `bridge_underpass` 0.3.0, 30112..30121 = a road under each road deck piece of the UNDER table (88, 11268,
+  11269, 82, 81 along x; 11271, 11270, 11272, 11274, 11273 along z), base = that deck piece, state 0; lanes = the X 43's
+  four straight lanes, turn matrix x- / x+ and z- / z+ in both halves (a first build with the list form had one
+  direction per axis only in the low half: netpack warned, fixed before any game run). Art: road 29 at the ground, the
+  deck frame 2 units up (`fb_underart.py`). Plus 30122..30143 = the same 22 crossings drawn for a drop of 3 (below).
+- sc3netmod FORCEBRIDGE (`SC3NETMOD_FBSAME=0` off): a road drag passes a road deck only when it runs across the deck
+  (a drag along a bridge keeps the stock stop); order b keeps a road straight 29 running across a forced road bridge's
+  span; a road drag across a road tower (87 / 11265 / 83 / 11275) is refused (r_pier), the owner's column rule.
+
+| case | result |
+|---|---|
+| a: Roadless test terrain, forced suspension bridge z=58 (8..26), then the real Road tool drag across deck 82 at (20,58) | road 29.1 on z 53..65 both sides, (20,58) = 30115.0, log "(20,58) 82 -> crossing 30115.0 written". Shots 22 (4 rotations, zoom 3), 23 (zoom 4): road drawn under the deck, deck continuous |
+| a: same, Road tool drag across tower 83 at (19,58) | refused before anything is built: "drag across a bridge column", nothing on x=19 |
+| save, reload with mods | (20,58) = 30115.0 again |
+| same save, mods off (`sc3dev run -Stock`) | (20,58) = 82.0 (the stock deck), the road on both sides kept |
+| b: Berlin copy, new roads x=45 (z 15..62) and z=22 (x 14..62), then a forced road bridge (38..56, z 22) over x=45 | built, (45,22) = 30115.0 (the layout put deck 82 there), road continuous under it. Trip sample 300 s at speed 4: 114 trips along the deck, 0 turns, 0 along x=45: but x=45 carried 0 trips anywhere (0 in 180 s at (45,30)), so no route used it; this case shows order b only |
+| traffic: same city, the x=63 main street demolished z 18..34 and rebuilt as a forced road bridge (17..35); the z=22 road continued east under it to the x=71 avenue (manager drag through slot +0xf0, `nb_drive.py build --slot`) | (63,22) = 30119.0 under deck 11272. `fb_trips.py 63,22`, 360 s at speed 4, 237,896 trips routed: **147 along z (the bridge deck), 110 along x (the road under), 0 turns**, 8 "end" (the crossing is the first or last recorded node: one neighbour only, so no level change), deposit mask 21 on all 265. Shot 24: cars on the deck and on the road under it |
+
+Test notes: `nb_drive.py build` calls `FUN_10014a23` directly, so wrappers on manager slot +0xf0 (UNDER order a) do
+not run; new `--slot` option calls the slot. Zoned lots regrow on demolished cells at once: pause, demolish, de-zone,
+then build. Joining a road to a street on a slope can remove the street's slope cells beside the junction (seen twice at
+(14,21) / (14,23) in Berlin, stock tiler); a drag along the street repaired it.
+
+## R3-3 forcerows (stream forcetunnel round 3, merged): FBPIPES on every planned row
+
+`fb_pipes_row` (sc3netmod_forcebridge.c) runs the FBPIPES test for one row with that row's deck surface (the first
+row's when it reuses that deck); `fbr_check_rows` in `sc3netmod_forcerows.c` calls it after the ridge test, so a pipes
+refusal on any row builds nothing.
+
+| case (Mount Herrang, Avenue width from the panel, force bridge, real Road tool drag via `ft_r3.py drag --real`) | result |
+|---|---|
+| water pipe laid along z 15 (x 25..28), under row 2's approach only; drag (24..36, 17), rows z 17 / 16 | "bridge row 1 of 2 passes (z = 17, span 28..32)", "bridge row 2 of 2 refused before row 1: nothing built", "approach vertex (26,16) must move and a pipe or subway lies on one of its 4 cells", "BUILD NOTHING". 0 vertices changed. The 6 avenue pieces / $60 in the diff are the driver's one-cell aiming taps before the drag (forcetunnel round 3 noted the same artefact) |
+
+`ft_r3.py case` hung on its camera-centre job in this tree (state and drag work); the steps were run by hand.
+
+## R3-4 Drop 3 (found by the packs smoke)
+
+The crossing art assumed ground = deck surface + 2. Roadless Paradise, forced rail bridge (26..38, z 26): ends 82 / 81,
+deck 79, ground under the span 82, so the road drags at x 31 and 33 got no crossing ("not 2 above"). 0.3.0 adds the
+same 22 crossings drawn for a drop of 3 (30122..30143 = drop-2 id + 22, art from `fb_underart.py`, the 462 old frames
+byte-identical); `fbx_drop_ok` picks the set by the measured drop in order a and b.
+
+| case | result |
+|---|---|
+| packs' case: forced rail bridge (26..38, z 26), road drags (31, 21..31) and (33, 21..31) through slot +0xf0 | "(31,26) 16002 -> crossing 30122.1 written", same at (33,26); roads 29.1 continuous on z 22..30. Shot 25 |
+
+A drop of 4 or more (ends two or more units apart) still writes no crossing; logged.
+netpack note at install: the bridge Collapse group is full (29 entries), so 30138..30143 stay out of it and rely on
+sc3netmod INHERIT at removal, like several hundred variants of other packages already do. Removal of a bridge holding a
+crossing was not run this round.
+
+## Round 3 files (uncommitted in dev\forcebridge\wt, main merged in at 8ee97190)
+
+- `re/harness/src/sc3netmod_forcebridge.c`: FBPIPES (`fb_approach_check`, `fb_pipes_row`), FBSAME (table `same`,
+  `fbx_cross`, `fbx_across`, `fbx_col_across`), drop 3 (`fbx_drop_ok`), pier log text.
+- `re/harness/src/sc3netmod_forcerows.c` (forcetunnel's file): one call to `fb_pipes_row` in the bridge row loop + the
+  deck surface per row (`surf`, `f_surf`).
+- `re/harness/lang/*.txt`: `forcebridge.r_pipes`, `forcebridge.r_beside` (7 tables, check 0 missing).
+- `re/tools/netmod/examples/bridge_underpass/manifest.json` 0.3.0 + `under_30112..30121, 30134..30143.lanes.json`;
+  `fb_underart.py` (same-network and drop-3 sets); `fb_probe.py under`; `nb_drive.py build --slot`.
+- `re/analysis/FORCE_BRIDGE.md` (4c), `re/analysis/NETPACK.md` (grant line).
+- MAIN: this file, owner_shots 20..25 (local only).
+
+## What the release needs
+
+- sc3netmod.dll from this branch (FBPIPES, FBSAME, drop 3, forcerows call). Switches: `SC3NETMOD_FBPIPES=0`,
+  `SC3NETMOD_FBSAME=0`.
+- **bridge_underpass 0.3.0, not 0.1.0**: build its art first (`py -3.12 fb_underart.py examples/bridge_underpass
+  --game <tree>`), then in stage\src `netpack.py uninstall bridge_underpass` + `install` (or copy art + lane specs into
+  the installed copy and `remanifest`, one rebuild, about 7 min). Without 0.3.0 the DLL keeps working: FBSAME switches
+  itself off (no 30112) and drop 3 is skipped (no 30122), round 2 behaviour.
+- sc3lang tables with the two new keys.

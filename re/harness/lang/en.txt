@@ -1685,3 +1685,7 @@ xferhint.ok=Interchange: YES, rail and subway both lead to other stations
 xferhint.row=Interchange:
 # sc3resize_waterhint.c
 xferhint.rule=touches on any side, corners excluded; trips from rail leave by subway and from subway by rail
+# sc3netmod_forcebridge.c
+forcebridge.r_pipes=Cannot force the bridge: water pipes or subway under an approach
+# sc3netmod_forcebridge.c
+forcebridge.r_beside=Cannot force the bridge: something beside an approach blocks the earthworks
