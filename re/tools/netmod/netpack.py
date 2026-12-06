@@ -948,6 +948,14 @@ def compile_pack(stock, pack_dir, man):
                                    "with a ROAD variant of that crossing piece from this package" % (pname, n + 1, ln))
             out["boulevard_slope_lines"].append(ln)
             continue
+        if tok[:1] == ["bvb"]:                                       # roadmenu round 4 BVB: bvb <outer merge> <outer split> <middle>
+            want = (11204, 11204, 29)
+            if len(tok) != 4 or not all(t.isdigit() for t in tok[1:]) or                     any(int(t) not in vids or vids[int(t)]["net"] != "ROAD" or vids[int(t)]["base"] != b
+                        for t, b in zip(tok[1:], want)):
+                raise NetpackError("%s boulevard_slope_lines %d: '%s' is not `bvb <merge> <split> <middle>` with ROAD "
+                                   "variants of 11204, 11204 and 29 from this package" % (pname, n + 1, ln))
+            out["boulevard_slope_lines"].append(ln)
+            continue
         if tok[:1] == ["bvn"]:                                       # task avends F3: bvn <first kept row 0|1> <6 pieces>
             if len(tok) != 8 or tok[1] not in ("0", "1") or not all(t.isdigit() for t in tok[2:]) or \
                     any(int(t) not in vids or vids[int(t)]["net"] != "ROAD" for t in tok[2:]):

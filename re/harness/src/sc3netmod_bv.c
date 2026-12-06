@@ -155,10 +155,58 @@ static int avl_post_set(int slot, int (*f)(BYTE *, int, int, int, int, const cha
 
 static int bv_variant(unsigned long v) { return v && v <= 0xffff && g_base[v]; }
 
+/* BVB (stream roadmenu round 4, 2026-12-06; orchestrator: "boulevards (3 wide) at parallel bridges: the AVB block covers
+   2 rows only"). A run may END on a column of three road bridge ramps along it (the AVB ramp list, sc3netmod_avl.c),
+   i.e. three parallel one-cell road bridges, stock over water or forced, from one Bulevar drag or three by hand. The
+   bridges stay stock two-way pieces. The TRANSITION column is the run's last flat column before the ramps (BVS slope
+   columns between, at most AVB_MAXSLOPE, go back to the stock slope pieces and are marked for AVB HOP with the ramps
+   and decks). Its cells, table line `bvb <outer merge> <outer split> <middle>` (package avenue_bridge 0.3.0):
+     outer rows   the half flowing into its bridge gets the MERGE (median lane -> curb slot), the half coming off it the
+                  SPLIT (curb slot -> both lanes): the lanes of AVL's 21743 / 21744 (avbridge.py), BV's own ids so AVL,
+                  which reverts its pieces in no avenue band, leaves them alone; so each outer bridge carries one way;
+   middle row   the boulevard middle's two third lanes (z 14 with row 0, z 241 with row 2 in its state-0 frame, both
+                  running with the outer row beside them) move to the stock road slots (+x lane z 80, -x lane z 175,
+                  the same directions), so the middle bridge stays two-way and carries each direction's third lane.
+   At the +s end: row 0 (travels +s) MERGE, row 2 SPLIT, middle at canonical state 0; the -s end is the +s end turned
+   half a circle (row 0 SPLIT, row 2 MERGE, middle state 2). Load rule (as AVB): in the city-load pass the end is
+   accepted only when the transition column already holds the three pieces, so an old city does not change on load.
+   An end that does not qualify falls through to the old rules (the ragged end of avx32), as before this block.
+   Off: SC3NETMOD_BVBRIDGE=0 (also off with SC3NETMOD_AVBRIDGE=0: the HOP marks are AVB's). */
+static WORD g_bvb[3];                                       /* merge, split, middle */
+static int g_bvb_on = -1, g_bv_inload;
+static volatile LONG g_bv_n_bvb;
+#define AVB_MAXSLOPE 4                                      /* sc3netmod_avl.c (included later) uses the same two */
+#define AVB_MAXSPAN 1024
+static int avb_on(void);                                    /* sc3netmod_avl.c (included later) */
+static void avb_hon(int x, int z, int on);
+static int avb_ramp(WORD id, int axis);
+static int avb_slope(WORD id);
+static int bvb_on(void) {
+    if (g_bvb_on < 0) {
+        g_bvb_on = g_bvb[0] && !env_off("SC3NETMOD_BVBRIDGE") && avb_on();
+        logf("bv: BVB (boulevards ending at three parallel road bridges) %s, pieces %u / %u / %u", g_bvb_on ? "on" :
+             !g_bvb[0] ? "off (no bvb line: package avenue_bridge 0.3.0)" : "off (SC3NETMOD_BVBRIDGE=0 or AVB off)",
+             g_bvb[0], g_bvb[1], g_bvb[2]);
+    }
+    return g_bvb_on;
+}
+static int bvb_is(WORD id) { return id && (id == g_bvb[0] || id == g_bvb[1] || id == g_bvb[2]); }
+
 static void bv_line(const char *path, const char *line) {
     unsigned long v[10];
     int k;
     if (!strncmp(line, "bvs ", 4)) { bvs_line(path, line); return; }                  /* task avslope */
+    if (!strncmp(line, "bvb ", 4)) {                                                  /* roadmenu round 4: BVB */
+        unsigned long m, sp, md;
+        if (sscanf(line + 4, "%lu %lu %lu", &m, &sp, &md) != 3 || !bv_variant(m) || !bv_variant(sp) || !bv_variant(md) ||
+            g_base[m] != 11204 || g_base[sp] != 11204 || g_base[md] != 29) {
+            logf("### bv: %s: bad bridge end line (merge / split variants of 11204, middle a variant of 29): '%s'", path, line);
+            return;
+        }
+        g_bvb[0] = (WORD)m; g_bvb[1] = (WORD)sp; g_bvb[2] = (WORD)md;
+        logf("bv: %s: bridge end pieces merge %lu split %lu middle %lu (BVB)", path, m, sp, md);
+        return;
+    }
     if (!strncmp(line, "bvo ", 4)) {                                                  /* task orthfix BVOBOX */
         unsigned long ch, q[12];
         if (sscanf(line + 4, "%lu", &ch) == 1 && (ch == 2 || ch == 3)) {                /* task orthfix BVOBOXDB */
@@ -308,6 +356,7 @@ static int bv_is_piece(WORD id) {
     for (k = 0; k < 2; k++) for (j = 0; j < 6; j++) if (g_bv_at[k][j] == id) return 1;   /* task avends F3 */
     if (bvx_is_piece(id)) return 1;                       /* task bvx */
     if (bvs_is_piece(id)) return 1;                       /* task avslope: the sloped outer / middle */
+    if (bvb_is(id)) return 1;                             /* roadmenu round 4: BVB transition column */
     if (bv_x_is_piece(id)) return 1;                      /* task orthfix BVXING: the crossing twins */
     for (k = 0; k < 2; k++) for (j = 0; j < 9; j++) if (g_bv_ob[k][j] == id) return 1;   /* task orthfix BVOBOX */
     return 0;
@@ -325,7 +374,9 @@ typedef struct {
     BYTE *xd;                   /* task orthfix BVDIAG: road cells a diagonal band passes through (window), NULL none */
     int dn[2][3];               /* task orthfix BVDIAG: a diagonal end's extra cells per row at the +s / -s end */
     int ovon, ovw0, ovc[2][3];  /* task orthfix BVBEND: the run's band-overlap cut per row (+s / -s end), see bv_ovl */
+    int bvbr[2], bvbt[2];       /* roadmenu round 4 BVB: ramp / transition column of an accepted bridge end (+s / -s) */
 } BvPass;
+#define BVB_NONE (-0x7fffffff)
 static int bvx_spans(BvPass *p, int sa, int sb, int w0, BYTE *kind, const char **why, int *bad_e);  /* task bvx */
 static int bvx_boxes(BvPass *p, int sa, int sb, int w0, const BYTE *kind, int lo_tee, int hi_tee, int lo_av,
                      int hi_av);                                                       /* task bvx, avx32 */
@@ -418,6 +469,62 @@ static int bv_full(BvPass *p, int s, int w) {
     return bv_road(p, s, w) && bv_road(p, s, w + 1) && bv_road(p, s, w + 2) &&
            !bv_cl(p, s, w) && !bv_cl(p, s, w + 1) && !bv_cl(p, s, w + 2) &&   /* task diagbv: a diagonal boulevard's */
            !bv_prot(p, s, w) && !bv_prot(p, s, w + 1) && !bv_prot(p, s, w + 2);              /* task avx32 (img16) */
+}
+
+/* BVB (roadmenu round 4): column s, rows w0..w0+2 of the read window */
+static WORD bvb_id(BvPass *p, int s, int w) { return (WORD)(rb_at(&p->b, bv_rx(p->axis, s, w), bv_rz(p->axis, s, w)) & 0xffff); }
+static int bvb_ramps(BvPass *p, int s, int w0) {            /* three road bridge ramps along the run (AVB axis = 1 - BV axis) */
+    int k;
+    for (k = 0; k < 3; k++) if (!avb_ramp(bvb_id(p, s, w0 + k), 1 - p->axis)) return 0;
+    return 1;
+}
+static int bvb_slopes(BvPass *p, int s, int w0) {           /* three road slopes (stock or a BVS sloped piece) */
+    int k;
+    for (k = 0; k < 3; k++) if (!avb_slope(bvb_id(p, s, w0 + k))) return 0;
+    return 1;
+}
+/* the run's last column se (st = +1 at the +s end, -1 at the -s end): -> 1 a bridge end, *ktr = its transition column
+   (the first column in from the ramps that is not three slopes); 0 not one (the old end rules decide) */
+static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
+    int c = se, n = 0;
+    if (!bvb_ramps(p, se + st, w0)) return 0;
+    while (n < AVB_MAXSLOPE && bvb_slopes(p, c, w0)) { c -= st; n++; }
+    if (bvb_slopes(p, c, w0)) {
+        if (!g_bv_dry) logf("bv: run axis %d row %d: bridge end at column %d: more than %d slope columns before the ramps, "
+                            "not a BVB end", p->axis, w0, se + st, AVB_MAXSLOPE);
+        return 0;
+    }
+    if (bv_road(p, c, w0 - 1) || bv_road(p, c, w0 + 3)) return 0;      /* a junction on the transition column */
+    if (g_bv_inload && !(bvb_id(p, c, w0) == g_bvb[e ? 1 : 0] && bvb_id(p, c, w0 + 2) == g_bvb[e ? 0 : 1] &&
+                         bvb_id(p, c, w0 + 1) == g_bvb[2])) {
+        static volatile LONG nlog;
+        if (InterlockedIncrement(&nlog) <= 50)
+            logf("bv: load: run axis %d row %d: bridge end at column %d not converted before this save (BVB load rule: a "
+                 "road edit there converts it)", p->axis, w0, se + st);
+        return 0;
+    }
+    *ktr = c;
+    return 1;
+}
+/* AVB HOP marks (LANEDENSITY obeys the stock straight matrix there): the slope columns past the transition column kt,
+   the ramp column rc, every deck column and the far ramp column, three rows. Read from the layer (a long bridge leaves
+   the read window). No far ramp column: nothing marked. */
+static int bvb_mark(BYTE *mgr, void *lay, int W, int H, int axis, int kt, int rc, int st, int w0) {
+    int c, n, k, kf = BVB_NONE;
+    for (n = 1; n <= AVB_MAXSPAN; n++) {
+        int ok = 1, any0 = 0;
+        for (k = 0; k < 3; k++) {
+            DWORD v = rb_read(mgr, lay, bv_rx(axis, rc + st * n, w0 + k), bv_rz(axis, rc + st * n, w0 + k), W, H);
+            if (!v) any0 = 1;
+            if (!avb_ramp((WORD)(v & 0xffff), 1 - axis)) ok = 0;
+        }
+        if (any0) break;
+        if (ok) { kf = rc + st * n; break; }
+    }
+    if (kf == BVB_NONE) return 0;
+    for (c = kt + st; c != kf + st; c += st)
+        for (k = 0; k < 3; k++) avb_hon(bv_rx(axis, c, w0 + k), bv_rz(axis, c, w0 + k), 1);
+    return (kf - kt) * st;
 }
 
 /* task orthfix BVXING: is column s (rows w..w+2) a crossing column? The three cells hold one Protected crossing base
@@ -687,6 +794,14 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
     *psb = sb;
     sa += cut_lo;                                                        /* task avx32 */
     sb -= cut_hi;
+    p->bvbr[0] = p->bvbr[1] = BVB_NONE;                                  /* roadmenu round 4: BVB bridge ends */
+    for (e = 0; e < 2 && bvb_on(); e++) {
+        int se = e ? sa : sb, st = e ? -1 : 1, ktr;
+        if ((e ? cut_lo : cut_hi) || !bvb_end(p, se, st, w0, e, &ktr)) continue;
+        if ((ktr - (e ? sb : sa)) * st < 0) continue;                    /* the slopes ate the whole run */
+        p->bvbr[e] = se + st; p->bvbt[e] = ktr;
+        if (e) sa = ktr; else sb = ktr;
+    }
     for (k = 0; k < 3; k++) { p->ovc[0][k] = 0x7fffffff; p->ovc[1][k] = -0x7fffffff; }
     {
         int ns;
@@ -752,6 +867,7 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
         for (k = 0; k < 3; k++) if (bv_road(p, se + st, w0 + k)) { got++; row = k; if (first < 0) first = k; }
         for (k = 0; k < 3; k++) nclm += bv_rraw(p, se + st, w0 + k) && bv_cl(p, se + st, w0 + k);   /* task diagbv */
         for (k = 0; k < 3; k++) graw += bv_rraw(p, se + st, w0 + k);           /* orthfix BVDIAG: DBV cells are hidden */
+        if (p->bvbr[e] != BVB_NONE) { endtyp[e] = 9; endkeep[e] = -1; continue; }   /* roadmenu round 4: BVB */
         if (e ? cut_lo : cut_hi) {                                        /* task avx32: ragged end */
             if (kind[se - sa]) { *why = "ragged end on a junction column"; *bad_e = e; return 0; }
             endtyp[e] = 7; endkeep[e] = -1;
@@ -834,9 +950,9 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
         f3[e] = 1;
         g_bvnt_skip[e] = c1;
     }
-    /* bvx: 4 = T, diagbv: 5 = DBV, avx32: 6 = box + avenue, 7 = ragged */
-    endhi = endtyp[0] == 1 ? 1 : endtyp[0] == 4 || endtyp[0] == 6 ? teew[0] : endtyp[0] >= 5 ? 0 : BV_TAPER;
-    endlo = endtyp[1] == 1 ? 1 : endtyp[1] == 4 || endtyp[1] == 6 ? teew[1] : endtyp[1] >= 5 ? 0 : BV_TAPER;
+    /* bvx: 4 = T, diagbv: 5 = DBV, avx32: 6 = box + avenue, 7 = ragged, roadmenu round 4: 9 = bridge (BVB, 1 column) */
+    endhi = endtyp[0] == 1 || endtyp[0] == 9 ? 1 : endtyp[0] == 4 || endtyp[0] == 6 ? teew[0] : endtyp[0] >= 5 ? 0 : BV_TAPER;
+    endlo = endtyp[1] == 1 || endtyp[1] == 9 ? 1 : endtyp[1] == 4 || endtyp[1] == 6 ? teew[1] : endtyp[1] >= 5 ? 0 : BV_TAPER;
     normlo = sa + endlo;
     normhi = sb - endhi;
     if (normhi < normlo && !(shortrun && normhi == normlo - 1)) { *why = "run too short for its ends"; return 0; }
@@ -867,6 +983,8 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
                  (s == sa - 1 && endtyp[1] >= 2 && (k == endkeep[1] || ((endtyp[1] == 3 || endtyp[1] == 6) && k == endkeep[1] + 1))) ||
                  bv_cl(p, s, w0 + k) ||                              /* task diagbv */
                  (s == sb + 1 && endtyp[0] == 7) || (s == sa - 1 && endtyp[1] == 7) ||  /* task avx32: the stock rest */
+                 (s == sb + 1 && endtyp[0] == 9 && k >= 0 && k <= 2) ||               /* roadmenu round 4: BVB slopes / */
+                 (s == sa - 1 && endtyp[1] == 9 && k >= 0 && k <= 2) ||               /* ramps past the transition */
                  (s == sb + 1 && endtyp[0] == 8 && k >= 0 && k <= 2 && p->dn[0][k] >= 1) ||   /* orthfix BVDIAG */
                  (s == sa - 1 && endtyp[1] == 8 && k >= 0 && k <= 2 && p->dn[1][k] >= 1);
             if (!ok) { *why = "touches road"; return 0; }
@@ -884,6 +1002,13 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
                     else if (j < p->dn[e][1]) bv_put(p, sc, w0 + 1, g_bv_p[BV_MIDDLE], 0);
                     else bv_put(p, sc, w0 + 1, g_bv_p[BV_NOSE], e ? 2 : 0);
                 }
+            continue;
+        }
+        if (endtyp[e] == 9) {                                /* roadmenu round 4: BVB transition column */
+            int c = e ? sa : sb;
+            bv_put(p, c, w0, g_bvb[e ? 1 : 0], 2);           /* row 0 travels +s: merges at the +s end, splits at -s */
+            bv_put(p, c, w0 + 2, g_bvb[e ? 0 : 1], 0);       /* row 2 travels -s */
+            bv_put(p, c, w0 + 1, g_bvb[2], e ? 2 : 0);
             continue;
         }
         if (endtyp[e] >= 4) continue;  /* task bvx: the T's box comes with bvx_boxes; diagbv: DBV; avx32: box + avenue */
@@ -1129,6 +1254,16 @@ static void bv_decide_part(void *ctx, BvPass *P, int sa, int sb, int w, const in
     if (nw || !strcmp(d->who, "load"))
         logf("bv: %s: boulevard axis %d, columns %d..%d at row %d, %d cell(s), %d written", d->who, axis, sa, sb, w, P->n,
              nw);
+    for (k = 0; k < 2; k++)                                                             /* roadmenu round 4: BVB */
+        if (P->bvbr[k] != BVB_NONE) {
+            int span = bvb_mark(d->mgr, d->lay, d->W, d->H, axis, P->bvbt[k], P->bvbr[k], k ? -1 : 1, w);
+            InterlockedIncrement(&g_bv_n_bvb);
+            if (nw || !strcmp(d->who, "load"))
+                logf("bv: %s: boulevard axis %d row %d: %s end on three bridge ramps (column %d), transition column %d, "
+                     "HOP %s", d->who, axis, w, k ? "-s" : "+s", P->bvbr[k], P->bvbt[k],
+                     span ? "marked to the far ramps" : "not marked (no far ramp column)");
+            (void)span;
+        }
     d->nw += nw;
 }
 
@@ -1346,6 +1481,7 @@ static void bv_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
     int round;
     BYTE *keep;
     if (!g_bv_p[0] || W < 4 || H < 4 || W > 4096 || H > 4096) return;
+    g_bv_inload = who && !strcmp(who, "load");                                     /* roadmenu round 4: BVB load rule */
     if (g_bv_grow < 0) {
         g_bv_grow = !env_off("SC3NETMOD_BVGROW");
         logf("bv: BVGROW %s (SC3NETMOD_BVGROW)", g_bv_grow ? "on" : "off");

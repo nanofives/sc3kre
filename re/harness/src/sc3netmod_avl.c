@@ -168,7 +168,15 @@ static int avb_road_slope(WORD id) {                         /* a plain road slo
     WORD b = id < 20000 ? id : g_base[id];
     return b == 31 || b == 32;
 }
+#ifndef AVB_MAXSLOPE                                        /* also set by sc3netmod_bv.c (BVB), included first */
 #define AVB_MAXSLOPE 4
+#endif
+/* round 4 (orchestrator "AVB HOP for bridges longer than 64 deck rows"): the far ramp row is searched over the whole
+   map side (1024 cells, the largest map). The walk stops at the first row that is not two road cells, so a short
+   bridge costs what it did. */
+#ifndef AVB_MAXSPAN
+#define AVB_MAXSPAN 1024
+#endif
 
 static void avl_line(const char *path, const char *line) {
     unsigned long v, b, s;
@@ -1061,7 +1069,7 @@ static void avb_mark(AvlPass *p, int axis, int ax, int az, int ktr, int kend, in
 #define AVB_SET(K, ON) { int x_ = ax + dx * (K), z_ = az + dz * (K); avb_hon(x_, z_, ON);         avb_hon(x_ + (axis ? 0 : 1), z_ + (axis ? 1 : 0), ON); }
     if (g_avb_hop <= 0) return;
     for (k = ktr + end; k != kend; k += end) AVB_SET(k, on)       /* slope rows */
-    for (n = 1; n <= 64; n++) {                                   /* the far ramp row */
+    for (n = 1; n <= AVB_MAXSPAN; n++) {                          /* the far ramp row (round 4: was 64 rows) */
         DWORD a, b;
         AVB_ROW(kend + end * n, a, b)
         if (!a || !b) break;
