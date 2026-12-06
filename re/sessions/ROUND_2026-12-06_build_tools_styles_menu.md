@@ -158,3 +158,11 @@ three concrete steps and a draft note to thronekidd in plain English (the owner 
 roadmenu, forcetunnel and forcebridge share the road tool: message each other on day one (export home, hotkeys).
 stylesets and menubtn share `sc3_styles_open()`. The orchestrator merges in the order results arrive, then a small
 follow-up wires the buttons.
+
+## Owner calls answered 2026-12-06
+
+| # | call | answer |
+|---:|---|---|
+| 1 | Download thronekidd's v2026.12.03 zip for reading | yes. In `stage\sc3ku_dl\v2026.12.03` (zip SHA-256 7b9e3235...285a8f04, extracted in `x`, 1,447 files), untrusted, read only |
+| 2 | What may sit under a forced land bridge | "Networks only, and then except if there's column or infrastructure that reaches ground": networks cross under the deck, not on a cell where a column reaches the ground. No zones or buildings |
+| 3 | How far the Styles button goes | "Full editor in game": create / rename / delete a style and pick its buildings inside the game (stream stylesets, step c) |
