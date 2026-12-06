@@ -1474,3 +1474,38 @@ menubtn.styles=Stili
 menubtn.styles_stub=Disponibile con la mod degli stili.
 # en: Styles
 menubtn.styles_title=Stili
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Roads: avenue in one drag
+resize.mt_roadmenu=Strade: viale in un tratto
+# en: Avenue
+resize.roadmenu_avenue=Viale
+# en: Boulevard (3 wide)
+resize.roadmenu_boulevard=Corso (3 file)
+# en: Force bridge
+resize.roadmenu_bridge=Forza ponte
+# en: Cannot build: row %d has no cells
+resize.roadmenu_empty=Impossibile: la fila %d non ha caselle
+# en: Cannot build: row 1 has no cells
+resize.roadmenu_empty1=Impossibile: la fila 1 non ha caselle
+# en: Forced tunnel and bridge: not installed
+resize.roadmenu_noforce=Tunnel e ponte forzati: non installati
+# en: Cannot build: row %d is off the map
+resize.roadmenu_offmap=Impossibile: la fila %d esce dalla mappa
+# en: Cannot build: row %d, cell %ld,%ld (%s)
+resize.roadmenu_refused=Impossibile: fila %d, casella %ld,%ld (%s)
+# en: Road
+resize.roadmenu_road=Strada
+# en: Roads
+resize.roadmenu_title=Strade
+# en: Rail
+resize.roadmenu_title_rail=Binari
+# en: Force tunnel
+resize.roadmenu_tunnel=Forza tunnel
+# en: something built in the way
+resize.roadmenu_why_block=qualcosa di costruito sul percorso
+# en: road rule
+resize.roadmenu_why_rule=regola della strada
+# en: slope
+resize.roadmenu_why_slope=pendenza
+# en: water
+resize.roadmenu_why_water=acqua
