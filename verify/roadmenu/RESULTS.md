@@ -249,3 +249,107 @@ destination lots. The probe outputs are `verify/roadmenu/work/avb_paths_*.json` 
 - Merge: the forced-pair runs used a scratch build with forcebridge's round-2 batch (uncommitted in its worktree). The
   worktree build without it compiles (592,896 bytes) and the stock pair needs nothing from it. The release needs
   `netpack install avenue_bridge` in the stage tree.
+
+## Round 4 (2026-12-06, worktree from main 560e084e): TAB widths, avenue side, forced rows, boulevards at bridges
+
+Verdict: all five items are built and checked in game, except one part of item 2: the four view rotations were not
+tested (see item 2). All mods build (13 DLLs, 0 errors).
+
+| # | item | result |
+|---|---|---|
+| 1 | TAB switches road / avenue / boulevard | Road tool selected: TAB = Calle -> Avenida -> Bulevar -> Calle, Shift+TAB back, posted keys only. The panel stays as the visible state: its radio row follows TAB, title "Calles (TAB)", cost label "Avenida (TAB)". No dropdown |
+| 2 | Avenue rows centred | rule below, checked at rotation 0 |
+| 3 | sc3_force_span_rows | forcetunnel's signature (`mgr, net, nrows, pts, rb, re, cell_cost`), called in rdm_build94 after the batch calls and before row 1. 0 = nothing built. The hunk is byte-identical to the one in forcetunnel's worktree |
+| 4 | Boulevards at three parallel bridges | BVB block: both banks convert, each outer bridge carries one direction, the middle bridge two-way (traffic below) |
+| 5 | AVB HOP past 64 deck rows | span search 1024 rows. Lab bridge: 68 deck rows, marked at both ends, 0 side steps |
+
+### 1. TAB and ROTPLACE
+
+`rdm_key` runs in rz_wndproc right after ROTPLACE's `rp_key`. ROTPLACE takes TAB only when the current tool is a
+building tool (SIMGEOM vtables). rdm_key takes it only for the Road tool (SIMNTWRK vtable 0x1002bef8). A press is
+swallowed by the first block that matches, so the two can never both fire. A focused text field (`rz_text_focus`),
+Ctrl / Alt, and every other tool leave TAB to the game as before. Auto-repeat gives one step per press.
+Off: `SC3RESIZE_ROADMENU_TAB=0`.
+
+### 2. Avenue side rule ("always centred")
+
+Two rows have no middle row, so the rule is: **the avenue's middle line is the cell edge nearest to where you pressed,
+across the drag**. Press in the lower half of a cell and row 2 goes on that side. Press in the upper half and it goes
+on the other side.
+- The road tool snaps its drag start to the cell (handler +0x40, low byte 0 on every press measured). So a new wrap of
+  the Road tool's CVOnMouseDownL (vtable 0x1002bef8 +0x20) asks the view's own pick (handler +0xc vt+0x8c, SIMSPR
+  0x1001d698) a few pixels out along the four screen diagonals. Each diagonal crosses one edge of the cell's diamond.
+  The edge reached in fewer pixels is the nearer one.
+- The cursor's cell is always one of the two rows. The press does not move, so the side cannot flip while dragging.
+- The result is a world cell edge, so the rule does not depend on zoom, rotation or height. Rotations 1..3 were not
+  run in game. That they give the same avenue for the same press follows from the code only.
+- A press that cannot be measured falls back to +z / +x.
+- Checked: press 10,5 px below-right of the cell centre gives side +z, press -10,-5 gives -z
+  (`owner_shots/r4_avenue_side_press_point.jpg`). Boulevard keeps the dragged row in the middle.
+- Round 1 rule (screen-right): `SC3RESIZE_ROADMENU_SIDE=0`.
+
+### 4. BVB (sc3netmod_bv.c, off `SC3NETMOD_BVBRIDGE=0`, package avenue_bridge 0.3.0)
+
+- New BV end kind 9: the column past the run holds three road bridge ramps (AVB's list).
+- The transition column is the last flat column. Up to 4 slope columns between it and the ramps go back to stock and
+  are marked for HOP.
+- Pieces on the transition column:
+  - 21745 MERGE / 21746 SPLIT on the outer rows: the lanes of 21743 / 21744 under BV's own ids, because AVL reverts its
+    own pieces when they are in no avenue band. Art of the boulevard outer row.
+  - 21747 on the middle row: the middle's third lanes, +x at z 14 and -x at z 241, move to the ramp's slots, +x z 80 and
+    -x z 175. Same directions, so no crossing lanes. The middle bridge stays two-way.
+- The -s end is the +s end turned half a circle.
+- Load rule as AVB: a bridge end is accepted on load only when its transition column already holds the three pieces.
+  Measured on reload of the lab town: the unconverted west end logged "not converted before this save", the converted
+  east end kept its pieces.
+- `netpack validate`: OK, 29 files.
+- Stock pair over water from one Bulevar drag: both banks convert (`owner_shots/r4_boulevard_three_bridges_water.jpg`).
+  An approach of 6 columns is too short for BV, as before. With 16 columns per bank it converts.
+
+### 4 + 5. Traffic (one lab town, both items)
+
+Setup:
+- New lab town in the round 3 save (Roadless Paradise): homes x 83..97, jobs x 175..189, rows 129..139.
+- One forced Bulevar bridge, rows 133..135, x 99..174. Decks 103..170 = 68 rows. Family 16067 / 11300..11304 / 11266.
+- Boulevard approaches on both banks. The bridge is the only link.
+- Grown about 5 game years, then saved (`work/r4/bvb_grown.sc3`).
+- Two runs from that save at speed 4, 240 s each. Probe: `avbridge_trips.py --box 103,133,170,135`.
+  Analysis: new `netmod/bvbridge_paths.py`.
+
+| run | trips | arrived | row 0 (z 133) | middle (z 134) | row 2 (z 135) | side steps between deck rows |
+|---|---|---|---|---|---|---|
+| control, `SC3NETMOD_BVBRIDGE=0` | 3,597 | 80.8% | 0 | 127 E + 48 W | 0 | 0 |
+| BVB | 2,336 | 84.5% | **29 E, 0 W** | 43 E + 1 W | **0 E, 38 W** | **0** |
+
+(crossings counted per trip path, E = +x)
+
+- In the control, the stock router sent every crossing over the middle bridge, and the two outer bridges carried
+  nothing.
+- With BVB, each direction uses its own outer bridge. The middle bridge carries both directions. No trip steps
+  between bridges over the 68 deck rows, so the HOP span past 64 rows holds.
+- Monthly trip bursts landed 3 times in the control window and 2 times in the BVB window, so the trip totals differ.
+  The arrival rate did not drop.
+
+### Pictures (local, never committed)
+
+- `owner_shots/r4_tab_panel.jpg`
+- `owner_shots/r4_avenue_side_press_point.jpg`
+- `owner_shots/r4_boulevard_three_bridges_water.jpg`
+- `owner_shots/r4_boulevard_long_bridge_town.jpg`
+
+### Files changed since 560e084e
+
+- `re/harness/src/sc3resize_roadmenu.c`: TAB, the side probe and its CVOnMouseDownL wrap, label / title, forcetunnel's
+  rows call.
+- `re/harness/src/sc3resize.c`: rdm_key in rz_wndproc.
+- `re/harness/src/sc3netmod_bv.c`: BVB.
+- `re/harness/src/sc3netmod_avl.c`: AVB_MAXSPAN, guarded macros.
+- `re/harness/src/sc3netmod.c`: bvb line filter.
+- `re/tools/netmod/avbridge.py`: 3 new specs.
+- `re/tools/netmod/netpack.py`, `netpack.schema.json`: the bvb line.
+- `re/tools/netmod/examples/avenue_bridge/`: manifest 0.3.0, avb_21745..21747.lanes.json. `art/20700` is gitignored, a
+  copy of boulevard's art/20700.
+- New (gitignored re/tools, `git add -f`): `re/tools/netmod/bvbridge_paths.py`. Changed: `re/tools/roadmenu_drive.py`
+  (press, tab).
+- `re/analysis/AVENUE_LANES.md` (section 4), this section, `re/sessions/STATUS_roadmenu.md`.
+- Release: `netpack install` avenue_bridge 0.3.0 into stage\src. Copy art/20700 next to art/11204 first.

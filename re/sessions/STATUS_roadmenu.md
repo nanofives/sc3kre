@@ -89,3 +89,19 @@ DONE, built and checked in game (RESULTS.md has the table).
   Road panel is shown. Posted window messages work. Not changed.
 - files: sc3netmod_avl.c, sc3netmod_lanes.c, netpack.py, new examples/avenue_bridge/, netmod/avbridge.py,
   netmod/avbridge_trips.py, avbridge_drive.py, AVENUE_LANES.md, RESULTS.md.
+
+## round 4 (2026-12-06, worktree from main 560e084e) - DONE, see RESULTS.md "Round 4"
+- 1 TAB steps Calle / Avenida / Bulevar on the Road tool (disjoint from ROTPLACE by tool vtable); panel row follows.
+- 2 Avenue side = cell edge nearest the press point (pick probe at CVOnMouseDown, road tool vt +0x20 wrap). Rotation 0
+  checked, rotations 1..3 static only.
+- 3 forcetunnel's sc3_force_span_rows call, byte-identical hunk.
+- 4 BVB in sc3netmod_bv.c + avenue_bridge 0.3.0 (21745..21747). 5 AVB_MAXSPAN 1024.
+- Traffic (lab town, 68 deck rows): control all on the middle bridge; BVB row 0 29 E / 0 W, row 2 0 E / 38 W, middle
+  43 E / 1 W, 0 side steps, arrival 84.5% (control 80.8%).
+- files owned: sc3resize_roadmenu.c, sc3resize.c, sc3netmod_bv.c, sc3netmod_avl.c, sc3netmod.c, avbridge.py, netpack.py,
+  netpack.schema.json, examples/avenue_bridge/{manifest.json, avb_21745..21747.lanes.json}, roadmenu_drive.py,
+  new netmod/bvbridge_paths.py (git add -f), AVENUE_LANES.md, MAIN verify/roadmenu/RESULTS.md.
+- merge: with forcetunnel round 3 (sc3netmod_forcerows.c). The release needs avenue_bridge 0.3.0 installed in stage\src,
+  with art/20700 copied in (local copy at devoadmenu\wte	ools
+etmod\examplesvenue_bridgert).
+- dev tree holds a netpack ledger (copied from stage\src) and the lab saves bvb_town*.sc3 / bvb_grown.sc3.
