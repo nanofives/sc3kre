@@ -252,6 +252,48 @@ forcebridge.r_ridge=Cannot force the bridge: the ground is higher than both ends
 # sc3netmod_forcebridge.c
 forcebridge.r_under=Cannot pass this network under the bridge here (bridge type or ground level)
 
+# ---- forcetunnel
+# sc3netmod_forcetunnel.c
+forcetunnel.ask=Build a %d-cell tunnel for %%s?
+# sc3netmod_forcetunnel.c
+forcetunnel.ask_earth=Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
+# sc3netmod_forcetunnel.c
+forcetunnel.edge=the tunnel leaves the map
+# sc3netmod_forcetunnel.c
+forcetunnel.high=the ground is too high
+# sc3netmod_forcetunnel.c
+forcetunnel.long=the drag is longer than %d cells
+# sc3netmod_forcetunnel.c
+forcetunnel.money=there is not enough money
+# sc3netmod_forcetunnel.c
+forcetunnel.monorail=Another mod handles rail tunnels (monorail)
+# sc3netmod_forcetunnel.c
+forcetunnel.mp=Force tunnel is not available in a multiplayer session
+# sc3netmod_forcetunnel.c
+forcetunnel.notbuilt=the game did not accept the drag, nothing was built
+# sc3netmod_forcetunnel.c
+forcetunnel.occupied=a building or another network is where the ground would have to move
+# sc3netmod_forcetunnel.c
+forcetunnel.off=Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
+# sc3netmod_forcetunnel.c
+forcetunnel.refused=Cannot force a tunnel: %s
+# sc3netmod_forcetunnel.c
+forcetunnel.rows=the avenue's rows need different ground
+# sc3netmod_forcetunnel.c
+forcetunnel.short=the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
+# sc3netmod_forcetunnel.c
+forcetunnel.straight=a tunnel must run in a straight line along the grid
+# sc3netmod_forcetunnel.c
+forcetunnel.toomany=the ground would have to move at %d points (the limit is %d)
+# sc3netmod_forcetunnel.c
+forcetunnel.toomuch=the ground would have to move more than %d cells away from the tunnel
+# sc3netmod_forcetunnel.c
+forcetunnel.tunnel=there is already a tunnel on that line
+# sc3netmod_forcetunnel.c
+forcetunnel.water=there is water in the way
+# sc3netmod_forcetunnel.c
+forcetunnel.watertable=it would have to dig below the water level
+
 # ---- graphs
 # sc3resize_graphs.c
 graphs.abandoned=Abandoned
@@ -1635,40 +1677,3 @@ xferhint.ok=Interchange: YES, rail and subway both lead to other stations
 xferhint.row=Interchange:
 # sc3resize_waterhint.c
 xferhint.rule=touches on any side, corners excluded; trips from rail leave by subway and from subway by rail
-# ---- forcetunnel
-# sc3netmod_forcetunnel.c
-forcetunnel.ask=Build a %d-cell tunnel for %%s?
-# sc3netmod_forcetunnel.c
-forcetunnel.ask_earth=Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
-# sc3netmod_forcetunnel.c
-forcetunnel.edge=the tunnel leaves the map
-# sc3netmod_forcetunnel.c
-forcetunnel.high=the ground is too high
-# sc3netmod_forcetunnel.c
-forcetunnel.long=the drag is longer than %d cells
-# sc3netmod_forcetunnel.c
-forcetunnel.money=there is not enough money
-# sc3netmod_forcetunnel.c
-forcetunnel.monorail=Another mod handles rail tunnels (monorail)
-# sc3netmod_forcetunnel.c
-forcetunnel.mp=Force tunnel is not available in a multiplayer session
-# sc3netmod_forcetunnel.c
-forcetunnel.occupied=a building or another network is where the ground would have to move
-# sc3netmod_forcetunnel.c
-forcetunnel.off=Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
-# sc3netmod_forcetunnel.c
-forcetunnel.refused=Cannot force a tunnel: %s
-# sc3netmod_forcetunnel.c
-forcetunnel.short=the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
-# sc3netmod_forcetunnel.c
-forcetunnel.straight=a tunnel must run in a straight line along the grid
-# sc3netmod_forcetunnel.c
-forcetunnel.toomany=the ground would have to move at %d points (the limit is %d)
-# sc3netmod_forcetunnel.c
-forcetunnel.toomuch=the ground would have to move more than %d cells away from the tunnel
-# sc3netmod_forcetunnel.c
-forcetunnel.tunnel=there is already a tunnel on that line
-# sc3netmod_forcetunnel.c
-forcetunnel.water=there is water in the way
-# sc3netmod_forcetunnel.c
-forcetunnel.watertable=it would have to dig below the water level

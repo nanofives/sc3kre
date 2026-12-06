@@ -90,4 +90,30 @@ static int force_span_dialog(void *mgr, const char *body, int cost, DWORD msg) {
     return r;
 }
 
+/* ---- refusals after the drag (shared, round 2) ----
+ * A refusal found inside a drag happens inside the Road tool's mouse-up Apply (and inside roadmenu's per-row loop). A
+ * modal dialog there let the click that closes it reach the line-selection handler again (measured 2026-12-06, forced
+ * tunnel, Avenue with row 2 refused: fault at SIMNTWRK+0x2597F in the mouse-up handler on a freed object). So refusals
+ * are kept and posted to the game window, and shown from its message loop once the Apply has returned. Both blocks'
+ * window procedures call force_span_dialog_msg first; whichever runs first shows it. The Yes / No questions stay
+ * synchronous (before the build, as the stock questions are). */
+#define WM_FS_DIALOG (WM_APP + 0x5F8)
+static void *g_fs_lmgr;
+static char g_fs_ltxt[512];
+static DWORD g_fs_lmsg;
+static volatile LONG g_fs_lpend;
+
+static void force_span_dialog_later(HWND h, void *mgr, const char *body, DWORD msg) {
+    lstrcpynA(g_fs_ltxt, body, sizeof(g_fs_ltxt));
+    g_fs_lmgr = mgr; g_fs_lmsg = msg;
+    if (!h) { force_span_dialog(mgr, body, 0, msg); return; }   /* no window subclassed yet: as before */
+    if (!InterlockedExchange(&g_fs_lpend, 1)) PostMessageA(h, WM_FS_DIALOG, 0, 0);
+}
+
+static int force_span_dialog_msg(UINT m) {
+    if (m != WM_FS_DIALOG) return 0;
+    if (InterlockedExchange(&g_fs_lpend, 0) && g_fs_lmgr && g_fs_ltxt[0]) force_span_dialog(g_fs_lmgr, g_fs_ltxt, 0, g_fs_lmsg);
+    return 1;
+}
+
 #endif /* SC3NETMOD_FORCESPAN_C */
