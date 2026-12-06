@@ -74,3 +74,28 @@ own tree only, no game running.
 ## asks of other sessions
 - stylesets: export sc3_styles_open / sc3_styles_available from sc3resize.dll as agreed; my button picks it up with no
   change. Its window must be a child of *(0x004faa3c) at the menu.
+
+## round 2 (2026-12-06, owner: animated, MAXIS logo, same font) - DONE (merge-ready, not committed)
+
+verdict: built + checked in game (verify/menubtn/RESULTS.md "Round 2").
+- Animation: stock code already ran on our buttons (create_main_menu_btn, default flags 0x14 from the ctor 0x00439a74:
+  loop while hovered, 101 ms per step in GZPaint 0x00439ca0, stop on the current frame when left; Salir clears 0x10 and has
+  a click sheet, the MAXIS logo button sets flag 8). Our art barely moved (5 grey levels on 12% of pixels per step, stock
+  7.6..16.8 on 27..49%): generator now ripples the paper 3x harder and animates the props (screens, LEDs, two packets on
+  the cable; flag, tower glint, beacon, chimney smoke): 9..11 on 36..45%. In game: exact 8-step period, same cadence as stock.
+- MAXIS stamp: block drawn by the generator at the stock screen size (Escenario 41 x 22 px), ring + letters copied at run
+  time from MAIN.IXF Cargar 0x22729932 frame 0 (mbt_src_load / mbt_stamp, ink ratio per channel, 3 x 3 sub-samples),
+  placed by the per-frame corners the generator appends to the BMP ("MBTS"). No EA pixels in our files.
+  SC3RESIZE_MENUBTN_STAMP=0 = empty block. Labels: Styles ly 108 -> 80, Multiplayer 120 -> 128 (stays under "Jugar escenario").
+- Font: labels are game text (cSC3WinMainMenuLabel::GZPaint 0x0043980b, font slot 0x10 = SERIF17.FBF), ours use the same
+  calls: identical (ink colours equal, glyph IoU 0.959). At x1.5 / Auto both blur because MENUSCALE resamples the frame;
+  sharp menu text = NATIVETEXT pass on MENUSCALE (option A, one child round), costed, not built (owner's call).
+- Checks: 800x600 + x1.5 on the owner's menu_bg.bmp, both clicks (real Styles window now), city -> menu -> city -> menu ->
+  Salir (19 children per menu, MENUMASK once), loader + 12 mods build, art byte-reproducible.
+
+files owned (dev\menubtn\wt, uncommitted): re/tools/menubtn_render.py, re/tools/mbt_lab.py,
+re/harness/src/sc3resize_menubtn.c, re/harness/art/menubtn_mp.bmp, re/harness/art/menubtn_styles.bmp,
+re/sessions/STATUS_menubtn.md; MAIN verify/menubtn/RESULTS.md (Round 2 section), MAIN verify/menubtn/owner_shots/r2_*
+(never committed).
+
+blocked on: nothing. owner call: font option A / B / none.

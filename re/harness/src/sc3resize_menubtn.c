@@ -52,14 +52,19 @@ typedef struct {
     DWORD id;
     const char *file;     /* beside the DLL */
     LONG x, y;            /* frame top-left on the 800x600 screen (the menu window is 640x480 at (80,60): local = x - 80) */
-    LONG lx, ly;          /* label centre, relative to the frame */
+    LONG lx, ly;          /* label centre, relative to the frame. Round 2 (MAXIS stamp): the stamp's letters sit at
+                             y ~105 of our 138-px frame (block y 89..125, x 54..106). Stock Jugar escenario (same frame
+                             height) puts its label just above its block, 6 px over it: Styles does the same (ly 80, label
+                             y 66..95). Multiplayer cannot go up: its label would run into "Jugar escenario" (screen
+                             y 144..173, x to 576; ours from 572), so it sits under the letters (ly 128, label y 114..143,
+                             over the block's bottom edge only) */
     DWORD back;           /* label outline colour (stock: one per button, 0x40601f .. 0x807860) */
     SC3TXT text;
 } MBT_BTN;
 static MBT_BTN g_mbt_btn[2] = {
-    { MBT_ID_MP,  "menubtn_mp.bmp",     568, 62, 80, 120, 0x405a78,
+    { MBT_ID_MP,  "menubtn_mp.bmp",     568, 62, 80, 128, 0x405a78,
       { SC3KEY("menubtn.mp"), "Multijugador", "Multiplayer" } },
-    { MBT_ID_STY, "menubtn_styles.bmp",  84, 60, 74, 108, 0x786048,
+    { MBT_ID_STY, "menubtn_styles.bmp",  84, 60, 74, 80, 0x786048,
       { SC3KEY("menubtn.styles"), "Estilos", "Styles" } } };
 
 static int   g_mbt = 1, g_mbt_on;
@@ -87,7 +92,8 @@ static void mbt_config(void) {
 }
 
 /* ---- the sheet: 32-bit BMP (BI_RGB, bottom-up or top-down), straight alpha in the 4th byte. Returns BGRA top-down. */
-static BYTE *mbt_load_bmp(const char *leaf, LONG *w, LONG *h) {
+#define MBT_NFR 8
+static BYTE *mbt_load_bmp(const char *leaf, LONG *w, LONG *h, float (*smap)[6], int *nsmap) {
     char path[MAX_PATH];
     DWORD len = 0, off;
     BYTE *f, *out;
@@ -105,6 +111,15 @@ static BYTE *mbt_load_bmp(const char *leaf, LONG *w, LONG *h) {
     }
     out = (BYTE *)malloc((size_t)bw * *h * 4);
     if (out) for (y = 0; y < *h; y++) memcpy(out + (size_t)y * bw * 4, f + off + (size_t)(bh < 0 ? y : *h - 1 - y) * bw * 4, (size_t)bw * 4);
+    *nsmap = 0;
+    {   /* round 2: the stamp map menubtn_render.py appends after the pixels ("MBTS", 1, frames, 6 floats per frame) */
+        DWORD t = off + (DWORD)(bw * *h * 4);
+        if (t + 12 <= len && !memcmp(f + t, "MBTS", 4) && *(DWORD *)(f + t + 4) == 1 && *(DWORD *)(f + t + 8) == MBT_NFR &&
+            t + 12 + MBT_NFR * 24 <= len) {
+            memcpy(smap, f + t + 12, MBT_NFR * 24);
+            *nsmap = MBT_NFR;
+        }
+    }
     free(f);
     return out;
 }
@@ -130,6 +145,147 @@ static void mbt_mask_add(void) {
     logf("MENUBTN> %d of %d edge pixels registered with MENUMASK", n, g_mbt_nring);
 }
 
+/* ---- MAXIS stamp (round 2, owner: "they have the maxis logo at the bottom the same way the others do").
+ * Every stock sheet has a title block in the paper's near corner: two heavy short sides, two thin long sides, and inside
+ * it the MAXIS ring with the five letters M A X I S along its centre line. Our sheets draw the block (re/tools/
+ * menubtn_render.py, same place and proportions) and leave it empty: the ring and letters are copied here, at run time,
+ * from the game's own Cargar sheet (MAIN.IXF {0x82b9b75c, 0x22729932}, 1092x436, frame 0), so no EA mark ships in our
+ * files. Measured on that frame: block corner TL (155.5,160.5), long side (41,20.5), short side (-13.5,22.5) px; the logo
+ * window is s 0.05..0.96 along the long side, t 0.12..0.90 along the short one (it keeps the block's own strokes out).
+ * Transfer: each of our pixels in the window, 3 x 3 sub-samples mapped back through the frame's block corners (the map
+ * the generator appends to the BMP) to the stock frame, bilinear; our colour is multiplied by stock / paper white per
+ * channel (white = the 90th percentile of the window), so only the ink comes over and our paper keeps its own tint.
+ * SC3RESIZE_MENUBTN_STAMP=0: no copy (the block stays empty). */
+#define MBT_STAMP_INST 0x22729932u
+static float *g_mbt_src;          /* Cargar frame 0 as RGB float, MBT_SRC_W x MBT_SRC_H; NULL = not read (yet) */
+static int    g_mbt_src_state;    /* 0 not tried, 1 ok, -1 failed */
+static float  g_mbt_white[3];
+#define MBT_SRC_W 273
+#define MBT_SRC_H 218
+static const float k_mbt_stl[2] = { 155.5f, 160.5f }, k_mbt_su[2] = { 41.0f, 20.5f }, k_mbt_sv[2] = { -13.5f, 22.5f };
+#define MBT_S0 0.05f
+#define MBT_S1 0.96f
+#define MBT_T0 0.12f
+#define MBT_T1 0.90f
+
+static double mbt_ms(void) {
+    LARGE_INTEGER q, f;
+    QueryPerformanceCounter(&q); QueryPerformanceFrequency(&f);
+    return (double)q.QuadPart * 1000.0 / (double)f.QuadPart;
+}
+
+static void mbt_src_px(float x, float y, float *o) {
+    int x0 = (int)x, y0 = (int)y, k;
+    float ax = x - x0, ay = y - y0;
+    const float *a, *b, *c, *d;
+    if (x0 < 0) { x0 = 0; ax = 0; } if (y0 < 0) { y0 = 0; ay = 0; }
+    if (x0 > MBT_SRC_W - 2) { x0 = MBT_SRC_W - 2; ax = 1; } if (y0 > MBT_SRC_H - 2) { y0 = MBT_SRC_H - 2; ay = 1; }
+    a = g_mbt_src + (y0 * MBT_SRC_W + x0) * 3; b = a + 3; c = a + MBT_SRC_W * 3; d = c + 3;
+    for (k = 0; k < 3; k++) o[k] = (a[k] * (1 - ax) + b[k] * ax) * (1 - ay) + (c[k] * (1 - ax) + d[k] * ax) * ay;
+}
+
+static int mbt_src_load(void) {
+    char path[MAX_PATH], *sl, v[8];
+    HANDLE h;
+    DWORD rec[5], got, magic = 0, n = 0, off = 0, size = 0;
+    BYTE *pay = NULL;
+    WORD *px = NULL;
+    LONG dec, w, hh, x, y, k;
+    int hist[3][256], i, j;
+    double t0 = mbt_ms();
+    if (g_mbt_src_state) return g_mbt_src_state > 0;
+    g_mbt_src_state = -1;
+    if (GetEnvironmentVariableA("SC3RESIZE_MENUBTN_STAMP", v, sizeof(v)) && v[0] == '0') { logf("MENUBTN> stamp copy off (SC3RESIZE_MENUBTN_STAMP=0)"); return 0; }
+    if (!GetModuleFileNameA(NULL, path, sizeof(path))) return 0;
+    sl = strrchr(path, '\\'); if (sl) sl[1] = 0; else path[0] = 0;
+    lstrcatA(path, "Res\\UI\\Shared\\MAIN.IXF");
+    h = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE) { logf("MENUBTN> stamp: cannot open %s", path); return 0; }
+    if (ReadFile(h, &magic, 4, &got, NULL) && got == 4 && magic == 0x80c381d7)
+        while (n++ < 100000 && ReadFile(h, rec, 20, &got, NULL) && got == 20) {
+            if (!rec[0] && !rec[1] && !rec[2]) break;
+            if (rec[3] == 0xFFFFFFFF || rec[4] == 0xFFFFFFFF) continue;
+            if (rec[0] == 0x82b9b75c && rec[1] == MBT_STAMP_INST && rec[2] == 0x62b9da24) { off = rec[3]; size = rec[4]; break; }
+        }
+    if (size >= 0x20 && size <= 0x200000 && (pay = (BYTE *)malloc(size)) != NULL &&
+        SetFilePointer(h, (LONG)off, NULL, FILE_BEGIN) == off && ReadFile(h, pay, size, &got, NULL) && got == size) {
+        w = (LONG)((DWORD *)pay)[2]; hh = (LONG)((DWORD *)pay)[3];
+        if (((DWORD *)pay)[4] == 7 && w == MBT_SRC_W * 4 && hh == MBT_SRC_H * 2 && (px = (WORD *)malloc((size_t)w * hh * 2)) != NULL) {
+            dec = rz_qfs_decode(pay + 0x18, size - 0x18, (BYTE *)px, (DWORD)w * hh * 2);
+            if (dec == w * hh * 2 && (g_mbt_src = (float *)malloc(MBT_SRC_W * MBT_SRC_H * 3 * sizeof(float))) != NULL) {
+                for (y = 0; y < MBT_SRC_H; y++)
+                    for (x = 0; x < MBT_SRC_W; x++) {
+                        LONG c[3];
+                        rz_mk_rgb(px[y * w + x], c);
+                        for (k = 0; k < 3; k++) g_mbt_src[(y * MBT_SRC_W + x) * 3 + k] = (float)c[k];
+                    }
+            } else logf("MENUBTN> stamp: sheet 0x%08lX decode gave %ld", MBT_STAMP_INST, dec);
+        } else logf("MENUBTN> stamp: sheet 0x%08lX is %ldx%ld format %lu, not the measured %dx%d", MBT_STAMP_INST, w, hh,
+                    ((DWORD *)pay)[4], MBT_SRC_W * 4, MBT_SRC_H * 2);
+    } else logf("MENUBTN> stamp: sheet 0x%08lX not read from %s", MBT_STAMP_INST, path);
+    CloseHandle(h);
+    free(pay); free(px);
+    if (!g_mbt_src) return 0;
+    /* paper white: the 90th percentile of the window, per channel */
+    memset(hist, 0, sizeof(hist));
+    for (j = 0; j < 30; j++)
+        for (i = 0; i < 40; i++) {
+            float s = MBT_S0 + (MBT_S1 - MBT_S0) * i / 39.0f, t = MBT_T0 + (MBT_T1 - MBT_T0) * j / 29.0f, o[3];
+            mbt_src_px(k_mbt_stl[0] + s * k_mbt_su[0] + t * k_mbt_sv[0], k_mbt_stl[1] + s * k_mbt_su[1] + t * k_mbt_sv[1], o);
+            for (k = 0; k < 3; k++) hist[k][(int)(o[k] + 0.5f) & 255]++;
+        }
+    for (k = 0; k < 3; k++) {
+        int acc = 0, lim = 1200 * 90 / 100;
+        for (i = 0; i < 256 && acc + hist[k][i] < lim; i++) acc += hist[k][i];
+        g_mbt_white[k] = (float)(i < 1 ? 1 : i);
+    }
+    g_mbt_src_state = 1;
+    logf("MENUBTN> stamp source: MAIN.IXF sheet 0x%08lX frame 0, paper white (%.0f,%.0f,%.0f), read in %.1f ms", MBT_STAMP_INST,
+         g_mbt_white[0], g_mbt_white[1], g_mbt_white[2], mbt_ms() - t0);
+    return 1;
+}
+
+/* px: BGRA top-down sheet (4 x 2 frames); smap: per frame the block corners TL, TR, BL in frame pixels */
+static int mbt_stamp(BYTE *px, LONG w, LONG h, float (*smap)[6]) {
+    LONG fw = w / 4, fh = h / 2, f, x, y, n = 0;
+    if (!mbt_src_load()) return 0;
+    for (f = 0; f < MBT_NFR; f++) {
+        float tlx = smap[f][0], tly = smap[f][1], ux = smap[f][2] - tlx, uy = smap[f][3] - tly, vx = smap[f][4] - tlx, vy = smap[f][5] - tly;
+        float det = ux * vy - uy * vx, minx, maxx, miny, maxy;
+        LONG ox = (f % 4) * fw, oy = (f / 4) * fh;
+        if (det > -1e-3f && det < 1e-3f) continue;
+        minx = maxx = tlx; miny = maxy = tly;
+#define MBT_EXT(X, Y) { if ((X) < minx) minx = (X); if ((X) > maxx) maxx = (X); if ((Y) < miny) miny = (Y); if ((Y) > maxy) maxy = (Y); }
+        MBT_EXT(tlx + ux, tly + uy) MBT_EXT(tlx + vx, tly + vy) MBT_EXT(tlx + ux + vx, tly + uy + vy)
+#undef MBT_EXT
+        for (y = (LONG)miny - 1; y <= (LONG)maxy + 1; y++) {
+            if (y < 0 || y >= fh) continue;
+            for (x = (LONG)minx - 1; x <= (LONG)maxx + 1; x++) {
+                float r[3] = { 0, 0, 0 };
+                int sx, sy, k, hit = 0;
+                BYTE *d;
+                if (x < 0 || x >= fw) continue;
+                for (sy = 0; sy < 3; sy++)
+                    for (sx = 0; sx < 3; sx++) {
+                        float qx = x + (sx + 0.5f) / 3 - tlx, qy = y + (sy + 0.5f) / 3 - tly;
+                        float s = (qx * vy - qy * vx) / det, t = (ux * qy - uy * qx) / det, o[3];
+                        if (s >= MBT_S0 && s <= MBT_S1 && t >= MBT_T0 && t <= MBT_T1) {
+                            mbt_src_px(k_mbt_stl[0] + s * k_mbt_su[0] + t * k_mbt_sv[0], k_mbt_stl[1] + s * k_mbt_su[1] + t * k_mbt_sv[1], o);
+                            for (k = 0; k < 3; k++) r[k] += o[k] / g_mbt_white[k] < 1.0f ? o[k] / g_mbt_white[k] : 1.0f;
+                            hit = 1;
+                        } else for (k = 0; k < 3; k++) r[k] += 1.0f;
+                    }
+                if (!hit) continue;
+                d = px + ((size_t)(oy + y) * w + ox + x) * 4;
+                if (!d[3]) continue;
+                for (k = 0; k < 3; k++) d[2 - k] = (BYTE)(d[2 - k] * (r[k] / 9.0f) + 0.5f);   /* BGRA: r[0] is red */
+                n++;
+            }
+        }
+    }
+    return (int)n;
+}
+
 /* the sheet as a game raster in the display format: covered pixels over the stock picture, the rest keyed */
 static void *mbt_raster(BYTE *menu, MBT_BTN *b) {
     BYTE *px, *bits;
@@ -138,8 +294,16 @@ static void *mbt_raster(BYTE *menu, MBT_BTN *b) {
     WORD keyv;
     void *R;
     int locked = 0;
-    if (!(px = mbt_load_bmp(b->file, &w, &h))) return NULL;
+    float smap[MBT_NFR][6];
+    int nsmap = 0, nst;
+    double t0 = mbt_ms(), t1, t2;   /* QPC: GetTickCount in this process is not wall time (measured: 0 ms over 1.1 s) */
+    if (!(px = mbt_load_bmp(b->file, &w, &h, smap, &nsmap))) return NULL;
     fw = w / 4; fh = h / 2;
+    t1 = mbt_ms();
+    nst = nsmap ? mbt_stamp(px, w, h, smap) : 0;
+    t2 = mbt_ms();
+    if (nsmap) logf("MENUBTN> %s: read in %.1f ms, MAXIS stamp copied into %d pixels in %.1f ms", b->file, t1 - t0, nst, t2 - t1);
+    else logf("MENUBTN> %s: no stamp map (an older sheet), block left as drawn", b->file);
     if (!(R = rcb_newraster(menu, w, h))) { logf("MENUBTN> no raster %ldx%ld", w, h); free(px); return NULL; }
     __try {
         ho_v(R, 0x4c, 1, (DWORD)fmt, 0, 0, 0, 0);
@@ -167,8 +331,8 @@ static void *mbt_raster(BYTE *menu, MBT_BTN *b) {
         key = ho_v(R, 0x18c, 3, 0xff, 0x00, 0xff, 0, 0);     /* ColorFromRGB, then SetColorKey: as get_buffer 0x0043b31b */
         ho_v(R, 0xc8, 1, key & 0xffff, 0, 0, 0, 0);
         free(px); px = NULL;
-        logf("MENUBTN> %s: %ldx%ld sheet (frames %ldx%ld) at (%ld,%ld), format %lu, key 0x%04lX", b->file, w, h, fw, fh,
-             b->x, b->y, fmt[0], key & 0xffff);
+        logf("MENUBTN> %s: %ldx%ld sheet (frames %ldx%ld) at (%ld,%ld), format %lu, key 0x%04lX, filled in %.1f ms", b->file, w, h,
+             fw, fh, b->x, b->y, fmt[0], key & 0xffff, mbt_ms() - t2);
         return R;
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("MENUBTN> fault 0x%08lX filling %s", GetExceptionCode(), b->file); }
     if (locked) ho_v(R, 0x20, 1, 0x40, 0, 0, 0, 0);
