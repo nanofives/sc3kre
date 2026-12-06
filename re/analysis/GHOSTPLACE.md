@@ -1,4 +1,4 @@
-# GHOSTPLACE: building ghost while placing, the Q style key, no look window
+# GHOSTPLACE: building ghost while placing, the style key, no look window
 
 Stream ghostplace, round 2026-12-03 multiplayer, 2026-12-05. Code: `re/harness/src/sc3resize_ghostplace.c` (in sc3resize),
 `sc3resize_civic.c` (CIVDLG `cd_getcmd`, REWARDLOOK `rwl_pick`, `cv_label`). Results: `verify/ghostplace/RESULTS.md`.
@@ -6,6 +6,8 @@ Stream ghostplace, round 2026-12-03 multiplayer, 2026-12-05. Code: `re/harness/s
 Owner request: "add a ghost preview to a building I'm about to place, it should also display its rotation, and add
 another key to switch between styles if available, and avoid opening a menu whenever I try to place a new building."
 Owner decisions 2026-12-05: Q (Shift+Q back), the real building at about 50%, red-tinted where it cannot be placed.
+Owner hand test 2026-12-05 (stream ghostfix): the style key moved from Q (the residential zone hotkey) to the key left of
+1, matched by scan code 0x29 (es "º", en-US "`", de "^"), see section 4.
 
 All addresses are module virtual addresses of the stock DLLs (every DLL prefers 0x10000000).
 
@@ -83,7 +85,13 @@ read had ZoomCount 5, RotCount 4, 20 frames (`lab.py sprkey`).
 
 Red: when a refusal flag is set, every pixel the ghost changed is pulled half way to (0xdf, 0x2c, 0x2c).
 
-## 4. Q and the look list
+## 4. The style key and the look list
+
+Since ghostfix the key is matched by scan code 0x29 (lParam bits 16..23, not extended) in the game window's
+WM_KEYDOWN / WM_KEYUP, and its WM_CHAR / WM_DEADCHAR are swallowed with it, so it is the same physical key on every
+layout (on a German layout it is a dead key). The look label shows the character the current layout gives that key
+(`MapVirtualKeyW`). Q is no longer read: it always reaches the game (measured: Q with the police tool armed gives the
+zoning tool, SIMRCI vtable `+0x4c06c`, zone type 1). The text below says Q for the key as it was first built.
 
 Looks are keys (`cv_looks`: the original, the other sets' style copies +400000 / +1500000 / +2600000, bldimport looks),
 so the look travels in a session's Place record by itself; the rotation travels in MPMODCMD's building context.

@@ -591,13 +591,13 @@ placehints.in_green=groen
 # en: Bus stop
 placehints.st_bus=Bushalte
 # en: touches no road: 0 trips (red)
-placehints.st_dead_bus=raakt geen straat: 0 ritten (rood)
+placehints.st_dead_bus=raakt geen straat: 0 ritten
 # en: touches no rail: 0 trips (red)
-placehints.st_dead_rail=raakt geen spoor: 0 ritten (rood)
+placehints.st_dead_rail=raakt geen spoor: 0 ritten
 # en: touches no rail or subway: 0 trips (red)
-placehints.st_dead_railsub=raakt geen spoor of tunnel: 0 ritten (rood)
+placehints.st_dead_railsub=raakt geen spoor of tunnel: 0 ritten
 # en: touches no subway: 0 trips (red)
-placehints.st_dead_subway=raakt geen tunnel: 0 ritten (rood)
+placehints.st_dead_subway=raakt geen tunnel: 0 ritten
 # en: connects through %d cells
 placehints.st_links=verbonden via %d vakken
 # en: no trip data (TRIPCELLS off)
@@ -641,11 +641,11 @@ stationwarn.subway_no_track=raakt de metro niet
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the rail leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_rail=het spoor leidt naar geen ander station en geen rand: 0 ritten (rood)
+placehints.st_nodest_rail=het spoor leidt naar geen ander station en geen rand: 0 ritten
 # en: neither rail nor subway leads to another station or a map edge: 0 trips (red)
-placehints.st_nodest_railsub=spoor noch tunnel leidt naar een ander station of de rand: 0 ritten (rood)
+placehints.st_nodest_railsub=spoor noch tunnel leidt naar een ander station of de rand: 0 ritten
 # en: the subway leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_subway=de tunnel leidt naar geen ander station en geen rand: 0 ritten (rood)
+placehints.st_nodest_subway=de tunnel leidt naar geen ander station en geen rand: 0 ritten
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Autosave
