@@ -16,6 +16,7 @@
  *   SC3MODS_DIR set (test harness): dir = it, list = SC3MODS_LIST or the built-in default.
  *   SC3MODS_DIR unset (normal start): the built-in default list from this DLL's own folder (Apps), host SC3U.exe only.
  *   SC3MODS_MULTI=1               -> rename the single-instance mutex per pid (parallel test instances).
+ *   then <dir>\sc3mods.d\*.ini   -> other packages' DLLs, after ours (EXTRA LOAD LIST below; SC3MODS_EXTRA=0 = none).
  * TEXT: sc3mods_lang() / sc3mods_tr() give every mod the game's text language and the <dir>\sc3lang\<code>.txt tables
  *   (sc3mods_lang.c; SC3MODS_LANGTABLES=0 = each mod's old inline es/en text).
  * Log: <dir>\sc3mods.log, appended, "[pid N t=tick]" prefix. A mod that fails to load is logged and skipped.
@@ -134,6 +135,131 @@ static int ini_mod_off(const char *dll) {
     return g_ini[0] && lstrcmpiA(dll, "sc3resize.dll") && GetPrivateProfileIntA("mods", dll, 1, g_ini) == 0;
 }
 
+/* ===== EXTRA LOAD LIST (child loadlist 2026-12-06; contract for other authors: re/analysis/LOADER_CONTRACT.md).
+ * Another package adds its own DLLs without replacing this loader: it drops one file of its own,
+ *   <dir>\sc3mods.d\<package>.ini      (<dir> = this DLL's folder, i.e. Apps; the instance folder under the harness)
+ *   [load]
+ *   MoonRailNative.dll                 one DLL per line, a path relative to <dir>, loaded in the order listed
+ *   mypkg\helper.dll=1                 "=0" skips the line (the package's own switch), anything else loads it
+ * Files are read in name order (case-insensitive), after every DLL of ours, on the same thread and with the same
+ * sc3mods_loading() gate, so a DLL built with sc3mods_guard.h starts here and stays inert under the game's Apps scan.
+ * A line is REFUSED (logged, skipped) when it is empty of a .dll name, holds ':' or starts with '\' or '/' (absolute),
+ * has a '.' or '..' part, a wildcard or quote, or names one of our DLLs or sc3mods.dll, or a module of that name is
+ * already loaded. A missing file or a failed LoadLibrary is logged and the next line goes on: the game always starts.
+ * Off switches: SC3MODS_EXTRA=0 (env, or sc3mods.ini [env]) reads no package; sc3mods.ini [extra] <package>=0 skips
+ * one package (sc3resize's "Activar mods" page writes that). sc3mods_extra() reports per package what happened.
+ * A drop-in file instead of lines in sc3mods.ini: the package owns its file (install = copy, uninstall = delete, a
+ * whole-file hash check works), two packages never edit the same file, and neither our in-game page (which rewrites
+ * sc3mods.ini) nor our updates touch it. */
+#define EX_PKG_MAX 16
+#define EX_DLL_MAX 64
+typedef struct { char name[48]; int listed, loaded, skipped, off; } EX_PKG;
+static EX_PKG g_ex[EX_PKG_MAX];
+static int    g_ex_n, g_ex_dlls;
+
+/* NULL = the path is acceptable, else why not */
+static const char *ex_bad(char *p) {
+    char *s, *e;
+    int n = lstrlenA(p);
+    if (n < 5 || lstrcmpiA(p + n - 4, ".dll")) return "not a .dll name";
+    if (n > 160) return "longer than 160 characters";
+    if (*p == '\\' || *p == '/' || strchr(p, ':')) return "absolute path (relative to the mods folder only)";
+    if (strpbrk(p, "*?\"<>|")) return "wildcard or quote in the name";
+    for (s = p; *s; s = *e ? e + 1 : e) {
+        if (*s == '/') *s = '\\';
+        for (e = s; *e && *e != '\\' && *e != '/'; e++) ;
+        if (e == s) return "empty folder name";
+        if (*s == '.' && (e - s == 1 || (e - s == 2 && s[1] == '.'))) return "'.' or '..' in the path";
+        if (*e == '/') *e = '\\';
+    }
+    return NULL;
+}
+
+static int ex_ours(const char *base) {
+    char l[sizeof(k_default_list)], *p, *q;
+    if (!lstrcmpiA(base, "sc3mods.dll")) return 1;
+    lstrcpyA(l, k_default_list);
+    for (p = l; p; p = q) { if ((q = strchr(p, ';')) != NULL) *q++ = 0; if (!lstrcmpiA(p, base)) return 1; }
+    return 0;
+}
+
+static void ex_package(const char *file, EX_PKG *k) {
+    char ini[MAX_PATH], sec[4096], path[MAX_PATH], *e, *t, *nx;
+    DWORD n;
+    _snprintf(ini, sizeof(ini), "%s\\sc3mods.d\\%s", g_dir, file); ini[sizeof(ini) - 1] = 0;
+    if (g_ini[0] && GetPrivateProfileIntA("extra", k->name, 1, g_ini) == 0) {
+        k->off = 1; logf("[-] extra %s: turned off in sc3mods.ini [extra], not loaded", k->name); return; }
+    n = GetPrivateProfileSectionA("load", sec, sizeof(sec), ini);
+    if (!n) { logf("[!] extra %s: sc3mods.d\\%s has no [load] lines", k->name, file); return; }
+    for (e = sec; e < sec + n && *e; e = nx) {
+        char *eq, *base;
+        const char *why;
+        HMODULE m;
+        DWORD a;
+        nx = e + lstrlenA(e) + 1;   /* before the line is cut at '=' */
+        for (t = e; *t == ' ' || *t == '\t'; t++) ;
+        if (!*t || *t == ';' || *t == '#') continue;
+        k->listed++;
+        if ((eq = strchr(t, '=')) != NULL) {
+            char *v = eq + 1;
+            while (*v == ' ' || *v == '\t') v++;
+            *eq = 0;
+            if (v[0] == '0' && !v[1]) { logf("[-] extra %s: %s =0 in its file, skipped", k->name, t); k->skipped++; continue; }
+        }
+        for (eq = t + lstrlenA(t); eq > t && (eq[-1] == ' ' || eq[-1] == '\t'); ) *--eq = 0;
+        if (g_ex_dlls >= EX_DLL_MAX) { logf("[!] extra %s: %s refused: more than %d DLLs in all packages", k->name, t, EX_DLL_MAX); k->skipped++; continue; }
+        if ((why = ex_bad(t)) != NULL) { logf("[!] extra %s: \"%s\" refused: %s", k->name, t, why); k->skipped++; continue; }
+        base = strrchr(t, '\\'); base = base ? base + 1 : t;
+        if (ex_ours(base)) { logf("[-] extra %s: %s is a DLL of sc3mods (loaded by the built-in list), ignored", k->name, t); k->skipped++; continue; }
+        if (GetModuleHandleA(base)) { logf("[-] extra %s: a module named %s is already loaded, %s skipped", k->name, base, t); k->skipped++; continue; }
+        _snprintf(path, sizeof(path), "%s\\%s", g_dir, t); path[sizeof(path) - 1] = 0;
+        a = GetFileAttributesA(path);
+        if (a == INVALID_FILE_ATTRIBUTES || (a & FILE_ATTRIBUTE_DIRECTORY)) { logf("[!] extra %s: %s not found, skipped", k->name, t); k->skipped++; continue; }
+        g_ex_dlls++;
+        m = LoadLibraryExA(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);   /* its own folder first for its imports */
+        if (!m) { logf("[!] extra %s: LoadLibrary %s failed, GetLastError=%lu", k->name, t, GetLastError()); k->skipped++; continue; }
+        logf("[+] extra %s: loaded %s (HMODULE 0x%08lX)", k->name, t, (DWORD)m);
+        k->loaded++;
+    }
+}
+
+static void load_extra(void) {
+    char pat[MAX_PATH], v[8], names[EX_PKG_MAX][48], tmp[48];
+    WIN32_FIND_DATAA fd;
+    HANDLE h;
+    int nf = 0, i, j, loaded = 0;
+    if (GetEnvironmentVariableA("SC3MODS_EXTRA", v, sizeof(v)) && v[0] == '0') { logf("[-] extra: SC3MODS_EXTRA=0, sc3mods.d not read"); return; }
+    _snprintf(pat, sizeof(pat), "%s\\sc3mods.d\\*.ini", g_dir); pat[sizeof(pat) - 1] = 0;
+    if ((h = FindFirstFileA(pat, &fd)) == INVALID_HANDLE_VALUE) return;   /* no folder or no file: nothing to say */
+    do {
+        int n = lstrlenA(fd.cFileName);
+        if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || n < 5 || lstrcmpiA(fd.cFileName + n - 4, ".ini")) continue;
+        if (n >= (int)sizeof(names[0])) { logf("[!] extra: sc3mods.d\\%s refused: name longer than %d characters", fd.cFileName, (int)sizeof(names[0]) - 1); continue; }
+        if (nf >= EX_PKG_MAX) { logf("[!] extra: sc3mods.d\\%s refused: more than %d package files", fd.cFileName, EX_PKG_MAX); continue; }
+        lstrcpyA(names[nf++], fd.cFileName);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    for (i = 1; i < nf; i++)   /* name order, whatever order the file system lists them in */
+        for (j = i; j > 0 && lstrcmpiA(names[j - 1], names[j]) > 0; j--) { lstrcpyA(tmp, names[j]); lstrcpyA(names[j], names[j - 1]); lstrcpyA(names[j - 1], tmp); }
+    for (i = 0; i < nf; i++) {
+        EX_PKG *k = &g_ex[g_ex_n++];
+        lstrcpynA(k->name, names[i], lstrlenA(names[i]) - 3);   /* without ".ini" */
+        ex_package(names[i], k);
+        loaded += k->loaded;
+    }
+    if (nf) logf("[+] extra: %d DLL(s) loaded from %d package file(s) in sc3mods.d", loaded, nf);
+}
+
+/* For the "Activar mods" page: the number of package files read; for 0 <= i < that, its name (file name without
+   ".ini") and counts[4] = lines listed, DLLs loaded, lines skipped or failed, package turned off in [extra] (0/1). */
+int __stdcall sc3mods_extra(int i, char *name, int cap, int *counts) {
+    if (i >= 0 && i < g_ex_n) {
+        if (name && cap > 0) lstrcpynA(name, g_ex[i].name, cap);
+        if (counts) { counts[0] = g_ex[i].listed; counts[1] = g_ex[i].loaded; counts[2] = g_ex[i].skipped; counts[3] = g_ex[i].off; }
+    }
+    return g_ex_n;
+}
+
 /* Loaded straight from DllMain (loader lock held), on the thread that runs process init (the game's main thread). */
 static void load_mods(LPVOID res) {
     char list[1024], path[MAX_PATH];
@@ -165,6 +291,7 @@ static void load_mods(LPVOID res) {
         logf("[+] loaded %s (HMODULE 0x%08lX)", p, (DWORD)m);
         n++;
     }
+    load_extra();   /* EXTRA LOAD LIST: other packages' DLLs, after ours, same gate */
     g_loading_tid = 0;
     logf("[+] %d mod(s) loaded%s", n, off ? ", some turned off in sc3mods.ini" : "");
 }

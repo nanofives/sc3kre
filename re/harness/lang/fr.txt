@@ -1742,3 +1742,9 @@ forcebridge.r_under=Impossible de passer ce réseau sous le pont ici (type de po
 forcetunnel.notbuilt=le jeu n'a pas accepté le tracé, rien n'a été construit
 # en: the avenue's rows need different ground
 forcetunnel.rows=les voies de l'avenue demandent des terrains différents
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Autres paquets
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=et %d de plus (voir sc3mods.log)

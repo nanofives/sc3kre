@@ -7,3 +7,4 @@ EXPORTS
     sc3mods_tr @4
     sc3mods_reward_types @5
     sc3mods_lmbuff_types @6
+    sc3mods_extra @7

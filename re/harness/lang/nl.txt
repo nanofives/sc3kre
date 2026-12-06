@@ -1742,3 +1742,9 @@ forcebridge.r_under=Dit netwerk kan hier niet onder de brug door (brugtype of gr
 forcetunnel.notbuilt=het spel heeft het traject niet aangenomen, er is niets gebouwd
 # en: the avenue's rows need different ground
 forcetunnel.rows=de rijen van de laan hebben verschillend terrein nodig
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Andere pakketten
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=en nog %d (zie sc3mods.log)

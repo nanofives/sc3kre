@@ -1742,3 +1742,9 @@ forcebridge.r_under=Kan inte dra nätet under bron här (brotyp eller marknivå)
 forcetunnel.notbuilt=spelet godtog inte sträckan, inget byggdes
 # en: the avenue's rows need different ground
 forcetunnel.rows=avenyns rader behöver olika mark
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Andra paket
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=och %d till (se sc3mods.log)

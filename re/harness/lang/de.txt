@@ -1742,3 +1742,9 @@ forcebridge.r_under=Dieses Netz kann hier nicht unter der Brücke durch (Brücke
 forcetunnel.notbuilt=das Spiel hat die Strecke nicht angenommen, nichts wurde gebaut
 # en: the avenue's rows need different ground
 forcetunnel.rows=die Spuren der Allee brauchen unterschiedliches Gelände
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Andere Pakete
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=und %d weitere (siehe sc3mods.log)

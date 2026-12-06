@@ -1152,6 +1152,10 @@ resize.mt_civvar=Civic buildings: more looks
 # sc3resize.c
 resize.mt_dataview=Extra data layers
 # sc3resize.c
+resize.mt_extra=Other packages
+# sc3resize.c
+resize.mt_extra_more=and %d more (see sc3mods.log)
+# sc3resize.c
 resize.mt_features=Features
 # sc3resize.c
 resize.mt_gentle=Gentler abandonment
