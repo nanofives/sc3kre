@@ -12,6 +12,22 @@ autosave.saving=Autoguardando...
 # ---- bigcity
 bigcity.huge=Enorme
 
+# ---- caphint
+caphint.college=Plazas universitarias: %s + %s (estudiantes %s)
+caphint.fire=Estaciones de bomberos: %ld + 1
+caphint.hospital=Camas: %s + %s (pacientes %s)
+caphint.incinerator=Basura el mes pasado: %s, quemada %s  |  esta quema hasta %s al mes
+caphint.jail=Plazas de cárcel: %s + %s (%ld cárceles)
+caphint.library=Plazas de biblioteca: %s + %s
+caphint.museum=Plazas de museo: %s + %s
+caphint.police=Comisarías: %ld + 1
+caphint.power=Energía: %s + %s (demanda %s)
+caphint.recycling=Basura el mes pasado: %s, reciclada %s  |  este recicla el %lu%% de la de hasta %s habitantes
+caphint.school=Plazas escolares: %s + %s (alumnos %s)
+caphint.treatment=Contaminación del agua el mes pasado: %s, tratada %s  |  esta trata hasta %s al mes
+caphint.water=Agua: %s + hasta %s (entregada %s)
+caphint.wte=Basura el mes pasado: %s, a energía %s  |  esta quema hasta %s al mes
+
 # ---- cuadros
 cuadros.aged_places=%d-%d años / plazas
 cuadros.aging_plants_capacity_falls=Plantas envejecidas: %ld (su capacidad baja)

@@ -1374,3 +1374,35 @@ mp.go_st_new=%s börjar en ny stad
 mp.go_st_wait=Avskedade: %s väljer för alla
 # en: Your fired window works again: you pick
 mp.go_yours=Ditt avskedsfönster fungerar igen: du väljer
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: College places: %s + %s (students %s)
+caphint.college=Studieplatser: %s + %s (studenter %s)
+# en: Fire stations: %ld + 1
+caphint.fire=Brandstationer: %ld + 1
+# en: Beds: %s + %s (patients %s)
+caphint.hospital=Sängar: %s + %s (patienter %s)
+# en: Garbage last month: %s, burnt %s  |  this burns up to %s a month
+caphint.incinerator=Sopor förra månaden: %s, brända %s  |  denna bränner upp till %s i månaden
+# en: Jail places: %s + %s (%ld jails)
+caphint.jail=Fängelseplatser: %s + %s (%ld fängelser)
+# en: Library places: %s + %s
+caphint.library=Biblioteksplatser: %s + %s
+# en: Museum places: %s + %s
+caphint.museum=Museiplatser: %s + %s
+# en: Police stations: %ld + 1
+caphint.police=Polisstationer: %ld + 1
+# en: Power: %s + %s (demand %s)
+caphint.power=El: %s + %s (efterfrågan %s)
+# en: Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
+caphint.recycling=Sopor förra månaden: %s, återvunna %s  |  denna återvinner %lu%% av dem för upp till %s invånare
+# en: School places: %s + %s (pupils %s)
+caphint.school=Skolplatser: %s + %s (elever %s)
+# en: Water pollution last month: %s, treated %s  |  this treats up to %s a month
+caphint.treatment=Vattenförorening förra månaden: %s, renad %s  |  detta renar upp till %s i månaden
+# en: Water: %s + up to %s (delivered %s)
+caphint.water=Vatten: %s + upp till %s (levererat %s)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
+caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden

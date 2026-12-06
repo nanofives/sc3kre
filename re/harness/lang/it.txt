@@ -1374,3 +1374,35 @@ mp.go_st_new=%s inizia una nuova città
 mp.go_st_wait=Licenziati: %s sceglie per tutti
 # en: Your fired window works again: you pick
 mp.go_yours=La tua finestra del licenziamento funziona di nuovo: scegli tu
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: College places: %s + %s (students %s)
+caphint.college=Posti universitari: %s + %s (studenti %s)
+# en: Fire stations: %ld + 1
+caphint.fire=Caserme dei pompieri: %ld + 1
+# en: Beds: %s + %s (patients %s)
+caphint.hospital=Letti: %s + %s (pazienti %s)
+# en: Garbage last month: %s, burnt %s  |  this burns up to %s a month
+caphint.incinerator=Rifiuti il mese scorso: %s, bruciati %s  |  questo brucia fino a %s al mese
+# en: Jail places: %s + %s (%ld jails)
+caphint.jail=Posti in carcere: %s + %s (%ld carceri)
+# en: Library places: %s + %s
+caphint.library=Posti in biblioteca: %s + %s
+# en: Museum places: %s + %s
+caphint.museum=Posti al museo: %s + %s
+# en: Police stations: %ld + 1
+caphint.police=Stazioni di polizia: %ld + 1
+# en: Power: %s + %s (demand %s)
+caphint.power=Energia: %s + %s (domanda %s)
+# en: Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
+caphint.recycling=Rifiuti il mese scorso: %s, riciclati %s  |  questo ricicla il %lu%% di quelli di fino a %s abitanti
+# en: School places: %s + %s (pupils %s)
+caphint.school=Posti scolastici: %s + %s (alunni %s)
+# en: Water pollution last month: %s, treated %s  |  this treats up to %s a month
+caphint.treatment=Inquinamento idrico il mese scorso: %s, trattato %s  |  questo tratta fino a %s al mese
+# en: Water: %s + up to %s (delivered %s)
+caphint.water=Acqua: %s + fino a %s (erogata %s)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
+caphint.wte=Rifiuti il mese scorso: %s, in energia %s  |  questo brucia fino a %s al mese

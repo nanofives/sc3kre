@@ -1374,3 +1374,35 @@ mp.go_st_new=%s begint een nieuwe stad
 mp.go_st_wait=Ontslagen: %s kiest voor iedereen
 # en: Your fired window works again: you pick
 mp.go_yours=Je ontslagvenster werkt weer: jij kiest
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: College places: %s + %s (students %s)
+caphint.college=Studieplaatsen: %s + %s (studenten %s)
+# en: Fire stations: %ld + 1
+caphint.fire=Brandweerkazernes: %ld + 1
+# en: Beds: %s + %s (patients %s)
+caphint.hospital=Bedden: %s + %s (patiënten %s)
+# en: Garbage last month: %s, burnt %s  |  this burns up to %s a month
+caphint.incinerator=Afval vorige maand: %s, verbrand %s  |  deze verbrandt tot %s per maand
+# en: Jail places: %s + %s (%ld jails)
+caphint.jail=Gevangenisplaatsen: %s + %s (%ld gevangenissen)
+# en: Library places: %s + %s
+caphint.library=Bibliotheekplaatsen: %s + %s
+# en: Museum places: %s + %s
+caphint.museum=Museumplaatsen: %s + %s
+# en: Police stations: %ld + 1
+caphint.police=Politiebureaus: %ld + 1
+# en: Power: %s + %s (demand %s)
+caphint.power=Stroom: %s + %s (vraag %s)
+# en: Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
+caphint.recycling=Afval vorige maand: %s, gerecycled %s  |  dit recyclet %lu%% ervan voor tot %s inwoners
+# en: School places: %s + %s (pupils %s)
+caphint.school=Schoolplaatsen: %s + %s (leerlingen %s)
+# en: Water pollution last month: %s, treated %s  |  this treats up to %s a month
+caphint.treatment=Watervervuiling vorige maand: %s, gezuiverd %s  |  deze zuivert tot %s per maand
+# en: Water: %s + up to %s (delivered %s)
+caphint.water=Water: %s + tot %s (geleverd %s)
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
+caphint.wte=Afval vorige maand: %s, naar energie %s  |  deze verbrandt tot %s per maand

@@ -205,6 +205,8 @@ static void ph_wrap(char *buf) {
 
 /* ---------------------------------------------------------------------------------------------------- label */
 typedef void *(__cdecl *PH_FN0)(void);
+static BYTE *g_ph_reptool;   /* the tool ph_repost is posting for (game thread) */
+#include "sc3resize_caphint.c"   /* CAPHINT: beds / places / MW ... this building adds, a label group (SC3RESIZE_CAPHINT=0) */
 static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, DWORD nofunds) {
     DWORD a[3], ra = (DWORD)_ReturnAddress();
     (void)edx;
@@ -212,15 +214,20 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
        0x1002146b (building tools), 77 bytes each, or ph_repost. Any other tool (road, query...) drops it. */
     if (!g_ph_inrepost && !(ra - (DWORD)g_ph_rci - 0x3f5d4 < 0x4d) && !(ra - (DWORD)g_ph_geom - 0x2146b < 0x4d))
         g_ph_hint[0] = 0;
+    /* CAPHINT: only the building tools' label post (SIMGEOM 0x1002146b) or a re-post for that tool keeps the type */
+    if (!(g_ph_inrepost ? g_ph_reptool == g_ch_tool : ra - (DWORD)g_ph_geom - 0x2146b < 0x4d)) g_ch_type = 0, g_ch_tool = NULL;
     g_ph_lview = view; g_ph_lshow = show & 0xff; g_ph_lcost = (DWORD)cost; g_ph_lnf = nofunds;   /* for a Shift edge */
     __try {
         BYTE *s = view + 0x134;
         char look[128];   /* CIVVAR (civmod): the civic look the building tool will place, always shown */
         char rot[96];     /* ROTPLACE (rotplace): the rotation TAB picked, always shown, a line of its own */
+        char capt[260];   /* CAPHINT: what the city has + what this building adds, always shown, a group after the cost */
         int hint = g_ph_hint[0] && ph_shift();
+        capt[0] = 0;
+        if (g_ch && (show & 0xff) && g_ch_type) ch_text(g_ch_type, capt, sizeof(capt));
         if (!((show & 0xff) && cv_label(view, look, sizeof(look)))) look[0] = 0;
         if (!((show & 0xff) && rp_label(view, rot, sizeof(rot)))) rot[0] = 0;
-        if (g_ph && (show & 0xff) && (hint || look[0] || rot[0])) {
+        if (g_ph && (show & 0xff) && (hint || look[0] || rot[0] || capt[0])) {
             void *f = ((PH_FN0)(g_ph_spr + 0x4ff6a))();
             char buf[600];
             const char *d;
@@ -237,6 +244,10 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
                     lstrcpynA(buf, look, 120);
                     if (look[0] && n) lstrcatA(buf, "  |  ");
                     lstrcatA(buf, cst); }
+                if (capt[0]) {
+                    lstrcatA(buf, buf[0] ? "  |  " : "");
+                    lstrcpynA(buf + lstrlenA(buf), capt, (int)(sizeof(buf) - lstrlenA(buf)));
+                }
                 if (hint) {
                     lstrcatA(buf, n || look[0] ? "  |  " : "");
                     lstrcpynA(buf + lstrlenA(buf), g_ph_hint, (int)(sizeof(buf) - lstrlenA(buf)));
@@ -267,9 +278,9 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
 static void ph_repost(BYTE *tool) {
     void *view = *(void **)(tool + 8);
     if (!view || tool[0x30]) return;
-    g_ph_inrepost = 1;
+    g_ph_inrepost = 1; g_ph_reptool = tool;
     ho_v(view, 0x50, 3, 1, *(DWORD *)(tool + 0x34), tool[0x39] ? 1 : 0, 0, 0);
-    g_ph_inrepost = 0;
+    g_ph_inrepost = 0; g_ph_reptool = NULL;
 }
 
 static void ph_sethint(BYTE *tool, const char *t) {
@@ -893,6 +904,10 @@ static DWORD __fastcall ph_bprev(BYTE *tool, void *edx, LONG *pos, LONG *out, in
     a[0] = (DWORD)pos; a[1] = (DWORD)out;
     r = rz_thiscall_ret(tool, (void *)g_ph_bprev_orig[vi], a, 2);
     (void)edx;
+    if (g_ph && g_ch) __try {   /* CAPHINT: the type for the label; a new one re-posts it (the label ran before this) */
+        DWORD ct = pos ? ch_tooltype(tool) : 0;
+        if (ct != g_ch_type || tool != g_ch_tool) { g_ch_type = ct; g_ch_tool = ct ? tool : NULL; if (ct) ph_repost(tool); }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { }
     if (!g_ph || !g_ph_plop) return r;
     __try {
         static short m[3][PH_WB][PH_WB];
@@ -1003,6 +1018,9 @@ static void ph_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_ZONE", v, sizeof(v))) g_ph_zone = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_PLOP", v, sizeof(v))) g_ph_plop = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_LOG", v, sizeof(v))) g_ph_log = atoi(v);
+    g_ch_log = g_ph_log;
+    if (GetEnvironmentVariableA("SC3RESIZE_CAPHINT", v, sizeof(v))) g_ch = atoi(v);
+    if (GetEnvironmentVariableA("SC3RESIZE_CAPHINT_LOG", v, sizeof(v))) g_ch_log = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_GREEN", v, sizeof(v))) g_ph_green = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_SHIFTPLACE", v, sizeof(v))) g_ph_shiftplace = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_STATION", v, sizeof(v))) g_ph_station = atoi(v);

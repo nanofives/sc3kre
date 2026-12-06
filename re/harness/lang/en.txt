@@ -16,6 +16,36 @@ autosave.saving=Autosaving...
 # sc3bigcity.c
 bigcity.huge=Huge
 
+# ---- caphint
+# sc3resize_caphint.c
+caphint.college=College places: %s + %s (students %s)
+# sc3resize_caphint.c
+caphint.fire=Fire stations: %ld + 1
+# sc3resize_caphint.c
+caphint.hospital=Beds: %s + %s (patients %s)
+# sc3resize_caphint.c
+caphint.incinerator=Garbage last month: %s, burnt %s  |  this burns up to %s a month
+# sc3resize_caphint.c
+caphint.jail=Jail places: %s + %s (%ld jails)
+# sc3resize_caphint.c
+caphint.library=Library places: %s + %s
+# sc3resize_caphint.c
+caphint.museum=Museum places: %s + %s
+# sc3resize_caphint.c
+caphint.police=Police stations: %ld + 1
+# sc3resize_caphint.c
+caphint.power=Power: %s + %s (demand %s)
+# sc3resize_caphint.c
+caphint.recycling=Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
+# sc3resize_caphint.c
+caphint.school=School places: %s + %s (pupils %s)
+# sc3resize_caphint.c
+caphint.treatment=Water pollution last month: %s, treated %s  |  this treats up to %s a month
+# sc3resize_caphint.c
+caphint.water=Water: %s + up to %s (delivered %s)
+# sc3resize_caphint.c
+caphint.wte=Garbage last month: %s, to energy %s  |  this burns up to %s a month
+
 # ---- cuadros
 # sc3resize_vdbars.c
 cuadros.aged_places=aged %d-%d / places
@@ -113,7 +143,7 @@ cuadros.tab_water=Water
 cuadros.teachers_professors_strike=Teachers %s   Professors %s   Strike: %s
 # sc3resize_vdbars.c
 cuadros.this_month=this month
-# sc3resize_vdbars.c
+# sc3resize_caphint.c, sc3resize_vdbars.c
 cuadros.thousands_sep=,
 # sc3resize_vdbars.c
 cuadros.total=Total
