@@ -1406,3 +1406,39 @@ caphint.water=Wasser: %s + bis %s (geliefert %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Müll letzten Monat: %s, zu Energie %s  |  diese verbrennt bis %s im Monat
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Roads: avenue in one drag
+resize.mt_roadmenu=Straßen: Allee in einem Zug
+# en: Avenue
+resize.roadmenu_avenue=Allee
+# en: Boulevard (3 wide)
+resize.roadmenu_boulevard=Boulevard (3 Spuren)
+# en: Force bridge
+resize.roadmenu_bridge=Brücke erzwingen
+# en: Cannot build: row %d has no cells
+resize.roadmenu_empty=Nicht möglich: Reihe %d hat keine Felder
+# en: Cannot build: row 1 has no cells
+resize.roadmenu_empty1=Nicht möglich: Reihe 1 hat keine Felder
+# en: Forced tunnel and bridge: not installed
+resize.roadmenu_noforce=Erzwungener Tunnel und Brücke: nicht installiert
+# en: Cannot build: row %d is off the map
+resize.roadmenu_offmap=Nicht möglich: Reihe %d liegt außerhalb der Karte
+# en: Cannot build: row %d, cell %ld,%ld (%s)
+resize.roadmenu_refused=Nicht möglich: Reihe %d, Feld %ld,%ld (%s)
+# en: Road
+resize.roadmenu_road=Straße
+# en: Roads
+resize.roadmenu_title=Straßen
+# en: Rail
+resize.roadmenu_title_rail=Gleise
+# en: Force tunnel
+resize.roadmenu_tunnel=Tunnel erzwingen
+# en: something built in the way
+resize.roadmenu_why_block=etwas ist im Weg gebaut
+# en: road rule
+resize.roadmenu_why_rule=Straßenregel
+# en: slope
+resize.roadmenu_why_slope=Hang
+# en: water
+resize.roadmenu_why_water=Wasser

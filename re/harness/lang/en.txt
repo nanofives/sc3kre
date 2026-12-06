@@ -1118,6 +1118,8 @@ resize.mt_rcibars=Detailed RCI bars
 # sc3resize.c
 resize.mt_restore=Restore buildings
 # sc3resize.c
+resize.mt_roadmenu=Roads: avenue in one drag
+# sc3resize.c
 resize.mt_rotplace=TAB rotates when placing
 # sc3resize.c
 resize.mt_saltcalc=Recalculate salt water
@@ -1173,6 +1175,38 @@ resize.push_camera_when_building=Push camera when building
 resize.rl_desc_look=%s style, the game's own art. The same reward, with the same effect.
 # sc3resize_civic.c
 resize.rl_desc_stock=The game's own reward, in this city's style (%s).
+# sc3resize_roadmenu.c
+resize.roadmenu_avenue=Avenue
+# sc3resize_roadmenu.c
+resize.roadmenu_boulevard=Boulevard (3 wide)
+# sc3resize_roadmenu.c
+resize.roadmenu_bridge=Force bridge
+# sc3resize_roadmenu.c
+resize.roadmenu_empty=Cannot build: row %d has no cells
+# sc3resize_roadmenu.c
+resize.roadmenu_empty1=Cannot build: row 1 has no cells
+# sc3resize_roadmenu.c
+resize.roadmenu_noforce=Forced tunnel and bridge: not installed
+# sc3resize_roadmenu.c
+resize.roadmenu_offmap=Cannot build: row %d is off the map
+# sc3resize_roadmenu.c
+resize.roadmenu_refused=Cannot build: row %d, cell %ld,%ld (%s)
+# sc3resize_roadmenu.c
+resize.roadmenu_road=Road
+# sc3resize_roadmenu.c
+resize.roadmenu_title=Roads
+# sc3resize_roadmenu.c
+resize.roadmenu_title_rail=Rail
+# sc3resize_roadmenu.c
+resize.roadmenu_tunnel=Force tunnel
+# sc3resize_roadmenu.c
+resize.roadmenu_why_block=something built in the way
+# sc3resize_roadmenu.c
+resize.roadmenu_why_rule=road rule
+# sc3resize_roadmenu.c
+resize.roadmenu_why_slope=slope
+# sc3resize_roadmenu.c
+resize.roadmenu_why_water=water
 # sc3resize_rotplace.c
 resize.rotplace_label=Rotation %d degrees (TAB)
 # sc3resize.c

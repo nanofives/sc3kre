@@ -1406,3 +1406,39 @@ caphint.water=Vatten: %s + upp till %s (levererat %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Roads: avenue in one drag
+resize.mt_roadmenu=Vägar: aveny i ett drag
+# en: Avenue
+resize.roadmenu_avenue=Aveny
+# en: Boulevard (3 wide)
+resize.roadmenu_boulevard=Boulevard (3 breda)
+# en: Force bridge
+resize.roadmenu_bridge=Tvinga bro
+# en: Cannot build: row %d has no cells
+resize.roadmenu_empty=Går inte: rad %d har inga rutor
+# en: Cannot build: row 1 has no cells
+resize.roadmenu_empty1=Går inte: rad 1 har inga rutor
+# en: Forced tunnel and bridge: not installed
+resize.roadmenu_noforce=Tvingad tunnel och bro: inte installerat
+# en: Cannot build: row %d is off the map
+resize.roadmenu_offmap=Går inte: rad %d hamnar utanför kartan
+# en: Cannot build: row %d, cell %ld,%ld (%s)
+resize.roadmenu_refused=Går inte: rad %d, ruta %ld,%ld (%s)
+# en: Road
+resize.roadmenu_road=Väg
+# en: Roads
+resize.roadmenu_title=Vägar
+# en: Rail
+resize.roadmenu_title_rail=Järnväg
+# en: Force tunnel
+resize.roadmenu_tunnel=Tvinga tunnel
+# en: something built in the way
+resize.roadmenu_why_block=något byggt i vägen
+# en: road rule
+resize.roadmenu_why_rule=vägregel
+# en: slope
+resize.roadmenu_why_slope=sluttning
+# en: water
+resize.roadmenu_why_water=vatten

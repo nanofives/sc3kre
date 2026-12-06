@@ -9218,6 +9218,7 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_lotrect"),   "Edificios no cuadrados",  "Non-square buildings" },   NULL, "SC3PERF_LOT_RECT;SC3PERF_LOT_BIG" },   /* lotdraw: sc3perf LOTRECT; lmbig: also LOTBIG (lots above 5x5) */
     { { SC3KEY("resize.mt_hwyspeed"),  "Autos rápidos en autopista", "Faster highway cars" }, NULL, "SC3SIMRUN_HWYSPEED" },
     { { SC3KEY("resize.mt_modtrain"),  "Trenes modernos (1960+)", "Modern trains (1960+)" }, NULL, "SC3SIMRUN_MODTRAIN" },   /* moderntrain 2026-12-02: sc3simrun MODTRAIN */
+    { { SC3KEY("resize.mt_roadmenu"),  "Calles: avenida de un trazo", "Roads: avenue in one drag" }, NULL, "SC3RESIZE_ROADMENU" },   /* roadmenu 2026-12-06: sc3resize ROADMENU, 20th feature row: 84 + 20 x 14 = 364, inside 366 */
     { { SC3KEY("resize.mt_sandbox"),   "Sandbox: sin abandono",   "Sandbox: no abandonment" }, NULL, "+SC3SIMRUN_SANDBOX" },
     { { SC3KEY("resize.mt_gentle"),    "Abandono más suave",   "Gentler abandonment" },    NULL, "+SC3SIMRUN_GENTLE" },
     { { SC3KEY("resize.mt_nopause"),   "Sin pausa en ventanas",   "No pause in pop-ups" },    NULL, "+SC3SIMRUN_NOPAUSE" },   /* nopause 2026-11-21: sc3simrun NOPAUSE */
@@ -11361,12 +11362,14 @@ static void zd_install(void) {
 static DWORD WINAPI zd_thread(LPVOID p) { (void)p; zd_install(); return 0; }
 
 static int rp_label(BYTE *view, char *out, int cap);   /* ROTPLACE, below: the rotation line of the cost label */
+static int rdm_label(BYTE *view, char *out, int cap);  /* ROADMENU, below: the road width line of the cost label */
 #include "sc3resize_placehints.c"  /* PLACEHINTS: airport/seaport zone + plop land value previews (SC3RESIZE_PLACEHINTS=0) */
 static int rz_text_focus(void);
 #include "sc3resize_rotplace.c"    /* ROTPLACE: TAB turns a square plopped building while placing (SC3RESIZE_ROTPLACE=0) */
 #include "sc3resize_zoomkeep.c"    /* ZOOMKEEP: the tool's cursor and preview come back right after a zoom (SC3RESIZE_ZOOMKEEP=0) */
 #include "sc3resize_mpcmd.c"       /* MPMODCMD: Mover, build-over, TAB rotation, rebuild, salt as multiplayer session commands */
 #include "sc3resize_ghostplace.c"  /* GHOSTPLACE: building ghost while placing, Q style key, no look window (SC3RESIZE_GHOST=0) */
+#include "sc3resize_roadmenu.c"    /* ROADMENU: Road / Avenue / Boulevard width pick, one drag lays 2 or 3 rows (SC3RESIZE_ROADMENU=0) */
 
 /* FRAMEDUMP (diag, task hudclick 2026-10-15). SC3RESIZE_FRAMEDUMP=<abs prefix>: when the file <prefix>req exists, the
  * next client-sized Blt onto the primary writes its source rect (the frame exactly as presented, after any HUDSCALE
@@ -16746,6 +16749,7 @@ static void __stdcall fnlog_enter(int idx, DWORD *f) {
         cd_tick();   /* CIVDLG: select the entry once the civic list window has built its controls */
         wx_tick();   /* WEATHER: re-request rain on a new city view */
         ft_tick();   /* FORESTTOOL: paint the 7th Paisaje button when its flyout opens */
+        rdm_tick();  /* ROADMENU: the width panel while the road / rail tool is held */
         if (g_census_ms && GetTickCount() >= g_census_ms) { g_census_ms = 0; rz_census(); }
         if (g_hudlab) rz_hudlab_tick();
         return;
@@ -19166,6 +19170,8 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
           {   HANDLE t = CreateThread(NULL, 0, ph_thread, NULL, 0, NULL);   /* PLACEHINTS: what an airport / seaport
                                                                             drag can grow, a plop's land value halo */
               if (t) CloseHandle(t); else ph_install(); }
+          {   HANDLE t = CreateThread(NULL, 0, rdm_thread, NULL, 0, NULL);   /* ROADMENU: road width pick (waits for SIMNTWRK) */
+              if (t) CloseHandle(t); else rdm_install(); }
           pk_install();      /* PANCURSOR: right-drag arrows enlarged and centred */
           rz_diag_arrows_install();   /* DIAGARROWS (test only, SC3RESIZE_DIAG_ARROWS=1) */
           cursormap_install();   /* CURSORMAP: GZWIND's GetCursorPos helper maps through the zoom factor */
@@ -19273,7 +19279,10 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_rp = GetPrivateProfileIntA("buildings", "rotate", 1, bp) ? 1 : 0;              /* ROTPLACE (rotplace) */
               g_gp = GetPrivateProfileIntA("buildings", "ghost", 1, bp) ? 1 : 0;               /* GHOSTPLACE (ghostplace) */
               g_stylekey = GetPrivateProfileIntA("buildings", "stylekey", 1, bp) ? 1 : 0;
-              g_lookmenu = GetPrivateProfileIntA("buildings", "lookmenu", 0, bp) ? 1 : 0; }
+              g_lookmenu = GetPrivateProfileIntA("buildings", "lookmenu", 0, bp) ? 1 : 0;
+              g_rdm = GetPrivateProfileIntA("roads", "widthmenu", 1, bp) ? 1 : 0; }             /* ROADMENU (roadmenu) */
+          if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU", v, sizeof(v))) g_rdm = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_PANEL", v, sizeof(v))) g_rdm_panel = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST", v, sizeof(v))) g_gp = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST_ALPHA", v, sizeof(v))) g_gp_alpha = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST_LOG", v, sizeof(v))) g_gp_log = atoi(v);

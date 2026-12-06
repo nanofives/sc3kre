@@ -1406,3 +1406,39 @@ caphint.water=Water: %s + tot %s (geleverd %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Afval vorige maand: %s, naar energie %s  |  deze verbrandt tot %s per maand
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Roads: avenue in one drag
+resize.mt_roadmenu=Wegen: laan in één keer
+# en: Avenue
+resize.roadmenu_avenue=Laan
+# en: Boulevard (3 wide)
+resize.roadmenu_boulevard=Boulevard (3 breed)
+# en: Force bridge
+resize.roadmenu_bridge=Brug forceren
+# en: Cannot build: row %d has no cells
+resize.roadmenu_empty=Kan niet: rij %d heeft geen vakken
+# en: Cannot build: row 1 has no cells
+resize.roadmenu_empty1=Kan niet: rij 1 heeft geen vakken
+# en: Forced tunnel and bridge: not installed
+resize.roadmenu_noforce=Geforceerde tunnel en brug: niet geïnstalleerd
+# en: Cannot build: row %d is off the map
+resize.roadmenu_offmap=Kan niet: rij %d valt buiten de kaart
+# en: Cannot build: row %d, cell %ld,%ld (%s)
+resize.roadmenu_refused=Kan niet: rij %d, vak %ld,%ld (%s)
+# en: Road
+resize.roadmenu_road=Weg
+# en: Roads
+resize.roadmenu_title=Wegen
+# en: Rail
+resize.roadmenu_title_rail=Spoor
+# en: Force tunnel
+resize.roadmenu_tunnel=Tunnel forceren
+# en: something built in the way
+resize.roadmenu_why_block=er staat iets in de weg
+# en: road rule
+resize.roadmenu_why_rule=wegregel
+# en: slope
+resize.roadmenu_why_slope=helling
+# en: water
+resize.roadmenu_why_water=water

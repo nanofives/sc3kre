@@ -221,13 +221,15 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
         BYTE *s = view + 0x134;
         char look[128];   /* CIVVAR (civmod): the civic look the building tool will place, always shown */
         char rot[96];     /* ROTPLACE (rotplace): the rotation TAB picked, always shown, a line of its own */
+        char wid[200];    /* ROADMENU (roadmenu): the road width picked, or why the rows are refused, a line of its own */
         char capt[260];   /* CAPHINT: what the city has + what this building adds, always shown, a group after the cost */
         int hint = g_ph_hint[0] && ph_shift();
         capt[0] = 0;
         if (g_ch && (show & 0xff) && g_ch_type) ch_text(g_ch_type, capt, sizeof(capt));
         if (!((show & 0xff) && cv_label(view, look, sizeof(look)))) look[0] = 0;
         if (!((show & 0xff) && rp_label(view, rot, sizeof(rot)))) rot[0] = 0;
-        if (g_ph && (show & 0xff) && (hint || look[0] || rot[0] || capt[0])) {
+        if (!((show & 0xff) && rdm_label(view, wid, sizeof(wid)))) wid[0] = 0;
+        if (g_ph && (show & 0xff) && (hint || look[0] || rot[0] || capt[0] || wid[0])) {
             void *f = ((PH_FN0)(g_ph_spr + 0x4ff6a))();
             char buf[600];
             const char *d;
@@ -258,6 +260,12 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
                     for (q = 0; buf[q]; q++) if (buf[q] == '\n') nl++;
                     if (buf[0]) lstrcatA(buf, g_ph_lines && g_ph_tip_orig && nl < 2 ? "\n" : "  |  ");
                     lstrcpynA(buf + lstrlenA(buf), rot, (int)(sizeof(buf) - lstrlenA(buf)));
+                }
+                if (wid[0]) {   /* ROADMENU: same rule as the rotation line */
+                    int nl = 0, q;
+                    for (q = 0; buf[q]; q++) if (buf[q] == '\n') nl++;
+                    if (buf[0]) lstrcatA(buf, g_ph_lines && g_ph_tip_orig && nl < 2 ? "\n" : "  |  ");
+                    lstrcpynA(buf + lstrlenA(buf), wid, (int)(sizeof(buf) - lstrlenA(buf)));
                 }
                 ho_v(s, 0x10, 1, (DWORD)buf, 0, 0, 0, 0);
                 *(LONG *)(view + 0x130) = cost;
