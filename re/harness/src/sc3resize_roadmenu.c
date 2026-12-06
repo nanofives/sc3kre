@@ -303,6 +303,19 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
         bb = nm ? (RDM_BATCH)GetProcAddress(nm, "sc3_force_bridge_batch") : NULL; }
     if (bf) bf(1);
     if (bb) bb(1);
+    {   /* round 3 (forcetunnel): every forced row planned before row 1; 0 = refused or declined, build nothing */
+        typedef int (__cdecl *RDM_ROWS)(void *, int, int, const DWORD *, const int *, const int *, LONG);
+        HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+        RDM_ROWS rf = nm ? (RDM_ROWS)GetProcAddress(nm, "sc3_force_span_rows") : NULL;
+        if (rf && !rf(mgr, 1, g_rdm_nrows, (const DWORD *)b0, g_rdm_rb, g_rdm_re, *(LONG *)(path + 0x94))) {
+            if (bb) bb(0);
+            if (bf) bf(0);
+            if (cost) *cost = 0;
+            logf("ROADMENU> %s: forced rows refused or declined before row 1, nothing built", rdm_mode_name(0, g_rdm_mode));
+            g_rdm_path = NULL;
+            return 0;
+        }
+    }
     g_rdm_ask_n = 0;
     InterlockedExchange(&g_rdm_inb, g_rdm_nrows);
     for (k = 0; k < g_rdm_nrows; k++) {

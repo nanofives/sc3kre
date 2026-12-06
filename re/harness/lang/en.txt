@@ -258,6 +258,8 @@ forcetunnel.ask=Build a %d-cell tunnel for %%s?
 # sc3netmod_forcetunnel.c
 forcetunnel.ask_earth=Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
 # sc3netmod_forcetunnel.c
+forcetunnel.ask_rows=Build %d tunnels of %d cells for %%s? This includes moving the ground at %d points.
+# sc3netmod_forcetunnel.c
 forcetunnel.edge=the tunnel leaves the map
 # sc3netmod_forcetunnel.c
 forcetunnel.high=the ground is too high
@@ -279,6 +281,8 @@ forcetunnel.off=Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
 forcetunnel.refused=Cannot force a tunnel: %s
 # sc3netmod_forcetunnel.c
 forcetunnel.rows=the avenue's rows need different ground
+# sc3netmod_forcetunnel.c
+forcetunnel.rowwhy=row %d of %d: %s
 # sc3netmod_forcetunnel.c
 forcetunnel.short=the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
 # sc3netmod_forcetunnel.c

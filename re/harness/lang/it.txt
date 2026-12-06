@@ -1742,3 +1742,9 @@ forcebridge.r_under=Impossibile far passare questa rete sotto il ponte qui (tipo
 forcetunnel.notbuilt=il gioco non ha accettato il tracciato, non è stato costruito nulla
 # en: the avenue's rows need different ground
 forcetunnel.rows=le corsie del viale richiedono terreni diversi
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build %d tunnels of %d cells for %%s? This includes moving the ground at %d points.
+forcetunnel.ask_rows=Costruire %d tunnel di %d caselle per %%s? Include lo spostamento del terreno in %d punti.
+# en: row %d of %d: %s
+forcetunnel.rowwhy=fila %d di %d: %s

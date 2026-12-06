@@ -104,3 +104,44 @@ Tree fast-forwarded to main 638ce767; all 12 mods build. Results: MAIN `verify/f
 - re/analysis/FORCE_TUNNEL.md (round-2 rules)
 - MAIN verify/forcetunnel/RESULTS.md (Round 2 appended; pictures in owner_shots/r2, traffic saves in traffic/ not committed)
 - not mine: verify/_forcetunnel_wtcopy/ (orchestrator's moved copy, untracked)
+
+# Round 3 (2026-12-06): all forced rows planned before row 1
+
+## goal
+Owner: a forced Avenue where a later row is refused must build nothing, charge nothing, show one reason. Tunnels and
+bridges. Workspace from main 560e084e.
+
+## built
+- NEW `re/harness/src/sc3netmod_forcerows.c` (block FORCEROWS, off `SC3NETMOD_FORCEROWS=0`), #included right after
+  sc3netmod_forcebridge.c: export `sc3_force_span_rows(mgr, net, nrows, pts, rb, re, cell_cost)` (1 build, 0 nothing),
+  mode 1 -> `ftr_plan_rows`, mode 2 -> `fbr_check_rows` (calls forcebridge statics, that file not edited).
+- `sc3netmod_forcetunnel.c`: planned rows (FtRow store, overlay of the earlier planned rows' terrain while planning,
+  one question with the total, ft_drag builds a stored plan per row), highlighter save for up to 32 cells.
+- 2 new text keys (forcetunnel.ask_rows, forcetunnel.rowwhy) in all 7 tables (`sc3lang.py check`: 817 keys, 0 missing,
+  0 format mismatches).
+- Test-only: the call in `sc3resize_roadmenu.c` rdm_build94 (after bb(1)). roadmenu owns that file: snippet sent to
+  the roadmenu child (cmxc22wcw...) to carry. Take my copy only if roadmenu does not.
+
+## proven game-side
+Real Road tool, Avenue, Mount Herrang: tunnel row 2 refused (nothing built, treasury, pieces, vertices, undo journal
+unchanged), tunnel pass (one question with the total, charged exactly that), undo one step; bridge row 2 refused
+(same checks), bridge pass (roadmenu asked once), undo one step. Results `verify/forcetunnel/RESULTS.md` Round 3.
+All 12 mods + loader build.
+
+## not covered
+Bridge stock-builder refusals and column / under refusals on row 2+ (not predictable without the Bridges record).
+Boulevard not run in game.
+
+## files owned (round 3)
+NEW (`git add -f`, re/ is deny-by-default): re/harness/src/sc3netmod_forcerows.c
+NEW: re/tools/netmod/ft_r3.py
+MODIFIED: re/harness/src/sc3netmod_forcetunnel.c, re/harness/src/sc3netmod.c (+1 include line),
+re/harness/lang/{es,en,fr,de,it,nl,sv}.txt (+2 keys each), re/tools/netmod/ft_r2.py (aim-miss refusals answered
+in-process, FT_AIM_MODE / FT_FINAL_MODE), verify/forcetunnel/RESULTS.md, re/sessions/STATUS_forcetunnel.md.
+TEST ONLY (roadmenu's file): re/harness/src/sc3resize_roadmenu.c (+14 lines in rdm_build94).
+Not committed: verify/forcetunnel/owner_shots/r3/*.jpg.
+
+## asks of other sessions
+- roadmenu: carry the sc3_force_span_rows call (sent 2026-12-06); keep rb/re in build order if rows are reordered.
+- forcebridge: keep fb_blocked / fbx_keep / fb_vmin / fb_vmax / g_fb_axis/fixed/lo/hi / fb_refuse / FB_R_* as they are,
+  or tell me if fb_prepare's rule changes (told 2026-12-06).

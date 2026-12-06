@@ -1742,3 +1742,9 @@ forcebridge.r_under=Dit netwerk kan hier niet onder de brug door (brugtype of gr
 forcetunnel.notbuilt=het spel heeft het traject niet aangenomen, er is niets gebouwd
 # en: the avenue's rows need different ground
 forcetunnel.rows=de rijen van de laan hebben verschillend terrein nodig
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build %d tunnels of %d cells for %%s? This includes moving the ground at %d points.
+forcetunnel.ask_rows=%d tunnels van %d vakken bouwen voor %%s? Daarbij wordt het terrein op %d punten verplaatst.
+# en: row %d of %d: %s
+forcetunnel.rowwhy=rij %d van %d: %s
