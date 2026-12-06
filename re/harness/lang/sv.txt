@@ -1406,3 +1406,11 @@ caphint.water=Vatten: %s + upp till %s (levererat %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Force bridge is not available in a multiplayer session
+forcebridge.mp=Tvingad bro är inte tillgänglig i ett flerspelarspel
+# en: Force bridge: roads and rail only
+forcebridge.net=Tvingad bro: bara vägar och järnväg
+# en: Force bridge is not available: the game files differ from the expected version
+forcebridge.off=Tvingad bro är inte tillgänglig: spelfilerna skiljer sig från den väntade versionen

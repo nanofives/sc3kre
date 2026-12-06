@@ -232,6 +232,14 @@ dataview.used_of_cap="   %s of %s"
 # sc3dataview.c
 dataview.yes=yes
 
+# ---- forcebridge
+# sc3netmod_forcebridge.c
+forcebridge.mp=Force bridge is not available in a multiplayer session
+# sc3netmod_forcebridge.c
+forcebridge.net=Force bridge: roads and rail only
+# sc3netmod_forcebridge.c
+forcebridge.off=Force bridge is not available: the game files differ from the expected version
+
 # ---- graphs
 # sc3resize_graphs.c
 graphs.abandoned=Abandoned

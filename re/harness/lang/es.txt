@@ -123,6 +123,11 @@ dataview.use_transit=Con transporte
 dataview.used_of_cap="   %s de %s"
 dataview.yes=sí
 
+# ---- forcebridge
+forcebridge.mp=El puente forzado no está disponible en una partida multijugador
+forcebridge.net=Puente forzado: solo carreteras y vías de tren
+forcebridge.off=Puente forzado no disponible: los archivos del juego no son los esperados
+
 # ---- graphs
 graphs.abandoned=Abandonados
 graphs.air_pollution=Contam. aire

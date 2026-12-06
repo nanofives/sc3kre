@@ -1406,3 +1406,11 @@ caphint.water=Wasser: %s + bis %s (geliefert %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Müll letzten Monat: %s, zu Energie %s  |  diese verbrennt bis %s im Monat
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Force bridge is not available in a multiplayer session
+forcebridge.mp=Erzwungene Brücke ist in einer Mehrspielerpartie nicht verfügbar
+# en: Force bridge: roads and rail only
+forcebridge.net=Erzwungene Brücke: nur Straßen und Schienen
+# en: Force bridge is not available: the game files differ from the expected version
+forcebridge.off=Erzwungene Brücke nicht verfügbar: Die Spieldateien entsprechen nicht der erwarteten Version

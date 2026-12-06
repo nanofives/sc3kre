@@ -1524,6 +1524,7 @@ static int netramp_install(BYTE *m) {
 #include "sc3netmod_avp.c"          /* task avpaint: AVP, the avenue look on bands AVL leaves two-way (SC3NETMOD_AVP=0) */
 #include "sc3netmod_lanes.c"        /* task lanedensity: road density honours turn matrices (SC3NETMOD_LANEDENSITY) */
 #include "sc3netmod_stylepick.c"    /* task stylepick: the building style picks new buildings (SC3NETMOD_STYLEPICK=0) */
+#include "sc3netmod_forcebridge.c"  /* task forcebridge: FORCEBRIDGE, bridges forced over land (SC3NETMOD_FORCEBRIDGE=0) */
 
 /* ============================================================ arming */
 
@@ -1536,6 +1537,7 @@ static DWORD WINAPI watcher(LPVOID param) {
     table_load();
     netramp_install(m);                                          /* NETRAMP: table slots + classifier (section 4) */
     tmpl_install(m);                                             /* TMPL: multi-cell templates (task multitile) */
+    forcebridge_install(m);                                      /* FORCEBRIDGE (task forcebridge) */
     CreateThread(NULL, 0, lanedensity_thread, NULL, 0, NULL);   /* LANEDENSITY (task lanedensity) */
     if (!g_nvariants) { logf("### READY: no variants in the table, nothing patched"); return 0; }
     rbt_install(m);                                              /* RBT: automatic 2x2 roundabouts (task roundabout3) */
@@ -1567,6 +1569,7 @@ static DWORD WINAPI watcher(LPVOID param) {
             logf("stats: crossing-switch lookups mapped=%ld, predicate id reads mapped=%ld, tiles saved as base (last save)=%ld",
                  g_n_cross_map, g_n_pred_map, g_n_saved_base);
         bridge_stats();                  /* task netbridge */
+        forcebridge_stats();             /* task forcebridge */
     }
 }
 
