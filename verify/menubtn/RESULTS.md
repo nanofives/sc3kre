@@ -152,4 +152,147 @@ The es and sv shifts are from the game log. The Italian shift is computed from i
 
 - A Windows Firewall prompt for `dev\menubtn\tree\Apps\SC3U.exe` (sc3mp asks for network access) came up during run r5
   and stays on the desktop. I did not answer it. It covers part of picture 10.
-- The real `sc3_styles_open()` path waits for the stylesets merge. The stub path is what ran here.
+- The real `sc3_styles_open()` path waits for the stylesets merge. The stub path is what ran here. (Round 2: stylesets is
+  on main, the real window opens.)
+
+# Round 2 (2026-12-06): animation, MAXIS stamp, font
+
+Owner, verbatim: "I want changes, and then also make sure they are animated, they have the maxis logo at the bottom the
+same way the others do, and use the same font, which i believe it's closer to times new roman, maybe we need to RE and
+optimize font on main menu".
+
+Verdict: built and checked in game. The two sheets now move as much as the stock ones on hover, carry the MAXIS stamp in
+the stock place and size (copied at run time from the game's own sheet, so nothing of EA's ships in our files), and their
+labels were already the stock font: same face, size, colours, shadow and draw call, measured identical in game. The
+"optimize font" part is costed below, not built. Both buttons still open their windows (Styles now opens the real
+stylesets window), the city -> menu -> city -> menu cycle has no duplicates, the owner's `menu_bg.bmp` blends, and all 12
+mods build.
+
+## 1. Animation: what the stock button plays, and what was missing in ours
+
+Stock code (exe, CodeView names):
+
+| what | evidence |
+|---|---|
+| timer | `cSC3WinMainMenuBtn::GZPaint` 0x00439ca0: when `GetTickCount() - this+0xd4 >= 0x65` (101 ms) it calls `tImageInfo::AdvanceFrame` 0x0043a2ae, so one step per 101 ms, only while a repaint happens |
+| frames | `tImageInfo::SetFrame` 0x0043a252: frame > 7 wraps to 0; 0..3 top row, 4..7 bottom row of the sheet |
+| states (this+0xd8) | 0x65dcc508 idle (no stepping), 0x65dcc509 hovered (steps, loops), 0x65dcc50a mouse left without flag 0x10 (keeps stepping until frame 0, then idle), 0x65dcc50b / 0x65dcc50c click sheet playing / done. The constructor 0x00439a74 sets flags (this+0xd0) 0x14 and state 0x65dcc508 |
+| hover | `GZOnMouseMove` 0x00439f5f takes the capture; `GZOnCaptureChanged` 0x00439fa3 sets 0x65dcc509 and `set_label_highlight(1)` 0x0043a069. On release: with flag 0x10 idle at once, the frame stays where it is (with flag 8 it jumps to 7); without 0x10 state 0x65dcc50a |
+| click | `GZOnMouseDownL` 0x00439ed1: without flag 1 it sends `{3, 1, id}` at once (no pressed picture). With flag 1 it plays the click buffer (`SetClickBuffer` 0x00439b66, vt+0x1f0) frames 0..7 and posts the command at frame 7 |
+| per button | `cSC3MainMenu::Init` 0x0043a8b9 (flags through vt+0x1f8 `SetMainMenuBtnFlag` 0x00439bd3): Salir gets a click sheet (0x22729931, the door, vt+0x1f0, which also sets flag 1) and flag 0x10 cleared, so it plays on to frame 0 after the mouse leaves; the MAXIS logo button (0x712bf5c3) gets flag 8 set and 4 cleared (plays once and holds frame 7). The other six keep the default 0x14: loop while hovered, stop on the current frame when left. `DoMessage` 0x00439c24 `{3, 0x15de1735, id}` -> `reset_animation` 0x0043a03c puts frame 0 back |
+
+Our two buttons are made by the same `create_main_menu_btn` 0x0043b3b2 and keep the default flags 0x14, so they already
+ran the exact stock behaviour of the six regular buttons (round 1). What was wrong was the art: our eight frames barely
+differed.
+
+Frame-to-frame change, per step, mean grey difference / share of pixels changing more than 8 levels (paper and props, the
+transparent edge excluded):
+
+| sheet | per step |
+|---|---|
+| stock (6 paper sheets) | 7.6..16.8 / 27..49% (Terreno 9.5..10.8 / 28%, Escenario 12.5..16.8 / 41..49%, Cargar 10.2..11.9 / 35..37%) |
+| ours, round 1 | 4.8..5.8 / 11..14% |
+| ours, round 2 | Multiplayer 8.9..11.4 / 36..45%, Styles 9.2..10.5 / 40..43% |
+
+What moves on the stock sheets (looked at frame by frame): the whole paper ripples (a bend travels across it, corners move
+0..3 px), the light on it shifts with the bend, and the props are animated (Escenario: fire, green smoke and cars on the
+road). Round 2 generator (`re/tools/menubtn_render.py`):
+- paper: a travelling wave (1.4 crests across the diagonal, 3x round 1's slope, same 0..3 px corner travel), stronger
+  diffuse light and a moving sheen;
+- Multiplayer: both screens scroll their map and blink a cursor, the drive LEDs blink out of phase, the cable now lies on
+  the paper (round 1 drew it 0.3 px above it and the flutter hid it on some frames) with two data packets running along it,
+  one each way;
+- Styles: the flag on the hall waves, a glint runs down the glass tower, the red beacon on its mast blinks, the chimney
+  smokes (four puffs, drawn past the paper edge like Escenario's smoke).
+
+In game (posted hover, 60 presents per button, `r2_03`, `r2_04`): stock Jugar escenario and both new sheets step on the
+same presents, and every sequence repeats exactly after 8 steps (0 pixels differ between step i and step i+8, all three).
+
+## 2. The MAXIS stamp
+
+What the stock art has (looked at Cargar, Escenario and Inicial frame 0 at 8x and 12x): in the paper's near corner, inside
+the inset border, a block whose two short sides (along the paper's depth axis) are heavy dark blue strokes and whose two
+long sides are thin lines. Inside the block a thin ellipse (a circle on the paper, seen at a slant), and five small dark
+blue letters M A X I S spaced along the block's centre line, crossing the ellipse. The block keeps about the same screen
+size on every sheet, not a share of the paper: Cargar 46 x 26 px, Escenario 41 x 22, Inicial 36 x 19.
+
+Built:
+- The generator draws the block in that place and size (40 x 22 px, `TB_UV` 0.505..0.905 x 0.650..0.905 of the paper,
+  heavy short sides, thin long sides) and leaves its inside empty. It appends the block's three corners per frame after the
+  BMP pixels ("MBTS" trailer, ignored by image readers), and stops with an error if any prop pixel lands inside the block
+  (props were moved back 8..10 px for that).
+- sc3resize (`mbt_stamp`, `mbt_src_load`) reads `MAIN.IXF {0x82b9b75c, 0x22729932}` (Cargar, 1092x436) once, takes frame 0's
+  logo window (block corner (155.5,160.5), long side (41,20.5), short side (-13.5,22.5) px, window s 0.05..0.96 by
+  t 0.12..0.90 so the stock block's own strokes stay out) and, for each of our frames, maps every pixel of our block back
+  into it (3 x 3 sub-samples, bilinear). Our colour is multiplied by stock / paper white per channel (white = the 90th
+  percentile of the window, measured (214,223,255)), so only the ink comes over and our paper keeps its tint. Log: `stamp
+  source ... read in 2.1 ms`, `MAXIS stamp copied into 5302 pixels in 3.3 ms`. A whole menu Init with both sheets takes
+  about 15..21 ms.
+- Nothing from EA is in our BMPs: without `MAIN.IXF` (or with `SC3RESIZE_MENUBTN_STAMP=0`) the block stays empty.
+- Labels moved so the stamp shows, the way stock Escenario places its label just above its block (6 px over it): Styles
+  `ly` 108 -> 80. Multiplayer cannot go up (its label would run into "Jugar escenario", screen y 144..173, x to 576, ours
+  from 572), so it goes under the letters: `ly` 120 -> 128 (label over the block's bottom edge only). Label x positions and
+  the 7-language widths of round 1 do not change.
+
+## 3. Font
+
+The stock labels are not in the art. They are drawn by the game:
+- `cSC3WinMainMenuLabel::GZPaint` 0x0043980b draws the caption twice through the font's vt+0x98: first at +1,+1 with the
+  colours [2] (black) / [3] (the button's outline colour), the shadow, then in place with fore / back, or with the
+  highlight colours while hovered (`get_flag(1)`).
+- `SetFontInfo` 0x004398c1 stores the font and turns the six `tFontColors` into display colours (vt+0x184); the menu passes
+  `RZ::WCM()` 0x0047037b vt+0x14(0x10), font slot 0x10, which `cSC3App::ctrlmgr_setup` 0x0040efd8 fills from SERIF17.FBF
+  (`re/analysis/UI_STYLE.md`): a 640x145 8-bit sheet, 29 px line, 15 coverage levels, drawn glyph by glyph by GZServiceD
+  `FUN_10006e54` with the palette ramp from the text colour. The seven language folders carry byte-identical FBF files.
+- Ours use the same calls, the same slot and the same colour table (fore 0xffd778, highlight 0xffff20, shadow 0), so they
+  are the same face, size, colour, shadow and baseline. Measured in game: idle ink (248,212,120) on stock and ours, hover
+  (248,252,32) on both; the stock "uga" of "Jugar" against ours in "Multijugador": ink IoU 0.959 (the anti-aliased edges sit
+  over different backgrounds). Picture `r2_02`.
+- The owner's "closer to Times New Roman" matches the font study: of 21 serif families, Times New Roman scores closest to
+  SERIF17 (0.670, `UI_STYLE.md`).
+
+Why it can look worse than it should: at the owner's scaled menu (MENUSCALE, x1.5 at 1200x900, Auto at other sizes) the
+whole 800x600 frame is resampled bilinear (`g_ms_filter` 1), so every label, stock and ours alike, is a magnified bitmap
+and blurs (picture `r2_01`, right half). NATIVETEXT, which redraws text sharp at the factor, runs only in the city HUD pass
+(`nt_hud` / `nt_dlg`); the menu path has no such pass.
+
+Options to "optimize font on main menu" (not built, owner's call):
+
+| option | result | cost |
+|---|---|---|
+| A. NATIVETEXT on the scaled menu, look B (SERIF17 rebuilt at the factor) | the same letters, sharp at x1.5 and Auto | one child round: the glyph records already follow the pixels into the menu frame (`nt_blt`); add a pass to the MENUSCALE compose that erases each label's ink from the scaled image and draws its records at the factor, reusing `nt_*`. Risks: hover repaints only the button's rect (partial presents must redraw the label too), the highlight colour swap, labels over the sheets' blended edges. Test x1.5, Auto, 7 languages |
+| B. Same plumbing, look A (a TrueType serif, Times New Roman the closest) | sharper still, but different letter shapes from SERIF17 | A plus picking the face; looks less like the stock game |
+| C. Nothing at 800x600 | | there the font is drawn 1:1 and is already pixel exact |
+
+## 4. Checks (dev\menubtn tree, posted input + FRAMEDUMP / MENUSCALE_DUMP, `re/tools/mbt_lab.py`)
+
+| run | case | result |
+|---|---|---|
+| r2e, r2f | es, 800x600, owner `menu_bg.bmp`; then 1200x900 (x1.5) | both sheets, stamps and labels drawn; edges blend on the owner's picture (6432 of 8118 edge pixels registered with MENUMASK); hover steps and the label turns yellow; picture `r2_00`, `r2_01` |
+| r2f | x1.5, posted clicks at scaled points | `Styles clicked` -> `sc3_styles_open() opened the Styles window` (stylesets is on main now, the stub no longer shows); `Multiplayer clicked` -> `MPUI> Multiplayer window requested` |
+| r2c | start in Craterville, test trigger to the menu (A), Cargar ciudad, No, Craterville, back to the menu (B), both clicks, Salir, OK, No | menu A and B each 19 children (no duplicates), MENUMASK registered once, B's hover animates, Styles and Multiplayer open their windows on B (`r2_05`), exit 3 s after the last No |
+| static | `SC3RESIZE_MENUBTN=0` | unchanged since round 1: the install returns before any hook |
+| build | `sc3dev build menubtn` | loader + 12 mods built, no warning from the MENUBTN block |
+| art | `menubtn_render.py render` again | byte-identical BMPs |
+
+Log of run r2c: 392 handled first-chance faults, 369 of them in 4 s while the city loaded from the menu. Their callers are
+sc3resize.dll+0x763DD / +0x765B0, the core city-view resize code (its strings there: "fresh city view", CLOSEFLY, UITOGGLE),
+probing 0x7F7F7F7F and a freed address through IsBadReadPtr. Not the MENUBTN block; attributed by code location, not by an
+A/B run.
+
+## Pictures (`owner_shots\`, JPEG about 1400 px, GIF)
+
+`r2_00` full menu at x1.5 on the owner's picture. `r2_01` stock Jugar escenario next to the two new buttons, 1:1, at
+800x600 and at x1.5, idle and hover (the "pressed" note: no stock button has a pressed picture, only Salir's click sheet).
+`r2_02` 2x zoom of the stamps and labels, with Ciudad Inicial. `r2_03` the hover loop as a GIF, 2x, 101 ms per step.
+`r2_04` the same 8 steps as a strip. `r2_05` both clicks on the second menu reached from a city.
+
+## Files (dev\menubtn\wt, uncommitted)
+
+- `re/tools/menubtn_render.py`: animation, block, stamp map trailer, stamp check
+- `re/harness/art/menubtn_mp.bmp`, `menubtn_styles.bmp`: regenerated (with the trailer)
+- `re/harness/src/sc3resize_menubtn.c`: stamp copy (`mbt_src_load`, `mbt_stamp`, `SC3RESIZE_MENUBTN_STAMP=0`), trailer read,
+  label positions, QPC timings in the log
+- `re/tools/mbt_lab.py`: steps `burst:`, `size:`, `msdump:`
+- `re/sessions/STATUS_menubtn.md`
+- MAIN `verify/menubtn/RESULTS.md` (this section), `verify/menubtn/owner_shots/r2_*` (never committed)
