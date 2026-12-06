@@ -659,17 +659,27 @@ static DWORD *surface_vtable(void) {
     return vt;
 }
 
+static void ex_where(DWORD a, char *out, int n);   /* fwd: defined with the exception log below */
 static void install_dd_hooks(void) {
     DWORD ddb = (DWORD)GetModuleHandleA("ddraw.dll"), dds = mod_size(ddb);
     int ms;
     DWORD *vt = surface_vtable();
     if (!vt) { logf("DD> no surface vtable - frame stats off"); return; }
-    /* sc3resize goes first when it is loaded: wait for its Blt hook (max 120 s) */
+    /* sc3resize goes first when it is loaded: wait for its Blt hook (max 120 s).
+       blitzfix 2026-12-05: the wait used to end as soon as the slot left ddraw.dll. The Windows compat layer
+       16BITCOLOR (Reduced color mode) makes apphelp.dll wrap Blt/BltFast/Lock before any mod runs, so the slot was
+       already outside ddraw, the wait ended at once and we took the slot first; sc3resize then refused it ("Blt slot
+       points to sc3perf.dll") and the menu scaling, HUD scale and click mapping stayed off. Now: wait until the slot
+       points into sc3resize.dll, or until something else changes it from what it was when we started. */
     if (GetModuleHandleA("sc3resize.dll")) {
-        for (ms = 0; ms < 120000 && vt[0x14 / 4] >= ddb && vt[0x14 / 4] < ddb + dds; ms += 50) Sleep(50);
+        DWORD v0 = vt[0x14 / 4];
+        char who[96];
+        ex_where(v0, who, sizeof(who));
+        if (v0 < ddb || v0 >= ddb + dds) logf("DD> Blt slot already outside ddraw.dll before any hook: 0x%08lX (%s)", v0, who);
+        for (ms = 0; ms < 120000 && vt[0x14 / 4] == v0 && !in_mod(v0, "sc3resize.dll"); ms += 50) Sleep(50);
         logf("DD> Blt slot after waiting for sc3resize: 0x%08lX (%s)", vt[0x14 / 4],
              in_mod(vt[0x14 / 4], "sc3resize.dll") ? "sc3resize hook - chaining after it" :
-             "still ddraw - sc3resize did not hook in 120 s");
+             vt[0x14 / 4] == v0 ? "unchanged - sc3resize did not hook in 120 s" : "changed by another module");
     }
     g_vt = vt;
     swap_slot(vt, 0x14, (void *)perf_blt, (void **)&g_next_blt);

@@ -12028,6 +12028,44 @@ static HRESULT WINAPI rz_blt_hook(void *self, RECT *dr, void *src, RECT *sr, DWO
     return rz_blt_hook_debt(self, dr, src, sr, fl, fx);
 }
 
+/* BLTSHIM (blitzfix 2026-12-05, verify/blitzfix). The Blt slot can hold a known, well-behaved wrapper instead of
+   ddraw.dll's own Blt, and refusing it left a Steam player with no menu scaling, no HUD scale and unmapped clicks:
+   - apphelp.dll: the Windows compatibility layer 16BITCOLOR ("Reduced color mode", also written by the GOG installer)
+     makes the shim engine wrap the shared IDirectDrawSurface vtable. Measured on this PC: with 16BITCOLOR alone,
+     Blt / BltFast / Lock all point to apphelp.dll+0x74FD0 / +0x75150 / +0x75590 before any mod hooks (logs b4, b5).
+   - sc3perf.dll: our own FPS hook. It is meant to go after us, but it used to stop waiting as soon as the slot left
+     ddraw.dll, which the shim above does before either mod runs, so it took the slot first (player's log:
+     "Blt slot points to sc3perf.dll+0xB0B0"). sc3perf now waits for our hook; this is the fallback for an older one.
+   Both are plain __stdcall Blt functions with the documented signature that end in ddraw's Blt, so chaining through
+   them is the same as chaining to ddraw. Anything else is still refused. SC3RESIZE_BLTSHIM=0 = refuse them as before. */
+static int g_bltshim = -1;
+static int rz_blt_slot_ok(DWORD t, DWORD ddbase, DWORD ddsize, const char *path) {
+    static const char *const mods[2] = { "apphelp.dll", "sc3perf.dll" };
+    static const char *const what[2] = {
+        "the Windows compatibility shim (a compat layer such as 16BITCOLOR / Reduced color mode wraps Blt)",
+        "our own sc3perf FPS hook, which went first" };
+    int i;
+    if (t >= ddbase && t < ddbase + ddsize) return 1;
+    if (g_bltshim < 0) {
+        char v[8];
+        g_bltshim = GetEnvironmentVariableA("SC3RESIZE_BLTSHIM", v, sizeof(v)) ? atoi(v) : 1;
+    }
+    if (!g_bltshim) return 0;
+    for (i = 0; i < 2; i++) {
+        DWORD m = (DWORD)GetModuleHandleA(mods[i]), e;
+        if (!m || IsBadReadPtr((void *)(m + 0x3c), 4)) continue;
+        e = *(DWORD *)(m + 0x3c);
+        if (IsBadReadPtr((void *)(m + e + 0x50), 4)) continue;
+        if (t >= m && t < m + *(DWORD *)(m + e + 0x50)) {
+            char who[160];
+            rz_modstr(t, who, sizeof(who));
+            logf("BLT> BLTSHIM (%s): slot points to %s = %s - chaining through it", path, who, what[i]);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Install the same Blt hook from any IDirectDrawSurface (the menu has no city view to find one through):
    the GZGraphicD blit wrapper FUN_10018c58 holds its destination surface at this+4. */
 static void rz_patch_ddblt_surf(DWORD surf) {
@@ -12038,7 +12076,7 @@ static void rz_patch_ddblt_surf(DWORD surf) {
     ddsize = *(DWORD *)(ddbase + e + 0x50);
     svt = *(DWORD **)surf;
     if (!svt || IsBadReadPtr(svt, 0x84)) return;
-    if (svt[0x14 / 4] < ddbase || svt[0x14 / 4] >= ddbase + ddsize) {
+    if (!rz_blt_slot_ok(svt[0x14 / 4], ddbase, ddsize, "menu")) {
         /* GAMEWIN (steamfix 2026-12-02): this refusal was silent, and without the hook there is no menu scaling, no HUD
            scale and the stock Blt stretches the frame. Say once where the slot points (another wrapper or overlay). */
         static int said;
@@ -12077,7 +12115,7 @@ static void rz_patch_ddblt(void) {
     if (!surf || IsBadReadPtr((void *)surf, 4)) return;
     svt = *(DWORD **)surf;
     if (!svt || IsBadReadPtr(svt, 0x18)) return;
-    if (svt[0x14 / 4] < ddbase || svt[0x14 / 4] >= ddbase + ddsize) {
+    if (!rz_blt_slot_ok(svt[0x14 / 4], ddbase, ddsize, "city")) {
         logf("BLT> REFUSE ddraw hook: vt+0x14 = 0x%08lX is outside ddraw.dll "
              "(0x%08lX..0x%08lX) - not the vtable we think", svt[0x14 / 4], ddbase, ddbase + ddsize);
         g_blt_slot = (DWORD *)-1;                            /* do not retry every frame */
@@ -16916,6 +16954,10 @@ static void patch_windowed(HMODULE gz) {
             FlushInstructionCache(GetCurrentProcess(), q, 4);
             logf("--- WINDOWED: GZGraphicD+0x117D6 'mov [ebx+0x48],1' -> nop x4");
         }
+    } else if (q[0] == 0x90 && q[1] == 0x90 && q[2] == 0x90 && q[3] == 0x90) {
+        /* blitzfix 2026-12-05: patch_windowed runs twice, from the EARLY loader notification and again from the
+           resize thread. The second pass finds the nops the first one wrote; that is not a mismatch. */
+        logf("--- WINDOWED: GZGraphicD+0x117D6 already nop x4 (early pass) - OK");
     } else {
         logf("--- WINDOWED: 0x117D6 pattern mismatch (%02X %02X %02X %02X)", q[0], q[1], q[2], q[3]);
     }
@@ -16928,6 +16970,15 @@ static void patch_surfacefmt(HMODULE gz) {
     DWORD old;
     int n = 0, jne_fixup, block_start;
     if (memcmp(site, orig, sizeof(orig)) != 0) {
+        /* blitzfix 2026-12-05: the second pass (resize thread, after the EARLY loader notification) finds its own
+           jmp: E9 rel32 + 5 nops into a cave that starts with our push eax / cmp [esi+0x10],7. Say so, not mismatch. */
+        BYTE *tgt = site + 5 + *(LONG *)(site + 1);
+        if (site[0] == 0xE9 && site[5] == 0x90 && site[6] == 0x90 && site[7] == 0x90 && site[8] == 0x90 &&
+            site[9] == 0x90 && !IsBadReadPtr(tgt, 8) && tgt[0] == 0x50 && tgt[1] == 0x83 && tgt[2] == 0xBE &&
+            *(DWORD *)(tgt + 3) == 0x10) {
+            logf("--- FIX16: 0x19349 already jumps to the 16bpp cave 0x%08lX (early pass) - OK", (DWORD)tgt);
+            return;
+        }
         logf("--- FIX16: 0x19349 pattern mismatch (%02X %02X %02X %02X), NOT patched",
              site[0], site[1], site[2], site[3]);
         return;
