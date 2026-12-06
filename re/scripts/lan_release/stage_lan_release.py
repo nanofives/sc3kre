@@ -131,6 +131,12 @@ def main():
         if f.lower().endswith(".txt"):
             place(os.path.join(lang, f), os.path.join(out, "Apps", "sc3lang", f), copy=True)
             mark_own(os.path.join(out, "Apps", "sc3lang", f))
+    # menubtn 2026-12-06: the main-menu button sheets (our own art, re/tools/menubtn_render.py), Apps/menubtn_*.bmp
+    art = os.path.normpath(os.path.join(HERE, "..", "..", "harness", "art"))
+    for f in sorted(os.listdir(art)) if os.path.isdir(art) else []:
+        if f.lower().startswith("menubtn_") and f.lower().endswith(".bmp"):
+            place(os.path.join(art, f), os.path.join(out, "Apps", f), copy=True)
+            mark_own(os.path.join(out, "Apps", f))
     place(a.menu_bg, os.path.join(out, "Apps", "menu_bg.bmp"))
     place(a.perf_ini, os.path.join(out, "Apps", "perf.ini"))
     mark_own(os.path.join(out, "Apps", "menu_bg.bmp"))

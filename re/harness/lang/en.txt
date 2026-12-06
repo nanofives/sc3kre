@@ -482,6 +482,20 @@ lifespan.y=%ldy
 # sc3resize_restore.c
 lifespan.y_m=%ldy %ldm
 
+# ---- menubtn
+# sc3resize_menubtn.c
+menubtn.close=Close
+# sc3resize_menubtn.c
+menubtn.mp=Multiplayer
+# sc3resize_menubtn.c
+menubtn.page_box=Multiplayer and Styles buttons on the menu
+# sc3resize_menubtn.c
+menubtn.styles=Styles
+# sc3resize_menubtn.c
+menubtn.styles_stub=Available with the styles mod.
+# sc3resize_menubtn.c
+menubtn.styles_title=Styles
+
 # ---- mp
 # sc3mp_ui.c
 mp.address=Address:

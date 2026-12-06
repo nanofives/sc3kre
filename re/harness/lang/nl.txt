@@ -1461,3 +1461,16 @@ forcebridge.mp=Geforceerde brug is niet beschikbaar in een multiplayerspel
 forcebridge.net=Geforceerde brug: alleen wegen en spoor
 # en: Force bridge is not available: the game files differ from the expected version
 forcebridge.off=Geforceerde brug niet beschikbaar: de spelbestanden wijken af van de verwachte versie
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Close
+menubtn.close=Sluiten
+# en: Multiplayer
+menubtn.mp=Multiplayer
+# en: Multiplayer and Styles buttons on the menu
+menubtn.page_box=Knoppen Multiplayer en Stijlen in het menu
+# en: Styles
+menubtn.styles=Stijlen
+# en: Available with the styles mod.
+menubtn.styles_stub=Beschikbaar met de stijlenmod.
+# en: Styles
+menubtn.styles_title=Stijlen

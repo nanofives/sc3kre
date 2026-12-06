@@ -954,6 +954,8 @@ static int    g_exb;          /* EXCHBTN (sc3resize_exchbtn.c): tentative, = 1 t
 static void   exb_set(int m); /* EXCHBTN: the mods page row (save + apply live) */
 static int    exb_page_build(void *fac, void *win, int es, DWORD col, DWORD lbl_id, DWORD grp_id, DWORD r0, int x, int y, int w);
 static int    exb_page_close(void *win, DWORD grp_id, DWORD r0);
+static int    mbt_page_build(void *fac, void *win, int es, DWORD col, DWORD id, int x, int y, int w);   /* MENUBTN */
+static int    mbt_page_close(void *win, DWORD id);
 static int    g_mp_exb0;      /* EXCHBTN: the mode the mods page showed */
 static int    g_mpui;         /* MPUI (sc3resize_exchbtn.c): 1 unless SC3RESIZE_MPUI=0 */
 static int    mpui_open(void);
@@ -3970,6 +3972,8 @@ static __inline void rz_mk_rgb(WORD q, LONG *c) {
 
 static __inline DWORD rz_mk_x(WORD q) { LONG c[3]; rz_mk_rgb(q, c); return ((DWORD)c[0] << 16) | (c[1] << 8) | c[2]; }
 
+static void mbt_mask_add(void);   /* MENUBTN (sc3resize_menubtn.c): our sheets' edge pixels, after rz_mk_build */
+
 static int rz_mk_add(LONG i, WORD v, WORD beta) {   /* 1 = added */
     if (rz_mk_find(i, v) >= 0) return 0;
     if (g_mk_n == g_mk_cap) {
@@ -4101,6 +4105,7 @@ static void rz_mk_build(void) {
     g_mk_state = g_mk_n ? 1 : -1;
     logf("MENUMASK> %ld of 9 sheets, %d ring entries (%ld blend with the picture, %ld kept as drawn) in %lu ms",
          nsh, g_mk_n, nfix, nanc, GetTickCount() - t0);
+    mbt_mask_add();   /* MENUBTN: the new buttons' edge pixels, same correction */
 }
 
 /* 1:1 / native path: frame pixel i holds sprite value p (or our write of it). Returns the 565 to write, or -1. */
@@ -8877,6 +8882,10 @@ static int g_modtoggle = 1;   /* MODTOGGLE page C, SC3RESIZE_MODTOGGLE=0 off */
 #define MP_EXB_GRP  0x02F95D21   /* EXCHBTN: radios 0x02F95D22.. = k_exb_act rows (up to 6: ..27) */
 #define MP_EXB_R0   0x02F95D22
 #define MP_MPUI_BTN 0x02F95D30   /* MPUI: "Multijugador..." on the mods page, opens sc3mp's window after an OK close */
+#define MP_MBT_BOX  0x02F95D40   /* MENUBTN: "Botones Multijugador y Estilos en el menu" */
+#define MBT_PAGE_X  30           /* MENUBTN row on the mods page (measured on the page picture) */
+#define MBT_PAGE_Y  128
+#define MBT_PAGE_W  180
 #define MT_TITLE    0x02F95B77
 #define MT_H_MODS   0x02F95B78
 #define MT_H_FEAT   0x02F95B79
@@ -8902,7 +8911,7 @@ static int   g_mp_page;                      /* 0 = the game's page, 1 = mods */
 static int   g_mp_as_on, g_mp_as_min, g_mp_as_ind, g_mp_simrun, g_mp_undo, g_mp_undobtn, g_mp_ovs_pct, g_mp_edge;
 
 static const DWORD k_mp_page_ids[] = { MP_BTN_BACK, MP_TITLE, MP_H_UI, MP_H_PERF, MP_H_AS, MP_H_OTHER, MP_AS_ON, MP_AS_IND,
-    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, CS_HDR,
+    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, MP_MBT_BOX, CS_HDR,
     MP_PANEL, HO_LABEL, HO_GROUP, HO_SMOOTH, PP_FPS, PP_BUSY, CZ_BOX, CS_ARROW_LBL, CS_ARROW, CS_DRAG_LBL, CS_DRAG };
 #define MP_NPAGE (sizeof(k_mp_page_ids) / sizeof(k_mp_page_ids[0]))
 
@@ -9411,6 +9420,7 @@ static void mp_build(void *win) {
         /* EXCHBTN: the RCI globe button, right of the Interfaz heading (free: the scale label ends at x 158, HUDOPT's right
            column starts at y 100). The group gives each radio the widest one's slot ("Simtropolis "): 3 slots from x 216, the lab log flags one past x 474. */
         n += exb_page_build(fac, win, es, col, MP_EXB_LBL, MP_EXB_GRP, MP_EXB_R0, 216, 66, 254);
+        n += mbt_page_build(fac, win, es, col, MP_MBT_BOX, MBT_PAGE_X, MBT_PAGE_Y, MBT_PAGE_W);   /* MENUBTN */
         n += ho_add_label(fac, win, MP_H_PERF, SC3TR(es, "resize.performance", "Rendimiento", "Performance"), MP_X0, 146, 200);
         mp_move(win, PP_FPS, MP_X1, 164);
         mp_move(win, PP_BUSY, 150, 164);
@@ -9559,6 +9569,7 @@ static void mp_close(void *win, DWORD id) {
         g_plopover = v; mp_write_int("sc3resize.ini", "buildings", "plopover", v); ch++; logf("PLOPOVER> build over zones %s from the mods page", v ? "on" : "off"); }
     if (g_weather && (v = pp_read_box(win, MP_WX_BOX)) >= 0 && v != g_wx_on) { wx_set(v, 1); wx_save(v); ch++; }
     ch += exb_page_close(win, MP_EXB_GRP, MP_EXB_R0);   /* EXCHBTN: live on OK */
+    ch += mbt_page_close(win, MP_MBT_BOX);              /* MENUBTN: live on OK */
     if ((v = pp_read_box(win, MP_SIMRUN)) >= 0 && v != g_mp_simrun) { mp_write_int("simrun.ini", "sim", "run_while_scrolling", v); ch++; }
     {   HMODULE om = GetModuleHandleA("sc3overscroll.dll");   /* live through sc3overscroll's exports */
         int (*os)(int, int) = om ? (int (*)(int, int))GetProcAddress(om, "sc3overscroll_opt_set") : NULL;
@@ -10445,6 +10456,7 @@ static void gx_install(HMODULE sui) {
 #include "sc3resize_vdbars.c"   /* VDBARS: Cuadros tabs + bar charts (education, health, water, transport) (SC3RESIZE_VDBARS=0, SC3RESIZE_TRIPMODES=0) */
 #include "sc3resize_rcibars.c"  /* RCIBARS: Aeropuerto / Puerto capacity-in-use bars on the RCI (SC3RESIZE_RCIBARS=0) */
 #include "sc3resize_exchbtn.c"  /* EXCHBTN: the RCI globe button opens Simtropolis / hidden / stock (SC3RESIZE_EXCHBTN=0); after sc3resize_rcibars.c */
+#include "sc3resize_menubtn.c"  /* MENUBTN: Multiplayer + Styles buttons on the main menu (SC3RESIZE_MENUBTN=0); after sc3resize_exchbtn.c */
 #include "sc3resize_civic.c"    /* CIVVAR + NEWREWARD + CIVSTYLE + REWARDLOOK: civic and reward looks, new rewards (SC3RESIZE_CIVVAR=0, SC3RESIZE_NEWREWARD=0, SC3RESIZE_REWARDLOOK=0) */
 #define SC3_LMSEL 1   /* lmlock keys its class lookup on this */
 #include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
@@ -19261,6 +19273,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_HUDPOS_Q", v, sizeof(v))) g_hudpos_q = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_HUDPOS_BOLSA", v, sizeof(v))) g_hudpos_bolsa = atoi(v);
           exb_config();      /* EXCHBTN: sc3resize.ini [interface] exchange_button, SC3RESIZE_EXCHBTN / _TEST */
+          mbt_config();      /* MENUBTN: sc3resize.ini [interface] menu_buttons, SC3RESIZE_MENUBTN */
+          mbt_install();     /* MENUBTN: exe cSC3MainMenu vtable, before WinMain shows the menu */
           {   char bp[MAX_PATH]; ho_ini_path(bp, sizeof(bp));   /* mods page: [buildings], then the env overrides */
               g_relocate = GetPrivateProfileIntA("buildings", "mover", 1, bp) ? 1 : 0;
               g_plopover = GetPrivateProfileIntA("buildings", "plopover", 1, bp) ? 1 : 0;

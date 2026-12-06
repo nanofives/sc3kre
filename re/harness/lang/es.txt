@@ -252,6 +252,14 @@ lifespan.that_age_funds=%d con vida útil. Fondos $%s
 lifespan.y=%lda
 lifespan.y_m=%lda %ldm
 
+# ---- menubtn
+menubtn.close=Cerrar
+menubtn.mp=Multijugador
+menubtn.page_box=Botones Multijugador y Estilos en el menú
+menubtn.styles=Estilos
+menubtn.styles_stub=Disponible con el mod de estilos.
+menubtn.styles_title=Estilos
+
 # ---- mp
 mp.address=Dirección:
 mp.cant_join=%s no pudo unirse: %s

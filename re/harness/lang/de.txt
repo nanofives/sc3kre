@@ -1461,3 +1461,16 @@ forcebridge.mp=Erzwungene Brücke ist in einer Mehrspielerpartie nicht verfügba
 forcebridge.net=Erzwungene Brücke: nur Straßen und Schienen
 # en: Force bridge is not available: the game files differ from the expected version
 forcebridge.off=Erzwungene Brücke nicht verfügbar: Die Spieldateien entsprechen nicht der erwarteten Version
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Close
+menubtn.close=Schließen
+# en: Multiplayer
+menubtn.mp=Mehrspieler
+# en: Multiplayer and Styles buttons on the menu
+menubtn.page_box=Knöpfe Mehrspieler und Baustile im Menü
+# en: Styles
+menubtn.styles=Baustile
+# en: Available with the styles mod.
+menubtn.styles_stub=Verfügbar mit dem Baustil-Mod.
+# en: Styles
+menubtn.styles_title=Baustile

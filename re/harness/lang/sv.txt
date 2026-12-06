@@ -1461,3 +1461,16 @@ forcebridge.mp=Tvingad bro är inte tillgänglig i ett flerspelarspel
 forcebridge.net=Tvingad bro: bara vägar och järnväg
 # en: Force bridge is not available: the game files differ from the expected version
 forcebridge.off=Tvingad bro är inte tillgänglig: spelfilerna skiljer sig från den väntade versionen
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Close
+menubtn.close=Stäng
+# en: Multiplayer
+menubtn.mp=Flerspelarläge
+# en: Multiplayer and Styles buttons on the menu
+menubtn.page_box=Knappar för flerspelarläge och stilar i menyn
+# en: Styles
+menubtn.styles=Stilar
+# en: Available with the styles mod.
+menubtn.styles_stub=Finns med stil-modden.
+# en: Styles
+menubtn.styles_title=Stilar
