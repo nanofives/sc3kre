@@ -166,3 +166,31 @@ follow-up wires the buttons.
 | 1 | Download thronekidd's v2026.12.03 zip for reading | yes. In `stage\sc3ku_dl\v2026.12.03` (zip SHA-256 7b9e3235...285a8f04, extracted in `x`, 1,447 files), untrusted, read only |
 | 2 | What may sit under a forced land bridge | "Networks only, and then except if there's column or infrastructure that reaches ground": networks cross under the deck, not on a cell where a column reaches the ground. No zones or buildings |
 | 3 | How far the Styles button goes | "Full editor in game": create / rename / delete a style and pick its buildings inside the game (stream stylesets, step c) |
+
+## Part 2 (owner answers 2026-12-06 evening, main 0c2d06fc pushed)
+
+| call | answer |
+|---|---|
+| road widths | "TAB when road is selected to switch between modes" (road / avenue / boulevard), no dropdown |
+| avenue side | always centred |
+| forced tunnel on flat land | fewest points (as built) |
+| menu buttons | changes: animated like the stock ones, the Maxis logo at the bottom "the same way the others do", same font as the stock buttons (owner: closer to Times New Roman; RE the main menu font if needed) |
+| water / interchange hint defaults | keep |
+| style defaults | keep |
+| note to thronekidd | not now |
+| SC3KU follow-up | extra load list in sc3mods.ini only |
+| reply to Blitzprog | wait for the release |
+| push | main pushed |
+
+Streams of part 2 (same rules as part 1; children never commit; one off switch per block):
+
+| stream | who | what |
+|---|---|---|
+| packs | new child | install netpack `avenue_bridge`, `bridge_underpass` and the Brick Lane style into `stage\src`; combined smoke on main |
+| roadmenu r4 | roadmenu child | TAB cycles road / avenue / boulevard while the Road tool is selected; rows always centred on the drag line; passes rows + side to the force-span code before row 1; boulevards at parallel bridges; AVB HOP past 64 deck rows |
+| forcetunnel r3 | forcetunnel child | `sc3_force_span_rows`: plan every row before building any, so a refused later row builds nothing; forced-bridge avenue with row 2 refused tested |
+| forcebridge r3 | forcebridge child | Europolis 1024 refusal at SIMDIRT CanPrepareForRoad: cause + fix; road under a road bridge (routing rule) |
+| menubtn r2 | menubtn child | animation, Maxis logo strip, stock font on the two new buttons; RE of the main menu button font |
+| loadlist | new child | `sc3mods.ini` extra load list so another package adds DLLs without replacing sc3mods.dll |
+
+Then: merge all, combined smoke, release (owner asked for the release "after everything's done"; publishing is asked once more).
