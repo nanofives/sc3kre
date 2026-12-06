@@ -276,6 +276,7 @@ static int sw_row(void *li, const char *label, const char *value, int red) {
     ho_str_free(a); ho_str_free(b);
     return (int)(r & 0xff);
 }
+static int pw_sw_xferrow(void *li, SW_ST *s);   /* XFERHINT (sc3resize_waterhint.c): interchange row, SC3RESIZE_PLACEHINTS_XFER=0 off */
 static int sw_qrows(void *li, BYTE *occ) {
     DWORD ty;
     LONG r[6];
@@ -309,6 +310,7 @@ static int sw_qrows(void *li, BYTE *occ) {
     if (s->bad & SW_NODEST)
         n += sw_row(li, lb, s->kind == SW_SUB ? SC3TR(es, "stationwarn.subway_no_dest", "metro sin otra estaci\xf3n", "no other station on it") :
                             SC3TR(es, "stationwarn.rail_no_dest", "v\xed""a sin otra estaci\xf3n", "no other station on it"), 1);
+    if (s->kind == SW_RS) n += pw_sw_xferrow(li, s);   /* XFERHINT */
     if (s->bad & SW_NOACCESS) n += sw_row(li, lb, SC3TR(es, "stationwarn.no_access", "sin calle ni edificios", "no street or buildings"), 1);
     logf("STATIONWARN> query: station kind %d [%d %d .. %d %d] bad 0x%x, %d row(s)", s->kind, s->x0, s->z0, s->x1, s->z1, s->bad, n);
     return n;

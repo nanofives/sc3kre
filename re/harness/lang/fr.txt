@@ -1406,3 +1406,51 @@ caphint.water=Eau : %s + jusqu'à %s (livrée %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Déchets le mois dernier : %s, en énergie %s  |  celui-ci brûle jusqu'à %s par mois
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: output %ld of %ld  |  needs power
+waterhint.detail=production %ld sur %ld  |  il faut de l'électricité
+# en: Water: DRY, %s
+waterhint.dry=Eau : À SEC, %s
+# en: fresh water: a pump works here, not a desalination plant
+waterhint.dry_fresh=eau douce : une pompe convient ici, pas une usine de dessalement
+# en: no fresh water within 2 cells
+waterhint.dry_nofresh=pas d'eau douce à moins de 2 cases
+# en: touches no salt water
+waterhint.dry_nosalt=ne touche pas d'eau salée
+# en: Water: DRY, the water is too polluted
+waterhint.dry_polluted=Eau : À SEC, l'eau est trop polluée
+# en: salt water: needs a desalination plant
+waterhint.dry_salt=eau salée : il faut une usine de dessalement
+# en: Water: will produce (salt water next to it)
+waterhint.ok_desal=Eau : produira (eau salée à côté)
+# en: Water: will pump (fresh water next to it)
+waterhint.ok_pump=Eau : pompera (eau douce à côté)
+# en: Water: will pump at %ld%% (fresh water 2 cells away)
+waterhint.ok_pump2=Eau : pompera à %ld%% (eau douce à 2 cases)
+# en: Water: a tower needs no water next to it
+waterhint.ok_tower=Eau : un château d'eau n'a pas besoin d'eau à côté
+# en: , %ld%% less from pollution
+waterhint.polluted_part=, %ld%% de moins à cause de la pollution
+# en: Interchange: valid but unused, neither rail nor subway leads to another station
+xferhint.nodest_both=Correspondance : valide mais inutile, ni le train ni le métro ne mènent à une autre gare
+# en: Interchange: valid but unused, the rail leads to no other station or map edge
+xferhint.nodest_rail=Correspondance : valide mais inutile, la voie ne mène à aucune autre gare ni au bord
+# en: Interchange: valid but unused, the subway leads to no other station or map edge
+xferhint.nodest_sub=Correspondance : valide mais inutile, le métro ne mène à aucune autre station ni au bord
+# en: Interchange: NO, touches no rail and no subway
+xferhint.none=Correspondance : NON, ne touche ni voie ni métro
+# en: Interchange: NO, touches no rail (works as a subway station only)
+xferhint.norail=Correspondance : NON, ne touche pas la voie (station de métro seulement)
+# en: Interchange: NO, touches no subway (works as a train station only)
+xferhint.nosub=Correspondance : NON, ne touche pas le métro (gare seulement)
+# en: Interchange: YES, rail and subway both lead to other stations
+xferhint.ok=Correspondance : OUI, train et métro mènent à d'autres gares
+# en: Interchange:
+xferhint.row=Correspondance :
+# en: touches on any side, corners excluded; trips from rail leave by subway and from subway by rail
+xferhint.rule=touche par n'importe quel côté, sans les coins ; du train on repart en métro et du métro en train
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot build here (%s)
+waterhint.refused=Impossible de construire ici (%s)

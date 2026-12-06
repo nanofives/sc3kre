@@ -1347,3 +1347,51 @@ stationwarn.subway_no_track=not on the subway line
 undo.redo=Redo (Ctrl+Y)
 # sc3undo.c
 undo.undo=Undo (Ctrl+Z)
+
+# ---- waterhint
+# sc3resize_waterhint.c
+waterhint.detail=output %ld of %ld  |  needs power
+# sc3resize_waterhint.c
+waterhint.dry=Water: DRY, %s
+# sc3resize_waterhint.c
+waterhint.dry_fresh=fresh water: a pump works here, not a desalination plant
+# sc3resize_waterhint.c
+waterhint.dry_nofresh=no fresh water within 2 cells
+# sc3resize_waterhint.c
+waterhint.dry_nosalt=touches no salt water
+# sc3resize_waterhint.c
+waterhint.dry_polluted=Water: DRY, the water is too polluted
+# sc3resize_waterhint.c
+waterhint.dry_salt=salt water: needs a desalination plant
+# sc3resize_waterhint.c
+waterhint.ok_desal=Water: will produce (salt water next to it)
+# sc3resize_waterhint.c
+waterhint.ok_pump=Water: will pump (fresh water next to it)
+# sc3resize_waterhint.c
+waterhint.ok_pump2=Water: will pump at %ld%% (fresh water 2 cells away)
+# sc3resize_waterhint.c
+waterhint.ok_tower=Water: a tower needs no water next to it
+# sc3resize_waterhint.c
+waterhint.polluted_part=, %ld%% less from pollution
+# sc3resize_waterhint.c
+waterhint.refused=Cannot build here (%s)
+
+# ---- xferhint
+# sc3resize_waterhint.c
+xferhint.nodest_both=Interchange: valid but unused, neither rail nor subway leads to another station
+# sc3resize_waterhint.c
+xferhint.nodest_rail=Interchange: valid but unused, the rail leads to no other station or map edge
+# sc3resize_waterhint.c
+xferhint.nodest_sub=Interchange: valid but unused, the subway leads to no other station or map edge
+# sc3resize_waterhint.c
+xferhint.none=Interchange: NO, touches no rail and no subway
+# sc3resize_waterhint.c
+xferhint.norail=Interchange: NO, touches no rail (works as a subway station only)
+# sc3resize_waterhint.c
+xferhint.nosub=Interchange: NO, touches no subway (works as a train station only)
+# sc3resize_waterhint.c
+xferhint.ok=Interchange: YES, rail and subway both lead to other stations
+# sc3resize_waterhint.c
+xferhint.row=Interchange:
+# sc3resize_waterhint.c
+xferhint.rule=touches on any side, corners excluded; trips from rail leave by subway and from subway by rail

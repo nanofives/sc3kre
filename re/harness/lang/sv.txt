@@ -1406,3 +1406,51 @@ caphint.water=Vatten: %s + upp till %s (levererat %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: output %ld of %ld  |  needs power
+waterhint.detail=ger %ld av %ld  |  behöver el
+# en: Water: DRY, %s
+waterhint.dry=Vatten: TORRT, %s
+# en: fresh water: a pump works here, not a desalination plant
+waterhint.dry_fresh=sötvatten: här passar en pump, inte ett avsaltningsverk
+# en: no fresh water within 2 cells
+waterhint.dry_nofresh=inget sötvatten inom 2 rutor
+# en: touches no salt water
+waterhint.dry_nosalt=rör inget saltvatten
+# en: Water: DRY, the water is too polluted
+waterhint.dry_polluted=Vatten: TORRT, vattnet är för förorenat
+# en: salt water: needs a desalination plant
+waterhint.dry_salt=saltvatten: behöver ett avsaltningsverk
+# en: Water: will produce (salt water next to it)
+waterhint.ok_desal=Vatten: kommer att ge vatten (saltvatten bredvid)
+# en: Water: will pump (fresh water next to it)
+waterhint.ok_pump=Vatten: kommer att pumpa (sötvatten bredvid)
+# en: Water: will pump at %ld%% (fresh water 2 cells away)
+waterhint.ok_pump2=Vatten: kommer att pumpa %ld%% (sötvatten 2 rutor bort)
+# en: Water: a tower needs no water next to it
+waterhint.ok_tower=Vatten: ett vattentorn behöver inget vatten bredvid
+# en: , %ld%% less from pollution
+waterhint.polluted_part=, %ld%% mindre på grund av föroreningar
+# en: Interchange: valid but unused, neither rail nor subway leads to another station
+xferhint.nodest_both=Byte: giltigt men oanvänt, varken tåg eller tunnelbana leder till en annan station
+# en: Interchange: valid but unused, the rail leads to no other station or map edge
+xferhint.nodest_rail=Byte: giltigt men oanvänt, spåret leder inte till någon annan station eller kanten
+# en: Interchange: valid but unused, the subway leads to no other station or map edge
+xferhint.nodest_sub=Byte: giltigt men oanvänt, tunnelbanan leder inte till någon annan station eller kanten
+# en: Interchange: NO, touches no rail and no subway
+xferhint.none=Byte: NEJ, rör varken spår eller tunnelbana
+# en: Interchange: NO, touches no rail (works as a subway station only)
+xferhint.norail=Byte: NEJ, rör inget spår (bara tunnelbanestation)
+# en: Interchange: NO, touches no subway (works as a train station only)
+xferhint.nosub=Byte: NEJ, rör ingen tunnelbana (bara tågstation)
+# en: Interchange: YES, rail and subway both lead to other stations
+xferhint.ok=Byte: JA, tåg och tunnelbana leder till andra stationer
+# en: Interchange:
+xferhint.row=Byte:
+# en: touches on any side, corners excluded; trips from rail leave by subway and from subway by rail
+xferhint.rule=rör på vilken sida som helst, inte hörnen; från tåget fortsätter man med tunnelbana och tvärtom
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot build here (%s)
+waterhint.refused=Kan inte byggas här (%s)

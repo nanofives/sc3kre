@@ -1406,3 +1406,51 @@ caphint.water=Water: %s + tot %s (geleverd %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Afval vorige maand: %s, naar energie %s  |  deze verbrandt tot %s per maand
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: output %ld of %ld  |  needs power
+waterhint.detail=levert %ld van %ld  |  heeft stroom nodig
+# en: Water: DRY, %s
+waterhint.dry=Water: DROOG, %s
+# en: fresh water: a pump works here, not a desalination plant
+waterhint.dry_fresh=zoet water: hier werkt een pomp, geen ontziltingsinstallatie
+# en: no fresh water within 2 cells
+waterhint.dry_nofresh=geen zoet water binnen 2 vakken
+# en: touches no salt water
+waterhint.dry_nosalt=raakt geen zout water
+# en: Water: DRY, the water is too polluted
+waterhint.dry_polluted=Water: DROOG, het water is te vervuild
+# en: salt water: needs a desalination plant
+waterhint.dry_salt=zout water: heeft een ontziltingsinstallatie nodig
+# en: Water: will produce (salt water next to it)
+waterhint.ok_desal=Water: zal leveren (zout water ernaast)
+# en: Water: will pump (fresh water next to it)
+waterhint.ok_pump=Water: zal pompen (zoet water ernaast)
+# en: Water: will pump at %ld%% (fresh water 2 cells away)
+waterhint.ok_pump2=Water: zal pompen op %ld%% (zoet water op 2 vakken)
+# en: Water: a tower needs no water next to it
+waterhint.ok_tower=Water: een watertoren heeft geen water ernaast nodig
+# en: , %ld%% less from pollution
+waterhint.polluted_part=, %ld%% minder door vervuiling
+# en: Interchange: valid but unused, neither rail nor subway leads to another station
+xferhint.nodest_both=Overstap: geldig maar ongebruikt, trein noch metro leidt naar een ander station
+# en: Interchange: valid but unused, the rail leads to no other station or map edge
+xferhint.nodest_rail=Overstap: geldig maar ongebruikt, het spoor leidt naar geen ander station of de rand
+# en: Interchange: valid but unused, the subway leads to no other station or map edge
+xferhint.nodest_sub=Overstap: geldig maar ongebruikt, de metro leidt naar geen ander station of de rand
+# en: Interchange: NO, touches no rail and no subway
+xferhint.none=Overstap: NEE, raakt geen spoor en geen metro
+# en: Interchange: NO, touches no rail (works as a subway station only)
+xferhint.norail=Overstap: NEE, raakt geen spoor (alleen metrostation)
+# en: Interchange: NO, touches no subway (works as a train station only)
+xferhint.nosub=Overstap: NEE, raakt geen metro (alleen treinstation)
+# en: Interchange: YES, rail and subway both lead to other stations
+xferhint.ok=Overstap: JA, trein en metro leiden naar andere stations
+# en: Interchange:
+xferhint.row=Overstap:
+# en: touches on any side, corners excluded; trips from rail leave by subway and from subway by rail
+xferhint.rule=raakt aan elke kant, hoeken niet; van de trein gaat het verder met de metro en omgekeerd
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Cannot build here (%s)
+waterhint.refused=Hier kan niet gebouwd worden (%s)

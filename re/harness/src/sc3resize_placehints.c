@@ -86,6 +86,10 @@ static char  g_ph_hint[400];        /* text appended to the cost label, "" = non
 static int   g_ph_inrepost;         /* ph_repost is calling the label (game thread) */
 static int   g_ph_lbl_dirty;      /* the label string holds a hint: force a stock re-format once it is gone */
 static char  g_ph_lastlog[400];
+/* WATERHINT / XFERHINT (placehints5, sc3resize_waterhint.c): the tool whose preview made a verdict, the verdict shown
+   always, and the Shift text it puts in front of the hint (verdict + detail) */
+static BYTE *g_pw_tool;
+static char  g_pw_vtext[200], g_pw_detail[400];
 static DWORD *g_ph_tipw;            /* SC3U 0x0044314a: the 0x100 px width limit FUN_004430f3 passes to FUN_004431e1 */
 #define PH_TIPW 0x300               /* while a hint is shown: one line up to 768 px instead of "..." at 256 */
 static void ph_tipw(DWORD w) { if (g_ph_tipw && *g_ph_tipw != w) InterlockedExchange((LONG volatile *)g_ph_tipw, (LONG)w); }
@@ -213,7 +217,7 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
     /* only the label posts of the two hinted tool families keep a hint: SIMRCI 0x1003f5d4 (zone tools) and SIMGEOM
        0x1002146b (building tools), 77 bytes each, or ph_repost. Any other tool (road, query...) drops it. */
     if (!g_ph_inrepost && !(ra - (DWORD)g_ph_rci - 0x3f5d4 < 0x4d) && !(ra - (DWORD)g_ph_geom - 0x2146b < 0x4d))
-        g_ph_hint[0] = 0;
+        g_ph_hint[0] = 0, g_pw_vtext[0] = 0, g_pw_tool = NULL;
     /* CAPHINT: only the building tools' label post (SIMGEOM 0x1002146b) or a re-post for that tool keeps the type */
     if (!(g_ph_inrepost ? g_ph_reptool == g_ch_tool : ra - (DWORD)g_ph_geom - 0x2146b < 0x4d)) g_ch_type = 0, g_ch_tool = NULL;
     g_ph_lview = view; g_ph_lshow = show & 0xff; g_ph_lcost = (DWORD)cost; g_ph_lnf = nofunds;   /* for a Shift edge */
@@ -223,11 +227,12 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
         char rot[96];     /* ROTPLACE (rotplace): the rotation TAB picked, always shown, a line of its own */
         char capt[260];   /* CAPHINT: what the city has + what this building adds, always shown, a group after the cost */
         int hint = g_ph_hint[0] && ph_shift();
+        const char *alw = !hint && g_pw_vtext[0] && g_ph_hint[0] ? g_pw_vtext : "";   /* WATERHINT / XFERHINT verdict */
         capt[0] = 0;
         if (g_ch && (show & 0xff) && g_ch_type) ch_text(g_ch_type, capt, sizeof(capt));
         if (!((show & 0xff) && cv_label(view, look, sizeof(look)))) look[0] = 0;
         if (!((show & 0xff) && rp_label(view, rot, sizeof(rot)))) rot[0] = 0;
-        if (g_ph && (show & 0xff) && (hint || look[0] || rot[0] || capt[0])) {
+        if (g_ph && (show & 0xff) && (hint || alw[0] || look[0] || rot[0] || capt[0])) {
             void *f = ((PH_FN0)(g_ph_spr + 0x4ff6a))();
             char buf[600];
             const char *d;
@@ -247,6 +252,10 @@ static DWORD __fastcall ph_label(BYTE *view, void *edx, DWORD show, LONG cost, D
                 if (capt[0]) {
                     lstrcatA(buf, buf[0] ? "  |  " : "");
                     lstrcpynA(buf + lstrlenA(buf), capt, (int)(sizeof(buf) - lstrlenA(buf)));
+                }
+                if (alw[0]) {
+                    lstrcatA(buf, buf[0] ? "  |  " : "");
+                    lstrcpynA(buf + lstrlenA(buf), alw, (int)(sizeof(buf) - lstrlenA(buf)));
                 }
                 if (hint) {
                     lstrcatA(buf, n || look[0] ? "  |  " : "");
@@ -283,7 +292,14 @@ static void ph_repost(BYTE *tool) {
     g_ph_inrepost = 0; g_ph_reptool = NULL;
 }
 
-static void ph_sethint(BYTE *tool, const char *t) {
+static void ph_sethint(BYTE *tool, const char *t0) {
+    char tc[400];
+    const char *t = t0;
+    if (g_pw_tool == tool && g_pw_detail[0]) {   /* WATERHINT / XFERHINT: verdict + detail first, then the hint */
+        lstrcpynA(tc, g_pw_detail, sizeof(tc));
+        if (t0[0]) { lstrcatA(tc, "  |  "); lstrcpynA(tc + lstrlenA(tc), t0, (int)(sizeof(tc) - lstrlenA(tc))); }
+        t = tc;
+    }
     if (t[0]) g_ph_hinttool = tool; else if (g_ph_hinttool == tool) g_ph_hinttool = NULL;
     if (!lstrcmpA(g_ph_hint, t)) return;
     lstrcpynA(g_ph_hint, t, sizeof(g_ph_hint));
@@ -332,10 +348,10 @@ static void ph_shiftmsg(UINT m, WPARAM wp) {
     if (!g_ph_hint[0] || !g_ph_lshow || !g_ph_lview) return;
     __try {
         ph_halo_redo();
-        g_ph_inrepost = 1;
+        g_ph_inrepost = 1; g_ph_reptool = g_ph_hinttool;   /* placehints5: CAPHINT keeps its group on a Shift re-post */
         ho_v(g_ph_lview, 0x50, 3, 1, g_ph_lcost, g_ph_lnf, 0, 0);
     } __except (EXCEPTION_EXECUTE_HANDLER) { }
-    g_ph_inrepost = 0;
+    g_ph_inrepost = 0; g_ph_reptool = NULL;
 }
 
 /* ------------------------------------------------------------------------------------------ SHIFTPLACE */
@@ -720,7 +736,10 @@ static int ph_entry(WORD f, int net) {
     if (!net) return (f & 4) != 0;
     return (f & 0x20) || ((f & 8) && !(f & 5));
 }
-static int ph_station_dest(BYTE *tl, int kind, LONG x0, LONG z0, LONG x1, LONG z1) {
+static int ph_station_dest_ex(BYTE *tl, int kind, LONG x0, LONG z0, LONG x1, LONG z1, int bus);
+static int ph_station_dest(BYTE *tl, int kind, LONG x0, LONG z0, LONG x1, LONG z1) { return ph_station_dest_ex(tl, kind, x0, z0, x1, z1, 1); }
+/* bus = 0 (XFERHINT): a bus stop on the ring does not count, only where the track itself leads */
+static int ph_station_dest_ex(BYTE *tl, int kind, LONG x0, LONG z0, LONG x1, LONG z1, int bus) {
     LONG W = *(int *)(tl + 0x14), H = *(int *)(tl + 0x18), x, z, qt = 0, i;
     int net, ok = 0;
     if (kind == 0) return 1;                      /* a bus stop arrives like a road (0x41, FUN_10008a94) */
@@ -742,7 +761,7 @@ static int ph_station_dest(BYTE *tl, int kind, LONG x0, LONG z0, LONG x1, LONG z
             if (x >= x0 && x <= x1 && z >= z0 && z <= z1) continue;
             if (x < 0 || z < 0 || x >= W || z >= H) continue;
             f = ph_tflags(tl, x, z);
-            if ((f & 0x11) == 0x11) ok = 1;
+            if (bus && (f & 0x11) == 0x11) ok = 1;
             if (ph_track(f, net) && !g_ph_fv[x * H + z]) { g_ph_fv[x * H + z] = 1; g_ph_fq[qt++] = (DWORD)(x * H + z); }
         }
         while (qh < qt && !ok) {
@@ -774,6 +793,7 @@ static int ph_station_dest(BYTE *tl, int kind, LONG x0, LONG z0, LONG x1, LONG z
  * FUN_1000559e make) is drawn when its rect grown by its own reach (+0xc5 / +0xc6 / +0xc7), corners skipped, holds a
  * footprint cell, which is the start scan's test for that lot [CONFIRMED @ SimTransit 0x1000755e 0x80 branch]. Cells
  * without an R / C / I lot (roads, civic buildings, empty land) start no counted trips and are not drawn. */
+static void pw_xfer(BYTE *tool, void *hl, BYTE *tl, LONG fx0, LONG fz0, LONG fx1, LONG fz1);   /* sc3resize_waterhint.c */
 static void ph_station(BYTE *tool, void *hl, int kind, LONG fx0, LONG fz0, LONG fx1, LONG fz1) {
     BYTE *tl = ph_tlayer();
     char t[400], tr[160], lk[120];
@@ -786,6 +806,7 @@ static void ph_station(BYTE *tool, void *hl, int kind, LONG fx0, LONG fz0, LONG 
     W = *(int *)(tl + 0x14); H = *(int *)(tl + 0x18);
     for (k = 0; k < 3; k++) { rr[k] = tl[0xc5 + k]; if (rr[k] > 16) rr[k] = 16; }
     rmax = rr[0] > rr[1] ? rr[0] : rr[1]; if (rr[2] > rmax) rmax = rr[2];
+    if (kind == 3) pw_xfer(tool, hl, tl, fx0, fz0, fx1, fz1);   /* XFERHINT: interchange verdict, colour always */
     links = ph_station_links(tl, kind, fx0, fz0, fx1, fz1);
     dest = links ? ph_station_dest(tl, kind, fx0, fz0, fx1, fz1) : 0;
     if (g_ph_stred && (!links || !dest) && !tool[0x38] && !tool[0x39] && !tool[0x3a]) {   /* GHOSTFIX: off by default, the label says it */
@@ -871,6 +892,8 @@ static void ph_station(BYTE *tool, void *hl, int kind, LONG fx0, LONG fz0, LONG 
     ph_sethint(tool, t);
 }
 
+#include "sc3resize_waterhint.c"   /* WATERHINT + XFERHINT: water source and rail-to-subway verdicts (SC3RESIZE_PLACEHINTS_WATER=0 / _XFER=0) */
+
 /* ---------------------------------------------------------------------------------------------------- plop */
 typedef struct { DWORD key; signed char v[4]; int found; } PH_ROW;
 static void ph_walk(BYTE *node, BYTE *head, void *tree, DWORD type, PH_ROW *best, int depth) {
@@ -923,6 +946,7 @@ static DWORD __fastcall ph_bprev(BYTE *tool, void *edx, LONG *pos, LONG *out, in
         LONG reach = 0, thr = 1;   /* marked blocks: at least a quarter of the peak of the strongest class */
         int draw = ph_shift();     /* placehints4: the halo is drawn only while Shift is held (the text too, ph_label) */
         static const char cls[3] = { 'R', 'C', 'I' };
+        if (g_pw_tool == tool) g_pw_tool = NULL, g_pw_vtext[0] = g_pw_detail[0] = 0;   /* WATERHINT: made again below */
         if (!pos || !hl || !db || tool[0x30]) { ph_sethint(tool, ""); return r; }
         if (!(ho_v(db, 0x24, 3, (DWORD)(tool + 0x108), 0xe075ef51, (DWORD)&attr, 0, 0) & 0xff) || !attr) {
             ph_sethint(tool, ""); return r; }
@@ -937,6 +961,8 @@ static DWORD __fastcall ph_bprev(BYTE *tool, void *edx, LONG *pos, LONG *out, in
             ph_station(tool, hl, (int)k, fx0, fz0, fx0 + tool[0x116], fz0 + tool[0x117]);
             return r;
         }
+        fx0 = pos[0] >> 8; fz0 = pos[1] >> 8;
+        pw_water(tool, hl, type, fx0, fz0, fx0 + tool[0x116], fz0 + tool[0x117]);   /* WATERHINT: pump / desalination / tower */
         if (!ph_lvrow(type, &row) || (!row.v[0] && !row.v[1] && !row.v[2]) || !ph_citysize(&w, &h)) {
             ph_sethint(tool, ""); return r; }
         fx0 = pos[0] >> 8; fz0 = pos[1] >> 8;
@@ -1038,6 +1064,7 @@ static void ph_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_SHIFT", v, sizeof(v)))
         g_ph_shiftmode = !lstrcmpiA(v, "force") ? 1 : !lstrcmpiA(v, "never") ? 2 : 0;
     if (!g_ph) { logf("PLACEHINTS> off (SC3RESIZE_PLACEHINTS=0)"); return; }
+    pw_install();
     while (st++ < 300 && !((rci = GetModuleHandleA("SIMRCI.DLL")) && (geom = GetModuleHandleA("SIMGEOM.DLL")) &&
                            (spr = GetModuleHandleA("SIMSPR.DLL")))) Sleep(100);
     if (!rci || !geom || !spr) { logf("PLACEHINTS> SIMRCI / SIMGEOM / SIMSPR not loaded: off"); g_ph = 0; return; }
