@@ -146,6 +146,7 @@ static DWORD ld_eval(BYTE *layer, BYTE *node, DWORD *pid, int any) {
     BYTE t = node[0x14], prev = node[0x15];
     BYTE *piece;
     DWORD id, state, rows, allow;
+    int hop = 0;                                                   /* roadmenu round 3: AVB HOP cell */
     *pid = 0;
     if (g_ld_mode == 4) return 0;                                  /* task hwtrips: ramp-first only, no lane rules */
     if (t != 1 && t != 0x41) return 0;
@@ -154,11 +155,17 @@ static DWORD ld_eval(BYTE *layer, BYTE *node, DWORD *pid, int any) {
     if (!piece) return 0;
     id = *(DWORD *)(piece + 0x18) & 0xffff;
     *pid = id;
-    if (!any && !(g_ld_mode == 2 || g_base[id])) return 0;
+    if (!any && !(g_ld_mode == 2 || g_base[id])) {
+        /* roadmenu round 3, AVB HOP (sc3netmod_avl.c, SC3NETMOD_AVBHOP=0): a stock cell AVB marked on the approach to
+           two parallel bridges obeys its own matrix when that is a straight two-way one (no sideways step) */
+        if (!avb_honoured(*(DWORD *)(node + 4), *(DWORD *)(node + 8))) return 0;
+        hop = 1;
+    }
     InterlockedIncrement(&g_ld_n_eval);
     state = *(DWORD *)(piece + 0x14) >> 30;
     rows = ld_rows(piece, id, state, layer[0x54]);
     if (!rows) return 0;                                           /* no lane data: unconstrained */
+    if (hop && !avb_straight2(rows)) return 0;                     /* AVB HOP: only straight two-way pieces */
     if (ld_is_net(prev)) {
         allow = (rows >> (4 * (node[0x1c] & 3))) & 0xf;
         if (!allow) return 0x300;
