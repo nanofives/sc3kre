@@ -1454,3 +1454,10 @@ xferhint.rule=tocca su qualsiasi lato, angoli esclusi; dal treno si prosegue in 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot build here (%s)
 waterhint.refused=Non si può costruire qui (%s)
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Force bridge is not available in a multiplayer session
+forcebridge.mp=Il ponte forzato non è disponibile in una partita multigiocatore
+# en: Force bridge: roads and rail only
+forcebridge.net=Ponte forzato: solo strade e ferrovie
+# en: Force bridge is not available: the game files differ from the expected version
+forcebridge.off=Ponte forzato non disponibile: i file del gioco non sono quelli previsti

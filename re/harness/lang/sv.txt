@@ -1454,3 +1454,10 @@ xferhint.rule=rör på vilken sida som helst, inte hörnen; från tåget fortsä
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot build here (%s)
 waterhint.refused=Kan inte byggas här (%s)
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Force bridge is not available in a multiplayer session
+forcebridge.mp=Tvingad bro är inte tillgänglig i ett flerspelarspel
+# en: Force bridge: roads and rail only
+forcebridge.net=Tvingad bro: bara vägar och järnväg
+# en: Force bridge is not available: the game files differ from the expected version
+forcebridge.off=Tvingad bro är inte tillgänglig: spelfilerna skiljer sig från den väntade versionen

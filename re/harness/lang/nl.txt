@@ -1454,3 +1454,10 @@ xferhint.rule=raakt aan elke kant, hoeken niet; van de trein gaat het verder met
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot build here (%s)
 waterhint.refused=Hier kan niet gebouwd worden (%s)
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Force bridge is not available in a multiplayer session
+forcebridge.mp=Geforceerde brug is niet beschikbaar in een multiplayerspel
+# en: Force bridge: roads and rail only
+forcebridge.net=Geforceerde brug: alleen wegen en spoor
+# en: Force bridge is not available: the game files differ from the expected version
+forcebridge.off=Geforceerde brug niet beschikbaar: de spelbestanden wijken af van de verwachte versie
