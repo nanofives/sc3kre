@@ -1546,3 +1546,11 @@ forcetunnel.tunnel=er ligt al een tunnel op die lijn
 forcetunnel.water=er ligt water in de weg
 # en: it would have to dig below the water level
 forcetunnel.watertable=er zou onder het waterpeil gegraven moeten worden
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: <  Mods and buildings
+resize.mt_page_back=<  Mods en gebouwen
+# en: Features  >
+resize.mt_page_next=Functies  >
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Main menu
+resize.mt_mainmenu=Hoofdmenu

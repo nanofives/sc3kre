@@ -60,3 +60,14 @@ DONE, built and checked in game (RESULTS.md has the table).
   exports `sc3_force_bridge_blocked`. All optional for roadmenu (GetProcAddress).
 - Mods page: the Funciones column is now full (84 + 20 x 14 = 364 of 366). Another stream adding a row there must widen
   or re-flow the page.
+
+## round 2 (2026-12-06, on main af6a1d00) - DONE, see RESULTS.md "Round 2"
+- 1 Activar mods: two pages (MTPAGES), menubtn box moved to page 1, checked es / de / fr at 800x600.
+- 2 Force bridge: one question per drag (ONEASK on manager vt+0x140), rows built with forcebridge's batch (its worktree,
+  `sc3_force_bridge_batch`); avenue / boulevard do NOT convert across the bridge ramps (sc3netmod AVL refuses 18051 /
+  18052 ends): needs an avenue-lanes rule, reported.
+- 3 Multiplayer: two-game loopback session passed (one net command per row, 6/6 applied, saves sim-equal).
+- 4 Panel: HUD-factor placement (exempt from the dialog poll), no empty reason row, de / fr labels fit.
+- files changed since af6a1d00: sc3resize.c, sc3resize_roadmenu.c, lang x7, new re/tools/mtpages_shots.py,
+  re/tools/sc3mp/roadmenu_mp_test.py (both gitignored: git add -f).
+- merge order: forcebridge round 2 (its batch export) with or before this.

@@ -477,6 +477,7 @@ static void rz_census(void) {
  * ================================================================================================== */
 static void  rz_modstr(DWORD addr, char *out, int n);   /* fwd: defined below, resolves EIP->MODULE+RVA */
 static int   rz_win_alive(void *want);                  /* fwd: is this window still in the live tree */
+static int   rdm_is_panel(void *c);                     /* fwd: ROADMENU (sc3resize_roadmenu.c), the road tool panel */
 static int   g_hudlab;                 /* SC3RESIZE_HUDLAB: arm the HUD lab */
 static int   g_hudfit = 1;             /* dock+span the HUD bar (SHIP DEFAULT ON; SC3RESIZE_HUDNATIVE=1
                                           turns it off and leaves the HUD exactly native) */
@@ -1863,6 +1864,7 @@ static void rz_dialogs_poll(LONG cw, LONG ch) {
             c = *(void **)((DWORD)n + 8);
             n = *(void **)n;
             if (!c || IsBadReadPtr(c, 0xa4) || !rz_is_dlg_vt(*(DWORD *)c, sui)) continue;   /* DLGCLASS */
+            if (rdm_is_panel(c)) continue;   /* ROADMENU: the road tool panel places itself for the HUD factor */
             r = (LONG *)((DWORD)c + 0x14);
             if (r[2] - r[0] < 120 || r[3] - r[1] < 80) continue;          /* not the corner widget */
             for (k = 0; k < g_dlg_n; k++) if (g_dlg[k].w == c) { e = k; break; }
@@ -8895,6 +8897,8 @@ static int g_modtoggle = 1;   /* MODTOGGLE page C, SC3RESIZE_MODTOGGLE=0 off */
 #define MT_SALT     0x02F95B7D   /* SALTFIX: "Recalcular agua salada" checkbox, applied on OK */
 #define MT_H_SIM    0x02F95B7E   /* SANDBOX / GENTLE: "Simulacion" heading over the default-off rows */
 #define MT_ROW0     0x02F95B80   /* one checkbox per k_mt_rows entry, 0x02F95B80.. */
+#define MT_H_MENU   0x02F95D51   /* MTPAGES: "Menu principal" heading over MENUBTN's box on page 1 */
+#define MT_PAGE_BTN 0x02F95D50   /* MTPAGES (roadmenu round 2, 2026-12-06): the page button between Volver and the tick */
 #define MP_MAXKIDS  96
 /* RELOCATE / PLOPOVER switches (block below). The hooks are installed unless the env turns BOTH off, and only the
  * behaviour gates on these two flags, so the mods page can flip them at any time. sc3resize.ini [buildings] mover= /
@@ -9276,17 +9280,58 @@ static void mt_write(const MT_ROW *r, int on) {
 
 static int mt_is_ours(void *win, void *ch) {
     int i;
-    static const DWORD fixed[] = { MT_TITLE, MT_H_MODS, MT_H_FEAT, MT_NOTE, MT_NOTE2, MT_H_CITY, MT_SALT, MT_H_SIM };
+    static const DWORD fixed[] = { MT_TITLE, MT_H_MODS, MT_H_FEAT, MT_NOTE, MT_NOTE2, MT_H_CITY, MT_SALT, MT_H_SIM, MT_PAGE_BTN, MT_H_MENU };
     for (i = 0; i < (int)(sizeof(fixed) / sizeof(fixed[0])); i++) if (ch == mp_child(win, fixed[i])) return 1;
     for (i = 0; i < MT_N; i++) if (ch == mp_child(win, MT_ROW0 + i)) return 1;
     return 0;
 }
 
+/* MTPAGES (roadmenu round 2, 2026-12-06, orchestrator: the page was full). Two pages of one dialog page C:
+ *   1/2: "Mods" (one row per mod DLL, left) and "Simulacion y edificios" (the '+' / '-' rows, right),
+ *   2/2: "Funciones" (the plain env rows) in two columns, the left one filled first up to MT_COL_ROWS.
+ * Rows 15 px (they were squeezed to 13 / 14 to fit one page), headings at 64, rows from 84, columns end by 366; the
+ * notes and the city checkbox (SALTFIX) are shown on both pages at fixed y, so they never move onto Volver again.
+ * Room: page 1 left 18 rows (10 used), right 18 (11 used); page 2 36 (20 used). The page button sits between Volver and
+ * the tick, where the mods page has its language button. SC3RESIZE_MTPAGES=0: the old one-page layout (13 / 14 px). */
+#define MT_COL_ROWS 18
+#define MT_ROW_DY   15
+static int   g_mtpages = 1;
+static int   g_mt_pg;               /* page of page C shown: 0 = mods + simulation/buildings, 1 = features */
+static signed char g_mt_rowpg[MT_N];
+static void mt_page_caption(void *win, int es) {
+    BYTE s[0x20];
+    void *b = mp_child(win, MT_PAGE_BTN);
+    if (!b) return;
+    ho_str(s, g_mt_pg ? SC3TR(es, "resize.mt_page_back", "<  Mods y edificios", "<  Mods and buildings")
+                      : SC3TR(es, "resize.mt_page_next", "Funciones  >", "Features  >"));
+    ho_v(b, 0x10c, 1, (DWORD)s, 0, 0, 0, 0);
+    ho_str_free(s);
+    ho_v(b, 0x154, 0, 0, 0, 0, 0, 0);
+}
 static void mt_vis_all(void *win, int on) {
     int i;
-    static const DWORD fixed[] = { MT_TITLE, MT_H_MODS, MT_H_FEAT, MT_NOTE, MT_NOTE2, MT_H_CITY, MT_SALT, MT_H_SIM };
+    static const DWORD fixed[] = { MT_TITLE, MT_NOTE, MT_NOTE2, MT_H_CITY, MT_SALT };
     for (i = 0; i < (int)(sizeof(fixed) / sizeof(fixed[0])); i++) mp_vis(mp_child(win, fixed[i]), on);
-    for (i = 0; i < MT_N; i++) mp_vis(mp_child(win, MT_ROW0 + i), on);
+    if (!g_mtpages) {
+        mp_vis(mp_child(win, MT_H_MODS), on); mp_vis(mp_child(win, MT_H_FEAT), on); mp_vis(mp_child(win, MT_H_SIM), on);
+        for (i = 0; i < MT_N; i++) mp_vis(mp_child(win, MT_ROW0 + i), on);
+        return;
+    }
+    mp_vis(mp_child(win, MT_PAGE_BTN), on);
+    mp_vis(mp_child(win, MT_H_MODS), on && g_mt_pg == 0);
+    mp_vis(mp_child(win, MT_H_SIM), on && g_mt_pg == 0);
+    mp_vis(mp_child(win, MT_H_MENU), on && g_mt_pg == 0);
+    mp_vis(mp_child(win, MP_MBT_BOX), on && g_mt_pg == 0);   /* MENUBTN's box lives here with MTPAGES */
+    mp_vis(mp_child(win, MT_H_FEAT), on && g_mt_pg == 1);
+    for (i = 0; i < MT_N; i++) mp_vis(mp_child(win, MT_ROW0 + i), on && g_mt_rowpg[i] == g_mt_pg);
+}
+/* the page button: the other page */
+static void mt_flip(void *win) {
+    g_mt_pg = !g_mt_pg;
+    mt_vis_all(win, 1);
+    mt_page_caption(win, ho_spanish());
+    ho_v(win, 0x154, 0, 0, 0, 0, 0, 0);
+    logf("MTPAGES> page %d of 2", g_mt_pg + 1);
 }
 
 /* page C controls: mods left, features right, 19 px rows (features 18 px since stylemix 2026-11-18: 15 rows at 19
@@ -9308,8 +9353,10 @@ static void mt_vis_all(void *win, int on) {
                             column ends at 84 + 10 x 14 + 4 + 16 + 9 x 13 = 361, inside 366, so the notes and the city
                             checkbox do not move down */
 #define MT_MODS_DY 13   /* 13 since lmbuff 2026-12-01: its tenth left row; 84 + 10 x 13 + 4 + 16 + 10 x 13 = 364, inside 366 */
+static int mt_build_pages(void *fac, void *win, int es, DWORD col);
 static int mt_build(void *fac, void *win, int es, DWORD col) {
     int n = 0, i, ym = 84, yf = 84;
+    if (g_mtpages) return mt_build_pages(fac, win, es, col);
     n += ho_add_label(fac, win, MT_TITLE, SC3TR(es, "resize.mt_title", "Activar mods y funciones", "Turn mods and features on or off"), 18, 40, 440);
     n += ho_add_label(fac, win, MT_H_MODS, SC3TR(es, "resize.mt_mods", "Mods", "Mods"), 18, 64, 200);
     n += ho_add_label(fac, win, MT_H_FEAT, SC3TR(es, "resize.mt_features", "Funciones", "Features"), 250, 64, 200);
@@ -9342,6 +9389,66 @@ static int mt_build(void *fac, void *win, int es, DWORD col) {
             n += ho_add_label(fac, win, MT_H_CITY, SC3TR(es, "resize.mt_city", "Ahora, en esta ciudad (al aceptar, sin reiniciar)", "Now, in this city (on OK, no restart)"), 18, i + 32, 440);
             n += mp_checkbox(fac, win, MT_SALT, SC3TR(es, "resize.mt_saltcalc", "Recalcular agua salada", "Recalculate salt water"), 0, 30, i + 48, 300, col);
         } }
+    return n;
+}
+
+static int mt_build_pages(void *fac, void *win, int es, DWORD col) {
+    int n = 0, i, k, y0 = 84, nf = 0, lf, yl = y0, yr = y0, yfl = y0, yfr = y0, fi = 0, bottom, maxend = y0;
+    char t[96];
+    g_mt_pg = 0;
+    wsprintfA(t, "%s", SC3TR(es, "resize.mt_title", "Activar mods y funciones", "Turn mods and features on or off"));
+    n += ho_add_label(fac, win, MT_TITLE, t, 18, 40, 440);
+    n += ho_add_label(fac, win, MT_H_MODS, SC3TR(es, "resize.mt_mods", "Mods", "Mods"), 18, 64, 200);
+    n += ho_add_label(fac, win, MT_H_SIM, SC3TR(es, "resize.mt_simbld", "Simulaci\xf3n y edificios", "Simulation and buildings"), 250, 64, 220);
+    n += ho_add_label(fac, win, MT_H_FEAT, SC3TR(es, "resize.mt_features", "Funciones", "Features"), 18, 64, 200);
+    for (i = 0; i < MT_N; i++) if (!k_mt_rows[i].dll && k_mt_rows[i].env[0] != '+' && k_mt_rows[i].env[0] != '-') nf++;
+    lf = nf > 2 * MT_COL_ROWS ? MT_COL_ROWS : (nf + 1) / 2;   /* features in the left column of page 2 */
+    for (k = 0; k < 3; k++)   /* mods, then '+' rows, then '-' rows, then the features */
+        for (i = 0; i < MT_N; i++) {
+            const MT_ROW *r = &k_mt_rows[i];
+            int x, y, w;
+            if (k == 0 && !r->dll) continue;
+            if (k == 1 && (r->dll || (r->env[0] != '+' && r->env[0] != '-'))) continue;
+            if (k == 1 && r->env[0] == '-') continue;
+            if (k == 2 && (r->dll || r->env[0] != '-')) continue;
+            g_mt_on0[i] = mt_state(r);
+            g_mt_rowpg[i] = 0;
+            if (k == 0) { x = 30; y = yl; w = 214; yl += MT_ROW_DY; }
+            else        { x = 252; y = yr; w = 222; yr += MT_ROW_DY; }   /* 252..474: German rows were clipped at 262 + 208 */
+            n += mp_checkbox(fac, win, MT_ROW0 + i, sc3lang_txt(es, &r->t), g_mt_on0[i], x, y, w, col);
+        }
+    for (i = 0; i < MT_N; i++) {
+        const MT_ROW *r = &k_mt_rows[i];
+        int x, y, w;
+        if (r->dll || r->env[0] == '+' || r->env[0] == '-') continue;
+        g_mt_on0[i] = mt_state(r);
+        g_mt_rowpg[i] = 1;
+        if (fi++ < lf) { x = 30; y = yfl; w = 214; yfl += MT_ROW_DY; }
+        else           { x = 252; y = yfr; w = 222; yfr += MT_ROW_DY; }
+        n += mp_checkbox(fac, win, MT_ROW0 + i, sc3lang_txt(es, &r->t), g_mt_on0[i], x, y, w, col);
+    }
+    {   /* MENUBTN: its live box, under the mods (it had no clear spot on the mods page) */
+        n += ho_add_label(fac, win, MT_H_MENU, SC3TR(es, "resize.mt_mainmenu", "Men\xfa principal", "Main menu"), 18, yl + 6, 200);
+        n += mbt_page_build(fac, win, es, col, MP_MBT_BOX, 30, yl + 26, 214);
+        yl += 26 + MT_ROW_DY;
+    }
+    if (yl > maxend) maxend = yl; if (yr > maxend) maxend = yr; if (yfl > maxend) maxend = yfl; if (yfr > maxend) maxend = yfr;
+    if (maxend > y0 + MT_COL_ROWS * MT_ROW_DY)
+        logf("MTPAGES> a column ends at %d, past %d: more rows than the page holds", maxend, y0 + MT_COL_ROWS * MT_ROW_DY);
+    bottom = y0 + MT_COL_ROWS * MT_ROW_DY + 2;   /* 356: notes and city checkbox at fixed places, as measured clear of Volver */
+    n += ho_add_label(fac, win, MT_NOTE, SC3TR(es, "resize.mt_note", "Los cambios se aplican al reiniciar el juego.",
+                                               "Changes apply the next time the game starts."), 18, bottom, 450);
+    n += ho_add_label(fac, win, MT_NOTE2, SC3TR(es, "resize.mt_note2", "Una ciudad grande o con avenidas necesita su mod para cargar.",
+                                                "A big city or one with avenues needs its mod to load."), 18, bottom + 16, 450);
+    {   SF_GRID g; void *eco;   /* SALTFIX: only with a city open and the hook in */
+        if (g_saltfix && g_sf_dirt && sf_city_grid(sf_city(), &g, &eco)) {
+            n += ho_add_label(fac, win, MT_H_CITY, SC3TR(es, "resize.mt_city", "Ahora, en esta ciudad (al aceptar, sin reiniciar)", "Now, in this city (on OK, no restart)"), 18, bottom + 32, 440);
+            n += mp_checkbox(fac, win, MT_SALT, SC3TR(es, "resize.mt_saltcalc", "Recalcular agua salada", "Recalculate salt water"), 0, 30, bottom + 48, 300, col);
+        } }
+    n += mp_button(fac, win, MT_PAGE_BTN, "", 124, mp_btn_y(win, 32), 300, 32);   /* 32 = MP_BH, the tick height (defined below) */
+    mt_page_caption(win, es);
+    logf("MTPAGES> page C built: page 1 mods %d px / simulation %d px, page 2 features %d + %d rows, notes at %d",
+         yl, yr, lf, nf - lf, bottom);
     return n;
 }
 
@@ -9421,7 +9528,8 @@ static void mp_build(void *win) {
         /* EXCHBTN: the RCI globe button, right of the Interfaz heading (free: the scale label ends at x 158, HUDOPT's right
            column starts at y 100). The group gives each radio the widest one's slot ("Simtropolis "): 3 slots from x 216, the lab log flags one past x 474. */
         n += exb_page_build(fac, win, es, col, MP_EXB_LBL, MP_EXB_GRP, MP_EXB_R0, 216, 66, 254);
-        n += mbt_page_build(fac, win, es, col, MP_MBT_BOX, MBT_PAGE_X, MBT_PAGE_Y, MBT_PAGE_W);   /* MENUBTN */
+        if (!g_mtpages) n += mbt_page_build(fac, win, es, col, MP_MBT_BOX, MBT_PAGE_X, MBT_PAGE_Y, MBT_PAGE_W);   /* MENUBTN (with MTPAGES:
+           on "Activar mods" page 1, its spot here sat on the Normal / 150% radio row) */
         n += ho_add_label(fac, win, MP_H_PERF, SC3TR(es, "resize.performance", "Rendimiento", "Performance"), MP_X0, 146, 200);
         mp_move(win, PP_FPS, MP_X1, 164);
         mp_move(win, PP_BUSY, 150, 164);
@@ -9610,6 +9718,7 @@ static DWORD __fastcall ho_prefs_msg(void *self, void *edx, DWORD win, DWORD msg
         return 1;
     }
     if (g_modspage && g_langsel && msg == 3 && p3 == 1 && win && p4 == MP_LANG_BTN) { lang_click((void *)win); return 1; }
+    if (g_modspage && g_mtpages && msg == 3 && p3 == 1 && win && p4 == MT_PAGE_BTN && g_mp_page == 2) { mt_flip((void *)win); return 1; }   /* MTPAGES */
     if (g_modspage && g_mpui && msg == 3 && p3 == 1 && win && p4 == MP_MPUI_BTN) {
         /* MPUI: Preferencias is modal, so close it first, through the OK button's own path (settings on the pages are
            saved as on OK), then sc3mp opens its window on its next tick */
@@ -19297,6 +19406,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               g_rdm = GetPrivateProfileIntA("roads", "widthmenu", 1, bp) ? 1 : 0; }             /* ROADMENU (roadmenu) */
           if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU", v, sizeof(v))) g_rdm = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_PANEL", v, sizeof(v))) g_rdm_panel = atoi(v);
+          if (GetEnvironmentVariableA("SC3RESIZE_MTPAGES", v, sizeof(v))) g_mtpages = atoi(v);   /* MTPAGES: two-page Activar mods */
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST", v, sizeof(v))) g_gp = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST_ALPHA", v, sizeof(v))) g_gp_alpha = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST_LOG", v, sizeof(v))) g_gp_log = atoi(v);

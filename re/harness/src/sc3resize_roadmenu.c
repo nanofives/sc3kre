@@ -47,7 +47,15 @@
 static int   g_rdm = 1, g_rdm_log;
 static volatile LONG g_rdm_mode;             /* 0 road, 1 avenue (2 rows), 2 boulevard (3 rows) */
 static BYTE *g_rdm_nt;                       /* SIMNTWRK base */
-static DWORD g_rdm_cmp_orig, g_rdm_b94_orig;
+static DWORD g_rdm_cmp_orig, g_rdm_b94_orig, g_rdm_ask_orig;
+/* ONEASK (round 2): while rdm_build94 builds the rows of one drag, the manager's question slot vt+0x140 (FUN_10006018,
+   thiscall (msg, cost) ret 8: bridge 0x28b, tunnel 0x253, refusal notice 0x285, stock and the forcebridge / forcetunnel
+   blocks) is answered once: the first question of each message id is asked with its price times the number of rows
+   still to build, and the same answer is given to that id for the rest of the drag without a dialog. */
+static volatile LONG g_rdm_inb;           /* rows of the drag being built, 0 = not in a multi-row build */
+static int   g_rdm_ask_n;
+static DWORD g_rdm_ask_msg[4], g_rdm_ask_ans[4];
+static int   g_rdm_ask_rows_left;
 static BYTE *g_rdm_path;                     /* path of the last multi-row layout (NULL = none) */
 static int   g_rdm_nrows, g_rdm_total;
 static int   g_rdm_rb[4], g_rdm_re[4];       /* point ranges per row in the vector (row 0 = dragged) */
@@ -243,6 +251,25 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
     return r;
 }
 
+static DWORD __fastcall rdm_ask(BYTE *mgr, void *edx, DWORD msg, LONG cost) {
+    DWORD a[2], r;
+    int i;
+    (void)edx;
+    a[0] = msg; a[1] = (DWORD)cost;
+    if (!g_rdm_inb) return rz_thiscall_ret(mgr, (void *)g_rdm_ask_orig, a, 2);
+    for (i = 0; i < g_rdm_ask_n; i++)
+        if (g_rdm_ask_msg[i] == msg) {
+            logf("ROADMENU> question 0x%lX (price %ld) for a later row: answered %lu, as the first", msg, cost, g_rdm_ask_ans[i] & 0xff);
+            return g_rdm_ask_ans[i];
+        }
+    if (cost > 0 && g_rdm_ask_rows_left > 1) a[1] = (DWORD)(cost * g_rdm_ask_rows_left);
+    r = rz_thiscall_ret(mgr, (void *)g_rdm_ask_orig, a, 2);
+    if (g_rdm_ask_n < 4) { g_rdm_ask_msg[g_rdm_ask_n] = msg; g_rdm_ask_ans[g_rdm_ask_n] = r; g_rdm_ask_n++; }
+    logf("ROADMENU> question 0x%lX asked once for %d row(s): price %ld shown as %ld, answer %lu", msg, g_rdm_ask_rows_left,
+         cost, (LONG)a[1], r & 0xff);
+    return r;
+}
+
 /* optional forcetunnel export: one question for the whole avenue */
 typedef void (__cdecl *RDM_BATCH)(int);
 static RDM_BATCH rdm_batch_fn(void) {
@@ -256,7 +283,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
     BYTE *path = sel ? sel - 4 : NULL, *hl, *b0, *e0;
     int k, i, n, built = 0;
     LONG sum = 0;
-    RDM_BATCH bf;
+    RDM_BATCH bf, bb;
     static rdm_pt save[3 * RDM_MAXP + 0x200];
     (void)edx;
     a[0] = (DWORD)sel; a[1] = (DWORD)cost; a[2] = (DWORD)bounds; a[3] = a4;
@@ -272,10 +299,17 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
     hl = *(BYTE **)(path + 0x50);
     for (i = 0; i < n; i++) { memcpy(save[i].p, b0 + 12 * i, 12); save[i].code = rdm_code(hl, save[i].p); }
     bf = rdm_batch_fn();
+    {   HMODULE nm = GetModuleHandleA("sc3netmod.dll");   /* forcebridge: later rows reuse the first row's deck */
+        bb = nm ? (RDM_BATCH)GetProcAddress(nm, "sc3_force_bridge_batch") : NULL; }
     if (bf) bf(1);
+    if (bb) bb(1);
+    g_rdm_ask_n = 0;
+    InterlockedExchange(&g_rdm_inb, g_rdm_nrows);
     for (k = 0; k < g_rdm_nrows; k++) {
         LONG c = 0;
         if (g_rdm_re[k] <= g_rdm_rb[k]) continue;
+        {   int j; g_rdm_ask_rows_left = 0;
+            for (j = k; j < g_rdm_nrows; j++) if (g_rdm_re[j] > g_rdm_rb[j]) g_rdm_ask_rows_left++; }
         __try {
             for (i = g_rdm_rb[k]; i < g_rdm_re[k]; i++) ho_v(hl, 0x2c, 2, (DWORD)save[i].p, save[i].code, 0, 0, 0);
             *(BYTE **)(path + 8) = b0 + 12 * g_rdm_rb[k];
@@ -287,6 +321,8 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
         } __except (EXCEPTION_EXECUTE_HANDLER) { logf("ROADMENU> fault 0x%08lX building row %d", GetExceptionCode(), k + 1); }
         *(BYTE **)(path + 8) = b0; *(BYTE **)(path + 0xc) = e0;
     }
+    InterlockedExchange(&g_rdm_inb, 0);
+    if (bb) bb(0);
     if (bf) bf(0);
     if (cost) *cost = sum;
     logf("ROADMENU> %s built: %d of %d rows, %d points, cost %ld", rdm_mode_name(0, g_rdm_mode), built, g_rdm_nrows, n, sum);
@@ -324,6 +360,8 @@ static void rdm_install(void) {
     m = (BYTE *)n;
     cs = (DWORD *)(m + 0x2c3e8 + 0xc);
     bs = (DWORD *)(m + 0x2c7bc + 0x94);
+    if (*(DWORD *)(m + 0x2c7bc + 0x140) != (DWORD)m + 0x6018)
+        logf("ROADMENU> question slot (network manager vtable +0x140) holds 0x%08lX, not stock: chaining it", *(DWORD *)(m + 0x2c7bc + 0x140));
     if (memcmp(m + 0x4172, "\x56\x8b\xf1\xff\x74\x24\x08", 7) || memcmp(m + 0x108da, "\x55\x8b\xec\x8d\x45\x08", 6) ||
         memcmp(m + 0x10731, "\x55\x8b\xec\x83\xec\x1c", 6)) {
         logf("ROADMENU> SIMNTWRK 0x10004172 / 0x100108da / 0x10010731 differ from shipped: off"); g_rdm = 0; return; }
@@ -338,7 +376,8 @@ static void rdm_install(void) {
             logf("ROADMENU> %s slot holds 0x%08lX (%s), not stock: chaining it", nm[i], *sl[i], mn[0] ? mn : "no module");
         } }
     g_rdm_nt = m;
-    if (!rl_patch_slot(cs, (void *)rdm_compute, &g_rdm_cmp_orig) || !rl_patch_slot(bs, (void *)rdm_build94, &g_rdm_b94_orig)) {
+    if (!rl_patch_slot(cs, (void *)rdm_compute, &g_rdm_cmp_orig) || !rl_patch_slot(bs, (void *)rdm_build94, &g_rdm_b94_orig) ||
+        !rl_patch_slot((DWORD *)(m + 0x2c7bc + 0x140), (void *)rdm_ask, &g_rdm_ask_orig)) {
         logf("ROADMENU> VirtualProtect failed: off"); g_rdm = 0; return; }
     logf("ROADMENU> on: road width pick (path compute +0xc, road build +0x94), start mode %s", rdm_mode_name(0, g_rdm_mode));
 }
@@ -372,8 +411,11 @@ static DWORD  g_rdm_selid;               /* radio id last seen */
 static int    g_rdm_tun_on = -1, g_rdm_bri_on = -1, g_rdm_en[2] = { -1, -1 };
 static void  *g_rdm_why_w;               /* the reason line under the boxes */
 #define RDM_ROWDY 26                     /* the width row's height */
-static int    g_rdm_hk[2], g_rdm_yforce;  /* panel height for road / rail, y of the force row (road) */
-static void  *g_rdm_bgk[2];               /* background raster for road / rail */
+static int    g_rdm_hk[4], g_rdm_yforce;  /* panel height per layout [kind - 1][reason line], y of the force row (road) */
+static void  *g_rdm_bgk[4];               /* background raster per layout (round 2: no empty reason row) */
+static int    g_rdm_lay = -1;             /* layout shown: (kind - 1) * 2 + reason line */
+static LONG   g_rdm_pcw, g_rdm_pch;       /* client size and HUD factor the panel was placed at */
+static double g_rdm_pf;
 static char   g_rdm_why_t[160];
 typedef const char *(__cdecl *RDM_BLOCKED)(int);
 typedef void (__cdecl *RDM_SPSET)(int);
@@ -513,17 +555,21 @@ static int rdm_build(void *rt) {
     g_rdm_why_w = rdm_label_win(fac, p, RDM_ID_HDR, "", 16, y, RDM_W - 32, 16, rdm_col(0x79, 0x7d, 0xb5), 0xf);   /* why a box is greyed */
     g_rdm_why_t[0] = 0;
     y += 16 + RDM_FRAME;
-    g_rdm_h = y; g_rdm_hk[0] = y; g_rdm_hk[1] = y - RDM_ROWDY;   /* road / rail (no width row) */
+    g_rdm_h = y;
+    g_rdm_hk[1] = y; g_rdm_hk[0] = y - 16;                       /* road: with / without the reason line */
+    g_rdm_hk[3] = y - RDM_ROWDY; g_rdm_hk[2] = y - RDM_ROWDY - 16; /* rail: no width row */
     {   LONG *l = (LONG *)(p + 0x80); ho_v(p, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + RDM_W), (DWORD)(l[1] + y), 0); }
     {   void *old = *(void **)(p + 0xb4);   /* raster at the final height over the same tile */
         if (old && *(DWORD *)(p + 0xd4) == 1) { *(void **)(p + 0xb4) = NULL; ho_v(old, 0x08, 0, 0, 0, 0, 0, 0); *(DWORD *)(p + 0xd4) = 0; }
-        rdm_bg(p, RDM_W, y);
-        g_rdm_bgk[0] = *(void **)(p + 0xb4);   /* one raster per height, swapped at +0xb4 when the tool changes */
-        *(void **)(p + 0xb4) = NULL; *(DWORD *)(p + 0xd4) = 0;
-        rdm_bg(p, RDM_W, g_rdm_hk[1]);
-        g_rdm_bgk[1] = *(void **)(p + 0xb4);
-        *(void **)(p + 0xb4) = g_rdm_bgk[0];
-        if (!g_rdm_bgk[1]) g_rdm_bgk[1] = g_rdm_bgk[0]; }
+        int k;
+        for (k = 3; k >= 0; k--) {   /* one raster per height, swapped at +0xb4 when the layout changes */
+            *(void **)(p + 0xb4) = NULL; *(DWORD *)(p + 0xd4) = 0;
+            rdm_bg(p, RDM_W, g_rdm_hk[k]);
+            g_rdm_bgk[k] = *(void **)(p + 0xb4);
+        }
+        for (k = 1; k < 4; k++) if (!g_rdm_bgk[k]) g_rdm_bgk[k] = g_rdm_bgk[0];
+        *(void **)(p + 0xb4) = g_rdm_bgk[1]; *(DWORD *)(p + 0xd4) = 1;
+        g_rdm_lay = -1; }
     rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + 2, 200,
                   22, rdm_col(0xde, 0xdf, 0xff), 0xd);
     g_rdm_selid = ids[g_rdm_mode];
@@ -545,20 +591,49 @@ static void rdm_show(int on) {
 }
 
 /* left of the side panel's flyout column, at the Transporte button's height (side panel SIMUI vtable 0xa9834) */
+/* Round 2 (HUD scale): the HUD is drawn enlarged by the factor g_hs_ui (HUDSCALE, the side panel anchored to the right
+   edge: native [1488 0 1584 742] drawn [1440 0 1584 663] at 1584x900, measured), and DLGSCALE draws a dialog enlarged
+   about its OWN centre by min(factor, cw / w, ch / h). So the native rect is chosen for where the ENLARGED panel must
+   land: its right edge 44 x f left of the drawn side panel, its top at (side top + 60) x f. rz_dialogs_poll leaves the
+   panel alone (rdm_is_panel), it would centre it at any client size other than 800x600 (measured: [520 340] at
+   1584x900). Factor 1 gives the 800x600 spot of round 1. */
 static void rdm_place(void *rt) {
     BYTE *sui = rdm_sui();
     int budget = 400;
     BYTE *side = sui ? (BYTE *)rz_find_by_vt(rt, (DWORD)sui + 0xa9834, 0, &budget) : NULL;
-    LONG *rr = (LONG *)((BYTE *)rt + 0x80), x, y, w, h;
-    w = RDM_W; h = g_rdm_kind == 2 ? g_rdm_hk[1] : g_rdm_hk[0];
+    LONG *rr = (LONG *)((BYTE *)rt + 0x80), x, y, w, h, cw = rr[2] - rr[0], ch = rr[3] - rr[1];
+    double f = g_hs_ui > 1.0 ? g_hs_ui : 1.0, right, top;
+    w = RDM_W; h = g_rdm_lay >= 0 ? g_rdm_hk[g_rdm_lay] : g_rdm_h;
+    if (cw > 0 && f > (double)cw / w) f = (double)cw / w;
+    if (ch > 0 && f > (double)ch / h) f = (double)ch / h;
+    if (f < 1.0) f = 1.0;
     if (side && !IsBadReadPtr(side, 0x24)) {
         LONG *sr = (LONG *)(side + 0x14);
-        x = sr[0] - 44 - w;     /* the flyout column is 36 px wide left of the panel (memory project-simui-window-model) */
-        y = sr[1] + 60;
-    } else { x = rr[2] - rr[0] - 120 - w; y = 60; }
+        double sl = cw - (cw - sr[0]) * f;   /* the side panel's drawn left edge */
+        right = sl - 44.0 * f;               /* the flyout column is 36 px wide left of the panel (project-simui-window-model) */
+        top = (sr[1] + 60) * f;
+    } else { right = cw - 120.0 * f; top = 60.0 * f; }
+    x = (LONG)(right - w * (f + 1.0) / 2.0 + 0.5);
+    y = (LONG)(top + h * (f - 1.0) / 2.0 + 0.5);
     if (x < 0) x = 0;
     if (y < 0) y = 0;
     ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)x, (DWORD)y, (DWORD)(x + w), (DWORD)(y + h), 0);
+    g_rdm_pcw = cw; g_rdm_pch = ch; g_rdm_pf = g_hs_ui;
+    logf("ROADMENU> panel placed at [%ld %ld %ld %ld] (client %ldx%ld, HUD factor %.2f, drawn x %.0f..%.0f)", x, y, x + w, y + h,
+         cw, ch, f, right - w * f, right);
+}
+/* rz_dialogs_poll: the panel places itself */
+static int rdm_is_panel(void *c) { return c && c == (void *)g_rdm_dlg; }
+
+/* height, raster and reason line for the tool kind and whether a reason is shown */
+static void rdm_layout(void *rt, int kind, int why) {
+    int lay = (kind - 1) * 2 + (why ? 1 : 0);
+    if (lay == g_rdm_lay || !g_rdm_dlg) return;
+    g_rdm_lay = lay;
+    if (g_rdm_bgk[lay]) { *(void **)(g_rdm_dlg + 0xb4) = g_rdm_bgk[lay]; *(DWORD *)(g_rdm_dlg + 0xd4) = 1; }
+    if (g_rdm_why_w) ho_v(g_rdm_why_w, 0xf4, 2, 1, why ? 1 : 0, 0, 0, 0);
+    rdm_place(rt);
+    ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
 }
 
 /* the HUD pass, game thread, every frame */
@@ -589,13 +664,13 @@ static void rdm_tick(void) {
             mp_move(g_rdm_dlg, RDM_ID_TUN, 16, yf);                  /* rail: the force row moves up into the width row */
             mp_move(g_rdm_dlg, RDM_ID_BRI, 140, yf);
             mp_move(g_rdm_dlg, RDM_ID_HDR, 16, yf + 20);
-            if (g_rdm_bgk[kind - 1]) *(void **)(g_rdm_dlg + 0xb4) = g_rdm_bgk[kind - 1];
             ho_str(s2, kind == 1 ? SC3TR(es, "resize.roadmenu_title", "Calles", "Roads") : SC3TR(es, "resize.roadmenu_title_rail", "V\xed" "as", "Rail"));
             if (tl) ho_v(tl, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0);
             ho_v(g_rdm_dlg, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0);
             ho_str_free(s2);
             g_rdm_kind = kind;
-            rdm_place(rt);
+            g_rdm_lay = -1;
+            rdm_layout(rt, kind, g_rdm_why_t[0] != 0);
             rdm_show(1);
             ho_v(g_rdm_dlg, 0x50, 0, 0, 0, 0, 0, 0);   /* PullToFront */
             ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
@@ -632,7 +707,10 @@ static void rdm_tick(void) {
                     ho_str(s2, g_rdm_why_t); ho_v(g_rdm_why_w, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0); ho_str_free(s2);
                     ho_v(g_rdm_why_w, 0x154, 0, 0, 0, 0, 0, 0);
                     if (w[0]) logf("ROADMENU> force boxes: %s", w);
-                } }
+                }
+                rdm_layout(rt, kind, w[0] != 0); }
+            {   LONG *rr = (LONG *)((BYTE *)rt + 0x80);
+                if (rr[2] - rr[0] != g_rdm_pcw || rr[3] - rr[1] != g_rdm_pch || g_hs_ui != g_rdm_pf) rdm_place(rt); }
             idk[0] = RDM_ID_TUN; idk[1] = RDM_ID_BRI; last[0] = &g_rdm_tun_on; last[1] = &g_rdm_bri_on;
             for (k = 0; k < 2; k++) {
                 void *cb = NULL, *cw = mp_child(g_rdm_dlg, idk[k]);

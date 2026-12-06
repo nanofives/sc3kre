@@ -1546,3 +1546,11 @@ forcetunnel.tunnel=auf dieser Linie gibt es schon einen Tunnel
 forcetunnel.water=Wasser ist im Weg
 # en: it would have to dig below the water level
 forcetunnel.watertable=es müsste unter den Wasserspiegel gegraben werden
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: <  Mods and buildings
+resize.mt_page_back=<  Mods und Gebäude
+# en: Features  >
+resize.mt_page_next=Funktionen  >
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Main menu
+resize.mt_mainmenu=Hauptmenü

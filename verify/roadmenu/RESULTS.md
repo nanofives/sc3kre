@@ -92,3 +92,71 @@ the middle. Measured at view rotation 0; views are rotations, not mirrors.
   PLACEHINTS, `rdm_tick()` after `ft_tick()`) and one `k_mt_rows` line. `sc3resize_placehints.c`: one label line.
 - The Funciones column of the "Activar mods" page is now full: a further row needs a re-flow.
 - The force boxes need streams forcetunnel / forcebridge merged (their exports); without them the boxes stay greyed.
+
+## Round 2 (2026-12-06, worktree fast-forwarded to main af6a1d00: + placehints5, forcebridge, menubtn)
+
+### 1. "Activar mods" page re-flowed (MTPAGES, sc3resize.c, off: SC3RESIZE_MTPAGES=0 = the old one-page layout)
+
+- Two pages of one page C, a page button between Volver and the tick (where the mods page has its language button):
+  **1/2** "Mods" (left) + "Simulación y edificios" (right) + "Menú principal" (menubtn's box, see below);
+  **2/2** "Funciones" in two columns. Rows 15 px again (they had been squeezed to 13 / 14), headings at 64, rows from 84,
+  every column ends by 356; the notes and "Recalcular agua salada" sit at fixed places on both pages, clear of Volver.
+- Room: page 1 left ~5 more rows, page 1 right 8, page 2 16 (20 used of 36). Log line `MTPAGES> page C built ...`
+  warns when a column would run past its end.
+- menubtn's box ("Botones Multijugador y Estilos en el menú") sat on the Interfaz section's Normal / 150% radio row of
+  the "Opciones de mods" page in every language. With MTPAGES it is built on page 1 under "Menú principal" (same id
+  0x02F95D40, its live-on-OK close unchanged); with SC3RESIZE_MTPAGES=0 it stays where menubtn put it.
+- Right column widened to 252..474 (German "Zonen: nicht quadratische Gebäude" was cut at 262 + 208).
+- Checked at 800x600 in es, de and fr, all three pages: every row, heading and button clear (owner_shots 12, 13, 16).
+  Still visible, not this stream's: "Kein Limit" / "Illimité" of the FPS-limit row touches the frame on the mods page.
+
+### 2. Force bridge with Avenue / Boulevard (forcebridge's built DLL with its batch, copied into my inst for one run)
+
+- Bridge questions: ONEASK, roadmenu wraps network manager vt+0x140 (stock 0x10006018, chained) only during a multi-row
+  build: the first question of each message id is asked with its price times the rows still to build, later rows get
+  the same answer without a dialog. Measured: avenue `question 0x28B asked once for 2 row(s): price 500 shown as 1000`,
+  then `for a later row: answered 1, as the first`; boulevard $1,500 (3 x 500); water $1,200 (2 x 600).
+- Rows: before forcebridge's batch, row 2 was refused ("ground under the span (83) is higher than both ends (82)": row
+  1's approach terraform moved the shared vertex line). forcebridge added `sc3_force_bridge_batch(int)` (its worktree,
+  not yet committed); roadmenu calls it next to `sc3_force_span_batch`. With it: flat land avenue 2 of 2 rows, boulevard
+  3 of 3, water (x 33..38, z 41..42) 2 of 2, each row its own stock bridge (`batch row, deck surface 80 from the first
+  row`). Rail tool: panel "Vías" with the box, a forced rail bridge built.
+- **Not reached: the rows do not convert into the avenue / boulevard on either side of the bridges.** sc3netmod AVL
+  refuses each approach band: `band along x at (46,23): forward end (48,23) 18051.2 + (48,24) 18051.2 is not a U-turn
+  pair, corner or avlj join` (water: 18052). The approaches stay two-way roads with yellow lines. Making an avenue run
+  across bridges needs an sc3netmod lane rule for the stock ramp / deck pieces (18051 / 18052 as avlj joins or one-way
+  bridge variants): an avenue-lanes job, not this stream's. A hand-drawn pair of bridges ends the same way.
+- Without forcebridge's batch (main as committed today) a multi-row forced bridge builds row 1 and refuses the rest
+  (one notice): the merge of forcebridge's round 2 fixes it.
+
+### 3. Multiplayer: one two-game loopback session (re/tools/sc3mp/roadmenu_mp_test.py, Frankfurt, all mods)
+
+Host drags an Avenue and a Boulevard with the real road tool (posted input + the panel radio), guest plays along.
+`[run2]`: host commands recorded 1 -> 3 after the avenue -> 6 after the boulevard (**one net command per row**), both
+applied 6 / 6, 31 boundaries hash-equal (hash_bad 0, last hash 086940468E2A9337 on both), saves at boundary 30 differ
+only in the camera record 620edfce (4 bytes) = sim-equal. Log `verify/roadmenu/mp/roadmenu_mp.log`, `run2.log`.
+(run 1 missed the avenue: its press point landed on the panel; boulevard alone also passed, `roadmenu_mp_run1.log`.)
+Trap found: the session's mod-set check compares `SC3RESIZE_*` env switches, so the test env SC3RESIZE_ROADMENU_MODE
+must be set on both games (players never set it).
+
+### 4. Panel at HUD scale and in the long languages
+
+- At 1584x900 with HUD Auto (factor 1.5) the dialog poll had centred the panel ([520 340]). Now rz_dialogs_poll skips
+  it (rdm_is_panel) and it places itself: DLGSCALE enlarges a dialog about its own centre, so the native rect is
+  chosen so the ENLARGED panel ends 44 x f left of the drawn side panel, top at (side top + 60) x f. Measured: `panel
+  placed at [999 114 1299 210] (client 1584x900, HUD factor 1.50, drawn x 924..1374)`; re-placed when the client size
+  or factor changes. Clicks on the enlarged radio / box land (`width picked: Avenida`, `force bridge on`).
+- No empty reason row: four heights (road / rail x with / without the reason line), the raster swapped at +0xb4.
+- Labels: es, en, de ("Straße / Allee / Boulevard (3 Spuren)", "Tunnel erzwingen / Brücke erzwingen"), fr ("Route /
+  Avenue / Boulevard (3 voies)", "Forcer un tunnel / Forcer un pont", rail title "Voies ferrées"): none clipped
+  (owner_shots 14, 17).
+
+### Files changed since af6a1d00
+
+- `re/harness/src/sc3resize.c` (MTPAGES page C split + page button + click, menubtn box moved, rdm_is_panel skip in
+  rz_dialogs_poll, forward decl, env SC3RESIZE_MTPAGES)
+- `re/harness/src/sc3resize_roadmenu.c` (ONEASK question slot, sc3_force_bridge_batch call, HUD-factor placement,
+  four layouts)
+- `re/harness/lang/{es,en,de,fr,it,nl,sv}.txt` (resize.mt_page_next / mt_page_back / mt_mainmenu; `sc3lang.py check` 0 missing)
+- new (gitignored `re/tools/*`, `git add -f`): `re/tools/mtpages_shots.py`, `re/tools/sc3mp/roadmenu_mp_test.py`
+- `verify/roadmenu/RESULTS.md` (this section)
