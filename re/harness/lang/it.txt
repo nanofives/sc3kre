@@ -1406,3 +1406,17 @@ caphint.water=Acqua: %s + fino a %s (erogata %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Rifiuti il mese scorso: %s, in energia %s  |  questo brucia fino a %s al mese
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Close
+menubtn.close=Chiudi
+# en: Multiplayer
+menubtn.mp=Multigiocatore
+# en: Multiplayer and Styles buttons on the menu
+menubtn.page_box=Pulsanti Multigiocatore e Stili nel menu
+# en: Styles
+menubtn.styles=Stili
+# en: Available with the styles mod.
+menubtn.styles_stub=Disponibile con la mod degli stili.
+# en: Styles
+menubtn.styles_title=Stili

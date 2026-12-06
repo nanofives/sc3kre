@@ -1406,3 +1406,17 @@ caphint.water=Vatten: %s + upp till %s (levererat %s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
 caphint.wte=Sopor förra månaden: %s, till energi %s  |  denna bränner upp till %s i månaden
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Close
+menubtn.close=Stäng
+# en: Multiplayer
+menubtn.mp=Flerspelarläge
+# en: Multiplayer and Styles buttons on the menu
+menubtn.page_box=Knappar för flerspelarläge och stilar i menyn
+# en: Styles
+menubtn.styles=Stilar
+# en: Available with the styles mod.
+menubtn.styles_stub=Finns med stil-modden.
+# en: Styles
+menubtn.styles_title=Stilar

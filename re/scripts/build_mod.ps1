@@ -115,6 +115,17 @@ if ($LASTEXITCODE -ne 0) { throw "build failed (exit $LASTEXITCODE)" }
 $f = if ($Mod -eq 'sc3mods') { "$Out\sc3mods.dll" } else { "$Out\$Mod.dll" }
 Write-Host ("[+] built {0} ({1} bytes)" -f $f, (Get-Item $f).Length)
 
+# menubtn 2026-12-06: sc3resize's main-menu button sheets (our own art, re/tools/menubtn_render.py) go beside the DLL.
+# Delete then copy, as below: in a test tree the old file may be a hard link into the base.
+$art = Join-Path (Split-Path $Src) 'art'
+if ($Mod -eq 'sc3resize' -and (Test-Path $art)) {
+    foreach ($t in Get-ChildItem -Path $art -Filter 'menubtn_*.bmp') {
+        $d = Join-Path $Out $t.Name
+        if (Test-Path $d) { Remove-Item -LiteralPath $d -Force }
+        Copy-Item -LiteralPath $t.FullName -Destination $d
+    }
+}
+
 # modlang 2026-11-02: the mods' string tables go beside the DLLs (sc3mods.dll reads <mods dir>\sc3lang\<code>.txt).
 # Delete then copy: in a test tree the old file may be a hard link into the base, never write through it.
 $lang = Join-Path (Split-Path $Src) 'lang'
