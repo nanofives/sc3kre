@@ -1748,3 +1748,8 @@ forcetunnel.rows=avenyns rader behöver olika mark
 forcetunnel.ask_rows=Bygga %d tunnlar på %d rutor för %%s? Det innebär att marken flyttas på %d punkter.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=rad %d av %d: %s
+# ---- added by forcebridge round 3 (machine translation, needs native review)
+# en: Cannot force the bridge: water pipes or subway under an approach
+forcebridge.r_pipes=Kan inte tvinga fram bron: vattenledningar eller tunnelbana under en påfart
+# en: Cannot force the bridge: something beside an approach blocks the earthworks
+forcebridge.r_beside=Kan inte tvinga fram bron: något bredvid en påfart hindrar markarbetet

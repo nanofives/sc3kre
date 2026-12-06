@@ -32,6 +32,7 @@ static volatile LONG g_frows_n_calls, g_frows_n_ok, g_frows_n_refused;
 /* mode 2: 1 = every row passes the forced-bridge tests (or is not a forced bridge), 0 = refused (fb_refuse called) */
 static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const int *rb, const int *re) {
     int k, first = 0, f_axis = 0, f_fixed = 0, f_lo = 0, f_hi = 0, res = 1;
+    BYTE surf = 0, f_surf = 0;                    /* deck surfaces: this row, the first row (FBPIPES, forcebridge r3) */
     int s_axis = g_fb_axis, s_fixed = g_fb_fixed, s_lo = g_fb_lo, s_hi = g_fb_hi, s_nunder = g_fb_nunder;
     if (!g_fb_armed || (net != 1 && net != 2) || sc3mp_running()) return 1;
     for (k = 0; k < nrows && res; k++) {
@@ -82,7 +83,13 @@ static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const
                 res = 0;
                 break;
             }
+            { int lowend = ea < eb ? ea : eb, sv = lowend + g_fb_raise;
+              surf = (BYTE)(sv < 0 ? 0 : sv > 250 ? 250 : sv); }
         }
+        if (!first) f_surf = surf;
+        /* stream forcebridge round 3, FBPIPES: the stock builder's approach earthworks on this row (pipes, subway or
+           an occupant beside an approach), with this row's deck surface (the first row's when it reuses that deck) */
+        if (fb_pipes_row(mgr, (DWORD)net, lo, hi, reuse ? f_surf : surf, k + 1, nrows)) { res = 0; break; }
         if (!first) { first = 1; f_axis = g_fb_axis; f_fixed = g_fb_fixed; f_lo = g_fb_lo; f_hi = g_fb_hi; }
         logf("forcerows: bridge row %d of %d passes (%s %d, span %d..%d%s)", k + 1, nrows, g_fb_axis ? "x =" : "z =", g_fb_fixed,
              g_fb_lo, g_fb_hi, reuse ? ", reuses the first row's deck" : "");

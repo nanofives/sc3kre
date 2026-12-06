@@ -1748,3 +1748,8 @@ forcetunnel.rows=de rijen van de laan hebben verschillend terrein nodig
 forcetunnel.ask_rows=%d tunnels van %d vakken bouwen voor %%s? Daarbij wordt het terrein op %d punten verplaatst.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=rij %d van %d: %s
+# ---- added by forcebridge round 3 (machine translation, needs native review)
+# en: Cannot force the bridge: water pipes or subway under an approach
+forcebridge.r_pipes=Brug niet te forceren: waterleidingen of metro onder een oprit
+# en: Cannot force the bridge: something beside an approach blocks the earthworks
+forcebridge.r_beside=Brug niet te forceren: iets naast een oprit blokkeert het grondwerk

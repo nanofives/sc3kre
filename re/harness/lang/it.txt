@@ -1748,3 +1748,8 @@ forcetunnel.rows=le corsie del viale richiedono terreni diversi
 forcetunnel.ask_rows=Costruire %d tunnel di %d caselle per %%s? Include lo spostamento del terreno in %d punti.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=fila %d di %d: %s
+# ---- added by forcebridge round 3 (machine translation, needs native review)
+# en: Cannot force the bridge: water pipes or subway under an approach
+forcebridge.r_pipes=Impossibile forzare il ponte: tubature o metropolitana sotto un accesso
+# en: Cannot force the bridge: something beside an approach blocks the earthworks
+forcebridge.r_beside=Impossibile forzare il ponte: qualcosa accanto a un accesso blocca i lavori di terra

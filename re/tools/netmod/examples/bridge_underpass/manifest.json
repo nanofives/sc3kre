@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_underpass",
- "version": "0.1.0",
+ "version": "0.3.0",
  "author": "netmod (task forcebridge)",
- "description": "A road under a rail viaduct, a rail line under a road bridge, on the deck cells of a bridge (columns excluded). Variants of the level crossing 69: road and rail both keep running, and a save loads without the mod as a stock level crossing. sc3netmod's FORCEBRIDGE UNDER block writes them (SC3NETMOD_FBUNDER=0: off). Art built by `py -3.12 fb_underart.py <this folder>` from the game's frames (not shipped).",
+ "description": "A road under a rail viaduct, a rail line under a road bridge, a road under a road bridge, on the deck cells of a bridge (columns excluded). 30100..30111: variants of the level crossing 69 (road and rail both keep running; without the mod a stock level crossing). 30112..30121: variants of the road deck piece with straight-only lanes on both axes (no turn between the levels; without the mod the stock deck, the road under it stopping on both sides). sc3netmod's FORCEBRIDGE UNDER block writes them (SC3NETMOD_FBUNDER=0: off). Art built by `py -3.12 fb_underart.py <this folder>` from the game's frames (not shipped).",
  "game": {
   "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
  },
@@ -188,6 +188,568 @@
     "first_pass": false
    },
    "trblkatt": "copy_base"
+  },
+  {
+   "id": 30112,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 88,
+    "png_dir": "art/30112",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30113,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11268,
+    "png_dir": "art/30113",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30114,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11269,
+    "png_dir": "art/30114",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30115,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 82,
+    "png_dir": "art/30115",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30116,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 81,
+    "png_dir": "art/30116",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30117,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11271,
+    "png_dir": "art/30117",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30118,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11270,
+    "png_dir": "art/30118",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30119,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11272,
+    "png_dir": "art/30119",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30120,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11274,
+    "png_dir": "art/30120",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30121,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11273,
+    "png_dir": "art/30121",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30122,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a rail viaduct",
+    "ENGLISH": "Carretera bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30122",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30123,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a rail viaduct",
+    "ENGLISH": "Carretera bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30123",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30124,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30124",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30125,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30125",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30126,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30126",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30127,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30127",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30128,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30128",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30129,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30129",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30130,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30130",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30131,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30131",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30132,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30132",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30133,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 69,
+    "png_dir": "art/30133",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30134,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 88,
+    "png_dir": "art/30134",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30135,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11268,
+    "png_dir": "art/30135",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30136,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11269,
+    "png_dir": "art/30136",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30137,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 82,
+    "png_dir": "art/30137",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30138,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 81,
+    "png_dir": "art/30138",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30139,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11271,
+    "png_dir": "art/30139",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30140,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11270,
+    "png_dir": "art/30140",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30141,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11272,
+    "png_dir": "art/30141",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30142,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11274,
+    "png_dir": "art/30142",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 30143,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11273,
+    "png_dir": "art/30143",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  }
+ ],
+ "lanes": [
+  {
+   "piece": 30112,
+   "spec": "under_30112.lanes.json"
+  },
+  {
+   "piece": 30113,
+   "spec": "under_30113.lanes.json"
+  },
+  {
+   "piece": 30114,
+   "spec": "under_30114.lanes.json"
+  },
+  {
+   "piece": 30115,
+   "spec": "under_30115.lanes.json"
+  },
+  {
+   "piece": 30116,
+   "spec": "under_30116.lanes.json"
+  },
+  {
+   "piece": 30117,
+   "spec": "under_30117.lanes.json"
+  },
+  {
+   "piece": 30118,
+   "spec": "under_30118.lanes.json"
+  },
+  {
+   "piece": 30119,
+   "spec": "under_30119.lanes.json"
+  },
+  {
+   "piece": 30120,
+   "spec": "under_30120.lanes.json"
+  },
+  {
+   "piece": 30121,
+   "spec": "under_30121.lanes.json"
+  },
+  {
+   "piece": 30134,
+   "spec": "under_30134.lanes.json"
+  },
+  {
+   "piece": 30135,
+   "spec": "under_30135.lanes.json"
+  },
+  {
+   "piece": 30136,
+   "spec": "under_30136.lanes.json"
+  },
+  {
+   "piece": 30137,
+   "spec": "under_30137.lanes.json"
+  },
+  {
+   "piece": 30138,
+   "spec": "under_30138.lanes.json"
+  },
+  {
+   "piece": 30139,
+   "spec": "under_30139.lanes.json"
+  },
+  {
+   "piece": 30140,
+   "spec": "under_30140.lanes.json"
+  },
+  {
+   "piece": 30141,
+   "spec": "under_30141.lanes.json"
+  },
+  {
+   "piece": 30142,
+   "spec": "under_30142.lanes.json"
+  },
+  {
+   "piece": 30143,
+   "spec": "under_30143.lanes.json"
   }
  ]
 }

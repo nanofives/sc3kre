@@ -133,6 +133,8 @@ forcebridge.r_occupied=No se puede forzar el puente: hay un edificio u otra red 
 forcebridge.r_pier=No se puede cruzar aquí: una columna del puente está en el camino
 forcebridge.r_ridge=No se puede forzar el puente: el suelo supera a ambos extremos (Forzar túnel)
 forcebridge.r_under=No se puede pasar esta red bajo el puente aquí (tipo de puente o nivel del suelo)
+forcebridge.r_pipes=No se puede forzar el puente: hay tuberías o metro bajo un acceso
+forcebridge.r_beside=No se puede forzar el puente: algo junto a un acceso impide mover el terreno
 
 # ---- forcetunnel
 forcetunnel.ask=¿Construir un túnel de %d celdas por %%s?

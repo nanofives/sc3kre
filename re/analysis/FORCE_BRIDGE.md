@@ -110,6 +110,51 @@ layers, states 0 / 2) and 18052 / 18053 (min length 6).
 - Diagnostics: `SC3NETMOD_FBTRACE=1` logs every validate / place / approach call of a forced run, the path a drag hands
   to +0xf0, the deck passes and the highlight marks.
 
+## 4c. Round 3 additions
+
+### Europolis 1024 refusal = water pipes under the approach (FBPIPES)
+
+Round 2 blamed SIMDIRT `CanPrepareForRoad`; wrong. The stock builder `FUN_1000122a` moves, on both vertex lines across
+the road, lo+3 / hi-2 to deck + 5 and lo+4 / hi-3 to deck + 3 (validate 0x1000986f then place 0x10009613), and its
+approach road (manager vt+0x150 `FUN_100077e7` with `CanPrepareForRoad`) grades lo+2 / hi-1 by at most 2 per vertex;
+lo, lo+1, hi, hi+1 keep the end height (trace on Europolis and on a stock water bridge at Big One). validate refuses a
+vertex move when one of its 4 cells holds, on the surface (+0x3c), pipe (+0x40) or subway (+0x44) layer, an occupant
+that is neither major type 5 nor an unprotected piece of the dragged network [CONFIRMED @ 0x1000986f];
+`FUN_100077e7` tests the cells around every vertex its grade moves the same way [CONFIRMED @ 0x100077e7]. Europolis
+1024 has a water pipe line every 10 to 12 cells (`fb_probe.py under`): every 4-cell approach met one (pipe 334 at
+(774,961..962) for the drag 771..789, z 962), while 776..789 (approaches between the pipes) built with the default
+deck rule. A stock water bridge with a pipe under its approach is refused the same way (Big One). Not a 1024 or
+coordinate limit.
+
+FBPIPES (`SC3NETMOD_FBPIPES=0` off) keeps the stock rule and names it: `fb_prepare` calls validate on those vertices
+with their targets before the builder runs and refuses with `forcebridge.r_pipes` (pipe or subway on one of the 4 cells)
+or `forcebridge.r_beside` (another occupant). Nothing is terraformed or charged.
+
+### Road under a road deck (FBSAME, `SC3NETMOD_FBSAME=0` off)
+
+Round 2 left it out: both are ROAD (one piece per cell) and the trip router steps to any 4-neighbour road cell, so a
+plain junction there would let trips change level. Stream roadmenu's AVB HOP (`AVENUE_LANES.md` 4) showed the router
+obeys a piece's own matrix when LANEDENSITY `ld_eval` evaluates the cell; `ld_eval` evaluates every variant
+(`g_base[id] != 0`). So the crossing is a variant with a straight-only matrix:
+
+| part | what |
+|---|---|
+| pieces | `bridge_underpass` 0.3.0, ids 30112..30121, one per road deck piece of `g_fbx` (88, 11268, 11269, 82, 81 along x; 11271, 11270, 11272, 11274, 11273 along z), base = the deck piece, written at state 0 like the deck. Inherits the deck's Protected / Collapse membership. A game without the mod loads the stock deck there (the road under it stops on both sides, round 1 A7) |
+| lanes | `under_<id>.lanes.json`: the X 43's four straight lanes (x- 1 -> x+ 1, x+ 2 -> x- 2, z+ 1 -> z- 1, z- 2 -> z+ 2) and walks; turn matrix (exemplar 310) x- / x+, z- / z+ |
+| art | `fb_underart.py`: road 29 across at its anchor, the deck frame (2 << zoom) px lower, as round 2 |
+| why one cell is enough | the deck cells beside the crossing touch the under road's cells only diagonally; the crossing is the only cell of both, and its matrix lets a trip leave only on the side opposite its entry |
+| order a | a road drag passes a road deck (slot +0x158) only when the previous path cell is beside the deck cell across the deck's axis (a drag along a bridge keeps the stock stop); the commit (slot +0xf0) marks the path past the deck and writes the variant when both cells across the deck hold road. A road drag across a road column (towers 87 / 11265 / 83 / 11275, next cell in the drag's direction not a bridge piece) is refused (r_pier), the owner's rule |
+| order b | a forced road bridge over a road straight 29 running across the span keeps that cell; the predicted layout must put a road deck with a `same` variant there, ground = deck surface + 2, else r_column / r_under before the build |
+
+### Drop 3 and the row planner
+
+- The crossing art assumed ground = deck surface + 2. With ends one unit apart (packs smoke, Roadless: ends 82 / 81,
+  deck 79, ground under the span 82) the drop is 3 and no crossing was written. 0.3.0 adds the same 22 crossings drawn
+  for a drop of 3 (30122..30143 = drop-2 id + 22); `fbx_drop_ok` picks by the measured drop (2 or 3, order a and b).
+  A drop of 4 or more (ends 2+ apart) still writes no crossing (logged).
+- `sc3netmod_forcerows.c` (forcetunnel round 3) plans every forced row before row 1; `fb_pipes_row` gives it the
+  FBPIPES test per row, so a pipes refusal on row 2 builds nothing.
+
 ## 5. Multiplayer
 
 A session replays a network drag from its Apply arguments (manager vt+0xf0, MP_COMMANDS.md `net`) on every PC, each
