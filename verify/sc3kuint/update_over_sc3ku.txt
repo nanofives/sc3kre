@@ -1,0 +1,95 @@
+== Nano
+  his only: stays    apps                                                      51  SC3KSnowOverlay.dll, SC3KUBotanical.dll, SC3KUCityExtras.dll, SC3KUCityGrass.dll
+  his only: stays    mods/netmod/overlay/apps/res/occupant                      1  OccupantAttribs.IXF
+  his only: stays    mods/netmod/overlay/apps/res/sprites                      10  4D520001_netpack.DAT, 4D520002_monorail.DAT, 4D520002_netpack.DAT, 4D520003_moonstation.DAT
+  his only: stays    mods/netmod/overlay/apps/res/ssimdata                      1  ANSPRATT.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/dutch                    1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/english                  1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/english-uk               1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/french                   1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/german                   1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/italian                  1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/swedish                  1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/sys                               1  SYS.PAK.agrizone_backup
+  his only: stays    mods/netmod/tables                                         4  estate_roads.txt, farm_roads.txt, highway_core.txt, moonrail_prototype.txt
+  replaced by ours   apps                                                      13  sc3autosave.dll, sc3bigcity.dll, sc3dataview.dll, SC3KUApacheFlyover.dll
+  replaced by ours   mods/netmod                                                1  overlay_base.txt
+  replaced by ours   mods/netmod/overlay/apps/res/occupant                      1  OccupantAttribs_Korea.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/sprites                      81  4E3D0001_netpack.DAT, 4E3D0002_netpack.DAT, 4E3D0003_netpack.DAT, 4E3D0004_netpack.DAT
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata                      1  VATTRIB.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/dutch                2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/english              2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/english-uk           2  TrBlkAtt.IXF, VPathAtt.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/french               2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/german               2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/italian              2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/swedish              2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/dutch                    1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/english                  1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/english-uk               1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/french                   1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/german                   1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/italian                  1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/swedish                  1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/tilingrules                  18  Collapse.txt, DIAG_Set.txt, HWAY_GRND_Complex_Convert.txt, HWAY_GRND_Convert.txt
+  replaced by ours   mods/netmod/overlay/apps/sys                               1  SYS.PAK
+  replaced by ours   mods/netmod/overlay/langtwin/es/apps/res/text/english      1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/tables                                         4  avenue_ends.txt, avenue_junctions.txt, diagonal_avenue.txt, diagonal_boulevard.txt
+  same as ours       apps                                                       1  sc3natworld.bin
+  same as ours       mods/netmod/overlay/apps/res                               1  BUILDFAM.IXF
+  same as ours       mods/netmod/overlay/apps/res/sprites                       1  2627D60E_netpack_set.DAT
+  same as ours       mods/netmod/overlay/apps/res/text/dutch                    5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/english                  5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/english-uk               5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/french                   5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/german                   5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/italian                  5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/swedish                  5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/overlay/langtwin/es/apps/res/text/english      5  SC3StringsNetpack_026DD322.IXF, SC3StringsNetpack_029541F4.IXF, SC3StringsNetpack_826DD2D0.IXF, SC3StringsNetpack_C26DD29B.IXF
+  same as ours       mods/netmod/tables                                        19  avenue_dbv_t.txt, avenue_diagonal_t.txt, avenue_diamond.txt, avenue_lanes.txt
+== Regular
+  his only: stays    apps                                                      58  sc3dataview-native.dll, SC3KSnowOverlay.dll, SC3KUBotanical.dll, SC3KUCityExtras.dll
+  his only: stays    mods/netmod/overlay/apps/res/occupant                      1  OccupantAttribs.IXF
+  his only: stays    mods/netmod/overlay/apps/res/sprites                      10  4D520001_netpack.DAT, 4D520002_monorail.DAT, 4D520002_netpack.DAT, 4D520003_moonstation.DAT
+  his only: stays    mods/netmod/overlay/apps/res/ssimdata                      1  ANSPRATT.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/dutch                    1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/english                  1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/english-uk               1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/french                   1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/german                   1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/italian                  1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/text/swedish                  1  SC3StringsMenu.IXF
+  his only: stays    mods/netmod/overlay/apps/res/tilingrules                  50  HWAY_GRND_Bridges.txt, HWAY_GRND_COMPLEXRULES.txt, HWAY_GRND_final.txt, HWAY_GRND_SIMPLERULES.txt
+  his only: stays    mods/netmod/overlay/apps/sys                               1  SYS.PAK.agrizone_backup
+  his only: stays    mods/netmod/tables                                         3  estate_roads.txt, farm_roads.txt, moonrail_prototype.txt
+  replaced by ours   apps                                                       8  SC3KUApacheFlyover.dll, sc3landfill.dll, sc3mods.dll, sc3netmod.dll
+  replaced by ours   mods/netmod                                                1  overlay_base.txt
+  replaced by ours   mods/netmod/overlay/apps/res/occupant                      1  OccupantAttribs_Korea.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/sprites                      81  4E3D0001_netpack.DAT, 4E3D0002_netpack.DAT, 4E3D0003_netpack.DAT, 4E3D0004_netpack.DAT
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata                      1  VATTRIB.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/dutch                2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/english              2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/english-uk           2  TrBlkAtt.IXF, VPathAtt.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/french               2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/german               2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/italian              2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/ssimdata/swedish              2  TrBlkAtt.IXF, VPATHATT.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/dutch                    1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/english                  1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/english-uk               1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/french                   1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/german                   1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/italian                  1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/text/swedish                  1  SC3StringsNetpack.IXF
+  replaced by ours   mods/netmod/overlay/apps/res/tilingrules                  18  Collapse.txt, DIAG_Set.txt, HWAY_GRND_Complex_Convert.txt, HWAY_GRND_Convert.txt
+  replaced by ours   mods/netmod/overlay/apps/sys                               1  SYS.PAK
+  same as ours       mods/netmod/overlay/apps/res                               1  BUILDFAM.IXF
+  same as ours       mods/netmod/overlay/apps/res/sprites                       1  2627D60E_netpack_set.DAT
+  same as ours       mods/netmod/overlay/apps/res/text/dutch                    1  SC3StringsNetpack_029541F4.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/english                  1  SC3StringsNetpack_029541F4.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/english-uk               1  SC3StringsNetpack_029541F4.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/french                   1  SC3StringsNetpack_029541F4.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/german                   1  SC3StringsNetpack_029541F4.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/italian                  1  SC3StringsNetpack_029541F4.IXF
+  same as ours       mods/netmod/overlay/apps/res/text/swedish                  1  SC3StringsNetpack_029541F4.IXF
+ours under mods/netmod: 191

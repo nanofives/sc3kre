@@ -16,10 +16,12 @@ point 3 advisor text containers at English-only files for every language. Plan r
 nothing (plan stream)
 
 ## proven game-side vs static only
-static only. Open runtime questions: SC3KU_INTEGRATION.md section 9.
+static only, all of it. Section 10 marks the three collisions STATIC ONLY; runtime confirmation = owner action, section 9.
 
 ## blocked on
-- owner go to install his 12-03 Nano edition into dev\sc3kuint\tree for the three measurements (section 7 step 2)
+- owner action (orchestrator ruling 2026-12-06: no session runs his installer or DLLs): owner installs 12-03 Nano on a
+  spare game copy himself; the confirming runs are in SC3KU_INTEGRATION.md section 9. The three collisions are
+  settled statically in section 10 (abandonment block, put-piece detour, our update over his overlay)
 - owner call on our LICENSE scope (re/harness/src not named), on sending the note (section 8), on any porting
 - not in his ZIP: source of SC3KUNativeStyleOptions.dll (STYLEMASK)
 
@@ -27,7 +29,7 @@ static only. Open runtime questions: SC3KU_INTEGRATION.md section 9.
 - re/analysis/SC3KU_INTEGRATION.md
 - re/sessions/STATUS_sc3kuint.md
 - verify/sc3kuint/standalone_map.md, combined_src_map.md, v1203_features_map.md, nano_vs_1202b.txt,
-  gamedll_diff_1203.txt, rows_standalone.txt (evidence; rows_standalone.txt is 256 KB of decoded rows, commit optional)
+  gamedll_diff_1203.txt, update_over_sc3ku.txt, rows_standalone.txt (evidence; rows_standalone.txt is 256 KB of decoded rows, commit optional)
 - (forum_2026-12-06_notes.md is the orchestrator's)
 Scratch scripts only in the session scratchpad (ku\), nothing of his copied anywhere.
 

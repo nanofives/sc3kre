@@ -140,7 +140,7 @@ unknown and his game DLLs as "differ from the known 2.0.949 / 2.0.0.3 files" (`r
 (a) Monorail = 46 RAIL variants 60000..60045 on stock rail bases (`moonrail_prototype.txt`, `MoonrailNative.c:30-52`),
 art in overlay DATs 4D520001..09, menu rows in the overlay SYS.PAK (Lay Moonrail 0x10004103, station 0x10004104, Rail
 submenu 0xD1004100 grows 2 -> 4), station occupant {0x207edc0e, 0x57e, 60090}, agent type 12230. Hooks: SIMUI+0x14d35
-(Rail menu), **SIMNTWRK+0x8919 put-piece detour** (rail id -> 600xx while "Lay Moonrail" is on), SIMNTWRK+0x14a23,
+(Rail menu), **SIMNTWRK+0x8919 put-piece detour** (always active, rail id -> 600xx on monorail cells, section 10.2), SIMNTWRK+0x14a23,
 **SIMNTWRK+0x1c102 tunnel builder (returns "no tunnel")**, SIMNTWRK+0x1547b / +0x15bfe and the three load-record call
 sites +0x13264 / +0x13338 / +0x1340b (chains sc3netmod's hooks when present), STRTSIM vtable +0x2bb10 slots 3-6, 15, 16
 (car art), SIMSPR+0xc6f0, AUDIO+0x8d77, SIMUI+0x6338f only when owned by `sc3nativequery.dll`
@@ -154,13 +154,13 @@ after load on `WM_APP+0x5D1` posted by Nano (`v1203_features_map.md` section 2).
   it. Our next zip / LAN update replaces his TrBlkAtt, TilingRules and DATs while his `tables/*.txt` stay (unzip never
   deletes, memory project-stale-csattrib-crash). A city holding 45000+ / 60000+ variant ids then loads with table rows
   whose art and TrBlkAtt are gone. The last time an overlay and its art went out of step, loads crashed at
-  SIMSPR+0x15B9 (verify/crash1127; now guarded by sc3perf NULLIMG). What happens here is **not measured** (section 9).
+  SIMSPR+0x15B9 (verify/crash1127; now guarded by sc3perf NULLIMG). File-by-file result in section 10.3 (static only).
 - **Put-piece detour vs our direct calls.** Our netmod calls SIMNTWRK+0x8919 directly at 24 sites in 13 files, e.g.
   (`sc3netmod_avl.c:1308,1317`, `sc3netmod_avp.c:177,186`, `sc3netmod_avx.c:1434`, `sc3netmod_bv.c:1125,1197,1307`,
   `sc3netmod_cut.c:125`, `sc3netmod_dav.c:1530,1555,1946,1955`, `sc3netmod_davxn.c:73,84,169`, `sc3netmod_dbv.c:1356`, plus `_hwy.c`, `_hwave.c`, `_rbt.c`, `_rbt9.c`, `_sle.c`).
-  With his detour in place every one of those goes through his rail-id rewrite while "Lay Moonrail" is on. Only rail ids
-  are rewritten per his source, so road / avenue puts pass; a rail crossing written by our avenue blocks while the
-  monorail tool is held would become a monorail piece. **Not measured.**
+  Every one of those goes through his detour. Static result (section 10.2): our road, avenue, boulevard and highway puts
+  pass unchanged; a put of stock rail base 69 onto a cell that already holds a monorail piece is turned into his
+  monorail crossing; our crossing logic does not recognise his 600xx ids. Static only.
 - **Tunnel builder.** His SIMNTWRK+0x1c102 detour returns "no tunnel" (for monorail drags). Our HWASK reads the confirm
   call at 0x1001c102 (`sc3netmod_hwask.c:12`) without hooking it. The **forcetunnel** stream of this round will hook
   the tunnel decision: same function, so the two must chain (message sent, section 9).
@@ -358,11 +358,9 @@ as our own road data exception (memory project-sc3kre-publish-policy) and is the
    after `k_default_list`, each logged, same `sc3mods_loading()` gate, refuse names that are already in the list).
    Add his 12-03 file names and hashes to `sc3mods_patch.ps1 -Check` as "SC3KU Enhancement Collection, expected". One
    small stream next round, no game behaviour change for players without his package.
-2. **Measure the three open collisions in one dev tree** (`dev\sc3kuint`, needs the owner's go to install his
-   12-03 Nano edition there, section 9): (a) Super Demand off in his ini, our SANDBOX off: is abandonment possible
-   (`SC3SIMRUN_ABANDON_LOG=1`)? (b) "Lay Moonrail" held, draw one of our avenue crossings over rail: what id lands?
-   (c) install our 12-06 zip over his Nano edition, load a city with Estate roads and monorail: load, crash, or missing
-   art? The answers decide how urgent rank 2 is.
+2. **Settle the three collisions.** Settled as far as static reading goes in section 10. Confirming them in a game
+   is an **owner action**: the round does not run downloaded binaries or an elevating installer. The exact runs are
+   in section 9 ("owner action"). The answers decide how urgent rank 2 is.
 3. **Write `re/analysis/ID_REGISTRY.md` and the netpack third-party draft** (rank 3 and the format half of rank 2):
    the table in 3.11, the package layout he would ship (manifest keys he needs: `variants` with `base` and `art`,
    `ini`, `texts`, a `tables` passthrough for his extra table files), and the merge rules. Send the draft with the note
@@ -409,16 +407,31 @@ ones above.)
 
 ## 9. Blocked on / owner calls / asks of other streams
 
+Owner action (orchestrator ruling 2026-12-06: no session runs his installer or loads his DLLs, an elevating installer
+is out in any case): install the 12-03 **Nano** edition yourself on a spare game copy (a fresh GOG / Steam folder, not
+MAIN, not stage, not a dev tree), with all features on, and keep `SuperDemand.ini` at the shipped `Enabled=0`. Then
+these three runs confirm section 10 (sessions may run them on that copy once you say it is ready, posted input only):
+1. **Abandonment (10.1):** set `SC3SIMRUN_ABANDON_LOG=1`, SANDBOX off (`SC3SIMRUN_SANDBOX=0`), load a city with an
+   unpowered residential block, 10 game minutes at speed 4. Read `sc3simrun.log` for `ABANDON>` "would" counts and
+   count abandoned lots on the map before / after. Repeat with `SC3KUSuperDemand.dll` renamed away. Expected from
+   10.1: with the DLL present and the ini at 0, abandonment as stock; without it, "would" counts rise and no lot
+   is abandoned.
+2. **Put-piece (10.2):** lay one monorail line, then drag one of our avenues and one diagonal avenue across it, and
+   query the crossing cells with our query ID button ("Copiar ID"). Expected: his 60022 / 60040..60045, none of our
+   207xx / 30000..30069 crossing pieces, our band continuing on both sides.
+3. **Our update over his overlay (10.3):** copy the folder, unzip `sc3mods_2026-12-06.zip` over the copy (what a
+   GitHub player does), load a city with Estate roads and a monorail. Watch `sc3netmod.log` (`table:` lines for 45000+
+   / 60000+, `OVSTALE` lines) and `sc3perf.log` (`NULLIMG`). Expected: no monorail menu, Estate / monorail cells
+   drawn without art or as their base, a possible fault at SIMSPR+0x15B9 caught by NULLIMG.
+
 Owner calls:
-1. Install his 12-03 Nano edition into `dev\sc3kuint\tree` for step 2 (his installer elevates and writes SC3U.exe,
-   game DLLs and our overlay: only in that dev tree, never MAIN or stage).
-2. Our `LICENSE` scope: add `re/harness/src/` (the mod sources) to the MIT paragraph, or state they are not covered.
-3. Whether to send the note in section 8, and whether to offer the netpack contract (rank 2) at all.
-4. Any porting of his code or art into our pack (none proposed except FORESTTOOL accepting his DLL name, which copies
+1. Our `LICENSE` scope: add `re/harness/src/` (the mod sources) to the MIT paragraph, or state they are not covered.
+2. Whether to send the note in section 8, and whether to offer the netpack contract (rank 2) at all.
+3. Any porting of his code or art into our pack (none proposed except FORESTTOOL accepting his DLL name, which copies
    nothing of his).
 
-Not determinable without a game run (all for step 2): abandonment with his SIMRCI and his toggle off; put-piece detour
-vs our 24 direct calls; our update over his overlay with his ids in a city; Plymouth + our NEWREWARD in one city; which
+Still open after section 10 (need the owner action above): the three runs above; and, beyond them,
+Plymouth + our NEWREWARD in one city; which
 `forestfill` handler wins; STARTRES / REPAINT8 double install; his five duplicate helper DLLs beside our sc3resize.
 
 Not determinable from his ZIP: source of `SC3KUNativeStyleOptions.dll` (STYLEMASK record id and hooks), the source
@@ -432,3 +445,127 @@ Asks of other streams (sent through the orchestrator):
 - **stylesets:** his Regular `SC3KUNativeStyleOptions.dll` already ships per-style checkboxes (7 combinations) and a
   STYLEMASK save record; publish our record id and an export.
 - **menubtn:** nothing of his touches the main menu in 11-09 or 12-03 (no MAIN.IXF or main-menu UI file in either 12-03 manifest or the 11-09 one; Nano ships our own `menu_bg.bmp` unchanged).
+
+## 10. The three collisions, settled by static reading (STATIC ONLY, nothing run)
+
+### 10.1 Abandonment block (Super Demand bytes in his 12-03 SIMRCI)
+
+**What his cave drops.** The prologues of `sc3_resdev_post_state_change` 0x10029a38 and `sc3_rci_draw_oriented`
+0x100191fe (the industrial twin, named `sc3_inddev_post_state_change` in `DemandPatches.h`) become
+`test byte [esp+0xc],2; jz <stock>; xor eax,eax; ret 0xc` (`v1203_features_map.md` section 7, bytes in
+`gamedll_diff_1203.txt`). The stock body re-places the same building with the flags passed (`10029a38_*.c:31-35`:
+`vt+0x14(coords, flags, angle, 1)`, then building layer `+100`), so a dropped call means the building is simply not
+re-placed. In our export the only direct callers are the three evaluators, and every call with `| 2` is an abandonment:
+
+| evaluator | flag-2 call sites (export line) | reason code it returns (`local_30`) |
+|---|---|---|
+| `sc3_resdev_evaluate_tile` 0x10028f12 | `:190` no-service roll, `:206` negative-demand roll, `:249` land value under half the class minimum, `:260` radioactive cell | 4 / 5 / 6, 3, 2, 1 |
+| `sc3_comdev_evaluate_tile` 0x1000fd53 | `:190`, `:206`, `:248`, `:259` (same four branches) | same |
+| `sc3_inddev_evaluate_tile` 0x10017fc0 | `:194`, `:208`, `:221`, `:233`, `:277` (same branches plus ag pollution, `re/harness/src/sc3simrun.c:1196-1203`) | same |
+
+The evaluators ignore the return value of the post call (statement calls), so they carry on as if the building had
+been abandoned: they still return the reason code to their caller, and on the no-service and land-value branches they
+clear their own "re-post" flag (`bVar1 = false`, `:191`, `:250`), so that tick's re-post of the building's other
+state bits (`local_20`) is skipped as well. Our SANDBOX makes that re-post itself with state 1 (`sc3simrun.c:1320-1333`,
+`ab_post`); his cave does not.
+
+**Not dropped:** the three industrial farm removals (BuildingLayer vt+0x5c at SIMRCI 0x100184fd / 0x100185f0 /
+0x100186dc, `sc3simrun.c:1343`) are not post_state_change calls, so farms are still removed for radioactivity,
+ag pollution and low land value. Redevelopment (`LAB_10029412`, churn) and the state-1 recovery posts (`| 1`) are not
+flag 2, so abandoned buildings already in a city still recover.
+
+**When his bytes are live:**
+- His SIMRCI file carries the ON bytes. Nano's `SC3KUSuperDemand.dll` (`NanoDemandOnly.c:133-141`) and Regular's
+  `SC3KUNativeStyleOptions.dll` (`DemandRuntime.c`) call `demand_init`, which writes ON or OFF bytes from
+  `SuperDemand.ini [SuperDemand] Enabled` (`DemandRuntime.c:47-62`, default 1 when the key is missing; the shipped ini
+  says 0).
+- `demand_init` returns without writing when SIMRCI's TimeDateStamp / SizeOfImage differ (`:53-57`), and Nano's DLL
+  never reaches it when SIMUI's stamp differs (`NanoDemandOnly.c:139`). In those cases, and whenever the DLL is not in
+  Apps, the ON bytes stay.
+- So: DLL present, ini 0 -> stock abandonment. DLL missing or refusing, or ini 1, or ini key missing -> no building is
+  ever abandoned (farm removals excepted).
+
+**What a player sees with the bytes on:** no new abandoned (boarded-up) R / C / I buildings, whatever the power, water,
+transport, demand or land value. Unserved buildings stay occupied and keep counting population and jobs. Abandoned
+buildings from before recover over time and none replace them. Our mods page SANDBOX / GENTLE switches change nothing
+visible (our stubs at the call sites still run and count "would" decisions, `sc3simrun.c:1320-1323`, then his cave
+eats the call). Industrial farms still disappear on pollution. In a multiplayer session, a peer with the ON bytes and a
+peer with stock bytes take different branches on the same tick, so the cities drift apart (our lockstep has no SIMRCI
+byte check).
+
+### 10.2 His put-piece detour against our 24 direct calls
+
+His `put` (`K12/Source/Moonrail/MoonrailNative.c:347-359`) is installed at SIMNTWRK+0x8919 (`:867`) and is **always
+active**. The `enabled` flag ("Lay Moonrail" picked) only gates the tunnel builder and the menu (`:367`, `:736`). For a
+put of `idst = id << 8 | state`:
+- `variant(id)` is non-zero only for his 28 bases {44, 46, 47, 50, 51, 54, 58, 59, 60, 90, 91, 11651, 11652, 18000,
+  18002, 16036, 16038, 16040, 16041, 18003, 18005, 18006, 69, 71, 16006..16009} and 16002 / 16003 (`:30`, `:44`).
+- The id is rewritten to the 600xx variant only when the target cell **already** holds a 600xx piece, or while his own
+  drag is recording and the id is a bridge base (59, 60, 90, 91, 16002, 16003) (`:357`). Base 69 onto one of his
+  monorail-avenue crossings 60040..60045 keeps that crossing (`:351`).
+- Any id outside those bases passes through untouched.
+
+Our 24 calls (`grep 'g_rb_m + 0x8919' re/harness/src/sc3netmod*.c`), sorted by what they put:
+
+| what our call puts | files | through his detour |
+|---|---|---|
+| road / avenue / boulevard / highway pieces and our variants (11203, 11204, highway ids, 20000+ ids) | avl, avp, avx, bv (1125, 1197), cut, dav, dbv, hwy, hwave, rbt, rbt9, sle | unchanged: no road or highway id is in his base list. Our variant ids 20400..30403 are not either |
+| a variant's stock base, written back when a band no longer covers the cell (`g_base[id]`) | `sc3netmod_davxn.c:84`, `sc3netmod_bv.c:1307` | unchanged except when that base is rail-crossing 69 (our 46 diagonal_xnet variants, 8 boulevard and 2 avenue_lanes rows have base 69) **and** the cell holds a 600xx piece at that moment. Our code calls it when the cell holds OUR crossing variant, so the cell is not a 600xx piece and the put passes. Unchanged in practice |
+
+So none of our calls is rewritten in the cases our code reaches. **What does break is the other direction:** our
+crossing logic recognises rail by stock ids only (`sc3netmod_avx.c:233` 69 / 67 / 11258 / 15098 / 31 / 32 / 11201 /
+11202, `sc3netmod_dav.c:382` adds 16006 / 16007, `sc3netmod_davxn.c:27` 69 / 15098 / 11258). His monorail crossings
+60022 (road x monorail) and 60040..60045 (avenue x monorail) are none of those. So where our avenue, boulevard or
+diagonal avenue crosses his monorail, our crossing variants (207xx, 30000..30069) are not placed and the band blocks
+treat the cell as a foreign piece. What the player then sees at that cell (his crossing art inside our band, a gap
+in the median or markings, or a retile that undoes one side) cannot be read from the files. His own source handles
+our avenues with his 60040..60045 pieces (`:336`, `:351`), so he has planned for this crossing on his side.
+
+Our put calls also run through his detour's extra lookups (`piece()` read of the cell, `:350`) on every put. That is
+a cost per put, not a behaviour change.
+
+### 10.3 Our update laid over his edition, file by file (`verify/sc3kuint/update_over_sc3ku.txt`)
+
+Method: every Nano / Regular manifest path under `Apps/sc3*`, `Apps/SC3KUApacheFlyover.dll` and `mods/` compared with
+`stage/sc3mods_2026-12-06.zip` (what a GitHub player unzips; unzip overwrites and never deletes).
+
+| group (Nano) | replaced by ours | stays (his only) | same |
+|---|---|---|---|
+| Apps mod DLLs | 13: our 11 mods, `sc3mods.dll`, `SC3KUApacheFlyover.dll` | 51 DLLs of his (SC3KU*, MoonRailNative, sc3language, sc3rcibars, sc3rcicleanup, sc3renderbounds, sc3saltwater, sc3terrainguard, sc3tripds, AmbientBirds, ...) | `sc3natworld.bin` |
+| overlay TrBlkAtt / VPathAtt / VATTRIB (7 languages) | 15 | | |
+| overlay TilingRules (the 18 our overlay ships) | 18 | Regular: 50 more (SIMPLERULES, COMPLEXRULES, Bridges, final, ...) | |
+| overlay sprites | 81 netpack DATs | 10: `4D520001..09` monorail and Estate art | `2627D60E_netpack_set.DAT` |
+| overlay SYS.PAK, `overlay_base.txt`, OccupantAttribs_Korea, SC3StringsNetpack | all | `SYS.PAK.agrizone_backup` | BUILDFAM, the 5 group text files |
+| overlay `OccupantAttribs.IXF`, `ANSPRATT.IXF`, `SC3StringsMenu.IXF` x7 | | all (his only) | |
+| `mods/netmod/tables` | 4 of ours (newer) | `estate_roads.txt`, `farm_roads.txt`, `moonrail_prototype.txt`, `highway_core.txt` | 19 |
+
+What that leaves, step by step (static):
+1. **Loader:** ours replaces his `sc3mods.dll`, so `MoonRailNative.dll` and his helper DLLs that only his list names
+   are no longer loaded (MoonRail starts only inside `sc3mods_loading()`, `MoonrailNative.c:883-893`). The SC3KU*
+   GZCOM directors (Estate roads, parks, waterfront, weather, ...) are loaded by the game's own Apps scan and keep
+   running.
+2. **Overlay text and menus:** our overlay SYS.PAK has none of his rows, so Lay Moonrail / Moonrail Station
+   (0x10004103 / 04) and his `[DBSegments]` for the 4D52xxxx DATs are gone. His overlay `OccupantAttribs.IXF`,
+   `ANSPRATT.IXF` and `SC3StringsMenu.IXF` shadow stock game files but are not in our new `overlay_base.txt`, so our
+   OVSTALE drops them from the served set (`re/harness/src/sc3netmod_ovmerge.c:841-847`). Regular's 50 extra TilingRules
+   files are dropped the same way.
+3. **Tables vs art:** his four tables stay and our `sc3netmod.dll` still reads every `tables\*.txt` without checking
+   art or TrBlkAtt (`sc3netmod.c:195-230`, `table_read` logs `variant -> base` and nothing else), so ids 45000..54103 and
+   60000..60045 are still registered as variants. Our TrBlkAtt, TilingRules and CSAttrib no longer list them.
+   `SC3KUEstateRoads.dll` keeps rewriting dragged roads to 45000+ ids after each drag.
+4. **Result for a city that has his pieces** (from the files; the visible outcome is the third owner run): each such
+   cell holds an id that our tables call a variant of a stock base but that has no frame table and no TrBlkAtt record
+   in the served files. The last time that held for a piece (the stale CSATTRIB of 2026-11-27) loads faulted at
+   SIMSPR+0x15B9; sc3perf NULLIMG now guards the two readers of the frame record, so the expected outcome is missing
+   art on those cells rather than a fault, plus stock-base traffic.
+5. **His installer afterwards:** our files are not in his `AllowedBefore` lists, so his Update and Remove both refuse
+   ("Existing files need review; nothing changed", `K12/Source/Setup.ps1:134,178`, `:75-93`). The player stays in the
+   mixed state until our files are put back by hand.
+6. **LAN updater:** `sc3_update.ps1` downloads every file of the LAN manifest that differs (`verify/agrilan/RESULTS.md`
+   part 2), which also restores his SIMADV / SIMRCI / AUDIO / SYS.PAK to ours unless the file is in `$KnownMods`
+   (only Agricultural Zone v1.0 is), so Plymouth's unlock, Super Demand and the Ambient Sound Fix bytes go too. With
+   `-Prune` it also deletes his `mods\netmod` files (`sc3_update.ps1:13,282-292`), including the four tables: then
+   `SC3KUEstateRoads.dll` writes 45000+ ids that no table names at all.
+
+Order the other way round (his 12-03 over our 12-06): his installer refuses, because our 12-06 files are not in his
+`AllowedBefore` (only our 12-02b hashes are, `NanoBaselineGuards`).
