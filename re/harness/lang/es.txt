@@ -692,3 +692,29 @@ stationwarn.subway_no_track=no toca el metro
 # ---- undo
 undo.redo=Rehacer (Ctrl+Y)
 undo.undo=Deshacer (Ctrl+Z)
+
+# ---- waterhint
+waterhint.detail=produce %ld de %ld  |  necesita energía
+waterhint.dry=Agua: SECA, %s
+waterhint.dry_fresh=agua dulce: aquí sirve una bomba, no una desalinizadora
+waterhint.dry_nofresh=no hay agua dulce a 2 celdas
+waterhint.dry_nosalt=no toca agua salada
+waterhint.dry_polluted=Agua: SECA, el agua está demasiado contaminada
+waterhint.dry_salt=agua salada: necesita una planta desalinizadora
+waterhint.ok_desal=Agua: producirá (agua salada al lado)
+waterhint.ok_pump=Agua: bombeará (agua dulce al lado)
+waterhint.ok_pump2=Agua: bombeará al %ld%% (agua dulce a 2 celdas)
+waterhint.ok_tower=Agua: el tanque no necesita agua al lado
+waterhint.polluted_part=, %ld%% menos por contaminación
+waterhint.refused=No se puede construir aquí (%s)
+
+# ---- xferhint
+xferhint.nodest_both=Transbordo: válido sin uso, ni la vía ni el metro llevan a otra estación
+xferhint.nodest_rail=Transbordo: válido sin uso, la vía no lleva a otra estación ni al borde
+xferhint.nodest_sub=Transbordo: válido sin uso, el metro no lleva a otra estación ni al borde
+xferhint.none=Transbordo: NO, no toca vía ni metro
+xferhint.norail=Transbordo: NO, no toca la vía (solo estación de metro)
+xferhint.nosub=Transbordo: NO, no toca el metro (solo estación de tren)
+xferhint.ok=Transbordo: SÍ, tren y metro llevan a otras estaciones
+xferhint.row=Transbordo:
+xferhint.rule=toca por cualquier lado, sin esquinas; del tren sale al metro y del metro al tren
