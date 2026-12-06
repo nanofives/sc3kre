@@ -223,7 +223,7 @@ function Check-Install([string]$dir, [bool]$withLogs) {
         $pat = @{
             'sc3mods.log'    = '\[!\]|mod\(s\) loaded|turned off|not patched'
             'sc3resize.log'  = 'GAMEWIN>|POLL>|BLT>|FAILED|mismatch|never loaded|DPI>|DISPLAY>|MENUSCALE> (client|first)|STOREDRECT rect AFTER|inert'
-            'sc3bigcity.log' = 'UI: (heartbeat|NOT|add radio|first)|READY|unexpected|differs|inert|SIZE:'
+            'sc3bigcity.log' = 'UI: (heartbeat|NOT|add radio|first|GetTickCount|dialog (built|hook)|root walk|option shown|New City dialog|[0-9]+ heartbeats|no heartbeat)|READY|unexpected|differs|inert|SIZE:'
         }
         foreach ($lf in 'sc3mods.log', 'sc3resize.log', 'sc3bigcity.log') {
             $p = Join-Path $dir $lf
