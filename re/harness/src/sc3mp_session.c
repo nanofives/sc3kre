@@ -42,6 +42,10 @@
  *   env <NAME>=<value>                           every SC3* environment variable (this is where sc3mods.ini [env]
  *                                                switches land too), minus machine / test / log ones (k_env_skip) and
  *                                                [mp] ignore_env=.
+ *   style <file>=<key> <id hash> <name>          STYLESETS (2026-12-06): every added building style sc3netmod loaded
+ *                                                (mods\styles\*.ini, sc3netmod_styles_signature): a style one side
+ *                                                lacks, or with other buildings, would grow different buildings on
+ *                                                each PC. SC3MP_STYLECHECK=0 leaves them out.
  *   ini <file>/<section>/<key>=<value>           every key of the mod ini files in [mp] compare_ini= (default
  *                                                simrun.ini, bigcity.ini, landfill.ini, perf.ini) minus [mp] ignore_ini=
  *                                                (default: perf.ini display keys).
@@ -609,6 +613,24 @@ static char *manifest_build(int *out_len) {
             p = e ? e + 1 : NULL;
         }
     }
+    {   /* STYLESETS: the added building styles (sc3netmod_stylesets.c) */
+        typedef int (__cdecl *SIGF)(DWORD *, DWORD *, int);
+        typedef int (__cdecl *INFF)(int, void *, int, const char *);
+        HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+        SIGF sig = nm ? (SIGF)GetProcAddress(nm, "sc3netmod_styles_signature") : NULL;
+        INFF inf = nm ? (INFF)GetProcAddress(nm, "sc3netmod_styles_info") : NULL;
+        char v[8];
+        if (sig && inf && !(GetEnvironmentVariableA("SC3MP_STYLECHECK", v, sizeof(v)) && v[0] == '0')) {
+            DWORD keys[32], hs[32];
+            struct { DWORD key; int stock, def, ticked, n[6], nmissing; char name[64], file[64], icon[MAX_PATH], author[64], desc[160]; } in;
+            int ns = sig(keys, hs, 32), k;
+            for (k = 0; k < ns; k++) {
+                if (!inf(3 + k, &in, sizeof(in), "en")) continue;
+                mf_add(&m, "style %s=%08lX %08lX %s", in.file, keys[k], hs[k], in.name);
+            }
+            mp_log("MANIFEST> %d added building style(s)", ns);
+        }
+    }
     mp_log("MANIFEST> %d files, %d env switches, %d ini keys, %d bytes, %lu ms", files, envs, inis, m.len, GetTickCount() - t0);
     *out_len = m.len;
     if (!m.buf) { m.buf = (char *)malloc(1); m.buf[0] = 0; }
@@ -662,7 +684,7 @@ static int manifest_compare(const char *host, const char *guest, char *out, int 
             const char *e = strchr(p, '\n'), *eq = strchr(p, '=');
             char key[300], line[600], d1[100], d2[100], v1[100], v2[100];
             const char *bv, *name;
-            int kl, al, bl = 0, is_file;
+            int kl, al, bl = 0, is_file, is_style;
             if (!e) e = p + strlen(p);
             if (!eq || eq > e) { p = *e ? e + 1 : NULL; continue; }
             kl = (int)(eq - p);
@@ -670,15 +692,19 @@ static int manifest_compare(const char *host, const char *guest, char *out, int 
             memcpy(key, p, kl); key[kl] = 0;
             al = (int)(e - eq - 1);
             is_file = !strncmp(key, "file ", 5);
-            name = key + (is_file ? 5 : 4);                       /* "file " / "env " / "ini " */
+            is_style = !strncmp(key, "style ", 6);                /* STYLESETS */
+            name = key + (is_file ? 5 : is_style ? 6 : 4);        /* "file " / "style " / "env " / "ini " */
             bv = mf_find(b, key, &bl);
             line[0] = 0;
             if (!bv) {
                 field(v1, sizeof(v1), eq + 1, al > 60 ? 60 : al);
                 if (is_file) _snprintf(line, sizeof(line), "%s\t%s", pass ? "fyou" : "fhost", name);
+                else if (is_style) _snprintf(line, sizeof(line), "%s\t%s", pass ? "yyou" : "yhost", name);
                 else _snprintf(line, sizeof(line), "%s\t%s\t%s", pass ? "syou" : "shost", name, v1);
             } else if (!pass && (al != bl || strncmp(eq + 1, bv, al))) {
-                if (is_file) {
+                if (is_style) {
+                    _snprintf(line, sizeof(line), "ydiff\t%s", name);
+                } else if (is_file) {
                     file_desc(d1, sizeof(d1), eq + 1, al);
                     file_desc(d2, sizeof(d2), bv, bl);
                     _snprintf(line, sizeof(line), "fdiff\t%s\t%s\t%s", name, d1, d2);
@@ -753,6 +779,12 @@ static void reject_text(const char *payload, int loc, char *out, int cap) {
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_sdiff"), "opci\xf3n %s distinta (anfitri\xf3n %s, la tuya %s)", "switch %s differs (host %s, yours %s)"), f[1], f[2], f[3]);
             else if (!strcmp(f[0], "shost"))
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_shost"), "opci\xf3n %s: el anfitri\xf3n tiene %s, t\xfa no la tienes", "switch %s: the host has %s, you do not set it"), f[1], f[2]);
+            else if (!strcmp(f[0], "yhost"))   /* STYLESETS: mods\styles\<file> */
+                _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_yhost"), "estilo de edificios %s: el anfitri\xf3n lo tiene instalado, t\xfa no", "building style %s: the host has it installed, you do not"), f[1]);
+            else if (!strcmp(f[0], "yyou"))
+                _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_yyou"), "estilo de edificios %s: t\xfa lo tienes instalado, el anfitri\xf3n no", "building style %s: you have it installed, the host does not"), f[1]);
+            else if (!strcmp(f[0], "ydiff"))
+                _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_ydiff"), "estilo de edificios %s: no tiene los mismos edificios que el del anfitri\xf3n", "building style %s: its buildings differ from the host's"), f[1]);
             else if (!strcmp(f[0], "syou"))
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_syou"), "opci\xf3n %s: la tuya es %s, el anfitri\xf3n no la tiene", "switch %s: yours is %s, the host does not set it"), f[1], f[2]);
             else _snprintf(piece, sizeof(piece), "%s", f[0]);

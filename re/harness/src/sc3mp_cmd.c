@@ -904,7 +904,11 @@ static DWORD __fastcall h_disasters(BYTE *c, void *e, DWORD on) {
  * test driver are player commands; a load and New City (progress 0) set them on every PC anyway. STYLEPICK (sc3netmod)
  * wraps the same slot and tells City Properties from other callers by the return address: the record carries the
  * dialog's Mix value it took (sc3netmod_stylepick_take_pending) and the apply marks its call as the dialog's
- * (sc3netmod_stylepick_mp_apply), so STYLEPICK picks the style without a re-skin on every PC. */
+ * (sc3netmod_stylepick_mp_apply), so STYLEPICK picks the style without a re-skin on every PC.
+ * STYLESETS (2026-12-06): the record also carries the dialog's style boxes as keys (sc3netmod_styles_take_pending_keys:
+ * u8 count, 0xFF = none, then count u32 keys; the three stock styles have fixed keys), mapped back to boxes on every PC
+ * (sc3netmod_styles_keys_mask). The session refuses a join when the added styles differ (sc3mp_session.c "style"
+ * manifest lines), so a key a PC lacks only shows up in the log. */
 static BYTE *scheme_obj(void) {
     DWORD f = VA("SIMUI.DLL", 0x1008e77f);
     BYTE *svc;
@@ -922,11 +926,17 @@ static DWORD __fastcall h_scheme(BYTE *sc, void *e, DWORD land, DWORD flora, DWO
     DWORD r;
     if (g != G_PASS && (prog & 0xff) && from_props_ui((DWORD)_ReturnAddress())) {
         typedef int (__cdecl *FT)(void);
+        typedef int (__cdecl *FK)(DWORD *, int);
         FT take = (FT)modfn("sc3netmod.dll", "sc3netmod_stylepick_take_pending");
-        int mix = take ? take() : -1;
+        FK takek = (FK)modfn("sc3netmod.dll", "sc3netmod_styles_take_pending_keys");   /* STYLESETS */
+        int mix = take ? take() : -1, nk = -1, i;
+        DWORD keys[32];
+        if (takek) nk = takek(keys, 32);
         if (g == G_REF) { g_refused++; return 0; }
-        rb_begin(SC3MP_C_SCHEME); rb_u32(land); rb_u32(flora); rb_u32(set); rb_u8((BYTE)prog); rb_u8((BYTE)(signed char)mix); rb_end();
-        mp_log("CMD> City Properties style recorded: landscape %08lX flora %08lX set %08lX, mix %d", land, flora, set, mix);
+        rb_begin(SC3MP_C_SCHEME); rb_u32(land); rb_u32(flora); rb_u32(set); rb_u8((BYTE)prog); rb_u8((BYTE)(signed char)mix);
+        rb_u8((BYTE)(nk < 0 ? 0xFF : nk)); for (i = 0; i < nk; i++) rb_u32(keys[i]);
+        rb_end();
+        mp_log("CMD> City Properties style recorded: landscape %08lX flora %08lX set %08lX, mix %d, %d style box key(s)", land, flora, set, mix, nk);
         return 1;
     }
     { PASS_BEGIN(); r = ((TC4)orig_of(sc, 0x18))(sc, e, land, flora, set, prog); PASS_END(); }
@@ -1469,6 +1479,18 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             signed char mix = blen >= 14 ? (signed char)b[13] : -1;
             if (blen < 14 || !sc) { _snprintf(out, cap, "scheme: %s", sc ? "short record" : "no scheme object"); break; }
             if (pend && mix >= 0) pend(mix);
+            if (blen >= 15 && b[14] != 0xFF && blen >= 15u + 4u * b[14]) {   /* STYLESETS: the boxes as keys */
+                typedef DWORD (__cdecl *FKM)(const DWORD *, int, int *);
+                typedef void (__cdecl *FPM)(DWORD);
+                FKM km = (FKM)modfn("sc3netmod.dll", "sc3netmod_styles_keys_mask");
+                FPM pm = (FPM)modfn("sc3netmod.dll", "sc3netmod_styles_pending_mask");
+                int miss = 0;
+                if (km && pm) {
+                    DWORD m = km((const DWORD *)(b + 15), b[14], &miss);
+                    pm(m);
+                    mp_log("CMD> City Properties style boxes: %u key(s) -> mask %08lX%s", b[14], m, miss ? " ### some styles are not installed here" : "");
+                }
+            }
             if (mpa) mpa(1);
             __try { r = ((TC4)vslot(sc, 0x18))(sc, NULL, *(DWORD *)b, *(DWORD *)(b + 4), *(DWORD *)(b + 8), b[12]) & 0xff; }
             __finally { if (mpa) mpa(0); }
@@ -1990,11 +2012,14 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
         DWORD land = 0, flora = 0, set = 0, r;
         typedef void (__cdecl *FP)(int);
         FP pend = (FP)modfn("sc3netmod.dll", "sc3netmod_stylepick_pending_mix");
+        typedef void (__cdecl *FPM)(DWORD);
+        FPM pm = (FPM)modfn("sc3netmod.dll", "sc3netmod_styles_pending_mask");
         if (!sc) { mp_log("TEST> scheme: no scheme object"); return 1; }
         ((TC1)vslot(sc, 0x20))(sc, NULL, (DWORD)&land);
         ((TC1)vslot(sc, 0x48))(sc, NULL, (DWORD)&flora);
         if (!_stricmp(a[1], "cur")) ((TC1)vslot(sc, 0x64))(sc, NULL, (DWORD)&set); else set = strtoul(a[1], NULL, 16);
-        if (n >= 3 && pend) pend(atoi(a[2]));
+        if (n >= 4 && pm && !_stricmp(a[2], "boxes")) pm(strtoul(a[3], NULL, 16));   /* STYLESETS: "scheme cur boxes <hex mask>" */
+        else if (n >= 3 && pend) pend(atoi(a[2]));
         r = ((TC4)vslot(sc, 0x18))(sc, NULL, land, flora, set, 1) & 0xff;
         mp_log("TEST> City Properties OK: SetCityScheme(%08lX, %08lX, %08lX, 1) %lu, recorded %lu", land, flora, set, r, g_recorded);
         return 1;
@@ -2017,8 +2042,11 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
         }
         if (sc) { ((TC1)vslot(sc, 0x20))(sc, NULL, (DWORD)&land); ((TC1)vslot(sc, 0x48))(sc, NULL, (DWORD)&flora); ((TC1)vslot(sc, 0x64))(sc, NULL, (DWORD)&set); }
         if (st) on = st(&pset, &mix);
-        mp_log("TEST> props: name \"%s\" description \"%s\" mayor \"%s\"; scheme landscape %08lX flora %08lX skin %08lX; stylepick %d style %08lX mix %d",
-               nm[0], nm[1], nm[2], land, flora, set, on, pset, mix);
+        {   typedef DWORD (__cdecl *FMK)(void);
+            FMK mk = (FMK)modfn("sc3netmod.dll", "sc3netmod_styles_mask");   /* STYLESETS */
+            mp_log("TEST> props: name \"%s\" description \"%s\" mayor \"%s\"; scheme landscape %08lX flora %08lX skin %08lX; stylepick %d style %08lX mix %d boxes %08lX",
+                   nm[0], nm[1], nm[2], land, flora, set, on, pset, mix, mk ? mk() : 0);
+        }
         return 1;
     }
     if (!_stricmp(a[0], "landuse") && n >= 5) {   /* a map of a rect: zone letter, 'o' occupant on zone 0, '~' water (DirtBag vt+0x58 != 0) */

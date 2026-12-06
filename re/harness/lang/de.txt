@@ -1554,3 +1554,171 @@ resize.mt_page_next=Funktionen  >
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Main menu
 resize.mt_mainmenu=Hauptmenü
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: building style %s: its buildings differ from the host's
+mp.rj_ydiff=Baustil %s: seine Gebäude weichen von denen des Gastgebers ab
+# en: building style %s: the host has it installed, you do not
+mp.rj_yhost=Baustil %s: der Gastgeber hat ihn installiert, du nicht
+# en: building style %s: you have it installed, the host does not
+mp.rj_yyou=Baustil %s: du hast ihn installiert, der Gastgeber nicht
+# en: Asian
+resize.ss_as=Asiatisch
+# en: European
+resize.ss_eu=Europäisch
+# en: North American
+resize.ss_na=Nordamerikanisch
+# en: Res. light, low wealth
+resize.ssw_c3100=Wohn. niedrig, arm
+# en: Res. light, mid wealth
+resize.ssw_c3300=Wohn. niedrig, mittel
+# en: Res. light, high wealth
+resize.ssw_c3500=Wohn. niedrig, reich
+# en: Res. medium, low wealth
+resize.ssw_c3700=Wohn. mittel, arm
+# en: Res. medium, mid wealth
+resize.ssw_c3900=Wohn. mittel, mittel
+# en: Res. medium, high wealth
+resize.ssw_c4100=Wohn. mittel, reich
+# en: Res. dense, low wealth
+resize.ssw_c4300=Wohn. dicht, arm
+# en: Res. dense, mid wealth
+resize.ssw_c4500=Wohn. dicht, mittel
+# en: Res. dense, high wealth
+resize.ssw_c4700=Wohn. dicht, reich
+# en: Comm. light, low wealth
+resize.ssw_c5100=Gew. niedrig, arm
+# en: Comm. light, high wealth
+resize.ssw_c5500=Gew. niedrig, reich
+# en: Comm. medium, low wealth
+resize.ssw_c5700=Gew. mittel, arm
+# en: Comm. medium, high wealth
+resize.ssw_c6100=Gew. mittel, reich
+# en: Comm. dense, low wealth
+resize.ssw_c6300=Gew. dicht, arm
+# en: Comm. dense, high wealth
+resize.ssw_c6700=Gew. dicht, reich
+# en: Ind. dirty, light
+resize.ssw_c8100=Ind. schmutzig, niedrig
+# en: Ind. dirty, medium
+resize.ssw_c8300=Ind. schmutzig, mittel
+# en: Ind. dirty, dense
+resize.ssw_c8500=Ind. schmutzig, dicht
+# en: Ind. clean, light
+resize.ssw_c8700=Ind. sauber, niedrig
+# en: Ind. clean, medium
+resize.ssw_c8900=Ind. sauber, mittel
+# en: Ind. clean, dense
+resize.ssw_c9100=Ind. sauber, dicht
+# en: Farm
+resize.ssw_c9300=Bauernhof
+# en: This city: %s (City Properties)
+resize.ssw_city=Diese Stadt: %s (Stadtoptionen)
+# en: Close
+resize.ssw_close=Schließen
+# en: Residential %d, commercial %d, industrial %d, other %d
+resize.ssw_cnt1=Wohn. %d, Gew. %d, Ind. %d, andere %d
+# en: Civic %d, rewards %d
+resize.ssw_cnt2=Öffentlich %d, Belohnungen %d
+# en: Civic %d, rewards %d; %d not installed
+resize.ssw_cnt_miss=Öffentlich %d, Belohnungen %d; %d nicht installiert
+# en: (BUILDFAM family lines)
+resize.ssw_cnt_stock=(Familienzeilen von BUILDFAM)
+# en: %s (copy)
+resize.ssw_copy=%s (Kopie)
+# en: Other class
+resize.ssw_cother=Andere Klasse
+# en: Ticked in new cities
+resize.ssw_def=In neuen Städten angehakt
+# en: Delete
+resize.ssw_del=Löschen
+# en: Deleted: %s
+resize.ssw_deleted=Gelöscht: %s
+# en: Changes discarded
+resize.ssw_discard=Änderungen verworfen
+# en: Duplicate
+resize.ssw_dup=Duplizieren
+# en: All shown
+resize.ssw_e_all=Alle gezeigten
+# en: Back
+resize.ssw_e_back=Zurück
+# en: In the style: residential %d, commercial %d, industrial %d, other %d%s
+resize.ssw_e_cnt=Im Stil: Wohnen %d, Gewerbe %d, Industrie %d, andere %d%s
+# en: Add to the style
+resize.ssw_e_in=Zum Stil hinzufügen
+# en: None shown
+resize.ssw_e_none=Keines
+# en: Saved changes apply at once, no restart.
+resize.ssw_e_note=Gespeichert gilt sofort, ohne Neustart.
+# en: Remove from the style
+resize.ssw_e_out=Aus dem Stil entfernen
+# en: Save
+resize.ssw_e_save=Speichern
+# en: Edit: %s
+resize.ssw_e_title=Bearbeiten: %s
+# en: " (not saved)"
+resize.ssw_e_unsaved=" (nicht gespeichert)"
+# en: View: %s (read-only: duplicate it to change it)
+resize.ssw_e_view=Ansehen: %s (schreibgeschützt: zum Ändern duplizieren)
+# en: Edit...
+resize.ssw_edit=Bearbeiten...
+# en: The style file could not be written
+resize.ssw_err_write=Die Stildatei konnte nicht geschrieben werden
+# en: Class: all
+resize.ssw_f_cls_all=Klasse: alle
+# en: Size: all
+resize.ssw_f_size_all=Größe: alle
+# en: Source: all
+resize.ssw_f_src_all=Herkunft: alle
+# en: Only the style's
+resize.ssw_f_src_in=Nur die des Stils
+# en: Zone: %s
+resize.ssw_f_zone=Zone: %s
+# en: Style "%s" made (%s)
+resize.ssw_made=Stil "%s" erstellt (%s)
+# en: Tick the styles new cities start with.
+resize.ssw_menu=Haken Sie die Stile an, mit denen neue Städte beginnen.
+# en: "  (mine)"
+resize.ssw_mine_tag="  (meins)"
+# en: Name:
+resize.ssw_name=Name:
+# en: Type the new name in the Name line
+resize.ssw_need_name=Neuen Namen in die Zeile Name schreiben
+# en: New
+resize.ssw_new=Neu
+# en: My style %d
+resize.ssw_newname=Mein Stil %d
+# en: Rename
+resize.ssw_ren=Umbenennen
+# en: Renamed: %s
+resize.ssw_renamed=Umbenannt: %s
+# en: Game: Asian
+resize.ssw_s_as=Spiel: Asiatisch
+# en: BAT Slots
+resize.ssw_s_bat=BAT-Plätze
+# en: Converted BAT
+resize.ssw_s_batc=Umgewandelte BAT
+# en: Game: European
+resize.ssw_s_eu=Spiel: Europäisch
+# en: Imported (bldimport)
+resize.ssw_s_imp=Importiert (bldimport)
+# en: Game: North American
+resize.ssw_s_na=Spiel: Nordamerikanisch
+# en: North American copies
+resize.ssw_s_nac=Nordamerikanische Kopien
+# en: Other packages
+resize.ssw_s_other=Andere Pakete
+# en: Saved: %s
+resize.ssw_saved=Gespeichert: %s
+# en: The game's own set
+resize.ssw_src_game=Set des Spiels
+# en: Made in the game
+resize.ssw_src_mine=Im Spiel erstellt
+# en: Package
+resize.ssw_src_pack=Paket
+# en: Building styles
+resize.ssw_title=Baustile
+# en: View...
+resize.ssw_view=Ansehen...
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Styles cannot be edited during a multiplayer session
+resize.ssw_mp_refuse=Während einer Mehrspielerpartie werden keine Stile bearbeitet
