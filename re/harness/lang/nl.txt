@@ -1748,3 +1748,8 @@ forcetunnel.rows=de rijen van de laan hebben verschillend terrein nodig
 forcetunnel.ask_rows=%d tunnels van %d vakken bouwen voor %%s? Daarbij wordt het terrein op %d punten verplaatst.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=rij %d van %d: %s
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Andere pakketten
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=en nog %d (zie sc3mods.log)

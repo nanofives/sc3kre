@@ -8899,6 +8899,10 @@ static int g_modtoggle = 1;   /* MODTOGGLE page C, SC3RESIZE_MODTOGGLE=0 off */
 #define MT_ROW0     0x02F95B80   /* one checkbox per k_mt_rows entry, 0x02F95B80.. */
 #define MT_H_MENU   0x02F95D51   /* MTPAGES: "Menu principal" heading over MENUBTN's box on page 1 */
 #define MT_PAGE_BTN 0x02F95D50   /* MTPAGES (roadmenu round 2, 2026-12-06): the page button between Volver and the tick */
+#define MT_H_EXTRA  0x02F95D70   /* MTEXTRA (loadlist 2026-12-06): "Otros paquetes" heading on page 1 */
+#define MT_EXTRA0   0x02F95D71   /* MTEXTRA: one checkbox per package file, 0x02F95D71..73 */
+#define MT_EXTRA_MORE 0x02F95D74 /* MTEXTRA: "and N more" label */
+#define MT_EXTRA_N  3            /* MTEXTRA: rows that fit above the notes */
 #define MP_MAXKIDS  96
 /* RELOCATE / PLOPOVER switches (block below). The hooks are installed unless the env turns BOTH off, and only the
  * behaviour gates on these two flags, so the mods page can flip them at any time. sc3resize.ini [buildings] mover= /
@@ -9283,6 +9287,7 @@ static int mt_is_ours(void *win, void *ch) {
     static const DWORD fixed[] = { MT_TITLE, MT_H_MODS, MT_H_FEAT, MT_NOTE, MT_NOTE2, MT_H_CITY, MT_SALT, MT_H_SIM, MT_PAGE_BTN, MT_H_MENU };
     for (i = 0; i < (int)(sizeof(fixed) / sizeof(fixed[0])); i++) if (ch == mp_child(win, fixed[i])) return 1;
     for (i = 0; i < MT_N; i++) if (ch == mp_child(win, MT_ROW0 + i)) return 1;
+    for (i = 0; i <= MT_EXTRA_N + 1; i++) if (ch == mp_child(win, MT_H_EXTRA + i)) return 1;   /* MTEXTRA */
     return 0;
 }
 
@@ -9324,6 +9329,7 @@ static void mt_vis_all(void *win, int on) {
     mp_vis(mp_child(win, MP_MBT_BOX), on && g_mt_pg == 0);   /* MENUBTN's box lives here with MTPAGES */
     mp_vis(mp_child(win, MT_H_FEAT), on && g_mt_pg == 1);
     for (i = 0; i < MT_N; i++) mp_vis(mp_child(win, MT_ROW0 + i), on && g_mt_rowpg[i] == g_mt_pg);
+    for (i = 0; i <= MT_EXTRA_N + 1; i++) mp_vis(mp_child(win, MT_H_EXTRA + i), on && g_mt_pg == 0);   /* MTEXTRA */
 }
 /* the page button: the other page */
 static void mt_flip(void *win) {
@@ -9353,6 +9359,59 @@ static void mt_flip(void *win) {
                             column ends at 84 + 10 x 14 + 4 + 16 + 9 x 13 = 361, inside 366, so the notes and the city
                             checkbox do not move down */
 #define MT_MODS_DY 13   /* 13 since lmbuff 2026-12-01: its tenth left row; 84 + 10 x 13 + 4 + 16 + 10 x 13 = 364, inside 366 */
+/* ===== MTEXTRA (child loadlist 2026-12-06). Other packages' DLL lists: sc3mods.dll reads <mods dir>\sc3mods.d\*.ini
+ * (EXTRA LOAD LIST in sc3mods.c, contract re/analysis/LOADER_CONTRACT.md) and reports each package file through its
+ * export sc3mods_extra(). Page 1 of page C, left column under "Menu principal": heading "Otros paquetes" and one checkbox
+ * per package, "<name> (<loaded>/<listed> DLL)"; unchecked = sc3mods.ini [extra] <name>=0, applied at the next start like
+ * every row here. Room above the notes (356) for 3 rows: with 4+ packages, 2 rows and an "and N more" label. Nothing is
+ * shown with no package file, with a loader older than the export, or with SC3RESIZE_MTEXTRA=0 or the one-page layout. */
+static int  g_mtextra = 1;
+static int  g_mtx_n;
+static int  g_mtx_on0[MT_EXTRA_N];
+static char g_mtx_name[MT_EXTRA_N][48];
+typedef int (__stdcall *PFN_sc3mods_extra)(int, char *, int, int *);
+static int mtx_build(void *fac, void *win, int es, DWORD col, int *py) {
+    HMODULE m = GetModuleHandleA("sc3mods.dll");
+    PFN_sc3mods_extra f = (g_mtextra && m) ? (PFN_sc3mods_extra)GetProcAddress(m, "sc3mods_extra") : NULL;
+    int n = 0, total, rows, i, c[4], y = *py + 6;
+    char t[128], nm[48];
+    g_mtx_n = 0;
+    if (!f || (total = f(-1, NULL, 0, NULL)) <= 0) return 0;
+    rows = total > MT_EXTRA_N ? MT_EXTRA_N - 1 : total;
+    n += ho_add_label(fac, win, MT_H_EXTRA, SC3TR(es, "resize.mt_extra", "Otros paquetes", "Other packages"), 18, y, 220);
+    y += 18;
+    for (i = 0; i < rows; i++) {
+        memset(c, 0, sizeof(c)); nm[0] = 0;
+        f(i, nm, sizeof(nm), c);
+        lstrcpynA(g_mtx_name[i], nm, sizeof(g_mtx_name[i]));
+        g_mtx_on0[i] = !c[3];
+        if (c[3]) wsprintfA(t, "%s", nm); else wsprintfA(t, "%s (%d/%d DLL)", nm, c[1], c[0]);
+        n += mp_checkbox(fac, win, MT_EXTRA0 + i, t, g_mtx_on0[i], 30, y, 214, col);
+        y += MT_ROW_DY;
+        g_mtx_n++;
+    }
+    if (total > rows) {
+        wsprintfA(t, SC3TR(es, "resize.mt_extra_more", "y %d m\xe1s (ver sc3mods.log)", "and %d more (see sc3mods.log)"), total - rows);
+        n += ho_add_label(fac, win, MT_EXTRA_MORE, t, 30, y, 214);
+        y += MT_ROW_DY;
+    }
+    *py = y;
+    logf("MTEXTRA> %d package file(s), %d row(s), ends at %d", total, g_mtx_n, y);
+    return n;
+}
+static int mtx_close(void *win) {
+    char p[MAX_PATH];
+    int i, v, ch = 0;
+    mp_ini(p, sizeof(p), "sc3mods.ini");
+    for (i = 0; i < g_mtx_n; i++)
+        if ((v = pp_read_box(win, MT_EXTRA0 + i)) >= 0 && v != g_mtx_on0[i]) {
+            WritePrivateProfileStringA("extra", g_mtx_name[i], v ? NULL : "0", p);
+            logf("MTEXTRA> package %s %s at the next start", g_mtx_name[i], v ? "on" : "off");
+            ch++;
+        }
+    return ch;
+}
+
 static int mt_build_pages(void *fac, void *win, int es, DWORD col);
 static int mt_build(void *fac, void *win, int es, DWORD col) {
     int n = 0, i, ym = 84, yf = 84;
@@ -9432,6 +9491,7 @@ static int mt_build_pages(void *fac, void *win, int es, DWORD col) {
         n += mbt_page_build(fac, win, es, col, MP_MBT_BOX, 30, yl + 26, 214);
         yl += 26 + MT_ROW_DY;
     }
+    n += mtx_build(fac, win, es, col, &yl);   /* MTEXTRA: other packages under the main menu box */
     if (yl > maxend) maxend = yl; if (yr > maxend) maxend = yr; if (yfl > maxend) maxend = yfl; if (yfr > maxend) maxend = yfr;
     if (maxend > y0 + MT_COL_ROWS * MT_ROW_DY)
         logf("MTPAGES> a column ends at %d, past %d: more rows than the page holds", maxend, y0 + MT_COL_ROWS * MT_ROW_DY);
@@ -9461,6 +9521,7 @@ static int mt_close(void *win) {
             logf("MODTOGGLE> %s %s at the next start", k_mt_rows[i].dll ? k_mt_rows[i].dll : k_mt_rows[i].env, v ? "on" : "off");
         }
     if (pp_read_box(win, MT_SALT) == 1 && salt_recalc() >= 0) ch++;   /* SALTFIX: now, on OK */
+    ch += mtx_close(win);   /* MTEXTRA */
     return ch;
 }
 
@@ -19411,6 +19472,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU", v, sizeof(v))) g_rdm = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_PANEL", v, sizeof(v))) g_rdm_panel = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_MTPAGES", v, sizeof(v))) g_mtpages = atoi(v);   /* MTPAGES: two-page Activar mods */
+          if (GetEnvironmentVariableA("SC3RESIZE_MTEXTRA", v, sizeof(v))) g_mtextra = atoi(v);   /* MTEXTRA: other packages' rows */
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST", v, sizeof(v))) g_gp = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST_ALPHA", v, sizeof(v))) g_gp_alpha = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_GHOST_LOG", v, sizeof(v))) g_gp_log = atoi(v);

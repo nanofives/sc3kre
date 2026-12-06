@@ -1748,3 +1748,8 @@ forcetunnel.rows=avenyns rader behöver olika mark
 forcetunnel.ask_rows=Bygga %d tunnlar på %d rutor för %%s? Det innebär att marken flyttas på %d punkter.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=rad %d av %d: %s
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Andra paket
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=och %d till (se sc3mods.log)

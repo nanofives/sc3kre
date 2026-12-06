@@ -180,11 +180,32 @@ function Check-Install([string]$dir, [bool]$withLogs) {
         if (Test-Path -LiteralPath (Join-Path $dir $f)) { W "$f is an old launcher from 2026-10. Delete it and start the game with SC3U.exe or Steam." }
     }
     $known = $MODDLLS + 'sc3mods.dll'
+    # other packages (loadlist 2026-12-06): Apps\sc3mods.d\<package>.ini [load] lines name DLLs that sc3mods.dll loads
+    # after ours (contract: re/analysis/LOADER_CONTRACT.md). Listed here, and not reported as unknown below.
+    $pkgDlls = @()
+    $dd = Join-Path $dir 'sc3mods.d'
+    if (Test-Path -LiteralPath $dd) {
+        foreach ($pf in (Get-ChildItem -LiteralPath $dd -Filter '*.ini' -File | Sort-Object Name)) {
+            $names = @(); $inLoad = $false
+            foreach ($l in (Get-Content -LiteralPath $pf.FullName)) {
+                $t = $l.Trim()
+                if ($t -match '^\[(.+)\]$') { $inLoad = ($Matches[1] -eq 'load'); continue }
+                if (-not $inLoad -or -not $t -or $t.StartsWith(';') -or $t.StartsWith('#')) { continue }
+                $n = ($t -split '=', 2)[0].Trim()
+                $names += $n
+                $pkgDlls += ($n -split '[\\/]')[-1].ToLower()
+                if ($n -match '^[\\/]|:|(^|[\\/])\.\.?([\\/]|$)') { N "sc3mods.d\$($pf.Name): $n is refused by the loader (absolute path or '.' / '..')" }
+                elseif (-not (Test-Path -LiteralPath (Join-Path $dir $n))) { N "sc3mods.d\$($pf.Name) lists $n, which is not in Apps" }
+            }
+            Write-Host ("  other package $($pf.BaseName) (sc3mods.d\$($pf.Name)): " + $(if ($names.Count) { $names -join ', ' } else { 'no [load] lines' }))
+        }
+    }
     # the optional community add-ons community_patch.ps1 installs (Civic Deals, Extra Cheats, Apache flyover): ours, fine
     $community = 'sc3kcivicdeals.dll', 'sc3kextracheats.dll', 'sc3kuapacheflyover.dll'
     $comm = @()
     foreach ($e in (Get-ChildItem -LiteralPath $dir -Filter 'sc3*.dll' -File)) {
         if ($community -contains $e.Name.ToLower()) { $comm += $e.Name; continue }
+        if ($pkgDlls -contains $e.Name.ToLower()) { continue }   # listed by a package in sc3mods.d, shown above
         if ($known -notcontains $e.Name.ToLower()) { N "$($e.Name) is not part of the current release (the game maps every DLL in Apps)." }
     }
     if ($comm.Count) { Write-Host ("  community add-ons (community_patch.ps1, optional): " + ($comm -join ', ')) }
@@ -221,7 +242,7 @@ function Check-Install([string]$dir, [bool]$withLogs) {
     if ($withLogs) {
         Write-Host "  log lines (last start):"
         $pat = @{
-            'sc3mods.log'    = '\[!\]|mod\(s\) loaded|turned off|not patched'
+            'sc3mods.log'    = '\[!\]|mod\(s\) loaded|turned off|not patched|extra'
             'sc3resize.log'  = 'GAMEWIN>|POLL>|BLT>|FAILED|mismatch|never loaded|DPI>|DISPLAY>|MENUSCALE> (client|first)|STOREDRECT rect AFTER|inert'
             'sc3bigcity.log' = 'UI: (heartbeat|NOT|add radio|first|GetTickCount|dialog (built|hook)|root walk|option shown|New City dialog|[0-9]+ heartbeats|no heartbeat)|READY|unexpected|differs|inert|SIZE:'
         }

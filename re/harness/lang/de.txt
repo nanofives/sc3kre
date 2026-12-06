@@ -1748,3 +1748,8 @@ forcetunnel.rows=die Spuren der Allee brauchen unterschiedliches Gelände
 forcetunnel.ask_rows=%d Tunnel mit %d Feldern für %%s bauen? Dazu wird das Gelände an %d Punkten verändert.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=Reihe %d von %d: %s
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Andere Pakete
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=und %d weitere (siehe sc3mods.log)

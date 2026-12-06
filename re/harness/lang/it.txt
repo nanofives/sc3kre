@@ -1748,3 +1748,8 @@ forcetunnel.rows=le corsie del viale richiedono terreni diversi
 forcetunnel.ask_rows=Costruire %d tunnel di %d caselle per %%s? Include lo spostamento del terreno in %d punti.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=fila %d di %d: %s
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Altri pacchetti
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=e altri %d (vedi sc3mods.log)

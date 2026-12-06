@@ -1748,3 +1748,8 @@ forcetunnel.rows=les voies de l'avenue demandent des terrains différents
 forcetunnel.ask_rows=Construire %d tunnels de %d cases pour %%s ? Cela comprend le terrassement de %d points.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=rangée %d sur %d : %s
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Other packages
+resize.mt_extra=Autres paquets
+# en: and %d more (see sc3mods.log)
+resize.mt_extra_more=et %d de plus (voir sc3mods.log)
