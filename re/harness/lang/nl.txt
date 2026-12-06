@@ -1509,3 +1509,40 @@ resize.roadmenu_why_rule=wegregel
 resize.roadmenu_why_slope=helling
 # en: water
 resize.roadmenu_why_water=water
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build a %d-cell tunnel for %%s?
+forcetunnel.ask=Een tunnel van %d vakken bouwen voor %%s?
+# en: Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
+forcetunnel.ask_earth=Een tunnel van %d vakken bouwen voor %%s? Daarbij wordt het terrein op %d punten verplaatst.
+# en: the tunnel leaves the map
+forcetunnel.edge=de tunnel loopt van de kaart af
+# en: the ground is too high
+forcetunnel.high=het terrein is te hoog
+# en: the drag is longer than %d cells
+forcetunnel.long=het traject is langer dan %d vakken
+# en: there is not enough money
+forcetunnel.money=er is niet genoeg geld
+# en: Another mod handles rail tunnels (monorail)
+forcetunnel.monorail=Een andere mod regelt spoortunnels (monorail)
+# en: Force tunnel is not available in a multiplayer session
+forcetunnel.mp=Een geforceerde tunnel is niet beschikbaar in een multiplayerspel
+# en: a building or another network is where the ground would have to move
+forcetunnel.occupied=er staat een gebouw of een ander netwerk waar het terrein zou moeten verschuiven
+# en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
+forcetunnel.off=Geforceerde tunnel staat uit (SC3NETMOD_FORCETUNNEL=0)
+# en: Cannot force a tunnel: %s
+forcetunnel.refused=Kan geen tunnel forceren: %s
+# en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
+forcetunnel.short=het traject moet minstens 5 vakken lang zijn (weg, ingang, tunnel, ingang, weg)
+# en: a tunnel must run in a straight line along the grid
+forcetunnel.straight=een tunnel moet in een rechte lijn langs het raster lopen
+# en: the ground would have to move at %d points (the limit is %d)
+forcetunnel.toomany=het terrein zou op %d punten moeten verschuiven (de grens is %d)
+# en: the ground would have to move more than %d cells away from the tunnel
+forcetunnel.toomuch=het terrein zou op meer dan %d vakken van de tunnel moeten verschuiven
+# en: there is already a tunnel on that line
+forcetunnel.tunnel=er ligt al een tunnel op die lijn
+# en: there is water in the way
+forcetunnel.water=er ligt water in de weg
+# en: it would have to dig below the water level
+forcetunnel.watertable=er zou onder het waterpeil gegraven moeten worden

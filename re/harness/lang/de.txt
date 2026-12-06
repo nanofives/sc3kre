@@ -1509,3 +1509,40 @@ resize.roadmenu_why_rule=Straßenregel
 resize.roadmenu_why_slope=Hang
 # en: water
 resize.roadmenu_why_water=Wasser
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build a %d-cell tunnel for %%s?
+forcetunnel.ask=Einen Tunnel mit %d Feldern für %%s bauen?
+# en: Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
+forcetunnel.ask_earth=Einen Tunnel mit %d Feldern für %%s bauen? Dazu wird das Gelände an %d Punkten verändert.
+# en: the tunnel leaves the map
+forcetunnel.edge=der Tunnel verlässt die Karte
+# en: the ground is too high
+forcetunnel.high=das Gelände ist zu hoch
+# en: the drag is longer than %d cells
+forcetunnel.long=die Strecke ist länger als %d Felder
+# en: there is not enough money
+forcetunnel.money=es ist nicht genug Geld da
+# en: Another mod handles rail tunnels (monorail)
+forcetunnel.monorail=Ein anderer Mod verwaltet Bahntunnel (Einschienenbahn)
+# en: Force tunnel is not available in a multiplayer session
+forcetunnel.mp=Erzwungene Tunnel gibt es nicht im Mehrspielermodus
+# en: a building or another network is where the ground would have to move
+forcetunnel.occupied=ein Gebäude oder ein anderes Netz steht dort, wo das Gelände bewegt werden müsste
+# en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
+forcetunnel.off=Erzwungene Tunnel sind abgeschaltet (SC3NETMOD_FORCETUNNEL=0)
+# en: Cannot force a tunnel: %s
+forcetunnel.refused=Tunnel kann nicht erzwungen werden: %s
+# en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
+forcetunnel.short=die Strecke muss mindestens 5 Felder lang sein (Straße, Portal, Tunnel, Portal, Straße)
+# en: a tunnel must run in a straight line along the grid
+forcetunnel.straight=ein Tunnel muss gerade entlang des Rasters verlaufen
+# en: the ground would have to move at %d points (the limit is %d)
+forcetunnel.toomany=das Gelände müsste an %d Punkten bewegt werden (Grenze %d)
+# en: the ground would have to move more than %d cells away from the tunnel
+forcetunnel.toomuch=das Gelände müsste mehr als %d Felder vom Tunnel entfernt bewegt werden
+# en: there is already a tunnel on that line
+forcetunnel.tunnel=auf dieser Linie gibt es schon einen Tunnel
+# en: there is water in the way
+forcetunnel.water=Wasser ist im Weg
+# en: it would have to dig below the water level
+forcetunnel.watertable=es müsste unter den Wasserspiegel gegraben werden

@@ -1,0 +1,83 @@
+# STATUS forcetunnel (round 2026-12-06)
+
+Orchestrator: "SC3 round 12-06: build tools, styles, main menu". Workspace `dev\forcetunnel\{wt,tree,inst}`, branch `child/forcetunnel`.
+
+## goal
+Owner: "a button to force tunnel (which also terraforms around it on the parts where a tunnel won't fit".
+Mode "force tunnel" on the road / rail / highway drag: the span becomes a tunnel wherever terrain allows after
+terraforming; the mod raises / lowers cells around both portals with the game's own terrain calls, charges the
+terraform cost, refuses with a reason where impossible. Export `sc3_force_span_set/get`, env `SC3NETMOD_FORCESPAN=1`,
+temporary hotkey. Own file `sc3netmod_forcetunnel.c`.
+
+## verdict + deciding RVA
+Stock rule found (SIMNTWRK, static, decompilation + disassembly):
+- The drag build is manager vt+0xf0 = `FUN_10014a23` (vtable 0x1002c7bc). After the bridge attempt (vt+0x144/0x148) it
+  calls vt+0x13c = `FUN_1001c102` (road/rail) at `0x10014fa3` or vt+0x138 = `FUN_1001ca1a` (highway) at `0x10014f1a`,
+  with the drag's first, last and second-to-last cells `[CONFIRMED @ 0x10014f44..0x10014fc2]`.
+- `FUN_1001c102` tries a tunnel only at the LAST cell of the drag: its corners must rise >= 4 along the drag (sum of the
+  two edge rises), then it walks forward while every corner of the next cell stays >= h + 4 (h = the entry cell's lowest
+  corner); the first cell below that is the exit; entry..exit >= 3 cells. Cost price(0x3e86) x (cells - 1), question
+  vt+0x140(0x253 "Do you want to construct a tunnel for %s?"), refusal 0x284. Portals: 10 vertex heights set with
+  `FUN_10009613` (h / h+4, plus the 2 vertices past the exit at h), pieces from `DAT_10031fd8` (road) / `DAT_10031fe8`
+  (rail) by direction {-x 0, -z 1, +x 2, +z 3} via `FUN_10008919(occ, cell, id, h, dir, length)` `[CONFIRMED @ 0x1001c102]`.
+- On success the caller pops the last cell and pushes the cell past the exit, so the road continues beyond the hill.
+- `FUN_10009613` = the game's own terrain call for networks: the 4 cells around the vertex must hold nothing, flora, or a
+  piece this network may replace and that is not Protected (`FUN_1001a7f7`), then DirtBag SetVertexAltitude (vt+0x84)
+  and flora removal `[CONFIRMED @ 0x10009613]`. DirtBag (manager +0x30): MaxAltitudeDelta = 4 (SIMDIRT 0x10006eb0),
+  IsWater vt+0x54. Terraform prices: Raise/LowerTerrain charge units x BudgetLayer GetCost(9) / GetCost(10) / 4
+  (SIMDIRT 0x1000bc90 / 0x1000c130).
+- Highway (`FUN_1001ca1a`, 2 lanes, x2 cost) is not forced this round (stock).
+
+## built
+DONE 2026-12-06 (results `verify/forcetunnel/RESULTS.md`, rule `re/analysis/FORCE_TUNNEL.md`). Block FORCETUNNEL in
+`sc3netmod_forcetunnel.c` (#included after sc3netmod_tmpl.c, installed after tmpl_install; off: SC3NETMOD_FORCETUNNEL=0):
+- straight road / rail drag of >= 5 cells -> road, portal, tunnel, portal, road; portal level = the one of
+  [lower portal corner - 4 .. higher portal corner] that moves the fewest vertices; cover h + 4; spread within
+  MaxAltitudeDelta 4; at most 200 vertices / 24 cells; terrain through FUN_10009613, pieces through FUN_10008919.
+- refusals with a reason in the game's Engineer's Report: water, water table, map edge, building / network where the
+  ground must move, existing tunnel on the line, bent / short drag, money, too much spread. One question with the total
+  (tunnel + earthworks + 2 road cells).
+- hooks: manager slots +0xf0 / +0x13c (chained); dialog text via force_span_dialog (shared with forcebridge).
+- exports: sc3_force_span_set/get (shared file), sc3_force_span_batch (one question per avenue, roadmenu),
+  sc3_force_tunnel_blocked(net) (reason for the panel). Env SC3NETMOD_FORCESPAN=1, key F9 (temporary).
+- multiplayer session: mode ignored (stock drags). Rail stays stock while SIMNTWRK+0x1c102 is detoured (MoonRail).
+- highway: not forced.
+
+## proven game-side vs static only
+Game-side (Mount Herrang, dev tree): hill / slope / flat-mound / under buildings / under rail + road builds; refusals
+(network where the mound rises, ES; existing tunnel, EN); question dialog (ES, EN); save/load identical; load with mods
+off keeps the stock pieces; water-table flood found and fixed; tunnel-inside-tunnel found and fixed; road dead end
+consumed on the run found and fixed. Static only: multiplayer block, MoonRail guard, undo coverage, traffic through it.
+
+## blocked on
+Nothing. Needs owner (real mouse): undo of a forced tunnel with the Road tool; a real drag in the window.
+
+## files owned
+NEW (re/harness is deny-by-default: `git add -f` these two):
+- re/harness/src/sc3netmod_forcetunnel.c
+- re/harness/src/sc3netmod_forcespan.c  (shared with forcebridge, byte-identical copies in both branches)
+NEW: re/analysis/FORCE_TUNNEL.md, verify/forcetunnel/RESULTS.md, re/tools/netmod/ft_drive.py, ft_case.py, ft_shot.py
+MODIFIED: re/harness/src/sc3netmod.c (+1 include line after sc3netmod_tmpl.c, +1 install line after tmpl_install),
+re/harness/lang/{es,en,fr,de,it,nl,sv}.txt (18 forcetunnel keys added; other streams also add keys: re-run
+`sc3lang.py extract` after the merge), re/tools/netmod/nb_drive.py (NB_ISO_TIMEOUT env for isoinfo).
+Not committed: verify/forcetunnel/owner_shots/*, verify/forcetunnel/*_heights.txt, cmp_*.png.
+
+## game-harness need
+Own tree only (devorcetunnel). Several children's games share one desktop spot: frame dumps of an occluded game show a
+stale view; ft_shot.py raises the window in the NORMAL z-order (no focus, not topmost) for the shot and drops it to the
+bottom after. A posted scroll nudge is needed after a camera centre for the view to repaint.
+
+## asks of other sessions
+- Agreed day one: forcetunnel owns `re/harness/src/sc3netmod_forcespan.c` (include-guarded; forcebridge includes a
+  byte-identical copy). Exports `sc3_force_span_set/get`; added `sc3_force_span_batch(int begin)` for roadmenu (one
+  question per avenue). Keys: F9 = tunnel (forcetunnel), F10 = bridge (forcebridge). roadmenu greys Force tunnel on the
+  highway tool. Hooks: forcetunnel slots +0xf0 / +0x13c (chained), forcebridge slot +0x144 and sites inside
+  FUN_1000122a, roadmenu slot +0x94 and path vtable 0x1002c3e8 +0xc.
+
+## owner calls
+1. Mound vs cut on flat land: the rule picks whichever moves fewer vertices. Flat land at 84 next to water 82 (all of
+   Mount Herrang's flat land): mound (14 vertices) because a cut floods (picture c_flat_cut_after = the flood before the
+   fix, f_flat_mound_after = the mound). On high flat ground the cut wins (8 vs 14).
+2. Portals sit on the drag's 2nd and 2nd-to-last cells; the first and last cells are road (stock tunnel shape).
+3. Minimum drag 5 cells; limits 200 vertices and 24 cells of spread.
+4. In a multiplayer session forced mode is ignored (not replayable without the mode in the record).
