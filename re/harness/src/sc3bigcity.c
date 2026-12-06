@@ -998,6 +998,10 @@ static void patch_windowed(HMODULE gz) {
             FlushInstructionCache(GetCurrentProcess(), q, 4);
             logf("--- WINDOWED: GZGraphicD+0x117D6 'mov [ebx+0x48],1' -> nop x4");
         }
+    } else if (q[0] == 0x90 && q[1] == 0x90 && q[2] == 0x90 && q[3] == 0x90) {
+        /* blitzfix 2026-12-05: sc3resize (loaded first) already wrote these nops from its EARLY loader notification.
+           Finding them is not a mismatch. */
+        logf("--- WINDOWED: GZGraphicD+0x117D6 already nop x4 (sc3resize or an earlier pass) - OK");
     } else {
         logf("--- WINDOWED: 0x117D6 pattern mismatch (%02X %02X %02X %02X)", q[0], q[1], q[2], q[3]);
     }
@@ -1010,6 +1014,15 @@ static void patch_surfacefmt(HMODULE gz) {
     DWORD old;
     int n = 0, jne_fixup, block_start;
     if (memcmp(site, orig, sizeof(orig)) != 0) {
+        /* blitzfix 2026-12-05: sc3resize (loaded first) already wrote this from its EARLY loader notification:
+           E9 rel32 + 5 nops into a cave that starts with push eax / cmp [esi+0x10],7 (same cave code). Not a mismatch. */
+        BYTE *tgt = site + 5 + *(LONG *)(site + 1);
+        if (site[0] == 0xE9 && site[5] == 0x90 && site[6] == 0x90 && site[7] == 0x90 && site[8] == 0x90 &&
+            site[9] == 0x90 && !IsBadReadPtr(tgt, 8) && tgt[0] == 0x50 && tgt[1] == 0x83 && tgt[2] == 0xBE &&
+            *(DWORD *)(tgt + 3) == 0x10) {
+            logf("--- FIX16: 0x19349 already jumps to the 16bpp cave 0x%08lX (sc3resize or an earlier pass) - OK", (DWORD)tgt);
+            return;
+        }
         logf("--- FIX16: 0x19349 pattern mismatch (%02X %02X %02X %02X), NOT patched",
              site[0], site[1], site[2], site[3]);
         return;

@@ -180,9 +180,14 @@ function Check-Install([string]$dir, [bool]$withLogs) {
         if (Test-Path -LiteralPath (Join-Path $dir $f)) { W "$f is an old launcher from 2026-10. Delete it and start the game with SC3U.exe or Steam." }
     }
     $known = $MODDLLS + 'sc3mods.dll'
+    # the optional community add-ons community_patch.ps1 installs (Civic Deals, Extra Cheats, Apache flyover): ours, fine
+    $community = 'sc3kcivicdeals.dll', 'sc3kextracheats.dll', 'sc3kuapacheflyover.dll'
+    $comm = @()
     foreach ($e in (Get-ChildItem -LiteralPath $dir -Filter 'sc3*.dll' -File)) {
+        if ($community -contains $e.Name.ToLower()) { $comm += $e.Name; continue }
         if ($known -notcontains $e.Name.ToLower()) { N "$($e.Name) is not part of the current release (the game maps every DLL in Apps)." }
     }
+    if ($comm.Count) { Write-Host ("  community add-ons (community_patch.ps1, optional): " + ($comm -join ', ')) }
     # 4. DirectDraw wrappers and other DLLs that change the display or input path
     foreach ($f in 'ddraw.dll', 'dxgi.dll', 'd3d8.dll', 'd3d9.dll', 'dinput.dll', 'dinput8.dll', 'winmm.dll', 'dsound.dll', 'version.dll') {
         $p = Join-Path $dir $f
@@ -200,6 +205,11 @@ function Check-Install([string]$dir, [bool]$withLogs) {
         $v = $null
         try { $v = (Get-ItemProperty -LiteralPath $key -ErrorAction Stop).$full } catch { }
         if ($v) { N "compatibility layers on SC3U.exe ($hive): $v" }
+        # blitzfix 2026-12-05: 16BITCOLOR makes Windows wrap DirectDraw's Blt (apphelp.dll). sc3resize builds without
+        # BLTSHIM then refuse their Blt hook: no menu scaling, no click mapping, no HUD scale. The mods do not need it.
+        if ($v -match '(^|\s)16BITCOLOR(\s|$)' -and -not (Test-Path -LiteralPath (Join-Path $dir 'ddraw.dll'))) {
+            N "16BITCOLOR (Reduced color mode) is set ($hive). The mods run the game in 16-bit themselves and do not need it. With an sc3resize.dll older than the BLTSHIM fix it turns off menu scaling, click mapping and HUD scale (sc3resize.log: 'BLT> NOT hooked'). Untick 'Reduced color mode' in SC3U.exe Properties > Compatibility if that line shows."
+        }
     }
     # 6. mods or features turned off on the "Activar mods" page
     $ini = Join-Path $dir 'sc3mods.ini'
