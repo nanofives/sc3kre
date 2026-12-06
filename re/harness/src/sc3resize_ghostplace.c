@@ -2,7 +2,8 @@
  * re/analysis/GHOSTPLACE.md). #included by sc3resize.c after ROTPLACE and MPMODCMD.
  * Owner 2026-12-05: "add a ghost preview to a building I'm about to place, it should also display its rotation, and add
  * another key to switch between styles if available, and avoid opening a menu whenever I try to place a new building".
- * Owner decisions 2026-12-05: the style key is Q (Shift+Q goes back), the ghost is the real building at about 50%
+ * Owner decisions 2026-12-05: the style key is the key left of 1, scan code 0x29 (Shift goes back; first Q, moved by
+ * GHOSTFIX because Q is the residential zone hotkey), the ghost is the real building at about 50%
  * opacity, red-tinted where it cannot be placed.
  *
  * GHOST. While the city view's current tool (view +0x228) is a plopped-building tool (SIMGEOM vtables 0x10029504 /
@@ -31,13 +32,13 @@
  * rect) instead, so the stock call redraws it from the map. Zoom or view rotation changes redraw the whole view.
  * View only: nothing in the city changes, so session hashes are untouched.
  *
- * STYLE KEY (Q). With such a tool current and its key one of a civic / reward button's looks (cv_looks: the original,
- * the other building sets' copies, bldimport looks; CIVSTYLE / REWARDLOOK / CIVVAR), Q arms the next look (Shift+Q the
+ * STYLE KEY (scan 0x29, the key left of 1). With such a tool current and its key one of a civic / reward button's looks (cv_looks: the original,
+ * the other building sets' copies, bldimport looks; CIVSTYLE / REWARDLOOK / CIVVAR), the key arms the next look (Shift the
  * previous one) through the building layer (city vt+0x138) vt+0x54 DoPlaceBuildingTool(key, one-shot, free) with the
  * old tool's one-shot (+0x115) and free (+0x114) flags, keeps the ROTPLACE rotation, remembers the look for the button
  * (CS_STATE lgrp / linst, CIVVAR look), and posts the last mouse move again so the stock move handler previews the new
  * tool at once (footprint, site check, cost label). Anything else (no tool, one look, Mover, Ctrl / Alt, a text field)
- * leaves Q to the game (stock: a hotkey of the zoning grid).
+ * leaves the key to the game (stock: unbound).
  *
  * NO MENU (in sc3resize_civic.c, CIVDLG cd_getcmd and REWARDLOOK rwl_pick): with lookmenu 0 (default) a civic button
  * or a Rewards pick does not open the look list window: it arms the button's remembered look, else the original (the
@@ -62,6 +63,7 @@ static int   g_gp_pf = -1;         /* the frame we hold prepared */
 static DWORD g_gp_gmask;           /* 0x07E0 = 565, 0x03E0 = 555 */
 static LPARAM g_gp_lastmv;         /* the last WM_MOUSEMOVE of the game window */
 static int   g_gp_hasmv, g_gp_swallow;
+#define GP_STYLE_SCAN 0x29          /* GHOSTFIX: scan code of the key left of 1 (bit 8 = extended, must be 0) */
 static DWORD g_gp_n, g_gp_logged;
 
 static int cd_shift(void) { return GetKeyState(VK_SHIFT) < 0 || g_ph_shiftdown; }
@@ -285,8 +287,11 @@ static int gp_key(UINT m, WPARAM wp, LPARAM lp) {
     LONG pos[3], out[6];
     if (m == WM_MOUSEMOVE) { g_gp_lastmv = lp; g_gp_hasmv = 1; return 0; }
     if (!g_stylekey) return 0;
-    if (m == WM_CHAR) return g_gp_swallow && (wp == 'q' || wp == 'Q');
-    if (wp != 'Q') return 0;
+    /* GHOSTFIX STYLEKEY (owner 2026-12-05: Q is the residential zone hotkey): the key left of 1, matched by its scan
+       code 0x29 (lParam bits 16..23, not extended: es ordinal sign 0xBA, en-US "`", de "^" dead key), so it is the same physical key
+       on every layout. Its WM_CHAR / WM_DEADCHAR carry the same scan code. Q goes back to the game. */
+    if (((lp >> 16) & 0x1ff) != GP_STYLE_SCAN) return 0;
+    if (m == WM_CHAR || m == WM_DEADCHAR) return g_gp_swallow;
     if (m == WM_KEYUP) { if (g_gp_swallow) { g_gp_swallow = 0; return 1; } return 0; }
     if (m != WM_KEYDOWN) return 0;
     g_gp_swallow = 0;
@@ -311,15 +316,15 @@ static int gp_key(UINT m, WPARAM wp, LPARAM lp) {
     __try {
         BYTE *city = rl_city();
         void *layer = city ? (void *)ho_v(city, 0x138, 0, 0, 0, 0, 0, 0) : NULL;
-        if (!layer) { logf("GHOSTPLACE> Q: no building layer"); return 1; }
+        if (!layer) { logf("GHOSTPLACE> style key: no building layer"); return 1; }
         ho_v(layer, 0x54, 3, (DWORD)key, oneshot, freef, 0, 0);   /* DoPlaceBuildingTool */
         nt = gp_cur_tool();
-        if (!gp_btool(nt) || memcmp(nt + 0x108, key, 12)) { logf("GHOSTPLACE> Q: the layer did not arm key 0x%08lX 0x%08lX", key[1], key[2]); return 1; }
+        if (!gp_btool(nt) || memcmp(nt + 0x108, key, 12)) { logf("GHOSTPLACE> style key: the layer did not arm key 0x%08lX 0x%08lX", key[1], key[2]); return 1; }
         if (g_rp && rot && nt[0x116] == nt[0x117]) { g_rp_tool = nt; memcpy(g_rp_key, nt + 0x108, 12); g_rp_rot = rot; }
         if ((st = cs_state(base))) { st->lgrp = key[1]; st->linst = key[2]; st->cyc = nxt + 1; }
         if ((b = cv_find(base))) b->look = nxt;
         {   const char *nm = cv_lname(base, &L[nxt]);
-            logf("GHOSTPLACE> Q%s: base 0x%lX look %d of %d (%s), key 0x%08lX 0x%08lX, tool 0x%08lX -> 0x%08lX, rotation %d, one-shot %u free %u",
+            logf("GHOSTPLACE> style key%s: base 0x%lX look %d of %d (%s), key 0x%08lX 0x%08lX, tool 0x%08lX -> 0x%08lX, rotation %d, one-shot %u free %u",
                  back ? " (Shift, back)" : "", base, nxt + 1, n, nxt ? (nm ? nm : "?") : (L[0].style ? cs_word(L[0].style) : "original"),
                  key[1], key[2], (DWORD)t, (DWORD)nt, rot, oneshot, freef); }
         /* preview the old tool's cell at once, as the move handler 0x10021764 does once it has the cell: +0x40..+0x48 =
@@ -332,7 +337,7 @@ static int gp_key(UINT m, WPARAM wp, LPARAM lp) {
             ho_v(nt, 0x54, 2, (DWORD)(nt + 0x40), (DWORD)out, 0, 0, 0);
         }
         ph_repost(nt);
-    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("GHOSTPLACE> fault 0x%08lX re-arming on Q", GetExceptionCode()); }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("GHOSTPLACE> fault 0x%08lX re-arming on the style key", GetExceptionCode()); }
     return 1;
 }
 
@@ -344,7 +349,7 @@ static void gp_install(void) {
     g_gp_ui = (BYTE *)GetModuleHandleA("SIMUI.DLL");
     while (st++ < 300 && (!g_gp_geom || !g_gp_ui)) {
         Sleep(100); g_gp_geom = (BYTE *)GetModuleHandleA("SIMGEOM.DLL"); g_gp_ui = (BYTE *)GetModuleHandleA("SIMUI.DLL"); }
-    logf("STYLEKEY> %s; LOOKMENU> %s", g_stylekey ? "on: Q / Shift+Q switch a building's look while placing" : "off (stylekey=0)",
+    logf("STYLEKEY> %s; LOOKMENU> %s", g_stylekey ? "on: the key left of 1 (scan 0x29) / with Shift switch a building's look while placing (Q stays the zoning hotkey)" : "off (stylekey=0)",
          g_lookmenu ? "on: civic buttons and Rewards picks open the look list window" : "off: no look window, the remembered look (Shift opens the window)");
     if (!g_gp) { logf("GHOSTPLACE> off (sc3resize.ini [buildings] ghost=0 or SC3RESIZE_GHOST=0)"); return; }
     if (!g_gp_spr || !g_gp_geom || !g_gp_ui) { logf("GHOSTPLACE> SIMSPR / SIMGEOM / SIMUI not loaded: off"); g_gp = 0; return; }

@@ -171,7 +171,17 @@ static void cv_load(void) {
    index. g_cd_force = 0: no pick, the press cycles (CIVDLG off) or builds the original (a press with the window up). */
 static int   g_civdlg = 1;
 static int   g_lookmenu = 0;   /* GHOSTPLACE no-menu (ghostplace 2026-12-05): 0 = a press arms the remembered look, Shift opens the list */
-static int   g_stylekey = 1;   /* GHOSTPLACE style key: Q / Shift+Q switch looks while placing (sc3resize_ghostplace.c gp_key) */
+static int   g_stylekey = 1;   /* GHOSTPLACE style key: the key left of 1 (scan 0x29, GHOSTFIX) / with Shift switch looks while placing (sc3resize_ghostplace.c gp_key) */
+/* GHOSTFIX: " (<key>)" for the look label, the character the current layout gives scan code 0x29 (es 0xBA, en-US "`",
+   de "^"; a dead key has bit 31 set), in the ANSI code page the game draws with. */
+static void gp_keylabel(char *out) {
+    UINT vk = MapVirtualKeyW(0x29, 1 /* MAPVK_VSC_TO_VK */), ch = vk ? (MapVirtualKeyW(vk, 2 /* MAPVK_VK_TO_CHAR */) & 0xffff) : 0;
+    WCHAR w = (WCHAR)ch;
+    char c[4] = { 0 };
+    if (!ch || WideCharToMultiByte(CP_ACP, 0, &w, 1, c, 2, NULL, NULL) != 1 || (BYTE)c[0] < 0x21 || c[0] == '?') c[0] = (char)0xBA;
+    c[1] = 0;
+    lstrcatA(out, " ("); lstrcatA(out, c); lstrcatA(out, ")");
+}
 static int   cd_shift(void);   /* sc3resize_ghostplace.c: Shift held (key state or posted Shift) */
 static int   g_cd_force;
 static DWORD g_cd_forcebase, g_cd_fgrp, g_cd_finst;
@@ -372,12 +382,12 @@ static int cv_label(BYTE *view, char *out, int cap) {
             char cp[64];
             if (!i && !L[0].style) {
                 wsprintfA(out, SC3TR(es, "resize.cv_look_stock", "Aspecto %d de %d: original", "Look %d of %d: original"), 1, n);
-                if (g_stylekey) lstrcatA(out, " (Q)");   /* GHOSTPLACE: the key name, no translation */
+                if (g_stylekey) gp_keylabel(out);   /* GHOSTPLACE: the key name, no translation */
                 return 1;
             }
             lstrcpynA(cp, nm ? nm : "?", sizeof(cp));
             wsprintfA(out, SC3TR(es, "resize.cv_look", "Aspecto %d de %d: %s", "Look %d of %d: %s"), i + 1, n, cp);
-            if (g_stylekey) lstrcatA(out, " (Q)");
+            if (g_stylekey) gp_keylabel(out);
             return 1;
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) { out[0] = 0; }
@@ -418,8 +428,8 @@ static int cv_label(BYTE *view, char *out, int cap) {
  * row: the "Activar mods" page's two columns are full (see MODTOGGLE).
  * GHOSTPLACE (2026-12-05, owner: "avoid opening a menu whenever I try to place a new building"): with lookmenu 0 (the
  * default, sc3resize.ini [buildings] lookmenu= / SC3RESIZE_LOOKMENU) the window opens only while Shift is held on the
- * press; otherwise the press arms the button's remembered look (CS_STATE lgrp / linst, set by a pick, by Q or by the
- * window), else the original. Q / Shift+Q then switch looks while placing (sc3resize_ghostplace.c). */
+ * press; otherwise the press arms the button's remembered look (CS_STATE lgrp / linst, set by a pick, by the style key or by the
+ * window), else the original. The style key (scan 0x29) / with Shift then switch looks while placing (sc3resize_ghostplace.c). */
 #define CD_MODE 0x3C1D1A10   /* our catalog mode id: not one of the stock six (0x22e92581 0x62e92553 0x62e925a2
                                 0xc2f291a9 0xe2e92527 0xa2f7d03a), so no advisor answers it */
 #define CD_NCLS 18
@@ -690,7 +700,7 @@ static void cd_install(BYTE *geom) {
  * Esc / close -> the attrib is released and *out = NULL, which 0x10011a5c tests: no tool, as Esc in the Rewards list.
  * The tool, site check, price, one-shot rule, ROTPLACE (TAB), RELOCATE (Move) and the cost label run unchanged.
  * GHOSTPLACE (2026-12-05): with lookmenu 0 (default) the look window opens only while Shift is held on the pick; otherwise
- * the pick arms the remembered look (else the original) and Q / Shift+Q switch looks while placing.
+ * the pick arms the remembered look (else the original) and the style key (scan 0x29) / with Shift switch looks while placing.
  * Switch: sc3resize.ini [buildings] rewardlooks=0 / SC3RESIZE_REWARDLOOK=0, and it needs CIVSTYLE on (the mods page row
  * "Civicos y premios: estilos" = SC3RESIZE_CIVSTYLE turns both off). Off = the vtable slot is not touched. */
 #define RWL_MODE_REWARDS 0x62e92553

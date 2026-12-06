@@ -620,13 +620,17 @@ static DWORD __fastcall ph_zprev(BYTE *tool, void *edx, LONG *rect, DWORD out) {
  *    candidate, and one below DAT_1001f0c0 sets the keep value to 0xff, so it beats every road. The drawn area is exact
  *    per lot and class since tripmonth (ph_station); the label names the three reaches.
  *    Trips: TRIPCELLS (sc3resize_vdbars.c), per origin cell, all / bus-rail-subway, months faded by 1/8.
- *  - always (like the stock red refusal): footprint red when no neighbour can take the trip on (ph_station_links), or
- *    since tripmonth when the track it touches leads to no map edge and no other station with lots in reach
- *    (ph_station_dest, the same rule as stationwarn's sw_flood).
+ *  - the label (Shift) says when no neighbour can take the trip on (ph_station_links), or since tripmonth when the track
+ *    it touches leads to no map edge and no other station with lots in reach (ph_station_dest, the same rule as
+ *    stationwarn's sw_flood). Until ghostfix (2026-12-05) the footprint was also drawn red then, always: the stock
+ *    refusal colour over a spot the stock tool accepts, so the owner read a valid bus stop as "cannot place" (the
+ *    GHOSTPLACE ghost at 50% over it looked red). Red is now only the stock verdict (tool +0x38..+0x3a).
+ *    SC3RESIZE_PLACEHINTS_STATIONRED=1 brings the old red back (test A/B).
  * Station agent type ids: measured in the lab (plop tool type log), SC3RESIZE_PLACEHINTS_STATIONS=bus,rail,subway,railsub
  * overrides. SC3RESIZE_PLACEHINTS_STATION=0: stations get no hint (stock preview). */
 #define PH_ST_LAYER 0x1fdb8           /* SimTransit traffic layer singleton (sc3dataview ST_LAYER) */
 static int    g_ph_station = 1;
+static int    g_ph_stred;       /* GHOSTFIX: 0 = no red footprint for a dead station (the stock verdict only) */
 static BYTE  *g_ph_st;
 static DWORD  g_ph_stype[4] = { 12210, 12230, 12360, 12361 };   /* bus stop, train station, subway station, rail to
    subway: agent type ids measured 2026-11-03, plop tool type log after menu commands 0x10004004 / 0x10004102 / 0x10004202 /
@@ -784,7 +788,7 @@ static void ph_station(BYTE *tool, void *hl, int kind, LONG fx0, LONG fz0, LONG 
     rmax = rr[0] > rr[1] ? rr[0] : rr[1]; if (rr[2] > rmax) rmax = rr[2];
     links = ph_station_links(tl, kind, fx0, fz0, fx1, fz1);
     dest = links ? ph_station_dest(tl, kind, fx0, fz0, fx1, fz1) : 0;
-    if ((!links || !dest) && !tool[0x38] && !tool[0x39] && !tool[0x3a]) {   /* dead here: footprint red, Shift or not */
+    if (g_ph_stred && (!links || !dest) && !tool[0x38] && !tool[0x39] && !tool[0x3a]) {   /* GHOSTFIX: off by default, the label says it */
         for (x = fx0; x <= fx1; x++) for (z = fz0; z <= fz1; z++) ph_mark(hl, x, z, 0x24);
         ph_push(hl, fx0, fz0, fx1, fz1);
     }
@@ -838,22 +842,22 @@ static void ph_station(BYTE *tool, void *hl, int kind, LONG fx0, LONG fz0, LONG 
     if (links && dest)
         wsprintfA(lk, SC3TR(es, "placehints.st_links", "conecta por %d celdas", "connects through %d cells"), links);
     else if (links && kind == 2)
-        lstrcpyA(lk, SC3TR(es, "placehints.st_nodest_subway", "el t\xfanel no lleva a otra estaci\xf3n ni al borde: 0 viajes (rojo)",
-                           "the subway leads to no other station and no map edge: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_nodest_subway", "el t\xfanel no lleva a otra estaci\xf3n ni al borde: 0 viajes",
+                           "the subway leads to no other station and no map edge: 0 trips"));
     else if (links && kind == 3)
-        lstrcpyA(lk, SC3TR(es, "placehints.st_nodest_railsub", "ni la v\xed" "a ni el t\xfanel llevan a otra estaci\xf3n ni al borde: 0 viajes (rojo)",
-                           "neither rail nor subway leads to another station or a map edge: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_nodest_railsub", "ni la v\xed" "a ni el t\xfanel llevan a otra estaci\xf3n ni al borde: 0 viajes",
+                           "neither rail nor subway leads to another station or a map edge: 0 trips"));
     else if (links)
-        lstrcpyA(lk, SC3TR(es, "placehints.st_nodest_rail", "la v\xed" "a no lleva a otra estaci\xf3n ni al borde: 0 viajes (rojo)",
-                           "the rail leads to no other station and no map edge: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_nodest_rail", "la v\xed" "a no lleva a otra estaci\xf3n ni al borde: 0 viajes",
+                           "the rail leads to no other station and no map edge: 0 trips"));
     else if (kind == 0)
-        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_bus", "no toca ninguna calle: 0 viajes (rojo)", "touches no road: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_bus", "no toca ninguna calle: 0 viajes", "touches no road: 0 trips"));
     else if (kind == 2)
-        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_subway", "no toca el t\xfanel: 0 viajes (rojo)", "touches no subway: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_subway", "no toca el t\xfanel: 0 viajes", "touches no subway: 0 trips"));
     else if (kind == 3)
-        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_railsub", "no toca v\xed" "a ni t\xfanel: 0 viajes (rojo)", "touches no rail or subway: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_railsub", "no toca v\xed" "a ni t\xfanel: 0 viajes", "touches no rail or subway: 0 trips"));
     else
-        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_rail", "no toca la v\xed" "a: 0 viajes (rojo)", "touches no rail: 0 trips (red)"));
+        lstrcpyA(lk, SC3TR(es, "placehints.st_dead_rail", "no toca la v\xed" "a: 0 viajes", "touches no rail: 0 trips"));
     wsprintfA(t, SC3TR(es, "placehints.station", "%s: a pie R %d C %d I %d celdas  |  %s  |  %s",
                        "%s: walk R %d C %d I %d cells  |  %s  |  %s"),
               kind == 0 ? SC3TR(es, "placehints.st_bus", "Parada de bus", "Bus stop")
@@ -1024,6 +1028,7 @@ static void ph_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_GREEN", v, sizeof(v))) g_ph_green = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_SHIFTPLACE", v, sizeof(v))) g_ph_shiftplace = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_STATION", v, sizeof(v))) g_ph_station = atoi(v);
+    if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_STATIONRED", v, sizeof(v))) g_ph_stred = atoi(v);   /* GHOSTFIX */
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_LINES", v, sizeof(v))) g_ph_lines = atoi(v);
     {   char sv[64];
         if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_STATIONS", sv, sizeof(sv))) {

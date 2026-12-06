@@ -591,13 +591,13 @@ placehints.in_green=en vert
 # en: Bus stop
 placehints.st_bus=Arrêt de bus
 # en: touches no road: 0 trips (red)
-placehints.st_dead_bus=ne touche aucune rue : 0 trajet (rouge)
+placehints.st_dead_bus=ne touche aucune rue : 0 trajet
 # en: touches no rail: 0 trips (red)
-placehints.st_dead_rail=ne touche pas la voie : 0 trajet (rouge)
+placehints.st_dead_rail=ne touche pas la voie : 0 trajet
 # en: touches no rail or subway: 0 trips (red)
-placehints.st_dead_railsub=ne touche ni voie ni tunnel : 0 trajet (rouge)
+placehints.st_dead_railsub=ne touche ni voie ni tunnel : 0 trajet
 # en: touches no subway: 0 trips (red)
-placehints.st_dead_subway=ne touche pas le tunnel : 0 trajet (rouge)
+placehints.st_dead_subway=ne touche pas le tunnel : 0 trajet
 # en: connects through %d cells
 placehints.st_links=relié par %d cases
 # en: no trip data (TRIPCELLS off)
@@ -641,11 +641,11 @@ stationwarn.subway_no_track=hors ligne de métro
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the rail leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_rail=la voie ne mène à aucune autre gare ni au bord : 0 trajet (rouge)
+placehints.st_nodest_rail=la voie ne mène à aucune autre gare ni au bord : 0 trajet
 # en: neither rail nor subway leads to another station or a map edge: 0 trips (red)
-placehints.st_nodest_railsub=ni la voie ni le tunnel ne mènent à une autre gare ou au bord : 0 trajet (rouge)
+placehints.st_nodest_railsub=ni la voie ni le tunnel ne mènent à une autre gare ou au bord : 0 trajet
 # en: the subway leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_subway=le tunnel ne mène à aucune autre station ni au bord : 0 trajet (rouge)
+placehints.st_nodest_subway=le tunnel ne mène à aucune autre station ni au bord : 0 trajet
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Autosave
