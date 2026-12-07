@@ -28,5 +28,19 @@ installs them as growables (ids 38000..38008, kept in `<work folder>\sc3build\id
 `<game>\mods\styles\brick_lane.ini` and its 32x32 icon. The game reads the style at the next start: it shows as a box
 in New City / City Properties and in the Styles window.
 
+## Names (task bricklane 2026-12-07)
+
+| what | where it is written | read by |
+|---|---|---|
+| style name + description, 7 languages | `style.json` -> stylepack -> `brick_lane.ini` `Name.<lang>=` / `Description.<lang>=` | sc3netmod STYLESETS: New City / City Properties box label, Styles window |
+| 9 building names, 7 languages | `make_models.py` `NAMES` -> `models.json` `"names"` -> bldimport: one record `{0x2026960B, 0xA1096A4F, id}` per `overlay\Apps\Res\Text\<folder>\SC3StringsNetpack.IXF` (DUTCH nl, ENGLISH / English-UK en, FRENCH fr, GERMAN de, ITALIAN it, SWEDISH sv) and the Spanish one in the ENGLISH twin `overlay\langtwin\es\...` | the game (query dialog), the Styles editor list and picture caption |
+| the exemplar's own name (prop 0x64) and the BUILDFAM comment | `"name"` (English) | not shown to the player |
+
+## Shipping
+
+`stage_lan_release.py` ships `<game>\mods\styles\<name>.ini` + its icon (not `_defaults.ini`, not styles made in the
+Styles window) and the overlay files above; `zip_sync.py` carries both into the release zip. Install into the stage
+source with the three commands above, AFTER every netpack install (netpack rewrites the name files).
+
 No industrial building on purpose: a city that ticks only Brick Lane keeps growing the game's industrial buildings (a
 family is never emptied), measured in `verify/stylesets/RESULTS.md`.

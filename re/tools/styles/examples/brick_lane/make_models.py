@@ -182,6 +182,31 @@ MODELS = [
     ("market_hall.obj", "Brick market hall", 5700, [2, 2], 15.0),
 ]
 
+# task bricklane 2026-12-07: each building's name in the game's languages (bldimport models.json "names"; "en" = the
+# name above). bldimport writes each into that language's Res\Text\<folder>\SC3StringsNetpack.IXF and the Spanish one
+# into the ENGLISH folder's twin (sc3netmod LANGTWIN), which is where the game reads a building's name.
+NAMES = {
+    "brick_cottage_a.obj": {"es": "Casita de ladrillo", "de": "Backsteinhäuschen", "fr": "Maisonnette en brique",
+                            "it": "Villino in mattoni", "nl": "Bakstenen huisje", "sv": "Tegelstuga"},
+    "brick_cottage_b.obj": {"es": "Casita de ladrillo con tejas", "de": "Backsteinhäuschen mit Ziegeldach",
+                            "fr": "Maisonnette en brique, toit de tuiles", "it": "Villino in mattoni con tegole",
+                            "nl": "Bakstenen huisje met pannendak", "sv": "Tegelstuga med tegeltak"},
+    "brick_terrace.obj": {"es": "Casa adosada de ladrillo", "de": "Backstein-Reihenhaus", "fr": "Maison mitoyenne en brique",
+                          "it": "Casa a schiera in mattoni", "nl": "Bakstenen rijtjeshuis", "sv": "Radhus i tegel"},
+    "brick_villa.obj": {"es": "Villa de ladrillo", "de": "Backsteinvilla", "fr": "Villa en brique",
+                        "it": "Villa in mattoni", "nl": "Bakstenen villa", "sv": "Tegelvilla"},
+    "brick_rows.obj": {"es": "Hilera de casas de ladrillo", "de": "Backstein-Häuserzeile", "fr": "Rangée de maisons en brique",
+                       "it": "Fila di case in mattoni", "nl": "Rij bakstenen huizen", "sv": "Radhuslänga i tegel"},
+    "brick_flats.obj": {"es": "Pisos de ladrillo", "de": "Backstein-Wohnblock", "fr": "Immeuble en brique",
+                        "it": "Palazzina in mattoni", "nl": "Bakstenen flat", "sv": "Hyreshus i tegel"},
+    "corner_shop.obj": {"es": "Tienda de esquina de ladrillo", "de": "Backstein-Eckladen", "fr": "Commerce d'angle en brique",
+                        "it": "Negozio d'angolo in mattoni", "nl": "Bakstenen hoekwinkel", "sv": "Hörnbutik i tegel"},
+    "brick_bakery.obj": {"es": "Panadería de ladrillo", "de": "Backstein-Bäckerei", "fr": "Boulangerie en brique",
+                         "it": "Panetteria in mattoni", "nl": "Bakstenen bakkerij", "sv": "Bageri i tegel"},
+    "market_hall.obj": {"es": "Mercado de ladrillo", "de": "Backstein-Markthalle", "fr": "Marché couvert en brique",
+                        "it": "Mercato coperto in mattoni", "nl": "Bakstenen markthal", "sv": "Saluhall i tegel"},
+}
+
 
 def main(out):
     os.makedirs(out, exist_ok=True)
@@ -194,8 +219,8 @@ def main(out):
     shop(out, "corner_shop", (0.16, 0.44, 0.24), SLATE)
     shop(out, "brick_bakery", (0.70, 0.18, 0.16), TILE)
     market_hall(out)
-    models = [{"file": f, "name": n, "kind": "growable", "class": c, "lot": lot, "weight": 2, "height_m": h,
-               "scale": 1.0, "rotate_deg": 0, "style": "Brick Lane", "enabled": True,
+    models = [{"file": f, "name": n, "names": dict(NAMES[f], en=n), "kind": "growable", "class": c, "lot": lot,
+               "weight": 2, "height_m": h, "scale": 1.0, "rotate_deg": 0, "style": "Brick Lane", "enabled": True,
                "notes": "stylesets worked example, written from code", "author": "sc3kre"}
               for f, n, c, lot, h in MODELS]
     with open(os.path.join(out, "models.json"), "w", newline="\n") as fh:
