@@ -70,3 +70,14 @@ All other checks passed: U1 overlay Apps unchanged, U2 stock files unchanged in 
 
 - Exclude `dev`, `stage`, `verify` from the link and from `tree_hashes`, or link only `Apps`, `Cities`, `Buildings`, `Scripts` and the root files. That would also cut the 5 h to minutes.
 - Rerun U1 and U4 after that change, or with other sessions idle, to turn the 4 FAILs green.
+
+## Run 2 (2026-12-07, patched `netpack.py` in worktree `dev/selftestfix/wt`)
+
+Command (from the worktree): `PROYECTOS_TEST_HUB=off PROYECTOS_TEST_MEM_GB=8 test-slot bash -c 'cd re/tools/netmod && py -3.12 -u netpack.py selftest'`, log outside the checkout.
+
+Result: **47 of 47 pass, 0 FAIL, total 87 s** (run 1: 19374 s, 43 pass, 4 FAIL). Every check of run 1 reports the same name and result, and the four former FAILs are now `ok` (U1 overlay and direct byte-identical over 3692 files, U4 overlay and direct tree unchanged). Round trips take 85 s instead of 5 h.
+
+Change (uncommitted, `re/tools/netmod/netpack.py`, CRLF kept, +29 / -4):
+- `link_game()` hard-links only `Apps`, `Buildings`, `Cities`, `Scripts` (with `link_tree.skip`) instead of `link_tree.link()` of the whole checkout.
+- `tree_hashes()` hashes only those folders plus `mods`, ignoring root files and `dev`, `stage`, `verify`, `re`, `.git`.
+- The U4 "tree unchanged" check prints the first differing paths (`first_diffs`) when it fails.
