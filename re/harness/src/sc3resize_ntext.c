@@ -31,6 +31,9 @@ static char  g_nt_face[64];   /* empty: Comic Sans MS for the anti-aliased fonts
 static int   g_nt_inst, g_nt_hooked;   /* hooked: records are kept (also while _CTL switches the look off) */
 static char  g_nt_ctl[MAX_PATH];        /* SC3RESIZE_NATIVETEXT_CTL=<file>: its first digit switches the look live (0 off, 1 A, 2 B) */
 static void *g_nt_orig;
+/* MENULBL (child menubtn4 2026-12-07, sc3resize_menulbl.c): while a main menu label paints at the scaled menu, its glyphs
+   are taken here and NOT drawn into the frame (returns nonzero); NULL = every glyph drawn as before */
+static int (*g_nt_capture)(BYTE *font, BYTE *dst, LONG x, LONG y, BYTE ch);
 static CRITICAL_SECTION g_nt_cs;
 static int   g_nt_csok;
 static ULONG64 g_nt_cyc;
@@ -410,6 +413,7 @@ typedef DWORD (__fastcall *NT_GLYPH)(void *, void *, void *, LONG, LONG, DWORD);
 static DWORD __fastcall nt_glyph(BYTE *font, void *edx, BYTE *dst, LONG x, LONG y, DWORD ch) {
     DWORD *fp;
     __asm mov fp, ebp
+    if (g_nt_capture && g_nt_capture(font, dst, x, y, (BYTE)ch)) return 1;   /* MENULBL */
     nt_add(font, dst, x, y, (BYTE)ch, fp ? (DWORD *)fp[0] : NULL);   /* fp[0]: the text loop's frame */
     return ((NT_GLYPH)g_nt_orig)(font, edx, dst, x, y, ch);
 }
@@ -418,7 +422,7 @@ static void nt_install(void) {
     BYTE *fn, *tr;
     DWORD old;
     HMODULE m;
-    if (g_nt_inst || !(g_nt_on || g_nt_log)) return;
+    if (g_nt_inst || !(g_nt_on || g_nt_log || g_nt_capture)) return;   /* MENULBL needs the detour even with NATIVETEXT off */
     g_nt_inst = 1;
     if (!(m = GetModuleHandleA("GZServiceD.dll"))) { g_nt_inst = 0; return; }
     if (!g_nt_csok) { InitializeCriticalSection(&g_nt_cs); g_nt_csok = 1; }

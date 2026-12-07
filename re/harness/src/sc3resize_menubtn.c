@@ -57,14 +57,17 @@ typedef struct {
                              height) puts its label just above its block, 6 px over it: Styles does the same (ly 80, label
                              y 66..95). Multiplayer cannot go up: its label would run into "Jugar escenario" (screen
                              y 144..173, x to 576; ours from 572), so it sits under the letters (ly 128, label y 114..143,
-                             over the block's bottom edge only) */
+                             over the block's bottom edge only).
+                             Round 4: the block is now in the paper's near corner at frame y ~108..128 (x 72..105), so
+                             Styles sits 6 px over it like Escenario (ly 87) and Multiplayer goes under the sheet's
+                             corner (ly 150, label y 136..165 of the frame, screen 198..227) */
     DWORD back;           /* label outline colour (stock: one per button, 0x40601f .. 0x807860) */
     SC3TXT text;
 } MBT_BTN;
 static MBT_BTN g_mbt_btn[2] = {
-    { MBT_ID_MP,  "menubtn_mp.bmp",     568, 62, 80, 128, 0x405a78,
+    { MBT_ID_MP,  "menubtn_mp.bmp",     568, 62, 80, 150, 0x405a78,
       { SC3KEY("menubtn.mp"), "Multijugador", "Multiplayer" } },
-    { MBT_ID_STY, "menubtn_styles.bmp",  84, 60, 74, 80, 0x786048,
+    { MBT_ID_STY, "menubtn_styles.bmp",  84, 60, 74, 87, 0x786048,
       { SC3KEY("menubtn.styles"), "Estilos", "Styles" } } };
 
 static int   g_mbt = 1, g_mbt_on;
@@ -164,9 +167,14 @@ static void mbt_mask_add(void) {
  * Round 3 transfer (round 2 mapped 3 corners affinely, which missed our curved paper by 1.2..3.9 px per frame, and
  * multiplied our colour by stock / paper white, which carried Cargar's cloud blotches in as grey smudges):
  *  - source: ink coverage per Cargar pixel, a = (P - R) / (P - 41) with P the brightest red in its 7 x 7 neighbourhood
- *    (the paper there) and 41 the red of the stock heavy strokes; then (a - 0.11) / 0.45, clamped, drops the paper haze
- *    (median coverage in the window 0.10; 0.16 also cut the faint right arc of the ring, 0.08 let haze through)
- *    and brings the letter cores to full ink;
+ *    (the paper there) and 41 the red of the stock heavy strokes; then ((a - 0.10) / 0.70)^1.4, clamped, drops the
+ *    paper haze (median coverage in the window 0.10). Round 4: the block is now the stock share of the paper (24 x 14
+ *    px, Terreno's and Preferencias' size, about half of Cargar's 46 x 26), and at that size the stock stamps print
+ *    lighter: rectified through their own blocks, Terreno / Preferencias carry mean ink 0.234 / 0.232 on the crescent,
+ *    0.231 / 0.246 on the letters, 0.149 / 0.152 on the top arc; round 3's (a - 0.11) / 0.45 gave ours 0.305 / 0.297 /
+ *    0.177, this curve 0.240 / 0.230 / 0.144 (Styles sheet). The "faint right arc" of round 3 is not a loss: the stamp
+ *    has no right arc on any stock sheet (Cargar, Terreno, Preferencias, Nueva, rectified), its top arc ends at 0.7 of
+ *    the block on all of them and on ours;
  *  - map: the generator sends the block's surface per frame as a grid of frame-pixel points (MBT_MESH, the same surface
  *    it draws the paper with, 0.01 px apart); each grid triangle is rasterized at 4 x 4 sub-samples, the sub-sample's
  *    (s, t) is interpolated, and the source coverage is read there (bilinear, through Cargar's block corners);
@@ -185,8 +193,10 @@ static const float k_mbt_ink[3] = { 36.0f / 244.0f, 46.0f / 248.0f, 150.0f / 255
 #define MBT_T0 0.12f
 #define MBT_T1 0.90f
 #define MBT_RINK 41.0f
-#define MBT_A_LO 0.11f
-#define MBT_A_SPAN 0.45f
+#define MBT_A_LO 0.10f
+#define MBT_A_SPAN 0.70f
+#define MBT_A_GAM 1.4f   /* round 4 */
+double __cdecl pow(double, double);   /* not <math.h>: it declares logf, which clashes with the logger */
 #define MBT_SS 4
 
 static double mbt_ms(void) {
@@ -257,7 +267,8 @@ static int mbt_src_load(void) {
                         a = (pmax - r) / (pmax - MBT_RINK > 1.0f ? pmax - MBT_RINK : 1.0f);
                         if (a < 0) a = 0; if (a > 1) a = 1;
                         a = (a - MBT_A_LO) / MBT_A_SPAN;
-                        g_mbt_src[y * MBT_SRC_W + x] = a < 0 ? 0 : a > 1 ? 1 : a;
+                        a = a < 0 ? 0 : a > 1 ? 1 : a;
+                        g_mbt_src[y * MBT_SRC_W + x] = a > 0 ? (float)pow(a, MBT_A_GAM) : 0;
                     }
             } else logf("MENUBTN> stamp: sheet 0x%08lX decode gave %ld", MBT_STAMP_INST, dec);
         } else logf("MENUBTN> stamp: sheet 0x%08lX is %ldx%ld format %lu, not the measured %dx%d", MBT_STAMP_INST, w, hh,

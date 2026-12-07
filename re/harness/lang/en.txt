@@ -554,6 +554,10 @@ menubtn.styles_stub=Available with the styles mod.
 # sc3resize_menubtn.c
 menubtn.styles_title=Styles
 
+# ---- menulbl
+# sc3resize_menulbl.c
+menulbl.page_box=Sharp menu text
+
 # ---- mp
 # sc3mp_ui.c
 mp.address=Address:

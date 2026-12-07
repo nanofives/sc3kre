@@ -957,6 +957,8 @@ static int    exb_page_build(void *fac, void *win, int es, DWORD col, DWORD lbl_
 static int    exb_page_close(void *win, DWORD grp_id, DWORD r0);
 static int    mbt_page_build(void *fac, void *win, int es, DWORD col, DWORD id, int x, int y, int w);   /* MENUBTN */
 static int    mbt_page_close(void *win, DWORD id);
+static int    mlb_page_build(void *fac, void *win, int es, DWORD col, DWORD id, int x, int y, int w);   /* MENULBL */
+static int    mlb_page_close(void *win, DWORD id);
 static int    g_mp_exb0;      /* EXCHBTN: the mode the mods page showed */
 static int    g_mpui;         /* MPUI (sc3resize_exchbtn.c): 1 unless SC3RESIZE_MPUI=0 */
 static int    mpui_open(void);
@@ -4616,6 +4618,14 @@ static void rz_ms_account(int part, LARGE_INTEGER *t) {   /* t[0..3] = start, re
     }
 }
 
+/* MENULBL hooks (child menubtn4 2026-12-07, sc3resize_menulbl.c sets them; NULL = stock MENUSCALE): sharp main menu
+   labels drawn at the final size over the composed rect. dirty widens the frame box with labels whose text or colour
+   changed since the last present (their ink is not in the frame), post draws them over a just composed rect box,
+   present runs at the top of every rz_mb_present. */
+static void (*g_ml_dirty)(LONG *bb);
+static void (*g_ml_post)(LONG dx0, LONG dy0, LONG dx1, LONG dy1);
+static void (*g_ml_present)(void);
+
 /* The full menu present, scaled. cw x ch = the dest size (rz_mb_prepare already built the cover picture for it). */
 static int rz_ms_full(void *src, const RECT *sr, LONG cw, LONG ch) {
     LONG bb[4] = { NAT_W, NAT_H, 0, 0 }, d[4];
@@ -4636,6 +4646,7 @@ static int rz_ms_full(void *src, const RECT *sr, LONG cw, LONG ch) {
         if (g_mb_black) memset(g_ms_bg, 0, NAT_W * NAT_H);
         if (g_mb_black && g_mk_e) memset(g_mk_e, 0, NAT_W * NAT_H * sizeof(int));   /* MENUMASK */
     }
+    if (g_ml_dirty) g_ml_dirty(bb);   /* MENULBL */
     if (!g_ms_valid) { bb[0] = 0; bb[1] = 0; bb[2] = NAT_W; bb[3] = NAT_H; }
     if (g_ms_open && bb[2] > bb[0]) rz_ms_openbb(bb);   /* MSOPEN */
     QueryPerformanceCounter(&t[1]);
@@ -4643,6 +4654,7 @@ static int rz_ms_full(void *src, const RECT *sr, LONG cw, LONG ch) {
         rz_ms_dest_box(bb, d);
         if (!g_ms_valid) { d[0] = 0; d[1] = 0; d[2] = g_ms_rw; d[3] = g_ms_rh; }
         rz_ms_compose(d[0], d[1], d[2], d[3]);
+        if (g_ml_post) g_ml_post(d[0], d[1], d[2], d[3]);   /* MENULBL */
         g_ms_area += (DWORD)((d[2] - d[0]) * (d[3] - d[1]));
     }
     g_ms_valid = 1;
@@ -4683,11 +4695,13 @@ static int rz_ms_partial(void *src, const RECT *sr) {
     if (!g_ms_valid || !g_ms_out) return 0;
     QueryPerformanceCounter(&t[0]);
     if (!rz_ms_read(src, sr, sr->left, sr->top, sr->right - sr->left, sr->bottom - sr->top, bb)) return 0;
+    if (g_ml_dirty) g_ml_dirty(bb);   /* MENULBL */
     if (g_ms_open && bb[2] > bb[0]) rz_ms_openbb(bb);   /* MSOPEN */
     QueryPerformanceCounter(&t[1]);
     if (bb[2] > bb[0]) {
         rz_ms_dest_box(bb, d);
         rz_ms_compose(d[0], d[1], d[2], d[3]);
+        if (g_ml_post) g_ml_post(d[0], d[1], d[2], d[3]);   /* MENULBL */
         g_ms_area += (DWORD)((d[2] - d[0]) * (d[3] - d[1]));
         GdiFlush();
         QueryPerformanceCounter(&t[2]);
@@ -4707,6 +4721,7 @@ static int rz_mb_present(void *self, RECT *dr, void *src, RECT *sr, DWORD fl, vo
     RECT cr, c;
     LONG dw, dh, ox, oy;
     static int logged, logged_part;
+    if (g_ml_present) g_ml_present();   /* MENULBL: labels follow the scaled / 1:1 state of the last full present */
     if (!g_menubg || !g_hwnd || !dr || !sr || !src || IsBadReadPtr(dr, sizeof(RECT)) || IsBadReadPtr(sr, sizeof(RECT))) return 0;
     if (g_mb_active && g_mb_bits && (sr->right - sr->left != NAT_W || sr->bottom - sr->top != NAT_H)) {
         /* A PARTIAL present of the menu frame (only the changed part): the game stretched the sub-rect by
@@ -8885,6 +8900,7 @@ static int g_modtoggle = 1;   /* MODTOGGLE page C, SC3RESIZE_MODTOGGLE=0 off */
 #define MP_EXB_R0   0x02F95D22
 #define MP_MPUI_BTN 0x02F95D30   /* MPUI: "Multijugador..." on the mods page, opens sc3mp's window after an OK close */
 #define MP_MBT_BOX  0x02F95D40   /* MENUBTN: "Botones Multijugador y Estilos en el menu" */
+#define MP_MLB_BOX  0x02F95D41   /* MENULBL: "Textos del menu nitidos" */
 #define MBT_PAGE_X  30           /* MENUBTN row on the mods page (measured on the page picture) */
 #define MBT_PAGE_Y  128
 #define MBT_PAGE_W  180
@@ -8919,7 +8935,7 @@ static int   g_mp_page;                      /* 0 = the game's page, 1 = mods */
 static int   g_mp_as_on, g_mp_as_min, g_mp_as_ind, g_mp_simrun, g_mp_undo, g_mp_undobtn, g_mp_ovs_pct, g_mp_edge;
 
 static const DWORD k_mp_page_ids[] = { MP_BTN_BACK, MP_TITLE, MP_H_UI, MP_H_PERF, MP_H_AS, MP_H_OTHER, MP_AS_ON, MP_AS_IND,
-    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, MP_MBT_BOX, CS_HDR,
+    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, MP_MBT_BOX, MP_MLB_BOX, CS_HDR,
     MP_PANEL, HO_LABEL, HO_GROUP, HO_SMOOTH, PP_FPS, PP_BUSY, CZ_BOX, CS_ARROW_LBL, CS_ARROW, CS_DRAG_LBL, CS_DRAG };
 #define MP_NPAGE (sizeof(k_mp_page_ids) / sizeof(k_mp_page_ids[0]))
 
@@ -9327,6 +9343,7 @@ static void mt_vis_all(void *win, int on) {
     mp_vis(mp_child(win, MT_H_SIM), on && g_mt_pg == 0);
     mp_vis(mp_child(win, MT_H_MENU), on && g_mt_pg == 0);
     mp_vis(mp_child(win, MP_MBT_BOX), on && g_mt_pg == 0);   /* MENUBTN's box lives here with MTPAGES */
+    mp_vis(mp_child(win, MP_MLB_BOX), on && g_mt_pg == 0);   /* MENULBL: beside it */
     mp_vis(mp_child(win, MT_H_FEAT), on && g_mt_pg == 1);
     for (i = 0; i < MT_N; i++) mp_vis(mp_child(win, MT_ROW0 + i), on && g_mt_rowpg[i] == g_mt_pg);
     for (i = 0; i <= MT_EXTRA_N + 1; i++) mp_vis(mp_child(win, MT_H_EXTRA + i), on && g_mt_pg == 0);   /* MTEXTRA */
@@ -9489,7 +9506,9 @@ static int mt_build_pages(void *fac, void *win, int es, DWORD col) {
     {   /* MENUBTN: its live box, under the mods (it had no clear spot on the mods page) */
         n += ho_add_label(fac, win, MT_H_MENU, SC3TR(es, "resize.mt_mainmenu", "Men\xfa principal", "Main menu"), 18, yl + 6, 200);
         n += mbt_page_build(fac, win, es, col, MP_MBT_BOX, 30, yl + 26, 214);
-        yl += 26 + MT_ROW_DY;
+        n += mlb_page_build(fac, win, es, col, MP_MLB_BOX, 30, yl + 26 + MT_ROW_DY, 214);   /* MENULBL: the row under it (the menu
+           buttons' caption runs past x 252 in English) */
+        yl += 26 + 2 * MT_ROW_DY;
     }
     n += mtx_build(fac, win, es, col, &yl);   /* MTEXTRA: other packages under the main menu box */
     if (yl > maxend) maxend = yl; if (yr > maxend) maxend = yr; if (yfl > maxend) maxend = yfl; if (yfr > maxend) maxend = yfr;
@@ -9740,6 +9759,7 @@ static void mp_close(void *win, DWORD id) {
     if (g_weather && (v = pp_read_box(win, MP_WX_BOX)) >= 0 && v != g_wx_on) { wx_set(v, 1); wx_save(v); ch++; }
     ch += exb_page_close(win, MP_EXB_GRP, MP_EXB_R0);   /* EXCHBTN: live on OK */
     ch += mbt_page_close(win, MP_MBT_BOX);              /* MENUBTN: live on OK */
+    ch += mlb_page_close(win, MP_MLB_BOX);              /* MENULBL: live on OK */
     if ((v = pp_read_box(win, MP_SIMRUN)) >= 0 && v != g_mp_simrun) { mp_write_int("simrun.ini", "sim", "run_while_scrolling", v); ch++; }
     {   HMODULE om = GetModuleHandleA("sc3overscroll.dll");   /* live through sc3overscroll's exports */
         int (*os)(int, int) = om ? (int (*)(int, int))GetProcAddress(om, "sc3overscroll_opt_set") : NULL;
@@ -10628,6 +10648,7 @@ static void gx_install(HMODULE sui) {
 #include "sc3resize_rcibars.c"  /* RCIBARS: Aeropuerto / Puerto capacity-in-use bars on the RCI (SC3RESIZE_RCIBARS=0) */
 #include "sc3resize_exchbtn.c"  /* EXCHBTN: the RCI globe button opens Simtropolis / hidden / stock (SC3RESIZE_EXCHBTN=0); after sc3resize_rcibars.c */
 #include "sc3resize_menubtn.c"  /* MENUBTN: Multiplayer + Styles buttons on the main menu (SC3RESIZE_MENUBTN=0); after sc3resize_exchbtn.c */
+#include "sc3resize_menulbl.c"  /* MENULBL: main menu labels drawn sharp at the MENUSCALE size (SC3RESIZE_MENULBL=0); after ntext + menubtn */
 #include "sc3resize_civic.c"    /* CIVVAR + NEWREWARD + CIVSTYLE + REWARDLOOK: civic and reward looks, new rewards (SC3RESIZE_CIVVAR=0, SC3RESIZE_NEWREWARD=0, SC3RESIZE_REWARDLOOK=0) */
 #define SC3_LMSEL 1   /* lmlock keys its class lookup on this */
 #include "sc3resize_lmsel.c"    /* LMSEL: landmark list by visual volume, class tabs (SC3RESIZE_LMSEL=0) */
@@ -19456,6 +19477,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           exb_config();      /* EXCHBTN: sc3resize.ini [interface] exchange_button, SC3RESIZE_EXCHBTN / _TEST */
           mbt_config();      /* MENUBTN: sc3resize.ini [interface] menu_buttons, SC3RESIZE_MENUBTN */
           mbt_install();     /* MENUBTN: exe cSC3MainMenu vtable, before WinMain shows the menu */
+          mlb_config();      /* MENULBL: sc3resize.ini [interface] menu_sharp_labels, SC3RESIZE_MENULBL */
+          mlb_install();     /* MENULBL: exe cSC3WinMainMenuLabel vtable + the MENUSCALE / NATIVETEXT hooks */
           {   char bp[MAX_PATH]; ho_ini_path(bp, sizeof(bp));   /* mods page: [buildings], then the env overrides */
               g_relocate = GetPrivateProfileIntA("buildings", "mover", 1, bp) ? 1 : 0;
               g_plopover = GetPrivateProfileIntA("buildings", "plopover", 1, bp) ? 1 : 0;

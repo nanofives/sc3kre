@@ -292,6 +292,9 @@ menubtn.styles=Estilos
 menubtn.styles_stub=Disponible con el mod de estilos.
 menubtn.styles_title=Estilos
 
+# ---- menulbl
+menulbl.page_box=Textos del menú nítidos
+
 # ---- mp
 mp.address=Dirección:
 mp.cant_join=%s no pudo unirse: %s
