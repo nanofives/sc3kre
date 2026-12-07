@@ -257,7 +257,7 @@ id another installed package holds; this list is the record of what is reserved 
 | 30000..30069 (used), 30070..30099 (spare) | `diagonal_xnet` (task diagxnet; `xnet_build.py` IDS narrowed from 30000..30199 to 30000..30099 on 2026-12-06) | 2026-11-16 |
 | 30100..30149 | `bridge_underpass` (task forcebridge): a network under a bridge deck; 30100..30111 variants of 69, 30112..30121 road under a road deck (variants of the deck pieces, round 3), 30122..30143 the same 22 drawn for a drop of 3 | 2026-12-06 (orchestrator, round 12-06) |
 | 30200..30376, 30400..30403 | avenue / boulevard packages (dbv, diagonal sets) | 2026-11 |
-| 31000..31199 | `bridge_onepiece` (task spbridge): parallel road bridges drawn as one bridge; 31003..31119 used, 31000..31002 and 31009..31011 reserved for the ramp cells. Slots must never move: a save restores an id whatever its base is now | 2026-12-07 (orchestrator, round 12-06 part 3) |
-| 31200..31999 | bridge material variants (task bridgemat) and their one-piece forms | 2026-12-07 (orchestrator, round 12-06 part 4) |
+| 31000..31199 | `bridge_onepiece` (task spbridge): parallel road bridges drawn as one bridge; 0.2.0 uses 31000..31137 (ramp cells 31000..31002, 31009..31011; approach decks 31120..31137). Slots must never move: a save restores an id whatever its base is now | 2026-12-07 (orchestrator, round 12-06 part 3) |
+| 31200..31999 | bridge material variants (task bridgemat) and their one-piece forms: six `bridge_mat_*` packages in blocks of 100, 31200..31787 used, 31800..31999 free | 2026-12-07 (orchestrator, round 12-06 part 4) |
 | 36000.. | landmark / growable packages (36001, 36100..36121) | 2026-11 / 12 |
 | 45000..54103, 60000..60090 | third party: thronekidd's SC3KU (Estate / farm roads, monorail; re/analysis/SC3KU_INTEGRATION.md 3.11) | not ours |
