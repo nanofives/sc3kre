@@ -2074,16 +2074,39 @@ def cmd_export_art(a):
 
 # =================================================================== selftest (offline U1..U10)
 
-def tree_hashes(root, skip=("re", ".git")):      # .git: other sessions commit while the selftest runs
+GAME_DIRS = ("Apps", "Buildings", "Cities", "Scripts", "mods")   # what the selftest links and hashes; not dev, stage, verify, .git, re
+
+
+def tree_hashes(root, keep=GAME_DIRS):      # other sessions rewrite dev\, stage\, verify\ in place while the selftest runs
     out = {}
     for dp, dns, fns in os.walk(root):
         rel_dp = os.path.relpath(dp, root)
         if rel_dp == ".":
-            dns[:] = [d for d in dns if d not in skip]
+            dns[:] = [d for d in dns if d in keep]
+            fns = []
         for fn in fns:
             p = os.path.join(dp, fn)
             out[norm(os.path.relpath(p, root))] = sha(rd(p))
     return out
+
+
+def link_game(src, dst):
+    import link_tree
+    for d in GAME_DIRS:
+        if os.path.isdir(os.path.join(src, d)):
+            for dp, dns, fns in os.walk(os.path.join(src, d)):
+                for fn in fns:
+                    full = os.path.join(dp, fn)
+                    rel = os.path.relpath(full, src)
+                    if link_tree.skip(rel):
+                        continue
+                    out = os.path.join(dst, rel)
+                    os.makedirs(os.path.dirname(out), exist_ok=True)
+                    os.link(full, out)
+
+
+def first_diffs(a, b, n=4):
+    return sorted(set(a) ^ set(b))[:n] + sorted(k for k in a if k in b and a[k] != b[k])[:n]
 
 
 def cmd_selftest(a):
@@ -2380,7 +2403,7 @@ def cmd_selftest(a):
                 so = sys.stdout
                 sys.stdout = dn
                 try:
-                    link_tree.link(stock_root, t)
+                    link_game(stock_root, t)
                 finally:
                     sys.stdout = so
             before = tree_hashes(t)
@@ -2403,7 +2426,9 @@ def cmd_selftest(a):
                 install(c, t, mode)
                 check(False, "U4 %s: a second package with id 20029 is refused" % mode)
             except NetpackError as e:
-                check(tree_hashes(t) == mid, "U4 %s: id clash refused (%s), tree unchanged" % (mode, str(e)[:60]))
+                now = tree_hashes(t)
+                check(now == mid, "U4 %s: id clash refused (%s), tree unchanged%s"
+                      % (mode, str(e)[:60], "" if now == mid else " DIFF %s" % first_diffs(mid, now)))
             uninstall("example_reskin", t)
             uninstall("example_blue_road", t)
             after = tree_hashes(t)
