@@ -39,6 +39,11 @@
  *                                                minus display / input wrappers (ddraw, dxgi, d3d8/9, dinput(8),
  *                                                winmm, dsound: they do not touch the sim and players use different
  *                                                ones) and minus [mp] ignore_files=.
+ *   file NETPACK <NAME>=<sha256> <size> -        PACKCHECK (2026-12-07): every installed netpack package's table,
+ *                                                <root>\mods\netmod\tables\*.txt (variants, bases, block lines):
+ *                                                a package one side lacks gives different cell ids, which the state
+ *                                                hash reads. SC3MP_PACKCHECK=0 leaves them out (set it on both PCs).
+ *                                                The package art (mods\netmod\overlay) is not hashed.
  *   env <NAME>=<value>                           every SC3* environment variable (this is where sc3mods.ini [env]
  *                                                switches land too), minus machine / test / log ones (k_env_skip) and
  *                                                [mp] ignore_env=.
@@ -569,6 +574,42 @@ static char *manifest_build(int *out_len) {
         } while (Module32Next(snap, &me));
     }
     if (snap != INVALID_HANDLE_VALUE) CloseHandle(snap);
+    {   /* PACKCHECK (stream spbridge2, 2026-12-07): the installed netpack packages. sc3netmod reads every
+         * <root>\mods\netmod\tables\*.txt, one per package (sc3netmod.c table_load, root = the parent of the exe's
+         * folder, as g_root there): its variants, their bases and the per-block lines (spb, avl, ramp ...). A package
+         * one PC lacks writes variant ids there and not on the other, and the state hash reads the in-memory ids
+         * (mphash direct network tiles), so the session stayed joined and mismatched (verify/spbridge/RESULTS.md,
+         * round 2). Each table becomes a "file NETPACK <NAME>" key, compared like a module (same refusal texts).
+         * SC3MP_PACKCHECK=0 leaves them out; [mp] ignore_files= takes "NETPACK <NAME>" too. */
+        char v[8], root[MAX_PATH], pat[MAX_PATH], fp[MAX_PATH], up[MAX_PATH + 16];
+        WIN32_FIND_DATAA fd;
+        HANDLE fh;
+        int packs = 0;
+        lstrcpynA(root, exedir, sizeof(root));
+        if ((s = strrchr(root, '\\')) != NULL) *s = 0;
+        if (!(GetEnvironmentVariableA("SC3MP_PACKCHECK", v, sizeof(v)) && v[0] == '0')) {
+            _snprintf(pat, sizeof(pat), "%s\\mods\\netmod\\tables\\*.txt", root);
+            pat[sizeof(pat) - 1] = 0;
+            fh = FindFirstFileA(pat, &fd);
+            if (fh != INVALID_HANDLE_VALUE) {
+                do {
+                    if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+                    _snprintf(up, sizeof(up), "NETPACK %s", fd.cFileName);
+                    up[sizeof(up) - 1] = 0;
+                    CharUpperA(up);
+                    if (in_list(g_ignore_files, up)) continue;
+                    _snprintf(fp, sizeof(fp), "%s\\mods\\netmod\\tables\\%s", root, fd.cFileName);
+                    fp[sizeof(fp) - 1] = 0;
+                    if (!sha256_file(fp, sha, &size)) { mf_add(&m, "file %s=unreadable", up); continue; }
+                    hex(shahex, sha, 32);
+                    mf_add(&m, "file %s=%s %lu -", up, shahex, size);
+                    packs++;
+                } while (FindNextFileA(fh, &fd));
+                FindClose(fh);
+            }
+            mp_log("MANIFEST> %d netpack table(s)", packs);
+        }
+    }
     {   char *env = GetEnvironmentStringsA(), *e;
         for (e = env; e && *e; e += strlen(e) + 1) {
             char k[128];

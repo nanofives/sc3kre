@@ -22,6 +22,8 @@ Per frame and layer (each layer has its own registration point):
   open edge at the BACK in that slot (nothing of this cell is behind it): slab pixels become transparent (the twin
       behind shows), except in the piece's beam bands (cross members in front of the edge), which are refilled as
       above.
+Ramps, curb pieces and long suspension decks (0.2.0, stream spbridge2): ramp_open_frames, one source (the frame's own
+lane asphalt), see re/analysis/BRIDGE_TYPES.md 5.1; long-family frames also go through despeckle / tower_deck_restore.
 Variants: per base piece, mask 1 = local side A open (the edge v = 0 of a deck along u / u = 0 of a deck along v, in
 slot 0), 2 = side B, 3 = both (the middle row of a boulevard). Which world side that is depends on the cell's state;
 the SPB block picks (sc3netmod_spbridge.c, spb_local_side).
@@ -87,6 +89,14 @@ def piece_list():
                     seen.add(p)
                     out.append((p, axis, fam))
     return out
+
+
+def fam_of(pid):
+    for fam in FAMILIES:
+        for axis in ("x", "z"):
+            if pid in FAMILIES[fam][axis]:
+                return fam
+    return None
 
 
 def variant_id(index, mask):
@@ -705,13 +715,316 @@ def open_piece_frames(pid, axis, open_sides, fr0, fr1, z, r):
     return Image.fromarray(out0, "RGBA"), Image.fromarray(out1, "RGBA")
 
 
+# ------------------------------------------------------------------------- ramps and curb-only pieces (spbridge2)
+# The bridge-end ramps and the arch approach decks: a deck plane (flat or climbing along the axis) with a railing or a
+# low curb / girder on each edge, nothing that spans the cell. Measured 2026-12-07 (stock frames, zoom 4, deck colour
+# sampled across at along 0.3 / 0.5 / 0.7 in all 4 slots): every one of them has its edge structure at c 0..0.12 of the
+# cell width, the white edge line at c 0.16, lane asphalt from c 0.20 to 0.44 (the yellow centre line at 0.48..0.52).
+# So an open side is: the structure on that edge goes (the railing / post of layer 1 in front, the railing of the
+# turned slot's layer 1 at the back, or the curb volume when the piece has no layer 1), and every pixel whose line
+# meets the deck plane between that edge and RAMP_LIM takes the lane asphalt at RAMP_LIM, same point along the deck,
+# from the frame itself (no lighting change, no second frame). Pixels removed whose line does not meet the deck inside
+# the cell become transparent: what is behind is another cell.
+RAMPS = {18051: "x", 18050: "z", 18052: "x", 18053: "z", 16067: "x", 16070: "z", 18069: "x", 18070: "z"}
+# the long suspension deck pieces between its towers (11300 / 16049 are the towers): railings, hangers, the main cable
+# and the red edge girder stand on the edges, nothing spans the deck. 0.1.0 cut them with open_piece_frames, whose deck
+# fill mixes the frame itself, the turned frame (with a lighting gain) and shifts along the deck, a different source
+# per patch: the light / dark blocks at zoom 4; and the far hangers / cable the turned slot's layer 1 does not project
+# onto exactly stayed as red specks over the deck. They take the ramp path (one source, the frame's own lane asphalt;
+# everything past an open back edge removed). Measured 2026-12-07: asphalt c 0.20..0.44 as on the ramps.
+CLEAN_DECKS = {11266: "x", 11301: "x", 11302: "x", 11303: "x", 11304: "x",
+               16048: "z", 16050: "z", 16051: "z", 16052: "z", 16053: "z"}
+RAMP_LIM = 0.24                    # cell fraction from an open edge: lane asphalt from here in (white line at 0.16)
+CURB_H = 10.0                      # zoom-3 px above the deck: the low curb / girder top of a piece without a layer 1
+RAMP_AL = (-0.04, 1.04)            # along the deck: a deck point outside this is another cell's
+RAMP_OVER = 0.12                   # across, past an open edge: still this cell's deck (see ramp_open_frames)
+
+
+def ramp_open_frames(pid, axis, open_sides, fr0, fr1, z, r):
+    """-> (layer-0 image, layer-1 image or None) for slot r of a ramp / curb-only piece with these local sides open."""
+    W = netart.TILE_W[z]
+    im0, LT = fr0[(z, r)]
+    a0 = np.array(im0.convert("RGBA"))
+    h, w = a0.shape[:2]
+    hfn = deck_height_fn(pid, axis)
+    X, Y = grid((w, h), LT, z)
+    lu, lv = deck_point(X, Y, r, hfn)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv
+    opaque = a0[:, :, 3] > 0
+    front = [s for s in ("A", "B") if edge_is_front(axis, s, r)][0]
+    has1 = (z, r) in fr1 and (z, (r + 2) & 3) in fr1
+    near = near_mask(fr0[(z, r)], fr1[(z, r)], dilate=1) if (z, r) in fr1 else np.zeros((h, w), bool)
+    rem = np.zeros((h, w), bool)
+    for s in open_sides:
+        rem |= opaque & (al > RAMP_AL[0]) & (al < RAMP_AL[1]) & ((c <= RAMP_LIM) if s == "A" else (c >= 1.0 - RAMP_LIM))
+        if s == front:
+            rem |= (near if has1 else rail_volume((w, h), LT, z, r, axis, s, hfn) & opaque)
+        elif has1:
+            fm, _ = far_mask(fr0[(z, r)], fr1[(z, (r + 2) & 3)], z, r, axis, s, dilate=1)
+            rem |= fm & opaque
+        else:
+            vol = rail_volume((w, h), LT, z, r, axis, s, hfn, lo=FAR_KEEP)
+            cn, cv, _ = side_plane(axis, s)
+            plu, plv, pe = line_on_plane(X, Y, r, cn, cv)
+            rem |= vol & opaque & (pe <= hfn(plu, plv) + CURB_H)
+        if s != front:
+            # nothing of this cell stands beyond its back edge but that edge's railing / posts: a pixel whose line meets
+            # the deck plane past it (inside the cell along the deck) is that structure (the post tops the turned
+            # slot's layer 1 does not cover exactly)
+            beyond = (c < -RAMP_OVER) if s == "A" else (c > 1.0 + RAMP_OVER)
+            if pid in CLEAN_DECKS:                         # cables reach far past the cell along the deck too
+                rem |= opaque & beyond & ~near
+            else:
+                rem |= opaque & beyond & (al > -0.6) & (al < 1.6) & ~near
+    if front not in open_sides:
+        rem &= ~near                                       # the closed front railing stays whole
+    # an open side paints a little past its edge: the twin's deck is there (same asphalt), and in the slots where the
+    # ramp climbs towards the viewer its deck is seen at a grazing angle, where a pixel of deck height moves c by 0.05
+    # and more: without the margin the two rows showed a slit (the twin's abutment face, or the ground) between them
+    c_lo = -RAMP_OVER if "A" in open_sides else -0.01
+    c_hi = 1.0 + RAMP_OVER if "B" in open_sides else 1.01
+    inside = (al > RAMP_AL[0]) & (al < RAMP_AL[1]) & (c > c_lo) & (c < c_hi)
+    # lane pixels a fill may copy: no reddish / magenta pixel (hanger feet and lamp bases in the long suspension lanes:
+    # the red specks), the yellow paint allowed
+    ai = a0.astype(int)
+    redd = _reddish(ai)
+    # a removed pixel whose line meets the deck behind a CLOSED side's railing plane would show that railing / girder,
+    # not the deck (a front cable crossing the far corner on screen): it takes the kept pixels next to it instead
+    if "A" not in open_sides:
+        c_lo = _INSET[0]
+    if "B" not in open_sides:
+        c_hi = 1.0 - _INSET[0]
+    behind = inside & ~((c > c_lo) & (c < c_hi))
+    inside &= ~behind
+    # the row drawn later is the one whose open side is at the BACK (its twin is behind it): its deck is carried on
+    # past that edge over transparent pixels of the sprite box, so it covers the twin's edge whatever the rounding
+    over = np.zeros((h, w), bool)
+    for s in open_sides:
+        if s != front:
+            over |= ~opaque & (al > RAMP_AL[0]) & (al < RAMP_AL[1]) & (
+                ((c < 0.0) & (c > -RAMP_OVER)) if s == "A" else ((c > 1.0) & (c < 1.0 + RAMP_OVER)))
+    out0 = a0.copy()
+    out0[rem] = 0
+    ys, xs = np.nonzero((rem & inside) | over)
+    if len(ys):
+        done = np.zeros(len(ys), bool)
+        # the lane asphalt on the same side (c clamped to RAMP_LIM .. 0.44), else the far lane mirrored: in the slots
+        # where the deck climbs towards the viewer it shows as a thin strip and the near lane is behind the railing
+        # then any lane point across (the yellow centre line 0.44..0.56 skipped)
+        tries = [(m, da, dc) for m in (False, True) for da in (0.0, 0.08, -0.08, 0.16, -0.16) for dc in (0.0, 0.04, 0.08, 0.12)]
+        tries += [(cf, da, 0) for cf in (0.30, 0.70, 0.36, 0.64, 0.40, 0.60) for da in (0.0, 0.1, -0.1, 0.2, -0.2)]
+        for mirror, da, dc in tries:
+            if isinstance(mirror, float):
+                cs = np.full(len(ys), mirror)
+            else:
+                cs = _reflect(c[ys, xs], RAMP_LIM + dc)
+                if mirror:
+                    cs = 1.0 - cs
+            als = np.clip(al[ys, xs] + da, 0.06, 0.94)
+            cu, cv = (als, cs) if axis == "x" else (cs, als)
+            e2 = hfn(cu, cv)
+            tu, tv = netart.rot_uv(cu, cv, r)
+            xi = np.floor((tu + tv) * W / 2.0 + LT[0]).astype(int)
+            yi = np.floor((tv - tu) * W / 4.0 - e2 * W / 64.0 + LT[1]).astype(int)
+            inb = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+            xc, yc = np.clip(xi, 0, w - 1), np.clip(yi, 0, h - 1)
+            good = ~done & inb & opaque[yc, xc] & ~rem[yc, xc] & ~near[yc, xc] & ~redd[yc, xc]
+            out0[ys[good], xs[good]] = a0[yc[good], xc[good]]
+            done |= good
+        # last resort (a few pixels at the slot's grazing deck): the nearest painted / kept neighbour, 4-connected
+        hole = np.zeros((h, w), bool)
+        hole[ys[~done], xs[~done]] = True
+        hole &= ~over                                      # an overhang pixel without a source stays transparent
+        if os.environ.get("SPB_DEBUG"):
+            out0[hole] = (255, 0, 255, 255)
+        else:
+            _grow(out0, hole, None)
+    # removed front structure in front of the CLOSED back side: that side's railing / hangers / cable as the turned
+    # slot's layer 1 shows them from the front, put on the side's plane (far_mask's projection, with colours)
+    back = "B" if front == "A" else "A"
+    if back not in open_sides and has1:
+        bimg = back_image(fr0[(z, r)], fr1[(z, (r + 2) & 3)], z, r, axis, back)
+        take = rem & ~((rem & inside) | over) & (bimg[:, :, 3] > 0)
+        out0[take] = bimg[take]
+    return _ramp_out(out0, fr1, z, r, front, open_sides)
+
+
+def back_image(f0, f1_back, z, r, axis, side):
+    """the side's structure (layer 1 of slot r + 2, where that side is in front) drawn in slot r's layer-0 pixel grid:
+    each pixel put on the side's railing plane and projected (far_mask's mapping, 2 x 2 samples per pixel)."""
+    (im0, (L0, T0)), (im1, (L1, T1)) = f0, f1_back
+    W = netart.TILE_W[z]
+    a1 = np.array(im1.convert("RGBA"))
+    coord, cval, _ = side_plane(axis, side)
+    ys, xs = np.nonzero(a1[:, :, 3] > 0)
+    h, w = im0.height, im0.width
+    out = np.zeros((h, w, 4), np.uint8)
+    for oy in (0.25, 0.75):
+        for ox in (0.25, 0.75):
+            X = 2.0 * (xs + ox - L1) / W
+            Y = 64.0 * (ys + oy - T1) / W
+            lu, lv, e = line_on_plane(X, Y, (r + 2) & 3, coord, cval)
+            su, sv = netart.rot_uv(lu, lv, r)
+            xi = np.floor((su + sv) * W / 2.0 + L0).astype(int)
+            yi = np.floor((sv - su) * W / 4.0 - e * W / 64.0 + T0).astype(int)
+            ok = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+            out[yi[ok], xi[ok]] = a1[ys[ok], xs[ok]]
+    return out
+
+
+def _reflect(c, lim, band=None):
+    """cross coordinate -> a lane point to copy: c itself between lim and 1 - lim, else mirrored about lim (1 - lim)
+    back and forth inside a band that wide (default: up to c 0.42, short of the yellow centre line at 0.44), so the
+    asphalt texture continues instead of one line stretched across."""
+    if band is None:
+        band = max(0.04, 0.42 - lim)
+    c = np.asarray(c, float)
+    out = c.copy()
+    for side in (0, 1):
+        m = (c < lim) if side == 0 else (c > 1.0 - lim)
+        d = (lim - c[m]) if side == 0 else (c[m] - (1.0 - lim))
+        t = np.mod(d, 2.0 * band)
+        t = np.where(t > band, 2.0 * band - t, t)
+        out[m] = (lim + t) if side == 0 else (1.0 - lim - t)
+    return out
+
+
+def _grow(out0, hole, src0, n=12):
+    """hole pixels take a 4-connected neighbour's colour, repeatedly: from the src0 pixels (None: any opaque one)."""
+    h, w = hole.shape
+    hole = hole.copy()
+    for _ in range(n):
+        if not hole.any():
+            break
+        src = ((out0[:, :, 3] > 0) & ~hole) if src0 is None else (src0 & ~hole)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            yy, xx = np.nonzero(hole)
+            y2, x2 = np.clip(yy + dy, 0, h - 1), np.clip(xx + dx, 0, w - 1)
+            ok = src[y2, x2]
+            out0[yy[ok], xx[ok]] = out0[y2[ok], x2[ok]]
+            hole[yy[ok], xx[ok]] = False
+            src[yy[ok], xx[ok]] = True
+    if hole.any():
+        out0[hole] = 0
+
+
+def _ramp_out(out0, fr1, z, r, front, open_sides):
+    out1 = None
+    if (z, r) in fr1:
+        out1 = np.array(fr1[(z, r)][0].convert("RGBA"))
+        if front in open_sides:
+            out1[:] = 0
+        out1 = Image.fromarray(out1, "RGBA")
+    return Image.fromarray(out0, "RGBA"), out1
+
+
+LONG_TOWERS = {11300: "x", 16049: "z"}
+
+
+def _reddish(ai):
+    """red / magenta structure pixels (int RGBA array): red well above green and blue, green low (not the yellow paint)."""
+    return (ai[:, :, 0] - np.maximum(ai[:, :, 1], ai[:, :, 2]) > 28) & (ai[:, :, 1] < 100)
+
+
+def tower_deck_restore(pid, axis, img, f0, z, r, f1=None):
+    """long suspension towers (open_piece_frames, one wide portal): a red pixel the cut left where the stock frame shows
+    lane asphalt (deck point inside the cell, c 0.2 .. 0.8) gets the stock pixel back: nothing of the bridge stands in
+    front of the lanes there (the portal beams continue at the open edges, outside that band)."""
+    a = np.array(img.convert("RGBA"))
+    s0 = np.array(f0[0].convert("RGBA"))
+    ai, si = a.astype(int), s0.astype(int)
+    hfn = deck_height_fn(pid, axis)
+    X, Y = grid((a.shape[1], a.shape[0]), f0[1], z)
+    lu, lv = deck_point(X, Y, r, hfn)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv
+    red = _reddish(ai) & (ai[:, :, 3] > 0)
+    sg = (si[:, :, 3] > 0) & (np.abs(si[:, :, 0] - si[:, :, 1]) < 18) & (np.abs(si[:, :, 1] - si[:, :, 2]) < 24)
+    m = red & sg & (c > 0.2) & (c < 0.8) & (al > 0.0) & (al < 1.0)
+    a[m] = s0[m]
+    # thin red lines lying over the lanes (hanger / cable remnants of the cut): red runs of at most 3 px both across
+    # and down the screen, deck point inside the lanes, not part of the layer-1 front structure kept -> asphalt
+    red = _reddish(a.astype(int)) & (a[:, :, 3] > 0)
+    def run(m, ax):
+        n = np.zeros(m.shape, int)
+        for k in (-3, -2, -1, 1, 2, 3):
+            n += np.roll(m, k, ax)
+        return n
+    thin = red & (run(red, 0) <= 2) & (run(red, 1) <= 4)
+    lane = (c > 0.16) & (c < 0.84) & (al > 0.02) & (al < 0.98)
+    if f1 is not None:
+        thin &= ~near_mask(f0, f1, dilate=0)
+    grey = (a[:, :, 3] > 0) & ~red
+    _grow(a, thin & lane, grey)
+    return Image.fromarray(a, "RGBA")
+
+
+SPECK_MAX = 6                      # px: a reddish blob this small, ringed by asphalt, is a cut remnant (despeckle)
+
+
+def despeckle(img):
+    """small reddish blobs (<= SPECK_MAX px, 8-connected) whose 1-px ring is at least 70% grey asphalt take the asphalt
+    next to them: remnants of hanger feet / tower legs the cut left on the deck (long suspension, red on grey)."""
+    a = np.array(img.convert("RGBA"))
+    ai = a.astype(int)
+    R, G, B, A = ai[:, :, 0], ai[:, :, 1], ai[:, :, 2], ai[:, :, 3]
+    red = _reddish(ai) & (A > 0)
+    grey = (A > 0) & (np.abs(R - G) < 18) & (np.abs(G - B) < 24) & (R > 60) & (R < 160)
+    h, w = red.shape
+    seen = np.zeros((h, w), bool)
+    fix = np.zeros((h, w), bool)
+    for y0, x0 in zip(*np.nonzero(red)):
+        if seen[y0, x0]:
+            continue
+        comp, stack = [], [(y0, x0)]
+        seen[y0, x0] = True
+        while stack and len(comp) <= SPECK_MAX:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w and red[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        if stack or len(comp) > SPECK_MAX:
+            while stack:                       # mark the rest of a big blob seen
+                y, x = stack.pop()
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        yy, xx = y + dy, x + dx
+                        if 0 <= yy < h and 0 <= xx < w and red[yy, xx] and not seen[yy, xx]:
+                            seen[yy, xx] = True
+                            stack.append((yy, xx))
+            continue
+        cs = set(comp)
+        ring = {(y + dy, x + dx) for y, x in comp for dy in (-1, 0, 1) for dx in (-1, 0, 1)} - cs
+        ring = [(y, x) for y, x in ring if 0 <= y < h and 0 <= x < w]
+        if ring and sum(grey[y, x] for y, x in ring) >= 0.7 * len(ring):
+            for y, x in comp:
+                fix[y, x] = True
+    if fix.any():
+        _grow(a, fix, grey & ~fix)
+    return Image.fromarray(a, "RGBA")
+
+
 def build_piece(pid, axis, mask, frames0, frames1):
     """-> {(layer, z, r): (img, LT)} of the variant (mask 1 A, 2 B, 3 both)."""
     sides = [s for s, b in (("A", 1), ("B", 2)) if mask & b]
-    _INSET[0] = fit_inset(pid, axis, frames0, frames1, z=max(z for z, _ in frames0))
+    _INSET[0] = fit_inset(pid, axis, frames0, frames1, z=max(z for z, _ in frames0)) if frames1 else 0.08
     out = {}
     for (z, r) in frames0:
-        i0, i1 = open_piece_frames(pid, axis, sides, frames0, frames1, z, r)
+        if pid in RAMPS or pid in CLEAN_DECKS:
+            i0, i1 = ramp_open_frames(pid, axis, sides, frames0, frames1, z, r)
+        else:
+            i0, i1 = open_piece_frames(pid, axis, sides, frames0, frames1, z, r)
+        if fam_of(pid) == "long":
+            if pid in LONG_TOWERS:
+                front = [sd for sd in ("A", "B") if edge_is_front(axis, sd, r)][0]
+                i0 = tower_deck_restore(pid, axis, i0, frames0[(z, r)], z, r,
+                                        None if front in sides else frames1.get((z, r)))
+            i0 = despeckle(i0)
         out[(0, z, r)] = (i0, frames0[(z, r)][1])
         if i1 is not None:
             out[(1, z, r)] = (i1, frames1[(z, r)][1])
@@ -721,25 +1034,28 @@ def build_piece(pid, axis, mask, frames0, frames1):
 # --------------------------------------------------------------------------------------------- package build
 
 PACKAGE = "bridge_onepiece"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 NAME = {"*": "Bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente unido al de al lado"}
 
 
+# pieces without a layer 1 that still carry an edge curb / girder (the median a pair shows at its ends): the arch and
+# long suspension ramps and the arch approach decks. Their slots follow the 40 of 0.1.0 (ids 31120..31137, spbridge2)
+CURB_PIECES = [(18052, "x", "arch"), (18053, "z", "arch"), (18069, "x", "arch"), (18070, "z", "arch"),
+               (16067, "x", "long"), (16070, "z", "long")]
+
+
 def art_pieces():
-    """-> [(piece, axis, family)] with a layer 1, in id-slot order (the 6 without one, ramps 18052 / 18053 / 16067 /
-    16070 and the arch approach decks 18069 / 18070, carry only a low curb on each edge: no railing to take out).
-    build() skips STOCK_RAMPS but keeps their slots."""
+    """-> [(piece, axis, family)] in id-slot order: the pieces with a layer 1 (0.1.0: 40 slots, the plain /
+    suspension ramps 18051 / 18050 among them in slots 0 and 3), then CURB_PIECES (0.2.0). build_piece routes the
+    ramps and curb pieces (RAMPS) to ramp_open_frames."""
     out = []
     for pid, axis, fam in piece_list():
         if netart.stock_frames(pid, 1):
             out.append((pid, axis, fam))
-    return out                             # the index here is the id slot: never renumber (saves hold the ids)
+    return out + list(CURB_PIECES)         # the index here is the id slot: never renumber (saves hold the ids)
 
 
-# the plain / suspension ramps 18051 / 18050 have a layer 1, but their deck climbs 2 altitude units across the cell and
-# their art reaches past the cell end, and the cut left holes in two of four views (verify/spbridge/RESULTS.md): they
-# keep the stock art for now (a short median at each bridge end), listed as a follow-up
-STOCK_RAMPS = {18051, 18050}
+STOCK_RAMPS = set()                        # 0.1.0 kept 18051 / 18050 stock; 0.2.0 builds them (ramp_open_frames)
 
 
 def build(pack, only=None, zooms=range(5)):
@@ -747,7 +1063,7 @@ def build(pack, only=None, zooms=range(5)):
     variants, lines = [], []
     pieces = art_pieces()
     for idx, (pid, axis, fam) in enumerate(pieces):
-        if pid in STOCK_RAMPS:             # its 3 id slots stay reserved (0.1.0 dev builds used them)
+        if pid in STOCK_RAMPS:
             continue
         f0 = {k: v for k, v in netart.stock_frames(pid, 0).items() if k[0] in zooms}
         f1 = {k: v for k, v in netart.stock_frames(pid, 1).items() if k[0] in zooms}
@@ -769,14 +1085,16 @@ def build(pack, only=None, zooms=range(5)):
         "lang_twin": True,
         "name": PACKAGE,
         "version": VERSION,
-        "author": "netmod (stream spbridge, round 2026-12-06 part 3)",
+        "author": "netmod (streams spbridge and spbridge2, round 2026-12-06 parts 3 and 4)",
         "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, "
                        "re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the "
                        "same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and "
                        "writes on each deck cell the variant whose side towards its twin is open: no railing, tower "
                        "leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long "
-                       "suspension bridges, both axes; the suspension towers and arch-end pylons keep their inner "
-                       "leg as a central pier, the arch spans keep their tops (one canopy). 3 variants per deck piece "
+                       "suspension bridges, both axes, the bridge-end ramps and the arch approach decks included (0.2.0: "
+                       "no median of inner railings or curbs at the ends); the suspension towers and arch-end pylons "
+                       "keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 3 variants "
+                       "per piece "
                        "(side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a "
                        "game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by "
                        "`py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped).",

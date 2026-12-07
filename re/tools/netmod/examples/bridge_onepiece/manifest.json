@@ -2,10 +2,52 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_onepiece",
- "version": "0.1.0",
- "author": "netmod (stream spbridge, round 2026-12-06 part 3)",
- "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and writes on each deck cell the variant whose side towards its twin is open: no railing, tower leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long suspension bridges, both axes; the suspension towers and arch-end pylons keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 3 variants per deck piece (side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by `py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (streams spbridge and spbridge2, round 2026-12-06 parts 3 and 4)",
+ "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and writes on each deck cell the variant whose side towards its twin is open: no railing, tower leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long suspension bridges, both axes, the bridge-end ramps and the arch approach decks included (0.2.0: no median of inner railings or curbs at the ends); the suspension towers and arch-end pylons keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 3 variants per piece (side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by `py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped).",
  "variants": [
+  {
+   "id": 31000,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31000"
+   }
+  },
+  {
+   "id": 31001,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31001"
+   }
+  },
+  {
+   "id": 31002,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31002"
+   }
+  },
   {
    "id": 31003,
    "base": 88,
@@ -88,6 +130,48 @@
    "art": {
     "from": 87,
     "png_dir": "art/31008"
+   }
+  },
+  {
+   "id": 31009,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31009"
+   }
+  },
+  {
+   "id": 31010,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31010"
+   }
+  },
+  {
+   "id": 31011,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31011"
    }
   },
   {
@@ -1601,15 +1685,273 @@
     "from": 16049,
     "png_dir": "art/31119"
    }
+  },
+  {
+   "id": 31120,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31120"
+   }
+  },
+  {
+   "id": 31121,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31121"
+   }
+  },
+  {
+   "id": 31122,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31122"
+   }
+  },
+  {
+   "id": 31123,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31123"
+   }
+  },
+  {
+   "id": 31124,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31124"
+   }
+  },
+  {
+   "id": 31125,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31125"
+   }
+  },
+  {
+   "id": 31126,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31126"
+   }
+  },
+  {
+   "id": 31127,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31127"
+   }
+  },
+  {
+   "id": 31128,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31128"
+   }
+  },
+  {
+   "id": 31129,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31129"
+   }
+  },
+  {
+   "id": 31130,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31130"
+   }
+  },
+  {
+   "id": 31131,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31131"
+   }
+  },
+  {
+   "id": 31132,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31132"
+   }
+  },
+  {
+   "id": 31133,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31133"
+   }
+  },
+  {
+   "id": 31134,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31134"
+   }
+  },
+  {
+   "id": 31135,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31135"
+   }
+  },
+  {
+   "id": 31136,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31136"
+   }
+  },
+  {
+   "id": 31137,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31137"
+   }
   }
  ],
  "onepiece_lines": [
+  "spb 31000 18051 1 x",
+  "spb 31001 18051 2 x",
+  "spb 31002 18051 3 x",
   "spb 31003 88 1 x",
   "spb 31004 88 2 x",
   "spb 31005 88 3 x",
   "spb 31006 87 1 x",
   "spb 31007 87 2 x",
   "spb 31008 87 3 x",
+  "spb 31009 18050 1 z",
+  "spb 31010 18050 2 z",
+  "spb 31011 18050 3 z",
   "spb 31012 11271 1 z",
   "spb 31013 11271 2 z",
   "spb 31014 11271 3 z",
@@ -1717,6 +2059,24 @@
   "spb 31116 16050 3 z",
   "spb 31117 16049 1 z",
   "spb 31118 16049 2 z",
-  "spb 31119 16049 3 z"
+  "spb 31119 16049 3 z",
+  "spb 31120 18052 1 x",
+  "spb 31121 18052 2 x",
+  "spb 31122 18052 3 x",
+  "spb 31123 18053 1 z",
+  "spb 31124 18053 2 z",
+  "spb 31125 18053 3 z",
+  "spb 31126 18069 1 x",
+  "spb 31127 18069 2 x",
+  "spb 31128 18069 3 x",
+  "spb 31129 18070 1 z",
+  "spb 31130 18070 2 z",
+  "spb 31131 18070 3 z",
+  "spb 31132 16067 1 x",
+  "spb 31133 16067 2 x",
+  "spb 31134 16067 3 x",
+  "spb 31135 16070 1 z",
+  "spb 31136 16070 2 z",
+  "spb 31137 16070 3 z"
  ]
 }

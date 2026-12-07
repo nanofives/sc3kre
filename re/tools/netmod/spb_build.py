@@ -4,7 +4,14 @@ bridges, one per family. SC3_PID / SC3_CITY as roadover_drive.py. Start the game
 Road tool lays two rows) and, for bridges over land, SC3NETMOD_FORCESPAN=2. Each drag: camera on its middle, Road
 tool, posted drag, then a posted click on "Si" of the bridge question (one question per avenue, roadmenu ONEASK).
 
-  py -3.12 spb_build.py X0,Z0 X1,Z1 [X0,Z0 X1,Z1 ...]
+  py -3.12 spb_build.py X0,Z0 X1,Z1 [X0,Z0 X1,Z1 ...] [--gz]
+
+--gz (stream spbridge2): the drag goes through fb_drive.py gzdrag (the engine's own GZ mouse events) and the bridge
+question is answered Yes inside the call, a refusal (0x285) answered No: no modal dialog stays up. Measured
+2026-12-07: with posted input a 0x285 refusal dialog stayed open for 150 s while this driver posted Escape and tool
+commands, and on closing it the game faulted in cSLCityViewSelectionHandler::UpdateStatusDisplay (SIMNTWRK
+0x1002596b, *(this+0x14) NULL) called from CVOnMouseUpL 0x10025b3c. Drag starts and ends need 4 land cells beyond the
+water (the stock approach, re/analysis/FORCE_BRIDGE.md 1): spb_water.py finds them.
 """
 import os
 import subprocess
@@ -23,6 +30,8 @@ def run(*a):
 
 
 def main(a):
+    gz = "--gz" in a
+    a = [t for t in a if t != "--gz"]
     if len(a) < 3 or len(a) % 2 == 0:
         print(__doc__)
         return 2
@@ -34,6 +43,13 @@ def main(a):
             run(RD, "cam", "%d,%d" % ((x0 + x1) // 2, (z0 + z1) // 2), "2")
         run(RD, "tool", "road")
         time.sleep(0.5)
+        if gz:
+            sys.path.insert(0, os.path.dirname(RD))
+            import roadover_drive as R
+            q0, q1 = R.px((x0, z0)), R.px((x1, z1))
+            run(os.path.join(HERE, "fb_drive.py"), "gzdrag", "%d,%d" % q0, "%d,%d" % q1)
+            time.sleep(3)
+            continue
         run(RD, "drag", p0, p1)
         time.sleep(2.5)
         run(CLI, "click", "441", "357")         # Si on the bridge question (Engineer's Report, 800x600)
