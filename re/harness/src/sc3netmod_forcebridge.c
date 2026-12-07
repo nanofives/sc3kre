@@ -234,8 +234,14 @@ static int fbx_cross(int k, DWORD net) {
 static int fbx_across(int k, int px, int pz, int x, int z) {
     return g_fbx[k].axis ? (pz == z && (px == x - 1 || px == x + 1)) : (px == x && (pz == z - 1 || pz == z + 1));
 }
+/* VARCOL (stream viaduct, 2026-12-07; SC3NETMOD_FBVARCOL=0: off): a variant of a column is that column (g_base), so
+   the viaduct's concrete piers 31800 / 31801 (package bridge_viaduct, bases 87 / 11265) and bridgemat's material
+   towers refuse a drag across them (FB_R_PIER) and a forced span over a network (FB_R_COLUMN) like the stock piece */
+static int g_fb_varcol = -1;
 static int fb_col_net(DWORD id) {             /* the network of a column piece, 0 = not a column */
     int i;
+    if (g_fb_varcol < 0) g_fb_varcol = !env_off("SC3NETMOD_FBVARCOL");
+    if (g_fb_varcol && id < 65536 && g_base[id]) id = g_base[id];
     for (i = 0; i < (int)(sizeof(g_fb_cols) / sizeof(g_fb_cols[0])); i++) if (g_fb_cols[i] == id) return g_fb_col_net[i];
     return 0;
 }
