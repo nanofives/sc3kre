@@ -162,6 +162,7 @@ static int table_read(const char *path) {
             !strncmp(p, "bvr ", 4) || !strncmp(p, "bvo ", 4) ||
             !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4)) continue;   /* task boulevard, avslope, avends F3, orthfix (BVXART: bvq), roadmenu r4 (BVB: bvb) */
         if (!strncmp(p, "sle ", 4)) continue;            /* task slopeend: SLE lines, read by rbt_install */
+        if (!strncmp(p, "spb ", 4)) continue;            /* stream spbridge: SPB lines, read by rbt_install */
         if (!strncmp(p, "rbt9 ", 5)) continue;           /* RBT9 lines, read by rbt_install (task bigrbt) */
         if (!strncmp(p, "bvxb ", 5) || !strncmp(p, "bvxa ", 5)) continue;   /* task bvx: read by rbt_install */
         if (!strncmp(p, "bvxc ", 5) || !strncmp(p, "bvj ", 4)) continue;   /* task bvlanes: read by rbt_install */
@@ -1523,6 +1524,7 @@ static int netramp_install(BYTE *m) {
 #include "sc3netmod_sle.c"          /* task slopeend: SLE, rounded road ends on slopes (SC3NETMOD_SLE=0) */
 #include "sc3netmod_avl.c"          /* task avcore: AVL, one-way avenue halves on RBT's hooks (SC3NETMOD_AVL=0) */
 #include "sc3netmod_avp.c"          /* task avpaint: AVP, the avenue look on bands AVL leaves two-way (SC3NETMOD_AVP=0) */
+#include "sc3netmod_spbridge.c"     /* stream spbridge: SPB, parallel road bridges drawn as one deck (SC3NETMOD_SPB=0) */
 #include "sc3netmod_lanes.c"        /* task lanedensity: road density honours turn matrices (SC3NETMOD_LANEDENSITY) */
 #include "sc3netmod_stylepick.c"    /* task stylepick: the building style picks new buildings (SC3NETMOD_STYLEPICK=0) */
 #include "sc3netmod_forcebridge.c"  /* task forcebridge: FORCEBRIDGE, bridges forced over land (SC3NETMOD_FORCEBRIDGE=0) */
