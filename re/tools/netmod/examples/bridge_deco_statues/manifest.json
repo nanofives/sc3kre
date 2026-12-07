@@ -1,0 +1,572 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_deco_statues",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgedeco, round 2026-12-06 part 4)",
+ "description": "Memorial bridge with statues: every new road bridge of the arch span band (6..9) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_statues` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 32400,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues",
+    "ENGLISH": "Puente monumental con estatuas"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32400"
+   }
+  },
+  {
+   "id": 32401,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues",
+    "ENGLISH": "Puente monumental con estatuas"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32401"
+   }
+  },
+  {
+   "id": 32402,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues",
+    "ENGLISH": "Puente monumental con estatuas"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32402"
+   }
+  },
+  {
+   "id": 32403,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues",
+    "ENGLISH": "Puente monumental con estatuas"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32403"
+   }
+  },
+  {
+   "id": 32404,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues",
+    "ENGLISH": "Puente monumental con estatuas"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32404"
+   }
+  },
+  {
+   "id": 32405,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues",
+    "ENGLISH": "Puente monumental con estatuas"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32405"
+   }
+  },
+  {
+   "id": 32440,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32440"
+   }
+  },
+  {
+   "id": 32441,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32441"
+   }
+  },
+  {
+   "id": 32442,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32442"
+   }
+  },
+  {
+   "id": 32443,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32443"
+   }
+  },
+  {
+   "id": 32444,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32444"
+   }
+  },
+  {
+   "id": 32445,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32445"
+   }
+  },
+  {
+   "id": 32446,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32446"
+   }
+  },
+  {
+   "id": 32447,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32447"
+   }
+  },
+  {
+   "id": 32448,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32448"
+   }
+  },
+  {
+   "id": 32449,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32449"
+   }
+  },
+  {
+   "id": 32450,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32450"
+   }
+  },
+  {
+   "id": 32451,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32451"
+   }
+  },
+  {
+   "id": 32452,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32452"
+   }
+  },
+  {
+   "id": 32453,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32453"
+   }
+  },
+  {
+   "id": 32454,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32454"
+   }
+  },
+  {
+   "id": 32455,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32455"
+   }
+  },
+  {
+   "id": 32456,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32456"
+   }
+  },
+  {
+   "id": 32457,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece with its twin",
+    "ENGLISH": "Puente monumental con estatuas, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32457"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 4,
+   "expect": {
+    "axis": 0,
+    "min_len": 6,
+    "a": [
+     [
+      18052,
+      2
+     ]
+    ],
+    "b": [
+     [
+      18069,
+      0
+     ]
+    ],
+    "span": [
+     [
+      18067,
+      0
+     ],
+     [
+      18065,
+      0
+     ],
+     [
+      18063,
+      0
+     ],
+     [
+      18061,
+      0
+     ],
+     [
+      18059,
+      0
+     ],
+     [
+      18057,
+      0
+     ]
+    ],
+    "d": [
+     [
+      18069,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18052,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 4,
+   "record": {
+    "axis": 0,
+    "min_len": 6,
+    "a": [
+     [
+      32404,
+      2
+     ]
+    ],
+    "b": [
+     [
+      32400,
+      0
+     ]
+    ],
+    "span": [
+     [
+      32402,
+      0
+     ],
+     [
+      32400,
+      0
+     ]
+    ],
+    "d": [
+     [
+      32400,
+      0
+     ]
+    ],
+    "e": [
+     [
+      32404,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 5,
+   "expect": {
+    "axis": 1,
+    "min_len": 6,
+    "a": [
+     [
+      18053,
+      2
+     ]
+    ],
+    "b": [
+     [
+      18070,
+      0
+     ]
+    ],
+    "span": [
+     [
+      18058,
+      0
+     ],
+     [
+      18060,
+      0
+     ],
+     [
+      18062,
+      0
+     ],
+     [
+      18064,
+      0
+     ],
+     [
+      18066,
+      0
+     ],
+     [
+      18068,
+      0
+     ]
+    ],
+    "d": [
+     [
+      18070,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18053,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 5,
+   "record": {
+    "axis": 1,
+    "min_len": 6,
+    "a": [
+     [
+      32405,
+      2
+     ]
+    ],
+    "b": [
+     [
+      32401,
+      0
+     ]
+    ],
+    "span": [
+     [
+      32403,
+      0
+     ],
+     [
+      32401,
+      0
+     ]
+    ],
+    "d": [
+     [
+      32401,
+      0
+     ]
+    ],
+    "e": [
+     [
+      32405,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 32440 32400 1 x",
+  "spb 32441 32400 2 x",
+  "spb 32442 32400 3 x",
+  "spb 32443 32401 1 z",
+  "spb 32444 32401 2 z",
+  "spb 32445 32401 3 z",
+  "spb 32446 32402 1 x",
+  "spb 32447 32402 2 x",
+  "spb 32448 32402 3 x",
+  "spb 32449 32403 1 z",
+  "spb 32450 32403 2 z",
+  "spb 32451 32403 3 z",
+  "spb 32452 32404 1 x",
+  "spb 32453 32404 2 x",
+  "spb 32454 32404 3 x",
+  "spb 32455 32405 1 z",
+  "spb 32456 32405 2 z",
+  "spb 32457 32405 3 z"
+ ]
+}

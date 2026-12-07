@@ -1,0 +1,564 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_deco_towers",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgedeco, round 2026-12-06 part 4)",
+ "description": "Stone bridge with gate towers: every new road bridge of the suspension span band (10..17) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_towers` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 32200,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers",
+    "ENGLISH": "Puente de piedra con torres"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32200"
+   }
+  },
+  {
+   "id": 32201,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers",
+    "ENGLISH": "Puente de piedra con torres"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32201"
+   }
+  },
+  {
+   "id": 32202,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers",
+    "ENGLISH": "Puente de piedra con torres"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32202"
+   }
+  },
+  {
+   "id": 32203,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers",
+    "ENGLISH": "Puente de piedra con torres"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32203"
+   }
+  },
+  {
+   "id": 32204,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers",
+    "ENGLISH": "Puente de piedra con torres"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32204"
+   }
+  },
+  {
+   "id": 32205,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers",
+    "ENGLISH": "Puente de piedra con torres"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32205"
+   }
+  },
+  {
+   "id": 32240,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32240"
+   }
+  },
+  {
+   "id": 32241,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32241"
+   }
+  },
+  {
+   "id": 32242,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32242"
+   }
+  },
+  {
+   "id": 32243,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32243"
+   }
+  },
+  {
+   "id": 32244,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32244"
+   }
+  },
+  {
+   "id": 32245,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32245"
+   }
+  },
+  {
+   "id": 32246,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32246"
+   }
+  },
+  {
+   "id": 32247,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32247"
+   }
+  },
+  {
+   "id": 32248,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32248"
+   }
+  },
+  {
+   "id": 32249,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32249"
+   }
+  },
+  {
+   "id": 32250,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32250"
+   }
+  },
+  {
+   "id": 32251,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32251"
+   }
+  },
+  {
+   "id": 32252,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32252"
+   }
+  },
+  {
+   "id": 32253,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32253"
+   }
+  },
+  {
+   "id": 32254,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32254"
+   }
+  },
+  {
+   "id": 32255,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32255"
+   }
+  },
+  {
+   "id": 32256,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32256"
+   }
+  },
+  {
+   "id": 32257,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece with its twin",
+    "ENGLISH": "Puente de piedra con torres, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32257"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 2,
+   "expect": {
+    "axis": 0,
+    "min_len": 10,
+    "a": [
+     [
+      18051,
+      2
+     ]
+    ],
+    "b": [
+     [
+      88,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11268,
+      0
+     ],
+     [
+      11269,
+      0
+     ],
+     [
+      83,
+      0
+     ],
+     [
+      82,
+      0
+     ],
+     [
+      81,
+      0
+     ]
+    ],
+    "d": [
+     [
+      88,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18051,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 2,
+   "record": {
+    "axis": 0,
+    "min_len": 10,
+    "a": [
+     [
+      32204,
+      2
+     ]
+    ],
+    "b": [
+     [
+      32200,
+      0
+     ]
+    ],
+    "span": [
+     [
+      32202,
+      0
+     ],
+     [
+      32200,
+      0
+     ]
+    ],
+    "d": [
+     [
+      32200,
+      0
+     ]
+    ],
+    "e": [
+     [
+      32204,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 3,
+   "expect": {
+    "axis": 1,
+    "min_len": 10,
+    "a": [
+     [
+      18050,
+      2
+     ]
+    ],
+    "b": [
+     [
+      11271,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11270,
+      0
+     ],
+     [
+      11272,
+      0
+     ],
+     [
+      11275,
+      0
+     ],
+     [
+      11274,
+      0
+     ],
+     [
+      11273,
+      0
+     ]
+    ],
+    "d": [
+     [
+      11271,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18050,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 3,
+   "record": {
+    "axis": 1,
+    "min_len": 10,
+    "a": [
+     [
+      32205,
+      2
+     ]
+    ],
+    "b": [
+     [
+      32201,
+      0
+     ]
+    ],
+    "span": [
+     [
+      32203,
+      0
+     ],
+     [
+      32201,
+      0
+     ]
+    ],
+    "d": [
+     [
+      32201,
+      0
+     ]
+    ],
+    "e": [
+     [
+      32205,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 32240 32200 1 x",
+  "spb 32241 32200 2 x",
+  "spb 32242 32200 3 x",
+  "spb 32243 32201 1 z",
+  "spb 32244 32201 2 z",
+  "spb 32245 32201 3 z",
+  "spb 32246 32202 1 x",
+  "spb 32247 32202 2 x",
+  "spb 32248 32202 3 x",
+  "spb 32249 32203 1 z",
+  "spb 32250 32203 2 z",
+  "spb 32251 32203 3 z",
+  "spb 32252 32204 1 x",
+  "spb 32253 32204 2 x",
+  "spb 32254 32204 3 x",
+  "spb 32255 32205 1 z",
+  "spb 32256 32205 2 z",
+  "spb 32257 32205 3 z"
+ ]
+}
