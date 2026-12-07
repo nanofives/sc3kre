@@ -29,12 +29,24 @@ Brief with owner calls: `re/sessions/ROUND_2026-12-06_build_tools_styles_menu.md
 | menubtn | Multiplayer and Styles buttons on the main menu with generated sheet art | `verify/menubtn/RESULTS.md` |
 | sc3kuint | plan for thronekidd's SC3KU v2026.12.03 (collisions, draft note) | `re/analysis/SC3KU_INTEGRATION.md` |
 
+Part 2 (2026-12-06 evening) and part 3 (2026-12-07) are merged too; all 13 DLLs build on main (`dev\mergecheck`).
+Release `sc3mods-2026-12-06b` was prepared from part 2 (`verify/mods_release_1206b/RESULTS.md`, untracked, zip in `stage`)
+and the owner said "not yet" on 2026-12-07. Part 3 is NOT in that prepared build.
+
+| part 3 stream | what is on main | record |
+|---|---|---|
+| langrev | de / fr / it / nl / sv mod text reviewed, 564 lines, stock game terms | `verify/langrev/CHANGES.md` |
+| bricklane | per-language building names in bldimport (Spanish text copy), stager ships `mods\styles`, `zip_sync.py`; Brick Lane installed in `stage\src` | `verify/bricklane/RESULTS.md` |
+| menubtn4 | MAXIS block at stock size / one border line / board edge; MENULBL sharp menu labels (`SC3RESIZE_MENULBL`) | `verify/menubtn/RESULTS.md` round 4 |
+| spbridge | parallel road bridges drawn as one bridge: SPB block (`SC3NETMOD_SPB`), netpack `bridge_onepiece` 0.1.0 (ids 31003..31119, art in MAIN gitignored, NOT installed in `stage\src`) | `verify/spbridge/RESULTS.md`, `re/analysis/BRIDGE_TYPES.md` |
+
 Open before a release:
-- Install into `stage\src`: netpack `avenue_bridge` (art in MAIN `re/tools/netmod/examples/avenue_bridge/art`, gitignored), `bridge_underpass` (art + ledger only in `dev\forcebridge`, kept for this), Brick Lane style (ini, bmp, 9 buildings).
-- de / fr / it / nl / sv text of the round not reviewed.
-- Not built: road under a road bridge (router hops adjacent road cells), boulevards at parallel bridges, AVB HOP past 64 deck rows, earlier avenue rows stay when a later forced row is refused (needs `sc3_force_span_rows`), forced-bridge avenue with row 2 refused not tested, Europolis 1024 forced bridge refused at SIMDIRT CanPrepareForRoad (cause not found).
-- Owner calls not answered: dropdown vs panel for road widths, avenue side rule, ridge vs cut on flat land, menu button placement and default, water hint defaults, style defaults, SC3KU (extra load list, LICENSE scope, sending the note, installing his Nano edition for three runs).
-- Player report 2026-12-06 (Blitzprog, Steam, English): New City sizes still absent on 12-06; stream `sizeopt`, `verify/sizeopt/RESULTS.md`.
+- Install `bridge_onepiece` into `stage\src` (about 5 min), combined smoke on main, new release prep (the 12-06b zip is stale).
+- Not run: multiplayer with SPB, a fresh non-forced one-piece bridge over water, netpack selftest to the end (stopped at 1 h, 38 passed).
+- spbridge leftovers: ramp cells 18051 / 18050 at the bridge ends keep two inner railings; specks on the long suspension deck at zoom 4.
+- New text after langrev (menu_sharp_labels row, mt_spbridge row) is unreviewed in de / fr / it / nl / sv.
+- Owner calls open: bridge type selector, median on the one-piece deck, more bridge kinds; MAXIS block size and Multijugador label under its sheet; Brick Lane ticked by default; building name translations.
+- The reply to Blitzprog (`verify/sizeopt/RESULTS.md`) waits for the release.
 
 ## Current state, 2026-12-01 (read this first)
 
