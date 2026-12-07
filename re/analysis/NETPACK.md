@@ -261,5 +261,6 @@ id another installed package holds; this list is the record of what is reserved 
 | 31200..31999 | bridge material variants (task bridgemat) and their one-piece forms: six `bridge_mat_*` packages in blocks of 100, 31200..31787 used | 2026-12-07 (orchestrator, round 12-06 part 4) |
 | 31800..31999 | `bridge_viaduct` (task viaduct): 31800..31803 pier and ramp pieces, 31804..31809 reserved, 31810..31821 one-piece forms, 31822..31999 free | 2026-12-07 (orchestrator, round 12-06 part 4) |
 | 32000..32799 | decorated bridges (task bridgedeco): `bridge_deco_lamps` / `towers` / `statues` / `obelisks`, package k at 32000 + 200 k, pieces from slot 0, one-piece forms from slot 40; used 32000..32051, 32200..32257, 32400..32457, 32600..32657 | 2026-12-07 (orchestrator, round 12-06 part 4) |
+| 32800..33599 | one-piece rail and highway bridges (task hwrail1) | 2026-12-08 (orchestrator, round 12-06 part 4) |
 | 36000.. | landmark / growable packages (36001, 36100..36121) | 2026-11 / 12 |
 | 45000..54103, 60000..60090 | third party: thronekidd's SC3KU (Estate / farm roads, monorail; re/analysis/SC3KU_INTEGRATION.md 3.11) | not ours |
