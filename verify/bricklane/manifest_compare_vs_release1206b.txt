@@ -1,0 +1,15 @@
+release_1206b 3724 files, release_bricklane 3727 files
+added   mods/netmod/overlay/Apps/Res/Sprites/B1D10001_bldimport.DAT own 
+added   mods/styles/brick_lane.bmp own 
+added   mods/styles/brick_lane.ini own 
+changed mods/netmod/overlay/Apps/Res/BUILDFAM.IXF 
+changed mods/netmod/overlay/Apps/Res/Occupant/OccupantAttribs_Korea.IXF 
+changed mods/netmod/overlay/Apps/Res/Sprites/CSAttrib_Korea.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/DUTCH/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/English-UK/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/ENGLISH/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/FRENCH/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/GERMAN/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/ITALIAN/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/Apps/Res/Text/SWEDISH/SC3StringsNetpack.IXF 
+changed mods/netmod/overlay/langtwin/es/Apps/Res/Text/ENGLISH/SC3StringsNetpack.IXF 
