@@ -1758,3 +1758,6 @@ resize.mt_extra_more=och %d till (se sc3mods.log)
 forcebridge.r_pipes=Kan inte tvinga bron: vattenledningar eller tunnelbana under en påfart
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
 forcebridge.r_beside=Kan inte tvinga bron: något bredvid en påfart hindrar markarbetet
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Sharp menu text
+menulbl.page_box=Skarpa menytexter

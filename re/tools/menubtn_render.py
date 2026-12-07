@@ -35,19 +35,38 @@ FW, FH = 150, 138          # frame size (stock frames are 91..281 wide; Terreno 
 NFR = 8
 LIGHT = np.array([-0.30, -0.60, 1.0])   # lights the left-facing (south) walls, as the stock props
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
-AMP, WAVE_K = 2.6, 10.0           # flutter height (px) and wave number (radians per unit of u/v)
+AMP, WAVE_K = 2.2, 6.0            # flutter height (px) and wave number (radians per unit of u/v). Round 4 (owner: the sheet in
+                                  # the animation does not follow the stock style): round 2's 2.6 / 10.0 bent the edges into
+                                  # S-curves (edge off its line by up to 3.5 px, near corner travel 4 px, near edge turn 4.4 deg)
+                                  # where the stock sheets bend as a whole (Terreno, Preferencias: 1.0..2.4 px, 2 px, 2.5..3.2
+                                  # deg). Now 1.0..2.6 px, 2..3 px, 3.1 deg, and the light on the paper changes 6.0..8.0 grey
+                                  # levels on 22..32% of its pixels per step (stock paper only: 6.3..11.8 on 21..37%)
 PAPER_AMB, PAPER_DIF, SHEEN = 0.62, 0.50, 0.75
 HALF = LIGHT + np.array([0.0, -0.64, 0.77])   # Blinn half vector (the viewer is above, toward -Y)
 HALF = HALF / np.linalg.norm(HALF)
-TB_UV = (0.535, 0.680, 0.934, 0.934)   # title block (u0, v0, u1, v1). Stock blocks keep about the same SCREEN size on
-                                        # every sheet (Cargar 46 x 26 px, Escenario 41 x 22, Inicial 36 x 19), not a share
-                                        # of the paper, so ours is sized to Escenario (same frame height): about 40 x 22 px.
+TB_UV = (0.722, 0.790, 0.955, 0.955)   # title block (u0, v0, u1, v1). Round 4: the stock block is a near-constant SHARE of
+                                        # the paper, not a screen size: its long side is 0.21..0.24 of the paper's near-left
+                                        # edge on Cargar (46 of 202 px), Terreno (24 of 103), Preferencias (23 of 108) and Nueva
+                                        # (about 45 of 185); only Escenario is 0.40 (34 of 85, its paper is small in the frame).
+                                        # Rounds 2..3 used 0.40 (40 x 22 px on our 100 px edge). Now 24 x 14 px, the size of
+                                        # Terreno's and Preferencias' blocks, whose frames and papers match ours (103 / 108 px).
                                         # Round 3: u1 = v1 = the centre of the inset border (0.9235..0.945), because on every
                                         # stock sheet the block's bottom side IS the border and its right heavy side sits on
                                         # the right border (round 2 floated it 1..4 px inside, on the faint inner line)
 TB_MESH = (16, 8)                       # round 3: the block is sent to the mod as a (16+1) x (8+1) grid of screen points per
                                         # frame, the paper surface itself, so the stamp rides the ripple (round 2 sent 3
                                         # corners: an affine map that missed the curved paper by 1.2..3.9 px per frame)
+BORDER = (0.045, 5 / 512, (128, 146, 236))   # round 4: the inset border, (centre from the edge, width, colour), in UV.
+                                        # Every stock sheet has ONE thin line (1 px of (123..148, 142..162, 222..255)) 2..3 px
+                                        # inside the paper edge; rounds 1..3 drew a 2.2 px (92,104,222) line 4..5 px in plus a
+                                        # faint second line (INNER_LINE)
+INNER_LINE = False
+TB_HEAVY = 9 / 512                      # the block's heavy short sides (stock Terreno / Preferencias at this block size: about
+                                        # half the darkness of round 3's 2.8 px across a row)
+TB_THIN = (100, 116, 226)               # the block's thin top side (stock: the border's weight, a little darker)
+EDGE = (6.5, (46, 66, 82), (40, 58, 72))  # round 4: the board's edge under the two near sides (depth px, colour facing the
+                                        # viewer, colour facing right). Stock: a dark slate band (41..49, 60..85, 66..90),
+                                        # 3..4 px tall on screen, on every sheet; rounds 1..3 drew 1.3 px of (150,160,205)
 RIGID_M, RIGID_FALL, RIGID_TILT = 0.05, 0.22, (3.4, 2.6)       # round 3: the near corner moves as one rigid piece like stock (margin around the
                                         # block, then a smooth fall-off to the free ripple, in UV)
 
@@ -197,24 +216,24 @@ def paper_texture(size, seed, shadows, ao=None, deco=None):
         p = int(S * (0.07 + 0.86 * k / 8))
         dl.line([(p, int(S * 0.07)), (p, int(S * 0.93))], fill=grid, width=lw)
         dl.line([(int(S * 0.07), p), (int(S * 0.93), p)], fill=grid, width=lw)
-    b1 = int(S * 0.085)
-    dl.rectangle([b1, b1, S - b1, S - b1], outline=(130, 142, 236, 255), width=lw)
+    if INNER_LINE:                                              # round 1..3: a faint second line inside the border
+        b1 = int(S * 0.085)
+        dl.rectangle([b1, b1, S - b1, S - b1], outline=(130, 142, 236, 255), width=lw)
     dl.rectangle([tb[0] - 1, tb[1] - 1, S, S], fill=(0, 0, 0, 0))
     im = Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
     dr = ImageDraw.Draw(im)
-    bord = (92, 104, 222)
-    b0 = int(S * 0.055)
-    dr.rectangle([b0, b0, S - b0, S - b0], outline=bord, width=max(2, S // 45))
+    bw = max(1, round(S * BORDER[1]))
+    b0 = round(S * BORDER[0] - bw / 2)                         # the box is drawn inward from b0: centre at BORDER[0]
+    dr.rectangle([b0, b0, S - 1 - b0, S - 1 - b0], outline=BORDER[2], width=bw)
     # title block in the stock layout (measured on Cargar, Escenario, Inicial and Nueva frame 0): its bottom side is the
     # inset border itself, its right heavy side lies on the right border, a heavy left side and a thin top side close it.
     # Stock weights and ink: heavy sides 2..3 px of (33..41, 43..53, 137..161), thin sides 1 px; round 2 drew 1 px heavy
     # sides of (74,84,190) and a 0.4 px top side that the blur erased. The MAXIS ring and letters are NOT drawn here: the
     # mod copies them from the game's own sheet at run time.
     ink = (36, 46, 150)
-    hw = max(3, round(S * 0.027))                     # 14 px of 512 = 2.8 px on the 104 px paper
+    hw = max(3, round(S * TB_HEAVY))                  # round 4: 9 px of 512 = 1.7 px (round 3: 14 = 2.8 px)
     tw = max(1, round(S * 0.0095))                    # 5 px = 1 px
-    dr.line([(tb[0], tb[1] + tw / 2), (tb[2], tb[1] + tw / 2)], fill=(64, 76, 190), width=tw)
-    dr.line([(tb[0], tb[3]), (tb[2], tb[3])], fill=(64, 76, 190), width=tw)
+    dr.line([(tb[0], tb[1] + tw / 2), (tb[2], tb[1] + tw / 2)], fill=TB_THIN, width=tw)
     dr.line([(tb[0] + hw / 2, tb[1]), (tb[0] + hw / 2, tb[3] + tw / 2)], fill=ink, width=hw)
     dr.line([(tb[2], tb[1]), (tb[2], tb[3] + tw / 2)], fill=ink, width=hw)
     if deco:
@@ -271,7 +290,7 @@ def rigid_weight(u, v):
     return x * x * (3 - 2 * x)
 
 
-def paper_height(u, v, f, amp=AMP):
+def paper_height(u, v, f, amp=None):
     """Flutter: a wave travelling across the sheet (1.4 crests on the diagonal), one loop over 8 frames, larger at the
     free corners, plus a slow rock. Round 2 (owner: "make sure they are animated"): the stock sheets change 10..17 grey
     levels on 28..49% of their pixels from one frame to the next, round 1 changed 5 on 12%, so the slope of the wave
@@ -281,6 +300,7 @@ def paper_height(u, v, f, amp=AMP):
     curled and rippled under the block (the near edge turned 8.6 deg and the block sat 6.5 deg off the paper edges
     beside it). So the near corner is a plane (the curl's plane fit there) that rises and falls with the wave's value at
     the block centre and keeps the slow rock; the free ripple takes over beyond RIGID_FALL."""
+    amp = AMP if amp is None else amp
     ph = 2 * math.pi * f / NFR
     env = 0.45 + 0.55 * (np.abs(u - 0.5) + np.abs(v - 0.5))
     rock = 0.9 * np.sin(ph + 1.0) * (u - 0.5) + 0.7 * np.cos(ph) * (v - 0.5)
@@ -327,14 +347,15 @@ def draw_paper(cv, cam, side, f, tex, n=22):
         Y = (0.5 - vv) * side
         Z = paper_height(uu, vv, f)
         top = cam.project(X, Y, Z)
-        bot = cam.project(X, Y, Z - 1.3)
+        bot = cam.project(X, Y, Z - EDGE[0])
         for k in range(n):
             PP1 = np.array([top[k], top[k + 1], bot[k + 1]])
             PP2 = np.array([top[k], bot[k + 1], bot[k]])
-            UV = np.zeros((3, 2))
-            c = flat((150, 160, 205))
-            cv.tri(PP1, UV, c, 1.0)
-            cv.tri(PP2, UV, c, 1.0)
+            UV = np.array([[0, 0], [0, 0], [0, 1]], float), np.array([[0, 0], [0, 1], [0, 1]], float)
+            c = flat(EDGE[1] if edge == "near_u" else EDGE[2])
+            shade = lambda u, v: 1.12 - 0.24 * v                 # lit along the top lip, darker toward the bottom
+            cv.tri(PP1, UV[0], c, shade)
+            cv.tri(PP2, UV[1], c, shade)
 
 
 # --------------------------------------------------------------------------------------------- props

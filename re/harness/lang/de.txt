@@ -1758,3 +1758,6 @@ resize.mt_extra_more=und %d weitere (siehe sc3mods.log)
 forcebridge.r_pipes=Brücke nicht erzwingbar: Wasserrohre oder U-Bahn unter einer Zufahrt
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
 forcebridge.r_beside=Brücke nicht erzwingbar: Etwas neben einer Zufahrt verhindert die Erdarbeiten
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Sharp menu text
+menulbl.page_box=Scharfe Menütexte
