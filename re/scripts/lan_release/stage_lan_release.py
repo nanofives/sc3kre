@@ -9,6 +9,8 @@ The folder is a complete, playable SimCity 3000 Unlimited install plus the mods,
                              copy on each PC to import sc3mods.dll (2026-10-27, replaces the version.dll proxy).
   Cities\ Buildings\ Scripts\ the game's own folders
   mods\netmod\overlay|tables  the installed netpack packages (sc3netmod serves them; nothing under Apps\ is replaced)
+  mods\styles\               the package building styles (<name>.ini + its Icon), read by sc3netmod STYLESETS. Not
+                             _defaults.ini (the player's ticks) nor styles made in the Styles window (Source=editor)
   (no launcher file)         the updater creates "SimCity 3000 (mods).lnk" -> Apps\SC3U.exe on each PC
   sc3_update.ps1, update.bat the updater (copies of the files beside this script)
   sc3mods_patch.ps1          adds the sc3mods.dll import to this PC's SC3U.exe; the updater runs it, -Restore undoes it
@@ -57,6 +59,32 @@ MOD_BINS = ["sc3resize.dll", "sc3bigcity.dll", "sc3overscroll.dll", "sc3simrun.d
             # forwarders; SC3U.exe loads it because sc3mods_patch.ps1 adds an import for it to the exe (run per PC by
             # sc3_update). "Stock" = run sc3mods_patch.ps1 -Restore, or set SC3MODS_OFF=1. See verify/importldr/RESULTS.md.
 NETMOD_PARTS = ["overlay", "tables"]          # not ledger.json (dev-PC paths) nor packs (sources, reinstall only)
+
+
+def package_styles(game):
+    r"""bricklane 2026-12-07: -> [file names] in <game>\mods\styles to ship: each <name>.ini that is not per-PC state
+    (_defaults.ini and any file starting with _) and not made in the Styles window (Source=editor, the player's own),
+    plus the Icon= file it names when that file is there. Same keys as sc3netmod_stylesets.c ss_load_one."""
+    d = os.path.join(game, "mods", "styles")
+    if not os.path.isdir(d):
+        return []
+    out = []
+    for f in sorted(os.listdir(d), key=str.lower):
+        if not f.lower().endswith(".ini") or f.startswith("_") or not os.path.isfile(os.path.join(d, f)):
+            continue
+        keys = {}
+        with open(os.path.join(d, f), encoding="utf-8-sig", errors="replace") as fh:
+            for ln in fh:
+                k, eq, v = ln.partition("=")
+                if eq and not ln.lstrip().startswith(";"):
+                    keys.setdefault(k.strip().lower(), v.strip())
+        if keys.get("source", "").lower() == "editor":
+            continue
+        out.append(f)
+        icon = keys.get("icon", "")
+        if icon and os.path.basename(icon) == icon and os.path.isfile(os.path.join(d, icon)) and icon not in out:
+            out.append(icon)
+    return out
 
 
 def place(src, dst, copy=False):
@@ -148,6 +176,11 @@ def main():
                 rel = os.path.relpath(os.path.join(r, f), a.game)
                 place(os.path.join(r, f), os.path.join(out, rel))
                 mark_own(os.path.join(out, rel))
+    # bricklane 2026-12-07: the package building styles (Brick Lane), mods\styles\<name>.ini + icon. sc3_update -Prune
+    # only removes under mods\netmod, so a player's own styles and _defaults.ini there are never touched.
+    for f in package_styles(a.game):
+        place(os.path.join(a.game, "mods", "styles", f), os.path.join(out, "mods", "styles", f))
+        mark_own(os.path.join(out, "mods", "styles", f))
     # overlaymerge 2026-11-21: the stock hashes sc3netmod OVMERGE merges other mods' edits with (netpack install writes
     # it beside overlay\). A source tree from before then has none: build it here from the source's stock Apps.
     ob = os.path.join(a.game, "mods", "netmod", "overlay_base.txt")

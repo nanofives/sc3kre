@@ -34,7 +34,12 @@ containers as re/tools/batgrow.py, which is proven in game):
   exemplar     the base building's TKB1 (same class prop 0x65, same lot size prop 0x66) re-keyed {0x207EDC0E, 0x57E,
                id}: prop 0x67 -> the frame table, prop 0x6D -> the name, prop 0x64 = the name. Overlay
                OccupantAttribs_Korea.IXF ([OccAttribCache] Entry5)
-  name         {0x2026960B, 0xA1096A4F, id} in every overlay Res\Text\<lang>\SC3StringsNetpack.IXF
+  name         {0x2026960B, 0xA1096A4F, id} in every overlay Res\Text\<lang>\SC3StringsNetpack.IXF. Per language
+               (task bricklane 2026-12-07): models.json "names": {"es": .., "de": .., ...} (NAME_LANGS), a missing
+               code takes "name". The Spanish one goes to the ENGLISH folder's twin overlay\langtwin\es\Apps\Res\
+               Text\ENGLISH\SC3StringsNetpack.IXF (sc3netmod LANGTWIN serves it on a Spanish install), written
+               whenever that twin exists or an entry has "es". This record is where the game, the query dialog and
+               the Styles editor read a building's name (SIMUI attrib manager GetName, sc3resize_stylesets.c)
   family line  "Key: 1406,545184782,<id>,<weight>   <name>" first in every family the class grows from
                (batgrow.class_table), BuildingCount raised
 
@@ -883,6 +888,43 @@ def _cache_frames(d, fr, key, info, n, m):
 
 # =================================================================== validate
 
+# task bricklane 2026-12-07: per-language names. models.json "names": {"es": ..., "de": ...} (codes NAME_LANGS); a
+# missing code takes "name". Text folder -> code: FOLDER_LANG. The ENGLISH folder holds Spanish text on a Spanish
+# install (netpack.py TWINS): its Spanish name goes to the twin overlay\langtwin\es\Apps\Res\Text\ENGLISH\<NAMES>,
+# which sc3netmod LANGTWIN serves there. The twin is written when it exists (netpack wrote one) or when an entry has its
+# own "es" name; a new twin starts as a copy of the ENGLISH file, so every other name stays in a Spanish game.
+NAME_LANGS = ("en", "es", "de", "fr", "it", "nl", "sv")
+FOLDER_LANG = {"ENGLISH": "en", "ENGLISH-UK": "en", "FRENCH": "fr", "GERMAN": "de", "ITALIAN": "it", "DUTCH": "nl",
+               "SWEDISH": "sv"}
+TWIN_DIRS = {"ENGLISH": ("es", OVL + "langtwin/es/Apps/Res/Text/ENGLISH/")}
+
+
+def lang_names(v):
+    """models.json "names" -> ({code: name}, None) or ({}, why)."""
+    if v is None:
+        return {}, None
+    if not isinstance(v, dict):
+        return {}, "names must be an object {language code: name}"
+    out = {}
+    for k in sorted(v):
+        t = v[k]
+        if k not in NAME_LANGS:
+            return {}, "names: language %r is not one of %s" % (k, ", ".join(NAME_LANGS))
+        if not isinstance(t, str) or not t.strip():
+            return {}, "names.%s must be a non-empty text" % k
+        try:
+            t.strip().encode("cp1252")
+        except UnicodeEncodeError:
+            return {}, "names.%s %r has characters the game's text files cannot hold (cp1252)" % (k, t)
+        out[k] = t.strip()
+    return out, None
+
+
+def name_in(e, code):
+    """The entry's name in language `code` (None = the folder has no language code: its plain name)."""
+    return (e.get("names") or {}).get(code, e["name"]) if code else e["name"]
+
+
 def plan(folder, game, log=print):
     """-> (entries to install, report lines). game None = render-only checks (no class table)."""
     models = read_models(folder)
@@ -965,6 +1007,9 @@ def plan(folder, game, log=print):
                 name.encode("cp1252")
             except UnicodeEncodeError:
                 why = "name %r has characters the game's text files cannot hold (cp1252)" % name
+        lnames, lerr = lang_names(m.get("names"))         # task bricklane: per-language names
+        if not why and lerr:
+            why = lerr
         desc = None
         if not why and lm:
             desc = m.get("description")
@@ -998,6 +1043,8 @@ def plan(folder, game, log=print):
             cls = nid                                                   # its own type id = its id
         out.append({"id": nid, "file": f, "name": name, "lot": n, "class": cls, "weight": w, "model": m,
                     "kind": kind if (port is not None or lm) else "growable"})
+        if lnames:
+            out[-1]["names"] = lnames
         if m.get("_quarter"):
             out[-1]["turned"] = True
         if lm:
@@ -1199,7 +1246,7 @@ def build_files(folder, game, src, log=print, force_render=False):
                 nid, e["file"], e["name"], tg["label"], lot_str(n), base, extra, RW_PIN if e["kind"] == "reward" else LM_PIN, describe(info),
                 ", %d magenta px nudged" % nudged if nudged else ""))
             continue
-        names.append((TEXT_GROUP, nid, TEXT_TYPE, struct.pack("<I", len(nm)) + nm))
+        names.append(e)
         copies = tg.get("copies", False)
         efams = grow_families(tg["families"], n)
         for f in efams:
@@ -1241,9 +1288,20 @@ def build_files(folder, game, src, log=print, force_render=False):
         files[OVL + CS_KOREA] = upsert(cur(OVL + CS_KOREA), cs) if cs else cur(OVL + CS_KOREA)
         if pix:
             files[OVL + PIX_DAT] = BG.new_container(pix)
+        def recs(code):
+            return [(TEXT_GROUP, x["id"], TEXT_TYPE, struct.pack("<I", len(t)) + t)
+                    for x in names for t in [name_in(x, code).encode("cp1252")]]
         for lang in langs:
             rel = OVL + "Apps/Res/Text/%s/%s" % (lang, NAMES)
-            files[rel] = upsert(cur(rel), names) if names else cur(rel)
+            files[rel] = upsert(cur(rel), recs(FOLDER_LANG.get(lang.upper()))) if names else cur(rel)
+            tw = TWIN_DIRS.get(lang.upper())                    # task bricklane: the language twin of this folder
+            if tw:
+                trel = tw[1] + NAMES
+                base = cur(trel)
+                if base is None and any("es" in (x.get("names") or {}) for x in names):
+                    base = cur(rel)                             # a new twin: the folder's file + the Spanish names
+                if base is not None:
+                    files[trel] = upsert(base, recs(tw[0])) if names else base
         bf = cur(OVL + BUILDFAM)
         if bf is None:
             bf = game.read(BUILDFAM)
@@ -1848,6 +1906,16 @@ def cmd_check(a):
             nr, _ = BG.records(rd(OVL + "Apps/Res/Text/%s/%s" % (lang, NAMES)))
             if (TEXT_GROUP, nid, TEXT_TYPE) not in nr:
                 errs.append("no name in %s" % lang)
+            elif nr[(TEXT_GROUP, nid, TEXT_TYPE)][4:] != name_in(e, FOLDER_LANG.get(lang.upper())).encode("cp1252"):
+                errs.append("name in %s is not the entry's %s name" % (lang, FOLDER_LANG.get(lang.upper(), "plain")))
+            tw = TWIN_DIRS.get(lang.upper())                    # task bricklane: the Spanish twin
+            td = rd(tw[1] + NAMES) if tw else None
+            if td is not None:
+                tr, _ = BG.records(td)
+                if tr.get((TEXT_GROUP, nid, TEXT_TYPE), b"")[4:] != name_in(e, tw[0]).encode("cp1252"):
+                    errs.append("no %s name in %s" % (tw[0], tw[1] + NAMES))
+            elif tw and "es" in (e.get("names") or {}):
+                errs.append("no %s%s" % (tw[1], NAMES))
         if pk:
             if (LM_TEXT_GROUP, nid, TEXT_TYPE) not in pdat:
                 errs.append("no name record")
