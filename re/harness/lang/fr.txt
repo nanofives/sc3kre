@@ -7,7 +7,7 @@
 
 # ---- autosave
 # en: Autosave failed
-autosave.failed=Échec de la sauvegarde auto
+autosave.failed=Échec sauvegarde auto
 # en: Autosaved %02d:%02d
 autosave.saved_at=Sauvegarde auto %02d:%02d
 # en: Autosaving...
@@ -21,15 +21,15 @@ bigcity.huge=Immense
 # en: aged %d-%d / places
 cuadros.aged_places=%d-%d ans / places
 # en: Aging plants: %ld (capacity falls)
-cuadros.aging_plants_capacity_falls=Usines vieillissantes : %ld (capacité en baisse)
+cuadros.aging_plants_capacity_falls=Stations vieillissantes : %ld (capacité en baisse)
 # en: Buildings without water: %ld of %ld
 cuadros.buildings_without_water=Bâtiments sans eau : %ld sur %ld
 # en: capacity / produced
 cuadros.capacity_produced=capacité / produite
 # en: Colleges
-cuadros.colleges=Universités
+cuadros.colleges=Lycées
 # en: colleges
-cuadros.colleges_2=universités
+cuadros.colleges_2=lycées
 # en: .
 cuadros.decimal_sep=,
 # en: delivered / supply
@@ -79,7 +79,7 @@ cuadros.output_capacity=production / capacité
 # en: patients / beds
 cuadros.patients_beds=patients / lits
 # en: Plants (%ld)
-cuadros.plants=Usines (%ld)
+cuadros.plants=Stations (%ld)
 # en: Pollution
 cuadros.pollution=Pollution
 # en: Pumps
@@ -91,9 +91,9 @@ cuadros.schools=Écoles
 # en: schools
 cuadros.schools_2=écoles
 # en: schools and colleges
-cuadros.schools_and_colleges=écoles et universités
+cuadros.schools_and_colleges=écoles et lycées
 # en: students / places
-cuadros.students_places=étudiants / places
+cuadros.students_places=lycéens / places
 # en: Education
 cuadros.tab_education=Éducation
 # en: Garbage
@@ -137,9 +137,9 @@ cuadros.yes=oui
 
 # ---- dataview
 # en: Highway congestion (V)
-dataview.cap_congestion_highways=Embouteillages autoroutes (V)
+dataview.cap_congestion_highways=Saturation des autoroutes (V)
 # en: Road congestion (V)
-dataview.cap_congestion_roads=Embouteillages rues (V)
+dataview.cap_congestion_roads=Saturation des rues (V)
 # en: Subway congestion (V: back)
 dataview.cap_congestion_subway=Saturation du métro (V : retour)
 # en: Radiation (V: back)
@@ -149,9 +149,9 @@ dataview.cap_radiation_key=V : radiation
 # en: Trips: green arrives, red does not (V)
 dataview.cap_trips=Trajets : vert arrive, rouge non (V)
 # en: V: trips and congestion by network
-dataview.cap_trips_key=V : trajets et embouteillages par réseau
+dataview.cap_trips_key=V : trajets et saturation par réseau
 # en: College
-dataview.college=Université
+dataview.college=Lycée
 # en: Doctors %s
 dataview.doctors=Médecins %s
 # en: Hospitals
@@ -171,9 +171,9 @@ dataview.school=École
 # en: Strike: %s
 dataview.strike=Grève : %s
 # en: school and college
-dataview.strike_both=école et université
+dataview.strike_both=école et lycée
 # en: college
-dataview.strike_college=université
+dataview.strike_college=lycée
 # en: school
 dataview.strike_school=école
 # en: Teachers %s
@@ -193,9 +193,9 @@ graphs.c_demand=Demande C
 # en: C tax
 graphs.c_tax=Taxe C
 # en: College capacity
-graphs.college_capacity=Capacité univ.
+graphs.college_capacity=Capacité lycées
 # en: College students
-graphs.college_students=Étudiants
+graphs.college_students=Lycéens
 # en: Debt
 graphs.debt=Dette
 # en: Expenses
@@ -209,7 +209,7 @@ graphs.grp_abandoned=Abandonnés
 # en: Air/water pollut.
 graphs.grp_air_water_pollut=Pollution air/eau
 # en: Colleges
-graphs.grp_colleges=Universités
+graphs.grp_colleges=Lycées
 # en: Debt (bonds)
 graphs.grp_debt_bonds=Dette (obligations)
 # en: Garbage
@@ -373,7 +373,7 @@ lifespan.restored=Restauré ($%s)
 # en: Teachers (this one):
 lifespan.teachers_this_one=Enseignants (ici) :
 # en: %d that age. Funds $%s
-lifespan.that_age_funds=%d qui vieillissent. Fonds $%s
+lifespan.that_age_funds=%d vieillissants. Fonds $%s
 # en: %ldy
 lifespan.y=%ld a
 # en: %ldy %ldm
@@ -563,7 +563,7 @@ lifespan.repair=Réparer
 # en: Repair (free)
 lifespan.repair_free=Réparer (gratuit)
 # en: %d that age, %d dead. $%s
-lifespan.that_age_dead=%d qui vieillissent, %d en ruine. $%s
+lifespan.that_age_dead=%d vieillissants, %d en ruine. $%s
 # en: Airport
 placehints.airport=Aéroport
 # en: red
@@ -573,7 +573,7 @@ placehints.land_value=Valeur du terrain %s  %s  %s  |  %s %c %s%ld%% ou plus jus
 # en: marked
 placehints.marked=marqué
 # en: "piers: 5 edge cells on water, "
-placehints.piers="quais : 5 bords d'eau, "
+placehints.piers="quais : 5 cases de bord sur l'eau, "
 # en: %s %ld cells, %ld without transport (red)  |  cap. %s +%ld, use %ld%% to %ld%%  |  %s ceiling %ld to %ld  |  %sneeds power and water
 placehints.port_hint=%s %ld cases, %ld sans accès (rouge)  |  cap. %s +%ld, usage %ld%% à %ld%%  |  plafond %s %ld à %ld  |  %sbesoin élec. et eau
 # en: "runway: 3x5 or more, "
@@ -595,9 +595,9 @@ placehints.st_dead_bus=ne touche aucune rue : 0 trajet
 # en: touches no rail: 0 trips (red)
 placehints.st_dead_rail=ne touche pas la voie : 0 trajet
 # en: touches no rail or subway: 0 trips (red)
-placehints.st_dead_railsub=ne touche ni voie ni tunnel : 0 trajet
+placehints.st_dead_railsub=ne touche ni voie ni métro : 0 trajet
 # en: touches no subway: 0 trips (red)
-placehints.st_dead_subway=ne touche pas le tunnel : 0 trajet
+placehints.st_dead_subway=ne touche pas le métro : 0 trajet
 # en: connects through %d cells
 placehints.st_links=relié par %d cases
 # en: no trip data (TRIPCELLS off)
@@ -643,9 +643,9 @@ stationwarn.subway_no_track=hors ligne de métro
 # en: the rail leads to no other station and no map edge: 0 trips (red)
 placehints.st_nodest_rail=la voie ne mène à aucune autre gare ni au bord : 0 trajet
 # en: neither rail nor subway leads to another station or a map edge: 0 trips (red)
-placehints.st_nodest_railsub=ni la voie ni le tunnel ne mènent à une autre gare ou au bord : 0 trajet
+placehints.st_nodest_railsub=ni la voie ni le métro ne mènent à une autre gare ou au bord : 0 trajet
 # en: the subway leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_subway=le tunnel ne mène à aucune autre station ni au bord : 0 trajet
+placehints.st_nodest_subway=le métro ne mène à aucune autre station ni au bord : 0 trajet
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Autosave
@@ -701,11 +701,11 @@ resize.mt_uitoggle=Bouton masquer l'UI
 # en: Undo
 resize.mt_undo=Annuler
 # en: Sharp data maps
-resize.mt_verdatos=Cartes nettes
+resize.mt_verdatos=Cartes de données nettes
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Now, in this city (on OK, no restart)
-resize.mt_city=Maintenant, dans cette ville (à la validation, sans redémarrer)
+resize.mt_city=Maintenant, dans cette ville (via OK, sans redémarrer)
 # en: Recalculate salt water
 resize.mt_saltcalc=Recalculer l'eau salée
 # en: Salt water only at sea
@@ -781,8 +781,8 @@ resize.mt_stylepick=Style : nouveaux bâtiments seuls
 resize.sp_one=Choisi
 resize.sp_all=Les 3
 resize.sp_ne=NA+EU
-resize.sp_na=NA+Asia
-resize.sp_ea=EU+Asia
+resize.sp_na=NA+Asie
+resize.sp_ea=EU+Asie
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Asian
@@ -852,7 +852,7 @@ resize.lml_label=Se débloque avec %.400s.
 # en: %ld landmarks built
 resize.lml_landmarks=%ld monuments construits
 # en: land value %ld
-resize.lml_landvalue=valeur foncière %ld
+resize.lml_landvalue=valeur du terrain %ld
 # en: workforce life expectancy %ld
 resize.lml_le=espérance de vie des actifs %ld
 # en: %s%s (now %s)
@@ -884,7 +884,7 @@ rewlock.airports_gt=plus de %s bâtiments d'aéroport
 # en: %.80s built
 rewlock.built=%.80s dans la ville
 # en: Secret: reject the deal in the "%.60s" petition and type the codeword you are given.
-rewlock.castle=Secret : refusez l'accord de la pétition "%.60s" et tapez le mot de code que l'on vous donne.
+rewlock.castle=Secret : refusez l'accord de la pétition "%.60s" et tapez le mot de passe que l'on vous donne.
 # en: Not available in this version of the game.
 rewlock.country=Non disponible dans cette version du jeu.
 # en: Business deal: offered when the treasury stays under $%s for 3 months
@@ -966,15 +966,15 @@ resize.lmp_many=%d monuments, dont %.80s
 # en: shops and industry nearby gain value, much more room for shops and some commercial demand
 resize.lmb_business=les commerces et l'industrie proches prennent de la valeur, beaucoup plus de place pour les commerces et un peu de demande commerciale
 # en: homes and shops nearby gain value, better approval and more room for homes
-resize.lmb_culture=les logements et commerces proches prennent de la valeur, meilleure approbation et plus de place pour les logements
+resize.lmb_culture=les logements et commerces proches prennent de la valeur, meilleure popularité et plus de place pour les logements
 # en: shops nearby gain value, better approval and much less crime
-resize.lmb_government=les commerces proches prennent de la valeur, meilleure approbation et beaucoup moins de criminalité
+resize.lmb_government=les commerces proches prennent de la valeur, meilleure popularité et beaucoup moins de criminalité
 # en: Effect, size %d (%d %%): %.200s.
 resize.lmb_line=Effet, taille %d (%d %%) : %.200s.
 # en: homes nearby gain value, better approval and much more room for homes
-resize.lmb_monument=les logements proches prennent de la valeur, meilleure approbation et beaucoup plus de place pour les logements
+resize.lmb_monument=les logements proches prennent de la valeur, meilleure popularité et beaucoup plus de place pour les logements
 # en: homes nearby gain a lot of value, better approval, less crime and more room for homes
-resize.lmb_palace=les logements proches prennent beaucoup de valeur, meilleure approbation, moins de criminalité et plus de place pour les logements
+resize.lmb_palace=les logements proches prennent beaucoup de valeur, meilleure popularité, moins de criminalité et plus de place pour les logements
 # en: homes and shops nearby gain value, cleaner air and some commercial demand
 resize.lmb_square=les logements et commerces proches prennent de la valeur, un air plus pur et un peu de demande commerciale
 # en: shops nearby gain value, more commercial demand and more room for shops
@@ -982,7 +982,7 @@ resize.lmb_tower=les commerces proches prennent de la valeur, plus de demande co
 # en: shops nearby gain value, much more commercial demand, more room for homes and a little more crime
 resize.lmb_venue=les commerces proches prennent de la valeur, beaucoup plus de demande commerciale, plus de place pour les logements et un peu plus de criminalité
 # en: homes nearby gain value, better approval, less crime and more room for homes
-resize.lmb_worship=les logements proches prennent de la valeur, meilleure approbation, moins de criminalité et plus de place pour les logements
+resize.lmb_worship=les logements proches prennent de la valeur, meilleure popularité, moins de criminalité et plus de place pour les logements
 # en: Landmarks: effects
 resize.mt_lmbuff=Monuments : effets
 
@@ -1138,7 +1138,7 @@ mp.err_write=Impossible d'écrire %s (erreur %lu)
 # en: The host ended the session
 mp.host_ended=L'hôte a mis fin à la session
 # en: %s joined
-mp.joined=%s a rejoint la session
+mp.joined=%s est arrivé
 # en: Joined the session as player %d
 mp.joined_as=Session rejointe en tant que joueur %d
 # en: %s left
@@ -1190,7 +1190,7 @@ mp.started_n=La session a commencé (%d joueurs)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: In multiplayer, on-ramps can only be built on straight stretches
-mp.ramp_corner=En multijoueur, les bretelles d'accès ne se construisent que sur des tronçons droits
+mp.ramp_corner=En multijoueur, les bretelles d'autoroute ne se construisent que sur des tronçons droits
 # en: Undo is not available in multiplayer
 # en: Not now (between turns)
 mp.not_now=Pas maintenant (entre deux tours)
@@ -1235,15 +1235,15 @@ mp.rj_started=la session a déjà commencé et l'hôte n'accepte pas de nouveaux
 # en: Esc: close
 mp.cp_hint=Échap : fermer
 # en: You were fired: you left the session
-mp.fired_guest=Vous avez été viré : vous avez quitté la session
+mp.fired_guest=Limogé : vous avez quitté la session
 # en: You were fired: the session is over for everyone
 # en: Budget
 mp.hold_budget=Budget
 # en: %s: You're fired! (the city is in debt)
-mp.hold_fired=%s : Vous êtes viré ! (la ville est endettée)
+mp.hold_fired=%s : Vous êtes limogé ! (la ville est endettée)
 # en: You were fired for debt: picking an option leaves the session
 # en: You're fired!
-mp.hold_gameover=Vous êtes viré !
+mp.hold_gameover=Vous êtes limogé !
 # en: Landmarks / Rewards
 mp.hold_list=Monuments / Récompenses
 # en: The others wait while you have %s open
@@ -1255,13 +1255,13 @@ mp.hold_on=%s : %s (tout le monde attend)
 # en: Preferences
 mp.hold_prefs=Préférences
 # en: Query
-mp.hold_query=Requête
+mp.hold_query=Infos
 # en: a window
 mp.hold_window=une fenêtre
 # en: The host was fired: the session is over
-mp.host_fired=L'hôte a été viré : la session est terminée
+mp.host_fired=L'hôte a été limogé : la session est terminée
 # en: %s was fired and left the session
-mp.left_fired=%s a été viré et a quitté la session
+mp.left_fired=%s a été limogé et a quitté la session
 # en: the session is full (1 player)
 mp.rj_full1=la session est pleine (1 joueur)
 # en: Sending the city "%s" (%lu KB) to 1 player
@@ -1337,17 +1337,17 @@ mp.rt_taken2=Il va vers un autre appareil %s : changez de port
 # en: The host's new city is on its way: the session goes on there
 mp.go_city_comes=La nouvelle ville de l'hôte arrive : la session continue dans celle-ci
 # en: You were fired for debt: the host picks for everyone, wait for the host
-mp.go_fired_guest=Vous avez été viré pour dettes : l'hôte choisit pour tous. En attente de l'hôte
+mp.go_fired_guest=Vous avez été limogé pour dettes : l'hôte choisit pour tous. En attente de l'hôte
 # en: You were fired for debt: your pick (Load / New / Quit) is for the whole session
-mp.go_fired_host=Vous avez été viré pour dettes : votre choix (Charger, Nouvelle ou Quitter) vaut pour toute la session
+mp.go_fired_host=Vous avez été limogé pour dettes : votre choix (Charger, Nouvelle ou Quitter) vaut pour toute la session
 # en: You picked Load City: the city you load is everyone's
-mp.go_host_load=Vous avez choisi Charger une ville : la ville que vous chargez sera celle de tous
+mp.go_host_load=Vous avez choisi Charger une ville : la ville chargée sera celle de tous
 # en: You picked New City: once it runs, it is everyone's
 mp.go_host_new=Vous avez choisi Nouvelle ville : dès qu'elle tourne, elle sera celle de tous
 # en: The host picked Quit SimCity 3000: the session is over
 mp.go_host_quit=L'hôte a choisi Quitter SimCity 3000 : la session est terminée
 # en: %s is back at the fired window: still picking
-mp.go_news_back=%s est revenu à la fenêtre de renvoi : choisit encore
+mp.go_news_back=%s est revenu à la fenêtre de limogeage : il choisit encore
 # en: %s picked Load City: the city they load is everyone's
 mp.go_news_load=%s a choisi Charger une ville : la ville chargée sera celle de tous
 # en: %s picked New City: once it runs, it is everyone's
@@ -1361,7 +1361,7 @@ mp.go_sending=Votre nouvelle ville devient celle de la session : envoi à tous
 # en: %s's city is on its way
 mp.go_st_city=La ville de %s arrive
 # en: Fired: you pick for everyone
-mp.go_st_host=Viré : vous choisissez pour tous
+mp.go_st_host=Limogés : vous choisissez pour tous
 # en: You pick everyone's city
 mp.go_st_host_load=Vous choisissez la ville de tous
 # en: Your new city will be everyone's
@@ -1371,13 +1371,13 @@ mp.go_st_load=%s choisit une ville à charger
 # en: %s starts a new city
 mp.go_st_new=%s commence une nouvelle ville
 # en: Fired: %s picks for everyone
-mp.go_st_wait=Virés : %s choisit pour tous
+mp.go_st_wait=Limogés : %s choisit pour tous
 # en: Your fired window works again: you pick
-mp.go_yours=Votre fenêtre de renvoi fonctionne à nouveau : à vous de choisir
+mp.go_yours=Fenêtre de limogeage active : à vous de choisir
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: College places: %s + %s (students %s)
-caphint.college=Places universitaires : %s + %s (étudiants %s)
+caphint.college=Places en lycée : %s + %s (lycéens %s)
 # en: Fire stations: %ld + 1
 caphint.fire=Casernes de pompiers : %ld + 1
 # en: Beds: %s + %s (patients %s)
@@ -1391,11 +1391,11 @@ caphint.library=Places de bibliothèque : %s + %s
 # en: Museum places: %s + %s
 caphint.museum=Places de musée : %s + %s
 # en: Police stations: %ld + 1
-caphint.police=Commissariats : %ld + 1
+caphint.police=Postes de police : %ld + 1
 # en: Power: %s + %s (demand %s)
 caphint.power=Électricité : %s + %s (demande %s)
 # en: Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
-caphint.recycling=Déchets le mois dernier : %s, recyclés %s  |  celui-ci recycle %lu%% des déchets de jusqu'à %s habitants
+caphint.recycling=Déchets le mois dernier : %s, recyclés %s  |  celui-ci recycle %lu%% des déchets d'au plus %s habitants
 # en: School places: %s + %s (pupils %s)
 caphint.school=Places scolaires : %s + %s (élèves %s)
 # en: Water pollution last month: %s, treated %s  |  this treats up to %s a month
@@ -1409,11 +1409,11 @@ caphint.wte=Déchets le mois dernier : %s, en énergie %s  |  celui-ci brûle ju
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: output %ld of %ld  |  needs power
-waterhint.detail=production %ld sur %ld  |  il faut de l'électricité
+waterhint.detail=production %ld sur %ld  |  besoin d'électricité
 # en: Water: DRY, %s
 waterhint.dry=Eau : À SEC, %s
 # en: fresh water: a pump works here, not a desalination plant
-waterhint.dry_fresh=eau douce : une pompe convient ici, pas une usine de dessalement
+waterhint.dry_fresh=eau douce : une pompe convient ici, pas une station de dessalement
 # en: no fresh water within 2 cells
 waterhint.dry_nofresh=pas d'eau douce à moins de 2 cases
 # en: touches no salt water
@@ -1421,7 +1421,7 @@ waterhint.dry_nosalt=ne touche pas d'eau salée
 # en: Water: DRY, the water is too polluted
 waterhint.dry_polluted=Eau : À SEC, l'eau est trop polluée
 # en: salt water: needs a desalination plant
-waterhint.dry_salt=eau salée : il faut une usine de dessalement
+waterhint.dry_salt=eau salée : il faut une station de dessalement
 # en: Water: will produce (salt water next to it)
 waterhint.ok_desal=Eau : produira (eau salée à côté)
 # en: Water: will pump (fresh water next to it)
@@ -1433,7 +1433,7 @@ waterhint.ok_tower=Eau : un château d'eau n'a pas besoin d'eau à côté
 # en: , %ld%% less from pollution
 waterhint.polluted_part=, %ld%% de moins à cause de la pollution
 # en: Interchange: valid but unused, neither rail nor subway leads to another station
-xferhint.nodest_both=Correspondance : valide mais inutile, ni le train ni le métro ne mènent à une autre gare
+xferhint.nodest_both=Correspondance : valide mais inutile, ni le train ni le métro ne mènent à une autre station
 # en: Interchange: valid but unused, the rail leads to no other station or map edge
 xferhint.nodest_rail=Correspondance : valide mais inutile, la voie ne mène à aucune autre gare ni au bord
 # en: Interchange: valid but unused, the subway leads to no other station or map edge
@@ -1445,7 +1445,7 @@ xferhint.norail=Correspondance : NON, ne touche pas la voie (station de métro s
 # en: Interchange: NO, touches no subway (works as a train station only)
 xferhint.nosub=Correspondance : NON, ne touche pas le métro (gare seulement)
 # en: Interchange: YES, rail and subway both lead to other stations
-xferhint.ok=Correspondance : OUI, train et métro mènent à d'autres gares
+xferhint.ok=Correspondance : OUI, train et métro mènent à d'autres stations
 # en: Interchange:
 xferhint.row=Correspondance :
 # en: touches on any side, corners excluded; trips from rail leave by subway and from subway by rail
@@ -1502,7 +1502,7 @@ resize.roadmenu_title_rail=Voies ferrées
 # en: Force tunnel
 resize.roadmenu_tunnel=Forcer un tunnel
 # en: something built in the way
-resize.roadmenu_why_block=quelque chose est construit sur le passage
+resize.roadmenu_why_block=une construction gêne le passage
 # en: road rule
 resize.roadmenu_why_rule=règle de la route
 # en: slope
@@ -1519,7 +1519,7 @@ forcetunnel.edge=le tunnel sort de la carte
 # en: the ground is too high
 forcetunnel.high=le terrain est trop haut
 # en: the drag is longer than %d cells
-forcetunnel.long=le trajet dépasse %d cases
+forcetunnel.long=le tracé dépasse %d cases
 # en: there is not enough money
 forcetunnel.money=il n'y a pas assez d'argent
 # en: Another mod handles rail tunnels (monorail)
@@ -1527,13 +1527,13 @@ forcetunnel.monorail=Un autre mod gère les tunnels ferroviaires (monorail)
 # en: Force tunnel is not available in a multiplayer session
 forcetunnel.mp=Le tunnel forcé n'est pas disponible en partie multijoueur
 # en: a building or another network is where the ground would have to move
-forcetunnel.occupied=un bâtiment ou un autre réseau se trouve là où le terrain devrait bouger
+forcetunnel.occupied=un bâtiment ou un autre réseau se trouve là où il faudrait modifier le terrain
 # en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
 forcetunnel.off=Le tunnel forcé est désactivé (SC3NETMOD_FORCETUNNEL=0)
 # en: Cannot force a tunnel: %s
 forcetunnel.refused=Impossible de forcer le tunnel : %s
 # en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
-forcetunnel.short=le trajet doit faire au moins 5 cases (route, entrée, tunnel, entrée, route)
+forcetunnel.short=le tracé doit faire au moins 5 cases (route, entrée, tunnel, entrée, route)
 # en: a tunnel must run in a straight line along the grid
 forcetunnel.straight=un tunnel doit suivre une ligne droite sur la grille
 # en: the ground would have to move at %d points (the limit is %d)
@@ -1590,9 +1590,9 @@ resize.ssw_c5100=Com. faible, pauvre
 # en: Comm. light, high wealth
 resize.ssw_c5500=Com. faible, riche
 # en: Comm. medium, low wealth
-resize.ssw_c5700=Com. moyen, pauvre
+resize.ssw_c5700=Com. moyenne, pauvre
 # en: Comm. medium, high wealth
-resize.ssw_c6100=Com. moyen, riche
+resize.ssw_c6100=Com. moyenne, riche
 # en: Comm. dense, low wealth
 resize.ssw_c6300=Com. dense, pauvre
 # en: Comm. dense, high wealth
@@ -1612,7 +1612,7 @@ resize.ssw_c9100=Ind. propre, dense
 # en: Farm
 resize.ssw_c9300=Ferme
 # en: This city: %s (City Properties)
-resize.ssw_city=Cette ville : %s (Options de la ville)
+resize.ssw_city=Cette ville : %s (Options ville)
 # en: Close
 resize.ssw_close=Fermer
 # en: Residential %d, commercial %d, industrial %d, other %d
@@ -1634,7 +1634,7 @@ resize.ssw_del=Supprimer
 # en: Deleted: %s
 resize.ssw_deleted=Supprimé : %s
 # en: Changes discarded
-resize.ssw_discard=Modifications abandonnées
+resize.ssw_discard=Modifications annulées
 # en: Duplicate
 resize.ssw_dup=Dupliquer
 # en: All shown
@@ -1648,7 +1648,7 @@ resize.ssw_e_in=Ajouter au style
 # en: None shown
 resize.ssw_e_none=Aucun
 # en: Saved changes apply at once, no restart.
-resize.ssw_e_note=Enregistré, cela s'applique aussitôt, sans redémarrer.
+resize.ssw_e_note=Enregistrement appliqué aussitôt, sans redémarrage.
 # en: Remove from the style
 resize.ssw_e_out=Retirer du style
 # en: Save
@@ -1724,7 +1724,7 @@ resize.ssw_view=Voir...
 resize.ssw_mp_refuse=Les styles ne se modifient pas pendant une partie multijoueur
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot force the bridge: a column would stand on another network
-forcebridge.r_column=Impossible de forcer le pont : une pile tomberait sur un autre réseau
+forcebridge.r_column=Impossible de forcer le pont : une pile reposerait sur un autre réseau
 # en: Cannot force the bridge: the drag leaves the map
 forcebridge.r_edge=Impossible de forcer le pont : le tracé sort de la carte
 # en: Cannot force the bridge: a building or another network is under the span
@@ -1741,7 +1741,7 @@ forcebridge.r_under=Impossible de passer ce réseau sous le pont ici (type de po
 # en: the game did not accept the drag, nothing was built
 forcetunnel.notbuilt=le jeu n'a pas accepté le tracé, rien n'a été construit
 # en: the avenue's rows need different ground
-forcetunnel.rows=les voies de l'avenue demandent des terrains différents
+forcetunnel.rows=les rangées de l'avenue demandent des terrains différents
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Build %d tunnels of %d cells for %%s? This includes moving the ground at %d points.
@@ -1752,7 +1752,7 @@ forcetunnel.rowwhy=rangée %d sur %d : %s
 # en: Other packages
 resize.mt_extra=Autres paquets
 # en: and %d more (see sc3mods.log)
-resize.mt_extra_more=et %d de plus (voir sc3mods.log)
+resize.mt_extra_more=et %d autres (voir sc3mods.log)
 # ---- added by forcebridge round 3 (machine translation, needs native review)
 # en: Cannot force the bridge: water pipes or subway under an approach
 forcebridge.r_pipes=Impossible de forcer le pont : canalisations ou métro sous un accès
