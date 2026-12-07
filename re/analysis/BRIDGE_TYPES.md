@@ -106,14 +106,34 @@ side's structure is found geometrically, per frame, from the stock frames only:
     arch ends (18057 / 18058) keep their inner pylon;
   - long suspension (red towers): inner legs, cables, girders and railings go; the cross beams continue (one wide
     portal tower).
-  - ramps: the plain / suspension ramps 18051 / 18050 have a layer 1, but their deck climbs 2 altitude units across
-    the cell (fit on the paint: e = 16 u for 18051, 16 (1 - v) for 18050; their lanes are relative to another
-    altitude) and their art reaches past the cell end; the cut left holes in two of the four views, so they keep the
-    stock art (a short median of two inner railings at each bridge end). Follow-up.
-- Ids: `bridge_onepiece` 0.1.0 uses 31003..31119 of the slots 31000..31119 (3 per piece, piece order of
-  `spbridge_art.art_pieces`); 31000..31002 / 31009..31011 are the ramps' reserved slots. A slot never moves: a save holds
-  the variant ids, and the save's variant section restores an id whatever its base is now (measured: a renumbered
-  dev build restored 92 tiles onto the wrong pieces and SPB then wrote those wrong bases).
+  - ramps and curb pieces (0.2.0, stream spbridge2): the ramps 18051 / 18050 (plain, suspension), 18052 / 18053 (arch),
+  16067 / 16070 (long suspension) and the arch approach decks 18069 / 18070 carry a railing or a low curb / girder on
+  each edge and nothing that spans the cell; side by side they made a short median at each bridge end. Their deck
+  climbs along the axis (fit on the yellow paint per slot: 0 + 16 u along x, 0 - 16 v along z; the slots where the
+  deck climbs towards the viewer show it at a grazing angle, their fit has 18 hits of 60). Measured on the stock
+  frames (zoom 4, all 4 slots): edge structure at c 0..0.12 of the width, white edge line at 0.16, lane asphalt
+  0.20..0.44, yellow centre line 0.44..0.56. An open side (`ramp_open_frames`): the structure on that edge goes (layer
+  1 in front, the turned slot's layer 1 at the back, or the curb volume up to 10 zoom-3 px when there is no layer 1;
+  everything past an open back edge), and every pixel whose line meets the deck plane between that edge and c 0.24
+  takes the frame's own lane asphalt at the same point along the deck, mirrored about c 0.24 (so the texture
+  continues), the other lane mirrored where the near one is hidden, never a reddish pixel. Past an open back edge the
+  deck is carried 0.12 of a cell over the sprite's transparent pixels, so it covers the twin's edge (without it the
+  grazing slots showed a slit). Removed pixels that would show the deck behind a CLOSED railing take the kept pixels
+  next to them; a removed front structure in front of a closed back side gets that side's structure back from the
+  turned slot's layer 1 (`back_image`). The middle of the deck stays plain asphalt (owner 2026-12-07).
+- long suspension decks (0.2.0): the light / dark blocks at zoom 4 came from `open_piece_frames`' deck fill, which takes
+  each removed pixel from one of three sources (the frame, the turned frame with a lighting gain, a shift along the
+  deck), a different one per patch; the red specks were hanger feet and cable pixels the turned slot's layer 1 does
+  not project onto exactly, and lane pixels with red in them copied by the fill. The ten decks 11266, 11301..11304,
+  16048, 16050..16053 now take the ramp path (one source); every long-family frame gets `despeckle` (reddish blobs of
+  6 px or fewer ringed by asphalt take the asphalt); the towers 11300 / 16049 get their stock lane pixels back where
+  the cut left red over the lanes (`tower_deck_restore`). A few 1-2 px red dots remain on the tower cells (owner
+  picture 02).
+- Ids: `bridge_onepiece` 0.2.0 uses 31000..31137: the 40 slots of 0.1.0 (3 per piece, piece order of
+  `spbridge_art.art_pieces`, the ramps 18051 / 18050 now built in their reserved slots 31000..31002 / 31009..31011)
+  and 6 slots appended for the curb pieces (31120..31137). A slot never moves: a save holds the variant ids, and the
+  save's variant section restores an id whatever its base is now (measured: a renumbered dev build restored 92 tiles
+  onto the wrong pieces and SPB then wrote those wrong bases).
 - Lighting: the slots are lit differently, so deck pixels taken from the turned frame get a per-channel gain (median
   ratio over deck points both frames show) before use; the frame's own deck is tried first.
 
