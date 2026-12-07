@@ -16,6 +16,18 @@ DONE. Full report: verify/packs/RESULTS.md.
   release tree: not new. Berlin load 5 (12-06 tree 21), Berlin reload 0 on both.
 - dev\forcebridge is no longer needed by this stream.
 
+## release prep 2026-12-06b (after the orchestrator's 0a4e3fb5 brief)
+- Avenue side rule re-run in rotations 2 and 3 with pick-measured aim: row 2 lands on the side of the press in both
+  (and in 0 and 1 earlier). verify/mods_release_1206b/RESULTS.md section 1.
+- Brick Lane removed from stage\src (bldimport restore + style files + empty bldimport folder): stage\src equals the
+  post-netpack, pre-Brick-Lane state, 0 changed.
+- sc3mods-2026-12-06b prepared, NOT published: stage/release_1206b (3,724 files, vs LAN 12-06: 6 added, 125 changed,
+  0 removed), stage/sc3mods_2026-12-06b.zip (244 entries, SHA-256 BA182745...439ACFB4), 5 changed DLLs (sc3resize,
+  sc3bigcity, sc3netmod, sc3mp, sc3mods), other 8 = 12-06 bytes. Smoke on the staged files PASS, Jotti 0 of 13 x 5,
+  leak check clean. Publish commands: verify/mods_release_1206b/RESULTS.md section 8.
+- extra files owned: verify/mods_release_1206b/** (commit list in its section 8), stage/build_1206b, stage/bins_1206b,
+  stage/release_1206b, stage/zip_1206b, stage/sc3mods_2026-12-06b.zip, dev/rel1206b (smoke tree)
+
 ## built
 - stage/src (installed), stage/pack_src_1206/{bridge_underpass, bridge_underpass_030, brick_lane}, stage/bins_packs
   (main 6885021f DLLs), stage/release_packs (test base, 3,725 files), dev/packs/tree (linked from it), dev/packs/inst

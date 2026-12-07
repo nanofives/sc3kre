@@ -194,3 +194,22 @@ Streams of part 2 (same rules as part 1; children never commit; one off switch p
 | loadlist | new child | `sc3mods.ini` extra load list so another package adds DLLs without replacing sc3mods.dll |
 
 Then: merge all, combined smoke, release (owner asked for the release "after everything's done"; publishing is asked once more).
+
+## Part 3 (owner answers 2026-12-07, main 0a4e3fb5; release sc3mods-2026-12-06b prepared, NOT published: "todavia no")
+
+| call | answer |
+|---|---|
+| publish 12-06b | not yet. `stage\release_1206b` and the zip stay as prepared; this part's work goes into the next build |
+| special bridges reusing game art | yes, start with the one-piece avenue bridge |
+| MAXIS sheet in the new buttons' animation ("la hoja de maxis en la animacion no sigue el estilo de la hoja") | another round now |
+| menu labels blurred at x1.5 | game font redrawn sharp (option A) |
+| Brick Lane example style | ships to players in the next version: Spanish names + the stager ships `mods\styles` |
+| firewall prompts on dev-tree game copies | leave as is |
+| de / fr / it / nl / sv mod text | review pass by a child |
+
+| stream | workspace | what |
+|---|---|---|
+| spbridge (opus / high) | `dev\spbridge` | Special bridges from game art. Step 1, study: how the game picks the bridge type (length, height, network; the 8 Bridges records; cite RVAs) and where a player choice could enter. Step 2: one-piece avenue bridge: where two parallel road bridges form an avenue (AVB, package `avenue_bridge`), ONE deck across both rows: middle railings and the gap removed, towers / arches / cables spanning the full width, built from the stock bridge sprites with the netart kit, all 4 rotations and 5 zooms, every stock road bridge type the game can pick, as a netpack package (or a new version of `avenue_bridge`), off switch, demolish, save / reload, mod-off load, 1024 map, traffic keeps its lanes. Boulevard (3 rows) only if it falls out of the same code; else list it. Owner calls (bridge type selector, more bridge kinds) go in STATUS, not built |
+| menubtn4 (opus / high) | `dev\menubtn4` | (a) MAXIS sheet on the Multiplayer and Styles buttons follows the stock sheet's style in every animation frame: measure the stock buttons' stamp frame by frame against ours (right arc, double border line, ripple were the known differences in round 3) and close them; side-by-side frame strips for the owner. (b) MENUSCALE x1.5 and every other scale: button labels drawn sharp with the game's own font (SERIF17, slot 0x10) at the final size instead of a resized 800x600 frame, for stock AND new buttons, all 7 languages; off switch |
+| bricklane (opus / medium) | `dev\bricklane` | Brick Lane style ready for players: Spanish names (and the other 6 tables) for the style and its 9 buildings (ids 38000..38008), `stage_lan_release.py` and the zip builder ship `mods\styles`, install into `stage\src`, check in game: style listed, picked in City Properties, buildings grow, mod-off load. Manifest compare vs `stage\release_1206b` |
+| langrev (opus / medium) | `dev\langrev` | Review all 821 keys of `re/harness/lang/{de,fr,it,nl,sv}.txt` against en + es: wrong meaning, wrong game term (use the game's own localized terms from that language's game text where the stock game has the word), length that overflows the control (keep within the en / es length class), format specifiers and escapes untouched. Edit the tables, `sc3lang.py check` = 0 missing, a table of every changed key with old / new / reason in `verify/langrev/CHANGES.md`. No game run needed except 3 screenshots per language of the mods page |
