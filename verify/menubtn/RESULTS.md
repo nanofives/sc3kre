@@ -399,3 +399,126 @@ four stock sheets and of ours at 3x. `r3_01` the 8 steps as a strip, block crops
 - `re/harness/src/sc3resize_menubtn.c`: trailer v2 reader, coverage source, mesh rasterizer
 - `re/sessions/STATUS_menubtn.md`
 - MAIN `verify/menubtn/RESULTS.md` (this section), `verify/menubtn/owner_shots/r3_*` (never committed)
+
+# Round 4 (2026-12-07, child menubtn4): the sheet follows the stock style, sharp menu labels
+
+Owner, verbatim: (a) "la hoja de maxis en la animación no sigue el estilo de la hoja"; (b) picked "game font redrawn
+sharp" for the labels that blur at x1.5.
+
+Verdict: (a) fixed and checked in game: the two new sheets are now built like the stock sheets of the same paper size
+(Terreno de ciudad real, Preferencias) in every frame and at rest. (b) built and checked in game: at any MENUSCALE factor
+every main menu label, stock and new, is drawn with SERIF17 at the final size. Switch, mods page row, 7 languages.
+
+## (a) Measured first, frame by frame
+
+Stock = the 6 paper sheets decoded from MAIN.IXF (all 8 frames each); ours = the generator output with the run-time stamp
+applied by a Python model of `mbt_stamp` (the round 3 C copy matched it), then confirmed on in-game frames (run r4a,
+`r4_01`, `r4_02`). Scratch tools only (they read stock pixels).
+
+| what | stock | ours, round 3 | ours, round 4 |
+|---|---|---|---|
+| title block size | 0.21..0.24 of the paper's near-left edge: Cargar 46 of 202 px, Terreno 24 of 103, Preferencias 23 of 108, Nueva about 45 of 185. Escenario is the exception (34 of 85, 0.40: its paper is small in the frame). Block corners fitted per sheet (`reg.py`, Cargar fit = round 3's hand numbers within 0.8 px) | 0.40, 40 x 22 px | 0.24, 24 x 14 px (Terreno 23 x 13, Preferencias 24 x 14 from the fitted corners, whose frames and papers match ours: 103 / 108 px edge, ours 100) |
+| inset border | ONE line, 1 px of (123..148, 142..162, 222..255), 2..3 px inside the paper edge | 2.2 px of (92,104,222) plus a faint second line at 0.085 of the paper (the "double border") | one line, drawn 1 px (128,146,236); after the print blur it measures 2 px of (153..155, 165, 220..225), 3 px inside the edge |
+| board edge under the two near sides | a dark slate band on every sheet: 5.1..5.4 px tall (vertical, with its anti-aliased row), (41..49, 60..85, 66..90). Ring 1 of every sheet is the copied background, rings 2+ are art (`ring.py`), so the band is paper art | none (1.3 px of light (150,160,205)) | 4.7..4.8 px of (44, 63, 79) |
+| the stamp's "right arc" | NONE on any sheet: rectified through their own blocks, Cargar, Terreno, Preferencias and Nueva all show the same mark: crescent on the left, a top arc that ends at 0.7 of the block, no right arc (`rect4.png`) | fainter than the screen look of Nueva / Terreno | same as stock: there is nothing to add |
+| stamp ink (rectified, mean coverage: crescent / letters / top arc) | Terreno 0.234 / 0.231 / 0.149, Preferencias 0.232 / 0.246 / 0.152 | 0.305 / 0.297 / 0.177 at the new block size (copy curve (a - 0.11) / 0.45) | Estilos 0.240 / 0.230 / 0.144 (curve ((a - 0.10) / 0.70)^1.4). Multijugador's copy is the same pixels (`rect_t5.png`); its zone means read 0.201 / 0.330 / 0.241 because its paper under the block is lit differently (zone paper reference 0.168 vs 0.205) |
+| heavy block sides | 2 px wide at Terreno / Preferencias, read on the 8x and 7x pixel grids (`g_ter.png`, `g_pref.png`); a row-darkness integral was tried and dropped, the crescent falls in its window | 2.8 px | 1.7 px (9/512 of the paper) |
+| corner travel over the loop (lowest silhouette point) | Terreno y 119..121, Preferencias 130..132: 2 px | 4 px (133..137) | 2 px (134..136 / 135..137) |
+| near-left edge turn over the loop | 2.5..3.2 deg | 4.3..4.4 deg | 3.0..3.1 deg |
+| edge off its straight line (ripple bending the edge) | 1.0..2.4 px | 0.9..3.5 px | 1.4..2.5 px |
+| paper-only change per 101 ms step (props excluded) | 6.3..11.8 grey levels on 21..37% of the paper | 7.2..11.5 on 29..47% | 5.9..7.8 on 21..31% |
+| stamp travel | dy 1.9..2.6 px, dx <= 0.4 (round 3) | dy 2.8 px | dy 2.0 px, dx 0.1 |
+| paper brightness (grey percentiles p2 / p10 / p50 / p90) | 135..153 / 158..184 / 202..230 / 239..247 | | 156..158 / 175..184 / 210..215 / 237..238 |
+
+So round 2's ripple (made to match the WHOLE stock frame change, which on the stock sheets comes mostly from the props:
+fire, smoke, cars) bent our paper into S-curves; the stock paper bends as a whole and the light moves on it.
+
+## (a) Fix
+
+Generator (`re/tools/menubtn_render.py`, our own art, reads no stock pixel):
+- `TB_UV` (0.722, 0.790, 0.955, 0.955): the stock share of the paper (24 x 14 px), still on the border in the near corner.
+- `BORDER` one 1 px line 0.045 in, `INNER_LINE` False (the second line is gone), `TB_THIN` top side in the border's weight,
+  `TB_HEAVY` 9/512.
+- `EDGE` the board edge: 6.5 px deep, (46,66,82) facing the viewer, (40,58,72) facing right, lit along its top lip.
+- `AMP, WAVE_K` 2.2, 6.0 (was 2.6, 10.0): one long bend instead of 1.4 crests.
+- Art re-rendered: byte-identical on a second render.
+
+Mod (`sc3resize_menubtn.c`): copy curve ((a - 0.10) / 0.70)^1.4 (`MBT_A_LO`, `MBT_A_SPAN`, `MBT_A_GAM`); label points: Estilos
+6 px over its block (ly 87, like Escenario), Multijugador under its sheet's corner (ly 150, screen y 198..227, like Salir's
+label under its door): with the block now in the corner its old place (ly 128) covered the stamp.
+
+In game (r4a, 800x600, posted hover bursts): `MAXIS stamp copied into 1822 / 1840 pixels`, all six sheets play 8 steps.
+
+## (b) Sharp labels: what the game has, and what was built
+
+- `cSC3WinMainMenuLabel::GZPaint` 0x0043980b (vtable 0x004d2824 slot 0x144) draws its caption twice with font slot 0x10
+  (SERIF17): the drop shadow at +1,+1 with the drop colours, then the caption with the normal or (get_flag(1)) highlight
+  colours. Each glyph goes through GZServiceD 0x10006e54 from the text loops 0x100072e2 / 0x1000736f (x steps by the glyph
+  advance, font vt+0x64). Partly covered pixels are opaque and mix fore with back (palette ramp 1..16).
+- **SERIF17 has no larger size**: the game ships 8 FBF fonts (MAIN9, MAIN10, SYSTEM9, TITLE9, TITLE12, SERIF17,
+  systemloadsave, systemloadsavebat), byte-identical in all 7 language folders; SERIF17 (29 px line) is the only serif and
+  the largest (`re/analysis/UI_STYLE.md`). So the glyphs are rebuilt at the factor from their 15 coverage levels (NATIVETEXT
+  look B: bicubic, contrast x 0.9 factor), plus an opacity mask so the dark rim (back colour) comes out as in the game.
+- Measured in game: each label paints into ITS OWN buffer (draw-to [0 0 w 29]); mAreaAbsolute (+0x14) is its frame box.
+
+New block `re/harness/src/sc3resize_menulbl.c` (MENULBL):
+- wraps GZPaint: while the menu is presented scaled, the NATIVETEXT glyph detour takes each glyph (char, frame position,
+  fore / back) and does not draw it, so the label's buffer has no ink and the frame under it is the clean art;
+- after every MENUSCALE compose (`g_ml_post`) draws the labels of the live menu that are visible children, at the final
+  size, sub-pixel placed; a label that changed (hover highlight) widens the next present's box (`g_ml_dirty`);
+- at every present (`g_ml_present`) the labels follow the state: first scaled present, back to 800x600, a menu over a city
+  view, the switch, or any window over the menu (the menu hidden by Preferencias, a non-button child such as the Styles or
+  Multiplayer window, a later root window that overlaps it) -> every label is invalidated and repaints in the other mode,
+  so a window over the menu hides the labels exactly as in the stock game. The city view window (id 0x6104489A, in the
+  menu tree too, draws nothing at the menu) is not counted;
+- `pMainMenuWin` is cleared after the menu's Shutdown / Release [CONFIRMED @ 0x0043e9d8], so the per-present read is safe.
+- Switch: `SC3RESIZE_MENULBL=0`, `sc3resize.ini [interface] menu_sharp_labels=0`, mods page row "Textos del menú nítidos /
+  Sharp menu text" under the menu buttons' row (live on OK). Hooks into shared code, each marked MENULBL: three function
+  pointers in the MENUSCALE block (`rz_ms_full`, `rz_ms_partial`, `rz_mb_present`), one in NATIVETEXT's `nt_glyph`.
+- Text: 1 key, 7 tables (`sc3lang.py check`: 822 keys, 0 missing, 0 format mismatches, 0 outside cp1252).
+
+## (b) Checks (dev\menubtn4 tree, posted input, MENUSCALE_DUMP / FRAMEDUMP)
+
+| run | case | result |
+|---|---|---|
+| r4a | 1200x900 (x1.5), es | 9 labels taken (7 stock + 2 new), drawn sharp (`r4_05`); hover highlight follows (Multijugador yellow, `r4_04`) |
+| r4a / r4off | same frame, switch on vs off | edge sharpness (mean of the top 10% luminance gradients in each label box) +26..37% on all 9 labels; position: sub-pixel registration of the sharp label against the resized one, offset 0.00 px on all 9 (search step 0.25 px) |
+| r4a / r4off | 1180x880 (x1.4663 / x1.4667, the Auto case) | sharp, highlight on a stock label while its sheet animates (`r4_08`) |
+| r4a / r4off | 800x600 | labels drawn by the game: 0 pixels differ between switch on and off outside the two sheets that rest on another hover frame |
+| r4a | back to 800x600 from x1.5, then x1.4667 | log `labels drawn by the game`, then `drawn sharp`, masks rebuilt for the new factor |
+| r4a | Preferencias open at x1.5, then closed; Styles window open | menu hidden -> labels back to the game (none over the dialog); sharp again after Esc (`r4_11`). First build drew them over Preferencias: fixed by the menu-visible rule |
+| r4en | English text (English-UK swap in my tree only, restored) + `SC3MODS_LANG=en`, x1 and x1.5 | "Start New City" .. "Exit", "Multiplayer", "Styles" sharp (`r4_07a`, `r4_07b`) |
+| r4sv | `SC3MODS_LANG=sv` | "Flerspelarläge" (non-ASCII glyph) and "Stilar" sharp (`r4_09`) |
+| r4en | mods page row, untick + OK at the menu | `sharp labels off from the mods page`, labels resized again at once (`r4_10`). First layout put the row beside the menu buttons' one, which overlapped its English caption: moved to its own row |
+| r4c | start in Craterville, client 1200x900, test trigger back to the menu | menu drawn over the city view (stock path, not scaled): labels drawn by the game, all present |
+| build | `sc3dev build menubtn4` | loader + 12 mods, no warning |
+| cost | 10 s with the FPS overlay forcing a compose every frame | 4,912 glyphs drawn, 22 ms in total (about 4.5 us per glyph) |
+
+## Residual differences (numbers above)
+
+- Paper top brightness p90 237..238 against stock 239..247, and the violet cast toward the edges (round 1 design) stays.
+- Per-step paper change at the low end of the stock range (5.9..7.8 against 6.3..11.8); edge bend up to 2.5 px (stock 2.4).
+- Border after the print blur: 2 px of B 220..225 against stock 1 px of B 247..255. Board edge (44,63,79) against
+  (49,71..85,74..90).
+- Labels: one or two frames after the menu first appears scaled they are still the resized ones (the switch to sharp
+  needs the first scaled present). Under a window over the menu they are the resized ones (the game's paint), by design.
+- Not run: MENUSCALE nearest filter (`SC3RESIZE_MENUSCALE_FILTER=0`); game text in de / fr / it / nl / sv (the stock
+  labels come from the game's own text; the drawing does not depend on the language, sv mod text checked).
+
+## Pictures (`verify/menubtn4/owner_shots/`, JPEG about 1400 px)
+
+`r4_00` GIF hover loop 2x (Terreno, Estilos, Multijugador, Preferencias). `r4_01` the 8 hover steps of the two new sheets
+between stock ones. `r4_02` the near corner with the stamp, 4x, all 8 steps. `r4_03` round 3 vs round 4 at rest, 3x, with
+stock Terreno and Preferencias. `r4_04` labels at x1.5 switch off vs on, 2x. `r4_05` / `r4_05b` full menu x1.5 on / off.
+`r4_06` x1 Spanish. `r4_07a/b` English x1 / x1.5. `r4_08` Auto. `r4_09` Swedish mod text. `r4_10` mods page row.
+`r4_11` windows over the menu.
+
+## Files (dev\menubtn4\wt, uncommitted)
+
+- `re/tools/menubtn_render.py`; `re/harness/art/menubtn_mp.bmp`, `menubtn_styles.bmp` (regenerated, ignored: `git add -f`)
+- `re/harness/src/sc3resize_menubtn.c` (copy curve, label points)
+- `re/harness/src/sc3resize_menulbl.c` (NEW, ignored: `git add -f`)
+- `re/harness/src/sc3resize.c` (MENULBL hook pointers and calls, include, config + install, mods page row `MP_MLB_BOX`)
+- `re/harness/src/sc3resize_ntext.c` (capture hook in `nt_glyph`, install condition)
+- `re/harness/lang/{es,en,fr,de,it,nl,sv}.txt` (1 key: `menulbl.page_box`)
+- MAIN `re/sessions/STATUS_menubtn4.md`, MAIN `verify/menubtn/RESULTS.md` (this section), MAIN `verify/menubtn4/owner_shots/` (never committed)
