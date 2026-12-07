@@ -1477,6 +1477,7 @@ menubtn.styles_title=Baustile
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Roads: avenue in one drag
 resize.mt_roadmenu=Straßen: Allee in einem Zug
+resize.mt_spbridge=Parallele Brücken als eine
 # en: Avenue
 resize.roadmenu_avenue=Allee
 # en: Boulevard (3 wide)

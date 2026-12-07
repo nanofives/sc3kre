@@ -136,6 +136,10 @@ static void avl_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who)
 static void avf_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who);  /* task avflow */
 static void avf_sweep_step(void);                                                  /* task avflow */
 static void avl_stats(void);                                                 /* task avcore */
+static int g_spb_n;                                                          /* stream spbridge: SPB (sc3netmod_spbridge.c) */
+static void spb_line(const char *path, const char *line);                    /* stream spbridge */
+static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who);  /* stream spbridge */
+static void spb_stats(void);                                                 /* stream spbridge */
 static void hwave_stats(void);                                               /* task hwave */
 static void sle_line(const char *path, const char *line);                    /* task slopeend: SLE block */
 static void sle_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who);  /* task slopeend */
@@ -180,6 +184,7 @@ static void rb_file(const char *path) {
         if (!strncmp(line, "hwavs ", 6)) { hwavs_line(path, line); continue; } /* task avmisc */
         if (!strncmp(line, "hwsc ", 5)) { hwsc_line(path, line); continue; }  /* task hwyscurve */
         if (!strncmp(line, "sle ", 4)) { sle_line(path, line); continue; }      /* task slopeend */
+        if (!strncmp(line, "spb ", 4)) { spb_line(path, line); continue; }      /* stream spbridge: SPB */
         if (!strncmp(line, "hwrc ", 5)) continue;                            /* task hwave: read by NETRAMP */
         if (!strncmp(line, "hwy", 3)) { hwy_line(path, line); continue; }  /* task hwcore */
         if (strncmp(line, "rbt ", 4) || g_rb_off) continue;
@@ -471,6 +476,7 @@ static void __fastcall rb_pass(BYTE *mgr, void *edx, DWORD list, int net, int *b
         if (g_hwy_np) PT_DO(PT_HWV0, hwave_road(mgr, x0, z0, x1, z1, "road", 0));            /* task hwave: after DAV, builds */
         if (g_sle_on) PT_DO(PT_SLE, sle_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, "edit"));     /* task slopeend */
         if (g_avl_on) PT_DO(PT_AVL, avl_pass(mgr, x0, z0, x1, z1, "edit"));                 /* task avcore: last (+ its post hooks) */
+        if (g_spb_n) spb_run(mgr, x0, z0, x1, z1, "edit");                                  /* stream spbridge: SPB, art only */
         PT_DO(PT_AVF, avf_pass(mgr, x0 - 3, z0 - 3, x1 + 3, z1 + 3, "edit"));                /* task avflow: class grid, after all writers */
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedIncrement(&g_rb_n_fault);
@@ -497,6 +503,7 @@ static void rb_load_pass(void) {
         if (g_hwy_np) rb_hwy(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");         /* task hwcore */
         if (g_sle_on) sle_run(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");            /* task slopeend */
         if (g_avl_on) avl_pass(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");       /* task avcore: last (+ its post hooks) */
+        if (g_spb_n) spb_run(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");         /* stream spbridge: SPB */
         avf_pass(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");                     /* task avflow: class grid, after all writers */
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedIncrement(&g_rb_n_fault);
@@ -591,7 +598,7 @@ static int rbt_install(BYTE *m) {
     sle_install();                                                                                  /* task slopeend */
     if (g_avl_straight && env_off("SC3NETMOD_AVL")) { g_avl_straight = 0; logf("avl: off (SC3NETMOD_AVL=0)"); }   /* task avcore */
     if (!g_rb_piece && !g_dav_inner[0] && !g_avx_nbox && !g_bv_p[0] && !g_r9_centre && !g_dbv_out && !g_hwy_np &&
-        !g_avl_straight && !g_sle_n)                                                                /* task avcore, slopeend */
+        !g_avl_straight && !g_sle_n && !g_spb_n)                                                    /* task avcore, slopeend, spbridge */
         return 0;                                    /* avx, boulevard, bigrbt, diagbv, hwcore (bvx runs in BV) */
     g_rb_m = m;
     g_rb_msize = nt->OptionalHeader.SizeOfImage;
@@ -653,6 +660,7 @@ static void rbt_stats(void) {
     hwsc_stats();                                                            /* task hwyscurve */
     hwask_stats();                                                           /* task hwask */
     avl_stats();                                                             /* task avcore */
+    spb_stats();                                                             /* stream spbridge */
     sle_stats();                                                             /* task slopeend */
     bvs_stats();                                                             /* task avslope */
     LONG n = g_rb_n_pass + g_rb_n_conv + g_rb_n_rev + g_rb_n_load + g_rb_n_fault;

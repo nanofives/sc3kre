@@ -1,0 +1,799 @@
+#!/usr/bin/env python3
+r"""spbridge_art.py - art of the one-piece parallel road bridges (stream spbridge, round 2026-12-06 part 3).
+
+Two (or three) stock road bridges built side by side, one per avenue / boulevard row, draw as separate bridges: each
+row has its own railings, tower legs, arch trusses and cables on both of its sides. sc3netmod's SPB block
+(sc3netmod_spbridge.c) writes a variant of each deck piece whose side towards a parallel twin is OPEN: the railing,
+tower leg, truss and cables standing on that edge are taken out, and what they hid (the deck, the cross beams of a
+tower) is drawn on, so the rows read as one deck. Everything that spans the cell (deck, cross beams, piers under the
+deck) stays, and the twin's own cross beams continue it.
+
+Geometry (re/analysis/NET_ART.md 2): a pixel (x, y) relative to the registration point shows some point of the line
+    u + v = 2x / W,   e = 16 (2v - 2x / W) - 64 y / W         (slot coordinates, e in zoom-3 px, W = 8 << zoom)
+so a pixel belongs to the SLAB of an edge (the cells within `t` of that edge, from the deck down by DECK_DROP up to
+the sky) when that line passes through it. Deck height: every road deck piece's car lanes run at y = 1806 (lanekit
+describe, 7.05 altitude units = 56.4 zoom-3 px); ramps from their lanes, linearly along the deck.
+
+Per frame and layer (each layer has its own registration point):
+  open edge in FRONT in that slot (its slab hides the deck behind it): slab pixels take the frame's own pixel
+      `k * d` further in across the deck (k = 1..4, first source outside every slab; a transparent source stays
+      transparent). Across the deck a deck piece repeats, and the shift is a pure screen translation at every height,
+      so the deck, its lane paint and the cross beams continue under where the railing / leg stood.
+  open edge at the BACK in that slot (nothing of this cell is behind it): slab pixels become transparent (the twin
+      behind shows), except in the piece's beam bands (cross members in front of the edge), which are refilled as
+      above.
+Variants: per base piece, mask 1 = local side A open (the edge v = 0 of a deck along u / u = 0 of a deck along v, in
+slot 0), 2 = side B, 3 = both (the middle row of a boulevard). Which world side that is depends on the cell's state;
+the SPB block picks (sc3netmod_spbridge.c, spb_local_side).
+
+    py -3.12 spbridge_art.py build <package dir>          # art/<id>/, manifest variants + lines (ids 31000..)
+    py -3.12 spbridge_art.py sheet <out.png> [--zoom 3]   # stock pair vs one-piece pair, every family, 4 views
+Game art: art/ is built from the game's frames, never committed or shipped (.gitignore).
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, HERE)
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+import netart  # noqa: E402
+
+ID0 = 31000                        # grant asked 2026-12-07 (stream spbridge): 31000..31199
+DECK_E = 55.0                      # zoom-3 px: deck paint height (yellow line fit 54..55.5 at zooms 3 / 4); lanes: 1806/32 = 56.4
+LANE_OFF = 1806 / 32.0 - DECK_E     # car lanes ride this far above the deck paint
+DECK_DROP = 4.0                    # slab starts this far below the deck surface (railing foot, deck edge)
+
+# Bridges records (ROAD_GRND_Bridges.txt, netcat tables): family -> axis -> pieces (A/E ramps, B/D, C span)
+FAMILIES = {
+    "plain": {"x": [18051, 88, 87], "z": [18050, 11271, 11265]},
+    "suspension": {"x": [18051, 88, 11268, 11269, 83, 82, 81], "z": [18050, 11271, 11270, 11272, 11275, 11274, 11273]},
+    "arch": {"x": [18052, 18069, 18067, 18065, 18063, 18061, 18059, 18057],
+             "z": [18053, 18070, 18058, 18060, 18062, 18064, 18066, 18068]},
+    "long": {"x": [16067, 11266, 11304, 11303, 11302, 11301, 11300],
+             "z": [16070, 16048, 16053, 16052, 16051, 16050, 16049]},
+}
+# record layouts along x (A, B, C..., D, E as (piece, state)); along z the same with the z pieces
+RECORDS = {
+    "plain": ((18051, 2), (88, 0), [(87, 0), (88, 0)], (88, 0), (18051, 0)),
+    "arch": ((18052, 2), (18069, 0), [(18067, 0), (18065, 0), (18063, 0), (18061, 0), (18059, 0), (18057, 0)],
+             (18069, 0), (18052, 0)),
+    "suspension": ((18051, 2), (88, 0), [(11268, 0), (11269, 0), (83, 0), (82, 0), (81, 0)], (88, 0), (18051, 0)),
+    "long": ((16067, 2), (11266, 0), [(11304, 2), (11303, 2), (11302, 2), (11301, 2), (11300, 2), (11301, 0),
+                                       (11302, 0), (11303, 0), (11304, 0)], (11266, 0), (16067, 0)),
+}
+RECORDS_Z = {
+    "plain": ((18050, 2), (11271, 0), [(11271, 0), (11265, 0)], (11271, 0), (18050, 0)),
+    "arch": ((18053, 2), (18070, 0), [(18058, 0), (18060, 0), (18062, 0), (18064, 0), (18066, 0), (18068, 0)],
+             (18070, 0), (18053, 0)),
+    "suspension": ((18050, 2), (11271, 0), [(11270, 0), (11272, 0), (11275, 0), (11274, 0), (11273, 0)], (11271, 0),
+                   (18050, 0)),
+    "long": ((16070, 2), (16048, 0), [(16053, 0), (16052, 0), (16051, 0), (16050, 0), (16049, 0), (16050, 2),
+                                       (16051, 2), (16052, 2), (16053, 2)], (16048, 2), (16070, 0)),
+}
+SLAB_T = 0.16                      # slab depth across the deck (cell fraction)
+SHIFT_D = 0.20                     # fill step across the deck (cell fraction)
+BEAMS = {}                         # piece -> [(e0, e1)] zoom-3 px above the ground vertex: cross members (filled)
+
+
+def piece_list():
+    seen, out = set(), []
+    for fam in ("plain", "suspension", "arch", "long"):
+        for axis in ("x", "z"):
+            for p in FAMILIES[fam][axis]:
+                if p not in seen:
+                    seen.add(p)
+                    out.append((p, axis, fam))
+    return out
+
+
+def variant_id(index, mask):
+    return ID0 + index * 3 + (mask - 1)
+
+
+_LANE_E = {}
+
+
+def deck_e(pid):
+    """-> (e at the deck's u/v = 0 end, e at the = 1 end) along the deck axis, zoom-3 px; from the piece's car lanes."""
+    if pid in _LANE_E:
+        return _LANE_E[pid]
+    import subprocess
+    out = subprocess.run([sys.executable, "-B", "-m", "netmod.lanekit", "describe", str(pid)], cwd=os.path.join(HERE, ".."),
+                         capture_output=True, text=True).stdout
+    try:
+        d = json.loads(out)
+    except ValueError:
+        _LANE_E[pid] = (DECK_E, DECK_E)
+        return _LANE_E[pid]
+    pts = []
+    for ln in d.get("vehicle", {}).get("lanes", []):
+        for p in (ln["from"], ln["to"]):
+            if len(p) == 3:
+                pts.append((p[0], p[2], p[1]))
+            else:
+                pts.append((p[0], p[1], 0))
+    _LANE_E[pid] = pts
+    return pts
+
+
+_FIT = {}
+
+
+def fit_deck(pid, axis, z=4):
+    """-> (e0, k): deck height e = e0 + k * along (zoom-3 px), fitted on the stock frames: the deck's centre line
+    (across = 0.5, along 0.1..0.9) projected into the four slots of zoom z must land on the yellow centre paint.
+    Measured 2026-12-07: flat decks 55 + 0 (88, 11268, 83, 18063, 11302, 11271 ...); ramp 18051 0 + 16 u, 18050
+    0 - 16 v (their lanes are relative to another altitude, so lanes cannot give it). None when no paint is found."""
+    if pid in _FIT:
+        return _FIT[pid]
+    W = netart.TILE_W[z]
+    f0 = netart.stock_frames(pid, 0)
+    yl = []
+    for r in range(4):
+        if (z, r) not in f0:
+            continue
+        im, LT = f0[(z, r)]
+        a = np.array(im.convert("RGBA")).astype(int)
+        yl.append(((a[:, :, 0] > 150) & (a[:, :, 1] > 110) & (a[:, :, 2] < 90) & (a[:, :, 3] > 0), LT, r))
+    al = np.linspace(0.1, 0.9, 60)
+    best = (0, None)
+    for e0 in np.arange(-40.0, 80.0, 1.0):
+        for k in np.arange(-40.0, 41.0, 2.0):
+            hits = 0
+            lu, lv = (al, 0.5 + 0 * al) if axis == "x" else (0.5 + 0 * al, al)
+            e = e0 + k * al
+            for m, LT, r in yl:
+                su, sv = netart.rot_uv(lu, lv, r)
+                x = np.floor((su + sv) * W / 2 + LT[0]).astype(int)
+                y = np.floor((sv - su) * W / 4 - e * W / 64 + LT[1]).astype(int)
+                ok = (x >= 0) & (x < m.shape[1]) & (y >= 0) & (y < m.shape[0])
+                hits += int(m[y[ok], x[ok]].sum())
+            if hits > best[0]:
+                best = (hits, (float(e0), float(k)))
+    _FIT[pid] = best[1] if best[0] >= 40 else None
+    return _FIT[pid]
+
+
+def deck_height_fn(pid, axis):
+    fit = fit_deck(pid, axis)
+    if fit is not None:
+        e0, k = fit
+        if axis == "x":
+            return lambda u, v: e0 + k * np.asarray(u, float)
+        return lambda u, v: e0 + k * np.asarray(v, float)
+    return deck_height_lanes(pid, axis)
+
+
+def deck_height_lanes(pid, axis):
+    """-> f(u, v) local slot-0 coords -> deck e (zoom-3 px). Lane frame: u = 1 - x/256, v = z/256 (NET_ART 11)."""
+    pts = deck_e(pid)
+    if isinstance(pts, tuple):
+        return lambda u, v: np.full(np.shape(u), DECK_E)
+    # height as a linear function of the along-deck coordinate
+    if axis == "x":                                  # deck along u: lanes vary in lane-x
+        a = [(1.0 - x / 256.0, y / 32.0 - LANE_OFF) for x, z, y in pts]
+    else:
+        a = [(z / 256.0, y / 32.0 - LANE_OFF) for x, z, y in pts]
+    a.sort()
+    s0, e0 = a[0]
+    s1, e1 = a[-1]
+    if abs(s1 - s0) < 1e-6:
+        return lambda u, v: np.full(np.shape(u), e0)
+    k = (e1 - e0) / (s1 - s0)
+    if axis == "x":
+        return lambda u, v: e0 + k * (u - s0)
+    return lambda u, v: e0 + k * (v - s0)
+
+
+def rot_back(u, v, r):
+    """slot-r tile coords -> local slot-0 coords (inverse of netart.rot_uv)."""
+    for _ in range(r % 4):
+        u, v = 1.0 - v, u
+    return u, v
+
+
+def rot_vec(du, dv, r):
+    for _ in range(r % 4):
+        du, dv = dv, -du
+    return du, dv
+
+
+def side_edge(axis, side):
+    """local slab of a side: (coordinate name, lo, hi) and the inward unit vector (du, dv)."""
+    if axis == "x":
+        return ("v", -0.06, SLAB_T, (0.0, 1.0)) if side == "A" else ("v", 1.0 - SLAB_T, 1.06, (0.0, -1.0))
+    return ("u", -0.06, SLAB_T, (1.0, 0.0)) if side == "A" else ("u", 1.0 - SLAB_T, 1.06, (-1.0, 0.0))
+
+
+def edge_is_front(axis, side, r):
+    """is the side's edge one of the two front edges (v' = 1 SE, u' = 0 SW) in slot r?"""
+    if axis == "x":
+        m = (0.5, 0.0) if side == "A" else (0.5, 1.0)
+    else:
+        m = (0.0, 0.5) if side == "A" else (1.0, 0.5)
+    u, v = netart.rot_uv(m[0], m[1], r)
+    return v > 0.9 or u < 0.1
+
+
+def line_on_plane(X, Y, r, coord, cval):
+    """pixel lines (slot-r coords, arrays X = 2x/W, Y = 64y/W) meeting the local plane coord = cval -> (lu, lv, e)."""
+    # (u', v') = (X - t, t); local = rot_back(u', v', r) is affine in t: solve at t = 0 and t = 1
+    lu0, lv0 = rot_back(X, 0.0 * X, r)
+    lu1, lv1 = rot_back(X - 1.0, 1.0 + 0.0 * X, r)
+    c0, c1 = (lv0, lv1) if coord == "v" else (lu0, lu1)
+    t = (cval - c0) / (c1 - c0)
+    lu, lv = lu0 + (lu1 - lu0) * t, lv0 + (lv1 - lv0) * t
+    e = 16.0 * (2.0 * t - X) - Y
+    return lu, lv, e
+
+
+def grid(size, LT, z):
+    W = netart.TILE_W[z]
+    w, h = size
+    L, T = LT
+    px = (np.arange(w) + 0.5 - L)[None, :].repeat(h, 0)
+    py = (np.arange(h) + 0.5 - T)[:, None].repeat(w, 1)
+    return 2.0 * px / W, 64.0 * py / W
+
+
+_INSET = [0.08]                    # the current piece's railing plane, cell fraction in from its edge (fit_inset)
+
+
+def side_plane(axis, side):
+    coord, lo, hi, inward = side_edge(axis, side)
+    return coord, (_INSET[0] if side == "A" else 1.0 - _INSET[0]), inward
+
+
+def fit_inset(pid, axis, fr0, fr1, z=4):
+    """the plane the side structures stand on, cell fraction in from the edge: layer 1 of slot r + 2 (that side seen
+    from the front) put on a candidate plane and projected into slot r (the same side from behind) must land on pixels
+    of the same colour. Median over the four slots. Measured 2026-12-07: 0.08 plain / suspension, 0.16 long, 0.18 arch."""
+    W = netart.TILE_W[z]
+    picks = []
+    for r in range(4):
+        if (z, r) not in fr0 or (z, (r + 2) & 3) not in fr1:
+            continue
+        front = [sd for sd in ("A", "B") if edge_is_front(axis, sd, r)][0]
+        back = "B" if front == "A" else "A"
+        im0, (L0, T0) = fr0[(z, r)]
+        a0 = np.array(im0.convert("RGBA")).astype(int)
+        im1, (L1, T1) = fr1[(z, (r + 2) & 3)]
+        a1 = np.array(im1.convert("RGBA")).astype(int)
+        ys, xs = np.nonzero(a1[:, :, 3] > 0)
+        if not len(ys):
+            continue
+        coord = side_edge(axis, back)[0]
+        best = None
+        for d in np.arange(0.0, 0.26, 0.02):
+            cval = d if back == "A" else 1.0 - d
+            X, Y = 2.0 * (xs + 0.5 - L1) / W, 64.0 * (ys + 0.5 - T1) / W
+            lu, lv, e = line_on_plane(X, Y, (r + 2) & 3, coord, cval)
+            su, sv = netart.rot_uv(lu, lv, r)
+            xi = np.floor((su + sv) * W / 2.0 + L0).astype(int)
+            yi = np.floor((sv - su) * W / 4.0 - e * W / 64.0 + T0).astype(int)
+            ok = (xi >= 0) & (xi < a0.shape[1]) & (yi >= 0) & (yi < a0.shape[0])
+            if not ok.any():
+                continue
+            dst, src = a0[yi[ok], xi[ok]], a1[ys[ok], xs[ok]]
+            op = dst[:, 3] > 0
+            err = np.abs(dst[op, :3] - src[op, :3]).sum(1).mean() if op.any() else 999.0
+            score = err + 300.0 * (1.0 - op.mean())
+            if best is None or score < best[0]:
+                best = (score, d)
+        if best:
+            picks.append(best[1])
+    return float(np.median(picks)) if picks else 0.08
+
+
+def near_mask(f0, f1, dilate=1):
+    """layer-1 footprint (the front structure) in layer-0 pixel coords."""
+    (im0, (L0, T0)), (im1, (L1, T1)) = f0, f1
+    a1 = np.array(im1.convert("RGBA"))[:, :, 3] > 0
+    m = np.zeros((im0.height, im0.width), bool)
+    ys, xs = np.nonzero(a1)
+    X = xs - L1 + L0
+    Y = ys - T1 + T0
+    ok = (X >= 0) & (X < im0.width) & (Y >= 0) & (Y < im0.height)
+    m[Y[ok], X[ok]] = True
+    return dil(m, dilate)
+
+
+def dil(m, n):
+    for _ in range(n):
+        g = m.copy()
+        g[1:, :] |= m[:-1, :]
+        g[:-1, :] |= m[1:, :]
+        g[:, 1:] |= m[:, :-1]
+        g[:, :-1] |= m[:, 1:]
+        m = g
+    return m
+
+
+KEEP_LEGS = {83, 11275, 18057, 18058}     # towers / pylons whose leg on the open side stays (a central pier)
+# arch spans: the inner truss goes only up to this height above the deck (zoom-3 px); above it the arch tops and the
+# lateral bracing stay, and with the twin's they read as one canopy across both decks
+CAP = {p: float(os.environ.get("SPB_ARCH_CAP", "20")) for p in (18059, 18061, 18063, 18065, 18067,
+                                                                 18060, 18062, 18064, 18066, 18068)}
+CONSIST_TOL = 150                          # sum of |RGB| differences: same surface seen from two slots
+_DEBUG = []
+
+
+def side_pixels(fa0, fa1, fb0, z, ra, axis, side, hfn, pid):
+    """layer-1 pixels of slot ra (where `side` is in front) that belong to the side's plane: put on the plane and
+    projected into slot ra + 2 (the side from behind) they land on a pixel of the same colour; a cross member in layer
+    1 lands elsewhere and fails. For KEEP_LEGS pieces the tall columns (legs, pylons) are left out.
+    -> (xs, ys, along, e) of the pixels kept, in fa1's own pixel coords."""
+    W = netart.TILE_W[z]
+    im1, (L1, T1) = fa1
+    a1 = np.array(im1.convert("RGBA")).astype(int)
+    imb, (Lb, Tb) = fb0
+    b = np.array(imb.convert("RGBA")).astype(int)
+    ys, xs = np.nonzero(a1[:, :, 3] > 0)
+    coord, cval, _ = side_plane(axis, side)
+    X, Y = 2.0 * (xs + 0.5 - L1) / W, 64.0 * (ys + 0.5 - T1) / W
+    lu, lv, e = line_on_plane(X, Y, ra, coord, cval)
+    along = lu if coord == "v" else lv
+    su, sv = netart.rot_uv(lu, lv, (ra + 2) & 3)
+    xi = np.floor((su + sv) * W / 2.0 + Lb).astype(int)
+    yi = np.floor((sv - su) * W / 4.0 - e * W / 64.0 + Tb).astype(int)
+    inb = (xi >= 0) & (xi < b.shape[1]) & (yi >= 0) & (yi < b.shape[0])
+    xc, yc = np.clip(xi, 0, b.shape[1] - 1), np.clip(yi, 0, b.shape[0] - 1)
+    best = np.full(len(xs), 9999)
+    for dy in (-1, 0, 1):                  # a pixel of slack: the two views are rasterised apart
+        for dx in (-1, 0, 1):
+            x2, y2 = np.clip(xc + dx, 0, b.shape[1] - 1), np.clip(yc + dy, 0, b.shape[0] - 1)
+            d = np.abs(b[y2, x2, :3] - a1[ys, xs, :3]).sum(1)
+            d = np.where(b[y2, x2, 3] > 0, d, 9999)
+            best = np.minimum(best, d)
+    ed = hfn(lu, lv)
+    rail = (e >= ed - DECK_DROP) & (e <= ed + RAIL_E)
+    keep = inb & ((best < CONSIST_TOL) | rail) & (e >= ed - DECK_DROP)
+    if pid in CAP:
+        keep &= e <= ed + CAP[pid]
+    if pid in KEEP_LEGS:
+        tall = keep & (e > ed + RAIL_E + 6)
+        bins = np.zeros(60, bool)
+        if tall.any():
+            bins[np.clip(((along[tall] + 0.1) * 50).astype(int), 0, 59)] = True
+            for _ in range(2):
+                bins[1:] |= bins[:-1].copy()
+                bins[:-1] |= bins[1:].copy()
+        col = bins[np.clip(((along + 0.1) * 50).astype(int), 0, 59)]
+        keep &= ~col
+    _DEBUG.append((pid, z, ra, side, int(keep.sum()), len(xs)))
+    return xs[keep], ys[keep], along[keep], e[keep]
+
+
+def near_struct(f0, fa1, fb0, z, r, axis, side, hfn, pid, dilate=2):
+    """the front side's structure in layer-0 coords of slot r."""
+    (im0, (L0, T0)), (_, (L1, T1)) = f0, fa1
+    xs, ys, _, _ = side_pixels(f0, fa1, fb0, z, r, axis, side, hfn, pid)
+    m = np.zeros((im0.height, im0.width), bool)
+    X, Y = xs - L1 + L0, ys - T1 + T0
+    ok = (X >= 0) & (X < im0.width) & (Y >= 0) & (Y < im0.height)
+    m[Y[ok], X[ok]] = True
+    return dil(m, dilate)
+
+
+def far_mask(f0, f1_back, z, r, axis, side, dilate=1, hfn=None, pid=0, fr0=None):
+    """the side's structure as layer 1 of slot r + 2 shows it (from the front), moved to slot r, where that side is at
+    the back: each kept layer-1 pixel (side_pixels) is put on the side's plane, then projected into slot r.
+    -> (mask, e) in layer-0 coords."""
+    (im0, (L0, T0)), (im1, (L1, T1)) = f0, f1_back
+    W = netart.TILE_W[z]
+    coord, cval, _ = side_plane(axis, side)
+    if hfn is not None:
+        xs, ys, _, _ = side_pixels(fr0[(z, (r + 2) & 3)], f1_back, f0, z, (r + 2) & 3, axis, side, hfn, pid)
+    else:
+        ys, xs = np.nonzero(np.array(im1.convert("RGBA"))[:, :, 3] > 0)
+    h, w = im0.height, im0.width
+    m = np.zeros((h, w), bool)
+    em = np.full((h, w), -1e9)
+    for oy in (0.25, 0.75):
+        for ox in (0.25, 0.75):
+            X = 2.0 * (xs + ox - L1) / W
+            Y = 64.0 * (ys + oy - T1) / W
+            lu, lv, e = line_on_plane(X, Y, (r + 2) & 3, coord, cval)
+            su, sv = netart.rot_uv(lu, lv, r)
+            x = (su + sv) * W / 2.0 + L0
+            y = (sv - su) * W / 4.0 - e * W / 64.0 + T0
+            xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
+            ok = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+            m[yi[ok], xi[ok]] = True
+            np.maximum.at(em, (yi[ok], xi[ok]), e[ok])
+    m2 = dil(m, dilate)
+    for _ in range(dilate):
+        g = em.copy()
+        g[1:, :] = np.maximum(g[1:, :], em[:-1, :])
+        g[:-1, :] = np.maximum(g[:-1, :], em[1:, :])
+        g[:, 1:] = np.maximum(g[:, 1:], em[:, :-1])
+        g[:, :-1] = np.maximum(g[:, :-1], em[:, 1:])
+        em = g
+    return m2, em
+
+
+BEAM_MIN = 20.0                    # zoom-3 px above the deck: lowest cross member refilled by the shift
+RAIL_E = 12.0                      # zoom-3 px above the deck: up to here a back-side pixel is railing (no refill)
+
+
+def shift_fill(a, want, blocked, sx, sy, kmax=5):
+    """want pixels take a[P + k (sx, sy)], first k whose source is not blocked; a source off the sprite = transparent."""
+    h, w = a.shape[:2]
+    res = np.zeros((h, w, 4), np.uint8)
+    ys, xs = np.nonzero(want)
+    done = np.zeros(len(ys), bool)
+    for k in range(1, kmax + 1):
+        sxk = np.rint(xs + sx * k).astype(int)
+        syk = np.rint(ys + sy * k).astype(int)
+        inb = (sxk >= 0) & (sxk < w) & (syk >= 0) & (syk < h)
+        sxc, syc = np.clip(sxk, 0, w - 1), np.clip(syk, 0, h - 1)
+        take = ~done & inb & ~blocked[syc, sxc]
+        res[ys[take], xs[take]] = a[syc[take], sxc[take]]
+        done |= take | (~done & ~inb)
+    return res
+
+
+def opposite_fill(a, want, LT, z, r, axis, side, hfn, b, LTb, blocked_b):
+    """deck-level pixels of `want` take the same deck point as the frame turned 180 degrees (slot r + 2) shows it:
+    there this strip is at the back, in view, not behind the railing. Its pixel: the pixel's line meets the deck plane
+    inside the cell at (lu, lv) -> that point in slot r + 2 -> its pixel in b (layer 0 of slot r + 2), when opaque and
+    in no structure mask of that frame. The open edge's own railing foot is skipped (the point is held 0.05 inside).
+    -> (pixels, which took one)."""
+    W = netart.TILE_W[z]
+    h, w = a.shape[:2]
+    hb, wb = b.shape[:2]
+    X, Y = grid((w, h), LT, z)
+    res = np.zeros((h, w, 4), np.uint8)
+    ok = np.zeros((h, w), bool)
+    ys, xs = np.nonzero(want)
+    if not len(ys):
+        return res, ok
+    Xs, Ys = X[ys, xs], Y[ys, xs]
+    ed = np.full(len(ys), DECK_E)
+    for _ in range(20):                    # a sloped deck (ramps): settle on the plane
+        sv = (Xs + (Ys + ed) / 16.0) / 2.0
+        su = Xs - sv
+        lu, lv = rot_back(su, sv, r)
+        ed = hfn(lu, lv)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv                 # along the deck: only the cell itself (no deck past its ends)
+    inside = (al > -0.01) & (al < 1.01) & (c > -0.15) & (c < 1.15)              # across the deck: a line that meets the deck plane behind the OTHER
+    lim_far = _INSET[0] + 0.04                 # side's railing does not show the deck (sky or that railing)
+    inside &= (c > lim_far) if side == "B" else (c < 1.0 - lim_far)
+    done = ~inside
+    for back in DECK_CLAMP:                # the railing stands inside the edge: past it the deck is never in view
+        lim = 1.0 - _INSET[0] - back
+        # along the deck the end faces / end posts of the turned frame are skipped too (the deck repeats along it)
+        cu, cv = ((np.clip(lu, 0.06, 0.94), np.clip(lv, 1.0 - lim, lim)) if axis == "x"
+                  else (np.clip(lu, 1.0 - lim, lim), np.clip(lv, 0.06, 0.94)))
+        e2 = hfn(cu, cv)
+        tu, tv = netart.rot_uv(cu, cv, (r + 2) & 3)
+        x = (tu + tv) * W / 2.0 + LTb[0]
+        y = (tv - tu) * W / 4.0 - e2 * W / 64.0 + LTb[1]
+        xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
+        inb = (xi >= 0) & (xi < wb) & (yi >= 0) & (yi < hb)
+        xc, yc = np.clip(xi, 0, wb - 1), np.clip(yi, 0, hb - 1)
+        good = ~done & inb & ~blocked_b[yc, xc] & (b[yc, xc, 3] > 0)
+        res[ys[good], xs[good]] = b[yc[good], xc[good]]
+        ok[ys[good], xs[good]] = True
+        done |= good
+    return res, ok
+
+
+DECK_CLAMP = (0.12, 0.18, 0.24)            # source held this far inside the railing plane, tried in turn
+FAR_KEEP = 1.5                             # zoom-3 px: a back-side pixel at or below the deck + this stays (the ledge)
+
+
+MIRROR_STEPS = (0.0, 0.03, 0.06, 0.09, 0.12, 0.16)
+
+
+def rail_volume(size, LT, z, r, axis, side, hfn, lo=None):
+    """pixels whose line meets the side's edge plane between the deck - DECK_DROP and the deck + RAIL_E, inside the
+    cell along the deck: the railing (and what it hides) on that edge, posts at the cell ends included."""
+    X, Y = grid(size, LT, z)
+    coord, cval, _ = side_plane(axis, side)
+    lu, lv, e = line_on_plane(X, Y, r, coord, cval)
+    ed = hfn(lu, lv)
+    along = lu if coord == "v" else lv
+    lo = -DECK_DROP if lo is None else lo
+    return (along > -0.04) & (along < 1.04) & (e >= ed + lo) & (e <= ed + RAIL_E)
+
+
+def shade_match(a, LT, r, b, LTb, rb, z, axis, hfn, blk_a, blk_b):
+    """per-channel gain that makes frame b's deck look like frame a's (the slots are lit differently): median ratio
+    over deck points (across 0.1..0.9, along 0.15..0.85) seen in both frames."""
+    W = netart.TILE_W[z]
+    cs, als = np.meshgrid(np.linspace(0.1, 0.9, 33), np.linspace(0.15, 0.85, 33))
+    cs, als = cs.ravel(), als.ravel()
+    lu, lv = (als, cs) if axis == "x" else (cs, als)
+    e = hfn(lu, lv)
+    pts = []
+    for arr, L, slot, blk in ((a, LT, r, blk_a), (b, LTb, rb, blk_b)):
+        tu, tv = netart.rot_uv(lu, lv, slot)
+        xi = np.floor((tu + tv) * W / 2.0 + L[0]).astype(int)
+        yi = np.floor((tv - tu) * W / 4.0 - e * W / 64.0 + L[1]).astype(int)
+        ok = (xi >= 0) & (xi < arr.shape[1]) & (yi >= 0) & (yi < arr.shape[0])
+        xc, yc = np.clip(xi, 0, arr.shape[1] - 1), np.clip(yi, 0, arr.shape[0] - 1)
+        ok &= (arr[yc, xc, 3] > 0) & ~blk[yc, xc]
+        pts.append((ok, arr[yc, xc, :3].astype(float)))
+    both = pts[0][0] & pts[1][0]
+    if both.sum() < 20:
+        return np.ones(3)
+    g = np.median((pts[0][1][both] + 1.0) / (pts[1][1][both] + 1.0), axis=0)
+    return np.clip(g, 0.7, 1.4)
+
+
+def deck_point(X, Y, r, hfn):
+    """pixel lines -> the point where they meet the deck plane, local coords (lu, lv)."""
+    ed = np.full(np.shape(X), DECK_E)
+    for _ in range(20):
+        sv = (X + (Y + ed) / 16.0) / 2.0
+        su = X - sv
+        lu, lv = rot_back(su, sv, r)
+        ed = hfn(lu, lv)
+    return lu, lv
+
+
+def edge_strip(size, LT, z, r, axis, side, hfn, width):
+    """pixels whose line meets the deck plane in the strip between the side's edge and `width` in from its railing
+    plane, inside the cell along the deck (the girder / railing foot strip)."""
+    X, Y = grid(size, LT, z)
+    lu, lv = deck_point(X, Y, r, hfn)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv
+    lim = _INSET[0] + width
+    cs = (c >= -0.06) & (c <= lim) if side == "A" else (c >= 1.0 - lim) & (c <= 1.06)
+    return cs & (al > -0.01) & (al < 1.01)
+
+
+def self_deck_fill(a, want, LT, z, r, axis, side, hfn, blocked, inward=0.12):
+    """deck-level pixels of `want` take this frame's own deck, `inward` past the side's railing plane at the same
+    point along the deck (the deck repeats across a strip that wide, the girder strip has no deck to show)."""
+    W = netart.TILE_W[z]
+    h, w = a.shape[:2]
+    X, Y = grid((w, h), LT, z)
+    res = np.zeros((h, w, 4), np.uint8)
+    ok = np.zeros((h, w), bool)
+    ys, xs = np.nonzero(want)
+    if not len(ys):
+        return res, ok
+    lu, lv = deck_point(X[ys, xs], Y[ys, xs], r, hfn)
+    done = np.zeros(len(ys), bool)
+    for extra in (0.0, 0.06, 0.12):
+        lim = _INSET[0] + inward + extra
+        if axis == "x":
+            cu, cv = np.clip(lu, 0.06, 0.94), (np.maximum(lv, lim) if side == "A" else np.minimum(lv, 1.0 - lim))
+        else:
+            cu, cv = (np.maximum(lu, lim) if side == "A" else np.minimum(lu, 1.0 - lim)), np.clip(lv, 0.06, 0.94)
+        e2 = hfn(cu, cv)
+        tu, tv = netart.rot_uv(cu, cv, r)
+        xi = np.floor((tu + tv) * W / 2.0 + LT[0]).astype(int)
+        yi = np.floor((tv - tu) * W / 4.0 - e2 * W / 64.0 + LT[1]).astype(int)
+        inb = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+        xc, yc = np.clip(xi, 0, w - 1), np.clip(yi, 0, h - 1)
+        good = ~done & inb & ~blocked[yc, xc] & (a[yc, xc, 3] > 0)
+        res[ys[good], xs[good]] = a[yc[good], xc[good]]
+        ok[ys[good], xs[good]] = True
+        done |= good
+    return res, ok
+
+
+ALONG_TRIES = (0.0, 0.12, -0.12, 0.25, -0.25, 0.38, -0.38)
+
+
+def deck_fill(want, LT, z, r, axis, hfn, frames, crange):
+    """pixels of `want` whose line meets the deck plane inside the cell take the deck's colour at that point, from the
+    first source frame where it is in view: frames = [(rgba array, LT, slot, blocked mask)], tried at the point
+    itself, then shifted along the deck (the deck repeats along its axis), the point's cross coordinate clamped to
+    crange (the part of the deck any view shows). -> (pixels, which took one)."""
+    W = netart.TILE_W[z]
+    h, w = want.shape
+    X, Y = grid((w, h), LT, z)
+    res = np.zeros((h, w, 4), np.uint8)
+    ok = np.zeros((h, w), bool)
+    ys, xs = np.nonzero(want)
+    if not len(ys):
+        return res, ok
+    lu, lv = deck_point(X[ys, xs], Y[ys, xs], r, hfn)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv
+    inside = (al > -0.01) & (al < 1.01) & (c > -0.15) & (c < 1.15)
+    done = ~inside
+    c0 = c
+    for cstep, da in [(cs, d) for cs in (0.0, 0.06, 0.12) for d in ALONG_TRIES]:
+        c = np.clip(c0, crange[0] + cstep, crange[1] - cstep)
+        a2 = np.clip(al + da, 0.06, 0.94)
+        cu, cv = (a2, c) if axis == "x" else (c, a2)
+        e2 = hfn(cu, cv)
+        for arr, LTs, slot, blk in frames:
+            hs, ws = arr.shape[:2]
+            tu, tv = netart.rot_uv(cu, cv, slot)
+            xi = np.floor((tu + tv) * W / 2.0 + LTs[0]).astype(int)
+            yi = np.floor((tv - tu) * W / 4.0 - e2 * W / 64.0 + LTs[1]).astype(int)
+            inb = (xi >= 0) & (xi < ws) & (yi >= 0) & (yi < hs)
+            xc, yc = np.clip(xi, 0, ws - 1), np.clip(yi, 0, hs - 1)
+            good = ~done & inb & ~blk[yc, xc] & (arr[yc, xc, 3] > 0)
+            res[ys[good], xs[good]] = arr[yc[good], xc[good]]
+            ok[ys[good], xs[good]] = True
+            done |= good
+    return res, ok
+
+
+def open_piece_frames(pid, axis, open_sides, fr0, fr1, z, r):
+    """-> (layer-0 image, layer-1 image) for slot r of the variant with these local sides open."""
+    W = netart.TILE_W[z]
+    f0 = fr0[(z, r)]
+    a0 = np.array(f0[0].convert("RGBA"))
+    h, w = a0.shape[:2]
+    have1 = (z, r) in fr1 and (z, (r + 2) & 3) in fr1
+    if not have1:
+        return f0[0], fr1.get((z, r), (None,))[0]
+    hfn = deck_height_fn(pid, axis)
+    front_side = [s for s in ("A", "B") if edge_is_front(axis, s, r)][0]
+    back_side = "B" if front_side == "A" else "A"
+    nm = near_struct(f0, fr1[(z, r)], fr0[(z, (r + 2) & 3)], z, r, axis, front_side, hfn, pid)
+    if front_side in open_sides:
+        rv = rail_volume((w, h), f0[1], z, r, axis, front_side, hfn) & (a0[:, :, 3] > 0)
+        if pid in KEEP_LEGS:
+            rv &= ~near_mask(f0, fr1[(z, r)], dilate=0) | nm
+        nm |= rv
+        nm |= edge_strip((w, h), f0[1], z, r, axis, front_side, hfn, 0.04) & (a0[:, :, 3] > 0)
+    fm, fe = far_mask(f0, fr1[(z, (r + 2) & 3)], z, r, axis, back_side, hfn=hfn, pid=pid, fr0=fr0)
+    X, Y = grid((w, h), f0[1], z)
+    coord, cval, _ = side_plane(axis, back_side)
+    lu, lv, _e = line_on_plane(X, Y, r, coord, cval)
+    ed = hfn(lu, lv)
+    fm &= fe >= ed - DECK_DROP                  # piers under the deck stay
+    blocked = nm | fm
+    out0 = a0.copy()
+    out1 = np.array(fr1[(z, r)][0].convert("RGBA"))
+    for side in open_sides:
+        _, _, (du, dv) = side_plane(axis, side)
+        du, dv = rot_vec(du, dv, r)
+        sx = (du + dv) * W / 2.0 * SHIFT_D
+        sy = (dv - du) * W / 4.0 * SHIFT_D
+        if side == front_side:
+            # the shift fill is for cross members (tower beams) only: pixels high above the deck on the open side's plane
+            Xg, Yg = grid((w, h), f0[1], z)
+            cn, cvn, _ = side_plane(axis, side)
+            nlu, nlv, ne = line_on_plane(Xg, Yg, r, cn, cvn)
+            high = ne > hfn(nlu, nlv) + BEAM_MIN
+            res = shift_fill(a0, nm & high, blocked, sx, sy)
+            fb = fr0[(z, (r + 2) & 3)]
+            b0 = np.array(fb[0].convert("RGBA"))
+            nb = near_mask(fb, fr1[(z, (r + 2) & 3)], dilate=2)
+            nb |= far_mask(fb, fr1[(z, r)], z, (r + 2) & 3, axis, side, hfn=hfn, pid=pid, fr0=fr0)[0]
+            # the deck under the removed structure: from the turned frame (there it is at the back), else along the deck
+            lim = _INSET[0] + 0.12
+            crange = (lim, 1.0 - lim)
+            if side == "B":
+                crange = (_INSET[0] + 0.04, 1.0 - lim)
+            else:
+                crange = (lim, 1.0 - _INSET[0] - 0.04)
+            X, Y = grid((w, h), f0[1], z)
+            dlu, dlv = deck_point(X, Y, r, hfn)
+            dc = dlv if axis == "x" else dlu
+            behind_far = (dc <= _INSET[0] + 0.04) if side == "B" else (dc >= 1.0 - _INSET[0] - 0.04)
+            gain = shade_match(a0, f0[1], r, b0, fb[1], (r + 2) & 3, z, axis, hfn, blocked, nb)
+            b0s = b0.copy()
+            b0s[:, :, :3] = np.clip(b0[:, :, :3].astype(float) * gain, 0, 255).astype(np.uint8)
+            mres, mok = deck_fill(nm & ~behind_far, f0[1], z, r, axis, hfn,
+                                  [(a0, f0[1], r, blocked), (b0s, fb[1], (r + 2) & 3, nb)], crange)
+            out0[nm] = res[nm]
+            out0[mok] = mres[mok]
+            if os.environ.get("SPB_DEBUG"):
+                out0[nm & (res[:, :, 3] > 0)] = (255, 0, 0, 255)
+                out0[nm & (res[:, :, 3] == 0)] = (0, 0, 255, 255)
+                out0[mok] = (0, 255, 0, 255)
+            out1[:] = 0
+        else:
+            # the back side's railing / girder tops above the deck plane (posts layer 1 does not hold)
+            fm = fm | (rail_volume((w, h), f0[1], z, r, axis, side, hfn, lo=FAR_KEEP) & (a0[:, :, 3] > 0))
+            fe = np.where(fe < -1e8, ed + FAR_KEEP + 1.0, fe)
+            erase = fm & (fe >= ed + FAR_KEEP)
+            refill = erase & (fe > ed + RAIL_E)
+            res = shift_fill(a0, refill, blocked, sx, sy, kmax=2)
+            out0[erase] = 0
+            out0[refill] = res[refill]
+            strip = edge_strip((w, h), f0[1], z, r, axis, side, hfn, 0.04)
+            lim = _INSET[0] + 0.12
+            dres, dok = deck_fill(strip, f0[1], z, r, axis, hfn, [(a0, f0[1], r, blocked)], (lim, 1.0 - lim))
+            out0[dok] = dres[dok]
+    return Image.fromarray(out0, "RGBA"), Image.fromarray(out1, "RGBA")
+
+
+def build_piece(pid, axis, mask, frames0, frames1):
+    """-> {(layer, z, r): (img, LT)} of the variant (mask 1 A, 2 B, 3 both)."""
+    sides = [s for s, b in (("A", 1), ("B", 2)) if mask & b]
+    _INSET[0] = fit_inset(pid, axis, frames0, frames1, z=max(z for z, _ in frames0))
+    out = {}
+    for (z, r) in frames0:
+        i0, i1 = open_piece_frames(pid, axis, sides, frames0, frames1, z, r)
+        out[(0, z, r)] = (i0, frames0[(z, r)][1])
+        if i1 is not None:
+            out[(1, z, r)] = (i1, frames1[(z, r)][1])
+    return out
+
+
+# --------------------------------------------------------------------------------------------- package build
+
+PACKAGE = "bridge_onepiece"
+VERSION = "0.1.0"
+NAME = {"*": "Bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente unido al de al lado"}
+
+
+def art_pieces():
+    """-> [(piece, axis, family)] with a layer 1, in id-slot order (the 6 without one, ramps 18052 / 18053 / 16067 /
+    16070 and the arch approach decks 18069 / 18070, carry only a low curb on each edge: no railing to take out).
+    build() skips STOCK_RAMPS but keeps their slots."""
+    out = []
+    for pid, axis, fam in piece_list():
+        if netart.stock_frames(pid, 1):
+            out.append((pid, axis, fam))
+    return out                             # the index here is the id slot: never renumber (saves hold the ids)
+
+
+# the plain / suspension ramps 18051 / 18050 have a layer 1, but their deck climbs 2 altitude units across the cell and
+# their art reaches past the cell end, and the cut left holes in two of four views (verify/spbridge/RESULTS.md): they
+# keep the stock art for now (a short median at each bridge end), listed as a follow-up
+STOCK_RAMPS = {18051, 18050}
+
+
+def build(pack, only=None, zooms=range(5)):
+    os.makedirs(pack, exist_ok=True)
+    variants, lines = [], []
+    pieces = art_pieces()
+    for idx, (pid, axis, fam) in enumerate(pieces):
+        if pid in STOCK_RAMPS:             # its 3 id slots stay reserved (0.1.0 dev builds used them)
+            continue
+        f0 = {k: v for k, v in netart.stock_frames(pid, 0).items() if k[0] in zooms}
+        f1 = {k: v for k, v in netart.stock_frames(pid, 1).items() if k[0] in zooms}
+        for mask in (1, 2, 3):
+            vid = variant_id(idx, mask)
+            d = os.path.join(pack, "art", str(vid))
+            if only is None or pid in only:
+                os.makedirs(d, exist_ok=True)
+                fr = build_piece(pid, axis, mask, f0, f1)
+                for (layer, z, r), (img, _) in fr.items():
+                    img.save(os.path.join(d, netart.frame_name(z, r, layer)))
+                print("%d: %d (%s, %s) open %s, inset %.2f, %d frames" % (vid, pid, fam, axis, "A B AB".split()[mask - 1],
+                                                                       _INSET[0], len(fr)), flush=True)
+            variants.append({"id": vid, "base": pid, "network": "ROAD", "name": NAME, "trblkatt": "copy_base",
+                             "art": {"from": pid, "png_dir": "art/%d" % vid}})
+            lines.append("spb %d %d %d %s" % (vid, pid, mask, axis))
+    man = {
+        "netpack": 1,
+        "lang_twin": True,
+        "name": PACKAGE,
+        "version": VERSION,
+        "author": "netmod (stream spbridge, round 2026-12-06 part 3)",
+        "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, "
+                       "re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the "
+                       "same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and "
+                       "writes on each deck cell the variant whose side towards its twin is open: no railing, tower "
+                       "leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long "
+                       "suspension bridges, both axes; the suspension towers and arch-end pylons keep their inner "
+                       "leg as a central pier, the arch spans keep their tops (one canopy). 3 variants per deck piece "
+                       "(side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a "
+                       "game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by "
+                       "`py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped).",
+        "variants": variants,
+        "onepiece_lines": lines,
+    }
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    print("%d variants, %d lines -> %s" % (len(variants), len(lines), pack))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] not in ("build",):
+        print(__doc__)
+        sys.exit(2)
+    if "--game" in sys.argv:
+        netart.set_game(os.path.abspath(sys.argv[sys.argv.index("--game") + 1]))
+    only = None
+    if "--only" in sys.argv:
+        only = {int(t) for t in sys.argv[sys.argv.index("--only") + 1].split(",")}
+    build(os.path.abspath(sys.argv[2]), only)

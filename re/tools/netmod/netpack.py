@@ -665,6 +665,7 @@ def compile_pack(stock, pack_dir, man):
            "road_end_lines": [],                                                            # task slopeend
            "boulevard_slope_lines": [],                                                     # task avslope
            "crossing_lines": [],                                                            # task diagxnet: DAVXN
+           "onepiece_lines": [],                                                            # stream spbridge: SPB
            "texts": [_text(t, langs_text, "%s texts %d" % (pname, n + 1))                   # task hwask
                      for n, t in enumerate(man.get("texts", []))]}
     for n, v in enumerate(man.get("variants", [])):
@@ -929,6 +930,14 @@ def compile_pack(stock, pack_dir, man):
             raise NetpackError("%s road_end_lines %d: '%s' is not `sle <11202|11201|32|31> <up> <down> <both> (state 0) <up> <down> <both> (state 2)` with ROAD "
                                "variants of that slope piece from this package" % (pname, n + 1, ln))
         out["road_end_lines"].append(ln)
+    for n, ln in enumerate(man.get("onepiece_lines", [])):           # stream spbridge: sc3netmod SPB block (raw lines)
+        tok = ln.split()                                             # spb <variant> <base> <mask 1..3> <axis x|z>
+        if len(tok) != 5 or tok[0] != "spb" or not tok[1].isdigit() or not tok[2].isdigit() or \
+                tok[3] not in ("1", "2", "3") or tok[4] not in ("x", "z") or int(tok[1]) not in vids or \
+                vids[int(tok[1])]["net"] != "ROAD" or vids[int(tok[1])]["base"] != int(tok[2]):
+            raise NetpackError("%s onepiece_lines %d: '%s' is not `spb <ROAD variant of this package> <its base> <1|2|3> "
+                               "<x|z>`" % (pname, n + 1, ln))
+        out["onepiece_lines"].append(ln)
     for n, ln in enumerate(man.get("boulevard_slope_lines", [])):    # task avslope: sc3netmod BVS (BV) lines, raw
         tok = ln.split()                                             # bvs o <piece> <slope piece> <side>, bvs m <piece> <slope piece>
         if tok[:1] == ["bvo"]:                                       # task orthfix: bvo <0|1> <9 box pieces> (opening box)
@@ -1377,7 +1386,7 @@ def merge(stock, packs):
                 c.get("auto_boulevard_junctions") or c.get("auto_diagonal_boulevards") or \
                 c.get("highway_lines") or c.get("avenue_lines") or \
                 c.get("avenue_junction_lines") or c.get("road_end_lines") or \
-                c.get("boulevard_slope_lines") or c.get("crossing_lines"):   # task slopeend, avslope, diagxnet  # avx, bv, bigrbt, bvx, diagbv, hwcore, avcore, avjunc
+                c.get("boulevard_slope_lines") or c.get("crossing_lines") or c.get("onepiece_lines"):   # spbridge; task slopeend, avslope, diagxnet  # avx, bv, bigrbt, bvx, diagbv, hwcore, avcore, avjunc
             tables[c["name"]] = ("# netpack %s: <variant id> <base id>, read by sc3netmod.dll\r\n" % c["name"]).encode() + \
                 b"".join(b"%d %d\r\n" % (v["id"], v["base"]) for v in sorted(c["variants"], key=lambda v: v["id"])) + \
                 RAMP.table_lines(c["ramps"]) + TPL.table_lines(mine) + \
@@ -1418,6 +1427,7 @@ def merge(stock, packs):
                 b"".join(b"%s\r\n" % ln.encode() for ln in c.get("avenue_lines", [])) + \
                 b"".join(b"%s\r\n" % ln.encode() for ln in c.get("avenue_junction_lines", [])) + \
                 b"".join(b"%s\r\n" % ln.encode() for ln in c.get("road_end_lines", [])) + \
+                b"".join(b"%s\r\n" % ln.encode() for ln in c.get("onepiece_lines", [])) + \
                 b"".join(b"%s\r\n" % ln.encode() for ln in c.get("boulevard_slope_lines", [])) + \
                 b"".join(b"%s\r\n" % ln.encode() for ln in c.get("crossing_lines", []))   # task hwcore, avcore, avjunc, slopeend, avslope, diagxnet
                 # task diagave, avx, boulevard, bigrbt, diagx, bvx, diagbv

@@ -1219,6 +1219,7 @@ resize.mt_rcibars=Detailed RCI bars
 resize.mt_restore=Restore buildings
 # sc3resize.c
 resize.mt_roadmenu=Roads: avenue in one drag
+resize.mt_spbridge=Parallel bridges as one
 # sc3resize.c
 resize.mt_rotplace=TAB rotates when placing
 # sc3resize.c
