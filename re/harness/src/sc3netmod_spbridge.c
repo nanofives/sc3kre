@@ -25,27 +25,43 @@
  * the terrain, which under a forced land bridge is 2 units above the deck, sc3netmod_forcebridge.c). Free (nothing is
  * built). Save: every variant saves as its base (g_base, SAVEBASE), so a game without the mod loads the stock bridges.
  * Off: SC3NETMOD_SPB=0 (the passes then put every SPB variant back to its base).
+ *
+ * LOOKS (stream bridgemat, round 2026-12-06 part 4): a line's <base> field may name a ROAD VARIANT of the stock piece
+ * instead of the stock piece itself (a material package's piece, e.g. 31200 = 18051 in another colour), the "look" the
+ * cell holds: `spb <variant> <look> <mask> <axis>` with g_base[variant] == the look's stock piece. The table is keyed
+ * by look (g_spb_var[look]), every structural test (axis, ramp ends) uses the look's stock piece (spb_root), and twins
+ * compare looks, so a grey long suspension bridge pairs only with a grey one and gets the grey one-piece forms. A
+ * variant with no line of its own (another package's piece, a material ramp) still counts as its stock piece for the
+ * run walk and is never written. Stock lines behave exactly as before.
  */
 
 #define SPB_MAXRUN 1100                                     /* longest run walked (a 1024 map side + its ramps) */
 
 static WORD g_spb_var[65536][3];                            /* base -> variant per mask 1..3 */
 static BYTE g_spb_axis[65536];                              /* base -> 1 along x, 2 along z (from the lines) */
-static WORD g_spb_base[65536];                              /* our variant -> its base */
+static WORD g_spb_base[65536];                              /* our variant -> the look it is a form of */
+static BYTE g_spb_look[65536];                              /* 1 = this id (stock or variant) has one-piece forms */
 static int g_spb_on = -1;                                    /* g_spb_n: declared in sc3netmod_rbt.c */
 static volatile LONG g_spb_n_cells, g_spb_n_rev, g_spb_n_runs, g_spb_n_pairs;
+
+/* the stock piece of a look: a stock id itself, a variant its base (0 = unknown variant) */
+static WORD spb_root(WORD id) {
+    if (g_base[id]) return g_base[id];
+    return id < 20000 ? id : 0;
+}
 
 static void spb_line(const char *path, const char *line) {
     unsigned long v, b, m;
     char ax[4];
     if (sscanf(line + 4, "%lu %lu %lu %3s", &v, &b, &m, ax) != 4 || !v || v > 0xffff || !b || b > 0xffff || m < 1 || m > 3 ||
-        g_base[v] != (WORD)b || (ax[0] != 'x' && ax[0] != 'z')) {
-        logf("### spb: %s: bad line (variant of the base, mask 1..3, axis x|z): '%s'", path, line);
+        !spb_root((WORD)b) || g_base[v] != spb_root((WORD)b) || (ax[0] != 'x' && ax[0] != 'z')) {
+        logf("### spb: %s: bad line (variant of the look's stock piece, mask 1..3, axis x|z): '%s'", path, line);
         return;
     }
     g_spb_var[b][m - 1] = (WORD)v;
     g_spb_axis[b] = ax[0] == 'x' ? 1 : 2;
     g_spb_base[v] = (WORD)b;
+    g_spb_look[b] = 1;
     g_spb_n++;
 }
 
@@ -72,9 +88,10 @@ static int spb_stock_axis(WORD b) {
     }
     return 0;
 }
-static WORD spb_base_of(WORD id) {                          /* our variant -> base; another package's variant -> base */
-    if (g_spb_base[id]) return g_spb_base[id];
-    return id < 20000 ? id : g_base[id];
+static WORD spb_base_of(WORD id) {                          /* -> the look: our form -> its look; a look -> itself; */
+    if (g_spb_base[id]) return g_spb_base[id];              /* another package's variant -> its stock piece */
+    if (g_spb_look[id]) return id;
+    return spb_root(id);
 }
 static int spb_ramp(WORD b, int axis) {
     return axis == 1 ? (b == 16067 || b == 18051 || b == 18052) : (b == 16070 || b == 18050 || b == 18053);
@@ -91,7 +108,7 @@ static WORD spb_cell(SpbPass *p, int axis, int along, int cross, int *st) {
     WORD b;
     if (!v) return 0;
     b = spb_base_of((WORD)(v & 0xffff));
-    if (spb_stock_axis(b) != axis) return 0;
+    if (spb_stock_axis(spb_root(b)) != axis) return 0;
     if (st) *st = (int)((v >> 16) & 3);
     return b;
 }
@@ -103,7 +120,8 @@ static int spb_run_of(SpbPass *p, int axis, int along, int cross, int *k0, int *
     n = 0;
     while (n++ < SPB_MAXRUN && spb_cell(p, axis, b + 1, cross, NULL)) b++;
     *k0 = a; *k1 = b;
-    return b - a >= 2 && spb_ramp(spb_cell(p, axis, a, cross, NULL), axis) && spb_ramp(spb_cell(p, axis, b, cross, NULL), axis);
+    return b - a >= 2 && spb_ramp(spb_root(spb_cell(p, axis, a, cross, NULL)), axis) &&
+           spb_ramp(spb_root(spb_cell(p, axis, b, cross, NULL)), axis);
 }
 /* is the run in row `cross2` the same bridge as the one in `cross` over k0..k1 */
 static int spb_twin(SpbPass *p, int axis, int cross, int cross2, int k0, int k1) {
@@ -165,7 +183,7 @@ static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
             v = spb_read(&P, x, z);
             if (!v) continue;
             b = spb_base_of((WORD)(v & 0xffff));
-            axis = spb_stock_axis(b);
+            axis = spb_stock_axis(spb_root(b));
             if (!axis) continue;
             along = axis == 1 ? x : z; cross = axis == 1 ? z : x;
             ok = spb_run_of(&P, axis, along, cross, &k0, &k1);
@@ -192,7 +210,7 @@ static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
                 if (!cv) continue;
                 cur = (WORD)(cv & 0xffff); st = (int)((cv >> 16) & 3);
                 b = spb_base_of(cur);
-                if (spb_stock_axis(b) != axis) continue;
+                if (spb_stock_axis(spb_root(b)) != axis) continue;
                 if (cur != b && !g_spb_base[cur]) continue;        /* another package's variant: never touched */
                 m = spb_local(axis, st, world);
                 want = m ? g_spb_var[b][m - 1] : 0;

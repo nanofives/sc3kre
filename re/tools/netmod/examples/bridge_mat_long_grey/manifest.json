@@ -1,0 +1,1124 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_long_grey",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
+ "description": "Long suspension bridge, grey steel: every new long suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build long_grey` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 31200,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31200"
+   }
+  },
+  {
+   "id": 31201,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31201"
+   }
+  },
+  {
+   "id": 31202,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31202"
+   }
+  },
+  {
+   "id": 31203,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31203"
+   }
+  },
+  {
+   "id": 31204,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31204"
+   }
+  },
+  {
+   "id": 31205,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31205"
+   }
+  },
+  {
+   "id": 31206,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31206"
+   }
+  },
+  {
+   "id": 31207,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31207"
+   }
+  },
+  {
+   "id": 31208,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31208"
+   }
+  },
+  {
+   "id": 31209,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31209"
+   }
+  },
+  {
+   "id": 31210,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31210"
+   }
+  },
+  {
+   "id": 31211,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31211"
+   }
+  },
+  {
+   "id": 31212,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31212"
+   }
+  },
+  {
+   "id": 31213,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel",
+    "ENGLISH": "Puente colgante largo de acero gris"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31213"
+   }
+  },
+  {
+   "id": 31240,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31240"
+   }
+  },
+  {
+   "id": 31241,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31241"
+   }
+  },
+  {
+   "id": 31242,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31242"
+   }
+  },
+  {
+   "id": 31243,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31243"
+   }
+  },
+  {
+   "id": 31244,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31244"
+   }
+  },
+  {
+   "id": 31245,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31245"
+   }
+  },
+  {
+   "id": 31246,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31246"
+   }
+  },
+  {
+   "id": 31247,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31247"
+   }
+  },
+  {
+   "id": 31248,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31248"
+   }
+  },
+  {
+   "id": 31249,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31249"
+   }
+  },
+  {
+   "id": 31250,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31250"
+   }
+  },
+  {
+   "id": 31251,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31251"
+   }
+  },
+  {
+   "id": 31252,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31252"
+   }
+  },
+  {
+   "id": 31253,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31253"
+   }
+  },
+  {
+   "id": 31254,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31254"
+   }
+  },
+  {
+   "id": 31255,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31255"
+   }
+  },
+  {
+   "id": 31256,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31256"
+   }
+  },
+  {
+   "id": 31257,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31257"
+   }
+  },
+  {
+   "id": 31258,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31258"
+   }
+  },
+  {
+   "id": 31259,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31259"
+   }
+  },
+  {
+   "id": 31260,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31260"
+   }
+  },
+  {
+   "id": 31261,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31261"
+   }
+  },
+  {
+   "id": 31262,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31262"
+   }
+  },
+  {
+   "id": 31263,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31263"
+   }
+  },
+  {
+   "id": 31264,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31264"
+   }
+  },
+  {
+   "id": 31265,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31265"
+   }
+  },
+  {
+   "id": 31266,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31266"
+   }
+  },
+  {
+   "id": 31267,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31267"
+   }
+  },
+  {
+   "id": 31268,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31268"
+   }
+  },
+  {
+   "id": 31269,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31269"
+   }
+  },
+  {
+   "id": 31270,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31270"
+   }
+  },
+  {
+   "id": 31271,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31271"
+   }
+  },
+  {
+   "id": 31272,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31272"
+   }
+  },
+  {
+   "id": 31273,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31273"
+   }
+  },
+  {
+   "id": 31274,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31274"
+   }
+  },
+  {
+   "id": 31275,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31275"
+   }
+  },
+  {
+   "id": 31276,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31276"
+   }
+  },
+  {
+   "id": 31277,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31277"
+   }
+  },
+  {
+   "id": 31278,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31278"
+   }
+  },
+  {
+   "id": 31279,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31279"
+   }
+  },
+  {
+   "id": 31280,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31280"
+   }
+  },
+  {
+   "id": 31281,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero gris, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31281"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 0,
+   "expect": {
+    "axis": 0,
+    "min_len": 18,
+    "a": [
+     [
+      16067,
+      2
+     ]
+    ],
+    "b": [
+     [
+      11266,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11304,
+      2
+     ],
+     [
+      11303,
+      2
+     ],
+     [
+      11302,
+      2
+     ],
+     [
+      11301,
+      2
+     ],
+     [
+      11300,
+      2
+     ],
+     [
+      11301,
+      0
+     ],
+     [
+      11302,
+      0
+     ],
+     [
+      11303,
+      0
+     ],
+     [
+      11304,
+      0
+     ]
+    ],
+    "d": [
+     [
+      11266,
+      0
+     ]
+    ],
+    "e": [
+     [
+      16067,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 0,
+   "record": {
+    "axis": 0,
+    "min_len": 18,
+    "a": [
+     [
+      31200,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31201,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31202,
+      2
+     ],
+     [
+      31203,
+      2
+     ],
+     [
+      31204,
+      2
+     ],
+     [
+      31205,
+      2
+     ],
+     [
+      31206,
+      2
+     ],
+     [
+      31205,
+      0
+     ],
+     [
+      31204,
+      0
+     ],
+     [
+      31203,
+      0
+     ],
+     [
+      31202,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31201,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31200,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 1,
+   "expect": {
+    "axis": 1,
+    "min_len": 18,
+    "a": [
+     [
+      16070,
+      2
+     ]
+    ],
+    "b": [
+     [
+      16048,
+      0
+     ]
+    ],
+    "span": [
+     [
+      16053,
+      0
+     ],
+     [
+      16052,
+      0
+     ],
+     [
+      16051,
+      0
+     ],
+     [
+      16050,
+      0
+     ],
+     [
+      16049,
+      0
+     ],
+     [
+      16050,
+      2
+     ],
+     [
+      16051,
+      2
+     ],
+     [
+      16052,
+      2
+     ],
+     [
+      16053,
+      2
+     ]
+    ],
+    "d": [
+     [
+      16048,
+      2
+     ]
+    ],
+    "e": [
+     [
+      16070,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 1,
+   "record": {
+    "axis": 1,
+    "min_len": 18,
+    "a": [
+     [
+      31207,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31208,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31209,
+      0
+     ],
+     [
+      31210,
+      0
+     ],
+     [
+      31211,
+      0
+     ],
+     [
+      31212,
+      0
+     ],
+     [
+      31213,
+      0
+     ],
+     [
+      31212,
+      2
+     ],
+     [
+      31211,
+      2
+     ],
+     [
+      31210,
+      2
+     ],
+     [
+      31209,
+      2
+     ]
+    ],
+    "d": [
+     [
+      31208,
+      2
+     ]
+    ],
+    "e": [
+     [
+      31207,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 31240 31201 1 x",
+  "spb 31241 31201 2 x",
+  "spb 31242 31201 3 x",
+  "spb 31243 31202 1 x",
+  "spb 31244 31202 2 x",
+  "spb 31245 31202 3 x",
+  "spb 31246 31203 1 x",
+  "spb 31247 31203 2 x",
+  "spb 31248 31203 3 x",
+  "spb 31249 31204 1 x",
+  "spb 31250 31204 2 x",
+  "spb 31251 31204 3 x",
+  "spb 31252 31205 1 x",
+  "spb 31253 31205 2 x",
+  "spb 31254 31205 3 x",
+  "spb 31255 31206 1 x",
+  "spb 31256 31206 2 x",
+  "spb 31257 31206 3 x",
+  "spb 31258 31208 1 z",
+  "spb 31259 31208 2 z",
+  "spb 31260 31208 3 z",
+  "spb 31261 31209 1 z",
+  "spb 31262 31209 2 z",
+  "spb 31263 31209 3 z",
+  "spb 31264 31210 1 z",
+  "spb 31265 31210 2 z",
+  "spb 31266 31210 3 z",
+  "spb 31267 31211 1 z",
+  "spb 31268 31211 2 z",
+  "spb 31269 31211 3 z",
+  "spb 31270 31212 1 z",
+  "spb 31271 31212 2 z",
+  "spb 31272 31212 3 z",
+  "spb 31273 31213 1 z",
+  "spb 31274 31213 2 z",
+  "spb 31275 31213 3 z",
+  "spb 31276 31200 1 x",
+  "spb 31277 31200 2 x",
+  "spb 31278 31200 3 x",
+  "spb 31279 31207 1 z",
+  "spb 31280 31207 2 z",
+  "spb 31281 31207 3 z"
+ ]
+}

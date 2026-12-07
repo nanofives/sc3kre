@@ -1,0 +1,1194 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_arch_green",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
+ "description": "Arch bridge, green iron: every new arch bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build arch_green` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 31700,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31700"
+   }
+  },
+  {
+   "id": 31701,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31701"
+   }
+  },
+  {
+   "id": 31702,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31702"
+   }
+  },
+  {
+   "id": 31703,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31703"
+   }
+  },
+  {
+   "id": 31704,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31704"
+   }
+  },
+  {
+   "id": 31705,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31705"
+   }
+  },
+  {
+   "id": 31706,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31706"
+   }
+  },
+  {
+   "id": 31707,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31707"
+   }
+  },
+  {
+   "id": 31708,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31708"
+   }
+  },
+  {
+   "id": 31709,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31709"
+   }
+  },
+  {
+   "id": 31710,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31710"
+   }
+  },
+  {
+   "id": 31711,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31711"
+   }
+  },
+  {
+   "id": 31712,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31712"
+   }
+  },
+  {
+   "id": 31713,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31713"
+   }
+  },
+  {
+   "id": 31714,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31714"
+   }
+  },
+  {
+   "id": 31715,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron",
+    "ENGLISH": "Puente de arco de hierro verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31715"
+   }
+  },
+  {
+   "id": 31740,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31740"
+   }
+  },
+  {
+   "id": 31741,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31741"
+   }
+  },
+  {
+   "id": 31742,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31742"
+   }
+  },
+  {
+   "id": 31743,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31743"
+   }
+  },
+  {
+   "id": 31744,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31744"
+   }
+  },
+  {
+   "id": 31745,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31745"
+   }
+  },
+  {
+   "id": 31746,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31746"
+   }
+  },
+  {
+   "id": 31747,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31747"
+   }
+  },
+  {
+   "id": 31748,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31748"
+   }
+  },
+  {
+   "id": 31749,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31749"
+   }
+  },
+  {
+   "id": 31750,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31750"
+   }
+  },
+  {
+   "id": 31751,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31751"
+   }
+  },
+  {
+   "id": 31752,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31752"
+   }
+  },
+  {
+   "id": 31753,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31753"
+   }
+  },
+  {
+   "id": 31754,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31754"
+   }
+  },
+  {
+   "id": 31755,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31755"
+   }
+  },
+  {
+   "id": 31756,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31756"
+   }
+  },
+  {
+   "id": 31757,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31757"
+   }
+  },
+  {
+   "id": 31758,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31758"
+   }
+  },
+  {
+   "id": 31759,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31759"
+   }
+  },
+  {
+   "id": 31760,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31760"
+   }
+  },
+  {
+   "id": 31761,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31761"
+   }
+  },
+  {
+   "id": 31762,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31762"
+   }
+  },
+  {
+   "id": 31763,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31763"
+   }
+  },
+  {
+   "id": 31764,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31764"
+   }
+  },
+  {
+   "id": 31765,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31765"
+   }
+  },
+  {
+   "id": 31766,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31766"
+   }
+  },
+  {
+   "id": 31767,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31767"
+   }
+  },
+  {
+   "id": 31768,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31768"
+   }
+  },
+  {
+   "id": 31769,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31769"
+   }
+  },
+  {
+   "id": 31770,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31770"
+   }
+  },
+  {
+   "id": 31771,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31771"
+   }
+  },
+  {
+   "id": 31772,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31772"
+   }
+  },
+  {
+   "id": 31773,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31773"
+   }
+  },
+  {
+   "id": 31774,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31774"
+   }
+  },
+  {
+   "id": 31775,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31775"
+   }
+  },
+  {
+   "id": 31776,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31776"
+   }
+  },
+  {
+   "id": 31777,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31777"
+   }
+  },
+  {
+   "id": 31778,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31778"
+   }
+  },
+  {
+   "id": 31779,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31779"
+   }
+  },
+  {
+   "id": 31780,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31780"
+   }
+  },
+  {
+   "id": 31781,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31781"
+   }
+  },
+  {
+   "id": 31782,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31782"
+   }
+  },
+  {
+   "id": 31783,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31783"
+   }
+  },
+  {
+   "id": 31784,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31784"
+   }
+  },
+  {
+   "id": 31785,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31785"
+   }
+  },
+  {
+   "id": 31786,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31786"
+   }
+  },
+  {
+   "id": 31787,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece with its twin",
+    "ENGLISH": "Puente de arco de hierro verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31787"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 4,
+   "expect": {
+    "axis": 0,
+    "min_len": 6,
+    "a": [
+     [
+      18052,
+      2
+     ]
+    ],
+    "b": [
+     [
+      18069,
+      0
+     ]
+    ],
+    "span": [
+     [
+      18067,
+      0
+     ],
+     [
+      18065,
+      0
+     ],
+     [
+      18063,
+      0
+     ],
+     [
+      18061,
+      0
+     ],
+     [
+      18059,
+      0
+     ],
+     [
+      18057,
+      0
+     ]
+    ],
+    "d": [
+     [
+      18069,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18052,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 4,
+   "record": {
+    "axis": 0,
+    "min_len": 6,
+    "a": [
+     [
+      31700,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31701,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31702,
+      0
+     ],
+     [
+      31703,
+      0
+     ],
+     [
+      31704,
+      0
+     ],
+     [
+      31705,
+      0
+     ],
+     [
+      31706,
+      0
+     ],
+     [
+      31707,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31701,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31700,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 5,
+   "expect": {
+    "axis": 1,
+    "min_len": 6,
+    "a": [
+     [
+      18053,
+      2
+     ]
+    ],
+    "b": [
+     [
+      18070,
+      0
+     ]
+    ],
+    "span": [
+     [
+      18058,
+      0
+     ],
+     [
+      18060,
+      0
+     ],
+     [
+      18062,
+      0
+     ],
+     [
+      18064,
+      0
+     ],
+     [
+      18066,
+      0
+     ],
+     [
+      18068,
+      0
+     ]
+    ],
+    "d": [
+     [
+      18070,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18053,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 5,
+   "record": {
+    "axis": 1,
+    "min_len": 6,
+    "a": [
+     [
+      31708,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31709,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31710,
+      0
+     ],
+     [
+      31711,
+      0
+     ],
+     [
+      31712,
+      0
+     ],
+     [
+      31713,
+      0
+     ],
+     [
+      31714,
+      0
+     ],
+     [
+      31715,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31709,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31708,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 31740 31702 1 x",
+  "spb 31741 31702 2 x",
+  "spb 31742 31702 3 x",
+  "spb 31743 31703 1 x",
+  "spb 31744 31703 2 x",
+  "spb 31745 31703 3 x",
+  "spb 31746 31704 1 x",
+  "spb 31747 31704 2 x",
+  "spb 31748 31704 3 x",
+  "spb 31749 31705 1 x",
+  "spb 31750 31705 2 x",
+  "spb 31751 31705 3 x",
+  "spb 31752 31706 1 x",
+  "spb 31753 31706 2 x",
+  "spb 31754 31706 3 x",
+  "spb 31755 31707 1 x",
+  "spb 31756 31707 2 x",
+  "spb 31757 31707 3 x",
+  "spb 31758 31710 1 z",
+  "spb 31759 31710 2 z",
+  "spb 31760 31710 3 z",
+  "spb 31761 31711 1 z",
+  "spb 31762 31711 2 z",
+  "spb 31763 31711 3 z",
+  "spb 31764 31712 1 z",
+  "spb 31765 31712 2 z",
+  "spb 31766 31712 3 z",
+  "spb 31767 31713 1 z",
+  "spb 31768 31713 2 z",
+  "spb 31769 31713 3 z",
+  "spb 31770 31714 1 z",
+  "spb 31771 31714 2 z",
+  "spb 31772 31714 3 z",
+  "spb 31773 31715 1 z",
+  "spb 31774 31715 2 z",
+  "spb 31775 31715 3 z",
+  "spb 31776 31700 1 x",
+  "spb 31777 31700 2 x",
+  "spb 31778 31700 3 x",
+  "spb 31779 31708 1 z",
+  "spb 31780 31708 2 z",
+  "spb 31781 31708 3 z",
+  "spb 31782 31701 1 x",
+  "spb 31783 31701 2 x",
+  "spb 31784 31701 3 x",
+  "spb 31785 31709 1 z",
+  "spb 31786 31709 2 z",
+  "spb 31787 31709 3 z"
+ ]
+}

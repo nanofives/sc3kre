@@ -1,0 +1,1194 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_arch_steel",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
+ "description": "Arch bridge, painted steel: every new arch bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build arch_steel` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 31600,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31600"
+   }
+  },
+  {
+   "id": 31601,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31601"
+   }
+  },
+  {
+   "id": 31602,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31602"
+   }
+  },
+  {
+   "id": 31603,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31603"
+   }
+  },
+  {
+   "id": 31604,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31604"
+   }
+  },
+  {
+   "id": 31605,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31605"
+   }
+  },
+  {
+   "id": 31606,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31606"
+   }
+  },
+  {
+   "id": 31607,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31607"
+   }
+  },
+  {
+   "id": 31608,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31608"
+   }
+  },
+  {
+   "id": 31609,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31609"
+   }
+  },
+  {
+   "id": 31610,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31610"
+   }
+  },
+  {
+   "id": 31611,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31611"
+   }
+  },
+  {
+   "id": 31612,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31612"
+   }
+  },
+  {
+   "id": 31613,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31613"
+   }
+  },
+  {
+   "id": 31614,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31614"
+   }
+  },
+  {
+   "id": 31615,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel",
+    "ENGLISH": "Puente de arco de acero pintado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31615"
+   }
+  },
+  {
+   "id": 31640,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31640"
+   }
+  },
+  {
+   "id": 31641,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31641"
+   }
+  },
+  {
+   "id": 31642,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31642"
+   }
+  },
+  {
+   "id": 31643,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31643"
+   }
+  },
+  {
+   "id": 31644,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31644"
+   }
+  },
+  {
+   "id": 31645,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31645"
+   }
+  },
+  {
+   "id": 31646,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31646"
+   }
+  },
+  {
+   "id": 31647,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31647"
+   }
+  },
+  {
+   "id": 31648,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31648"
+   }
+  },
+  {
+   "id": 31649,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31649"
+   }
+  },
+  {
+   "id": 31650,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31650"
+   }
+  },
+  {
+   "id": 31651,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31651"
+   }
+  },
+  {
+   "id": 31652,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31652"
+   }
+  },
+  {
+   "id": 31653,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31653"
+   }
+  },
+  {
+   "id": 31654,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31654"
+   }
+  },
+  {
+   "id": 31655,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31655"
+   }
+  },
+  {
+   "id": 31656,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31656"
+   }
+  },
+  {
+   "id": 31657,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31657"
+   }
+  },
+  {
+   "id": 31658,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31658"
+   }
+  },
+  {
+   "id": 31659,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31659"
+   }
+  },
+  {
+   "id": 31660,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31660"
+   }
+  },
+  {
+   "id": 31661,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31661"
+   }
+  },
+  {
+   "id": 31662,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31662"
+   }
+  },
+  {
+   "id": 31663,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31663"
+   }
+  },
+  {
+   "id": 31664,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31664"
+   }
+  },
+  {
+   "id": 31665,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31665"
+   }
+  },
+  {
+   "id": 31666,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31666"
+   }
+  },
+  {
+   "id": 31667,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31667"
+   }
+  },
+  {
+   "id": 31668,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31668"
+   }
+  },
+  {
+   "id": 31669,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31669"
+   }
+  },
+  {
+   "id": 31670,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31670"
+   }
+  },
+  {
+   "id": 31671,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31671"
+   }
+  },
+  {
+   "id": 31672,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31672"
+   }
+  },
+  {
+   "id": 31673,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31673"
+   }
+  },
+  {
+   "id": 31674,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31674"
+   }
+  },
+  {
+   "id": 31675,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31675"
+   }
+  },
+  {
+   "id": 31676,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31676"
+   }
+  },
+  {
+   "id": 31677,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31677"
+   }
+  },
+  {
+   "id": 31678,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31678"
+   }
+  },
+  {
+   "id": 31679,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31679"
+   }
+  },
+  {
+   "id": 31680,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31680"
+   }
+  },
+  {
+   "id": 31681,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31681"
+   }
+  },
+  {
+   "id": 31682,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31682"
+   }
+  },
+  {
+   "id": 31683,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31683"
+   }
+  },
+  {
+   "id": 31684,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31684"
+   }
+  },
+  {
+   "id": 31685,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31685"
+   }
+  },
+  {
+   "id": 31686,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31686"
+   }
+  },
+  {
+   "id": 31687,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece with its twin",
+    "ENGLISH": "Puente de arco de acero pintado, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31687"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 4,
+   "expect": {
+    "axis": 0,
+    "min_len": 6,
+    "a": [
+     [
+      18052,
+      2
+     ]
+    ],
+    "b": [
+     [
+      18069,
+      0
+     ]
+    ],
+    "span": [
+     [
+      18067,
+      0
+     ],
+     [
+      18065,
+      0
+     ],
+     [
+      18063,
+      0
+     ],
+     [
+      18061,
+      0
+     ],
+     [
+      18059,
+      0
+     ],
+     [
+      18057,
+      0
+     ]
+    ],
+    "d": [
+     [
+      18069,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18052,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 4,
+   "record": {
+    "axis": 0,
+    "min_len": 6,
+    "a": [
+     [
+      31600,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31601,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31602,
+      0
+     ],
+     [
+      31603,
+      0
+     ],
+     [
+      31604,
+      0
+     ],
+     [
+      31605,
+      0
+     ],
+     [
+      31606,
+      0
+     ],
+     [
+      31607,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31601,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31600,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 5,
+   "expect": {
+    "axis": 1,
+    "min_len": 6,
+    "a": [
+     [
+      18053,
+      2
+     ]
+    ],
+    "b": [
+     [
+      18070,
+      0
+     ]
+    ],
+    "span": [
+     [
+      18058,
+      0
+     ],
+     [
+      18060,
+      0
+     ],
+     [
+      18062,
+      0
+     ],
+     [
+      18064,
+      0
+     ],
+     [
+      18066,
+      0
+     ],
+     [
+      18068,
+      0
+     ]
+    ],
+    "d": [
+     [
+      18070,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18053,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 5,
+   "record": {
+    "axis": 1,
+    "min_len": 6,
+    "a": [
+     [
+      31608,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31609,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31610,
+      0
+     ],
+     [
+      31611,
+      0
+     ],
+     [
+      31612,
+      0
+     ],
+     [
+      31613,
+      0
+     ],
+     [
+      31614,
+      0
+     ],
+     [
+      31615,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31609,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31608,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 31640 31602 1 x",
+  "spb 31641 31602 2 x",
+  "spb 31642 31602 3 x",
+  "spb 31643 31603 1 x",
+  "spb 31644 31603 2 x",
+  "spb 31645 31603 3 x",
+  "spb 31646 31604 1 x",
+  "spb 31647 31604 2 x",
+  "spb 31648 31604 3 x",
+  "spb 31649 31605 1 x",
+  "spb 31650 31605 2 x",
+  "spb 31651 31605 3 x",
+  "spb 31652 31606 1 x",
+  "spb 31653 31606 2 x",
+  "spb 31654 31606 3 x",
+  "spb 31655 31607 1 x",
+  "spb 31656 31607 2 x",
+  "spb 31657 31607 3 x",
+  "spb 31658 31610 1 z",
+  "spb 31659 31610 2 z",
+  "spb 31660 31610 3 z",
+  "spb 31661 31611 1 z",
+  "spb 31662 31611 2 z",
+  "spb 31663 31611 3 z",
+  "spb 31664 31612 1 z",
+  "spb 31665 31612 2 z",
+  "spb 31666 31612 3 z",
+  "spb 31667 31613 1 z",
+  "spb 31668 31613 2 z",
+  "spb 31669 31613 3 z",
+  "spb 31670 31614 1 z",
+  "spb 31671 31614 2 z",
+  "spb 31672 31614 3 z",
+  "spb 31673 31615 1 z",
+  "spb 31674 31615 2 z",
+  "spb 31675 31615 3 z",
+  "spb 31676 31600 1 x",
+  "spb 31677 31600 2 x",
+  "spb 31678 31600 3 x",
+  "spb 31679 31608 1 z",
+  "spb 31680 31608 2 z",
+  "spb 31681 31608 3 z",
+  "spb 31682 31601 1 x",
+  "spb 31683 31601 2 x",
+  "spb 31684 31601 3 x",
+  "spb 31685 31609 1 z",
+  "spb 31686 31609 2 z",
+  "spb 31687 31609 3 z"
+ ]
+}
