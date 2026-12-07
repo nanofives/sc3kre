@@ -213,3 +213,26 @@ Then: merge all, combined smoke, release (owner asked for the release "after eve
 | menubtn4 (opus / high) | `dev\menubtn4` | (a) MAXIS sheet on the Multiplayer and Styles buttons follows the stock sheet's style in every animation frame: measure the stock buttons' stamp frame by frame against ours (right arc, double border line, ripple were the known differences in round 3) and close them; side-by-side frame strips for the owner. (b) MENUSCALE x1.5 and every other scale: button labels drawn sharp with the game's own font (SERIF17, slot 0x10) at the final size instead of a resized 800x600 frame, for stock AND new buttons, all 7 languages; off switch |
 | bricklane (opus / medium) | `dev\bricklane` | Brick Lane style ready for players: Spanish names (and the other 6 tables) for the style and its 9 buildings (ids 38000..38008), `stage_lan_release.py` and the zip builder ship `mods\styles`, install into `stage\src`, check in game: style listed, picked in City Properties, buildings grow, mod-off load. Manifest compare vs `stage\release_1206b` |
 | langrev (opus / medium) | `dev\langrev` | Review all 821 keys of `re/harness/lang/{de,fr,it,nl,sv}.txt` against en + es: wrong meaning, wrong game term (use the game's own localized terms from that language's game text where the stock game has the word), length that overflows the control (keep within the en / es length class), format specifiers and escapes untouched. Edit the tables, `sc3lang.py check` = 0 missing, a table of every changed key with old / new / reason in `verify/langrev/CHANGES.md`. No game run needed except 3 screenshots per language of the mods page |
+
+## Part 4 (owner answers 2026-12-07 evening, main 2cd768df pushed; part 3 merged: langrev, bricklane, menubtn4, spbridge)
+
+| call | answer |
+|---|---|
+| next release | not yet |
+| push main | yes (done, 0c2d06fc..2cd768df) |
+| bridge type selector | not now |
+| middle of the one-piece deck | plain asphalt (as built) |
+| ramp cells without the inner railings + specks on the long suspension deck | another round now |
+| more special bridges | material variants, then long viaduct, then decorated bridges, then highway and rail (in that order) |
+| MAXIS block size / Multijugador label | small as built / under its sheet as built |
+| Brick Lane default | ticked |
+| unreviewed text (Brick Lane names, 2 new mods page rows) | leave |
+| tests before the next version | multiplayer with one-piece bridges, a fresh non-forced pair over water, netpack selftest to the end |
+| R/C/I letters | leave as is |
+
+| stream | workspace | what |
+|---|---|---|
+| spbridge2 (opus / high) | `dev\spbridge2` | `bridge_onepiece`: variants for the ramp cells 18051 / 18050 at both bridge ends (reserved slots 31000..31002, 31009..31011) so no inner railings remain, all 4 views and 5 zooms, no holes; specks and light / dark blocks on the long suspension deck at zoom 4. Then the two game tests: a two-game multiplayer session building and demolishing one-piece bridges (both games stay identical; does the session's mod check cover netpack packages and `SC3NETMOD_SPB`), and a fresh non-forced avenue pair over water for each of the 4 families |
+| bridgemat (opus / high) | `dev\bridgemat` | Material / colour variants of the stock road bridges made from game art (e.g. the iron arch in stone, the red long suspension in grey steel, towers of one family on the deck of another). No type selector exists (owner: not now), so say how a player gets a variant with what exists (`example_bridge_style` netpack reskin, a per-city or per-install choice) and build that. Each variant must also have its one-piece forms (`spbridge_art.py`). Ids from a new grant 31200..31999 |
+| selftest (sonnet / medium) | none (main, read only on sources) | run `netpack.py selftest` to the end, however long, with progress lines; report pass / fail per check and fix nothing |
+| queued, in order, after bridgemat | | long low viaduct (repeated piers, no towers); decorated bridges (lamps, arches, towers from building art); one-piece highway and rail bridges |
