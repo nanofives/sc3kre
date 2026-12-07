@@ -1,0 +1,1124 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_long_green",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
+ "description": "Long suspension bridge, green steel: every new long suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build long_green` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 31300,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31300"
+   }
+  },
+  {
+   "id": 31301,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31301"
+   }
+  },
+  {
+   "id": 31302,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31302"
+   }
+  },
+  {
+   "id": 31303,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31303"
+   }
+  },
+  {
+   "id": 31304,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31304"
+   }
+  },
+  {
+   "id": 31305,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31305"
+   }
+  },
+  {
+   "id": 31306,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31306"
+   }
+  },
+  {
+   "id": 31307,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31307"
+   }
+  },
+  {
+   "id": 31308,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31308"
+   }
+  },
+  {
+   "id": 31309,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31309"
+   }
+  },
+  {
+   "id": 31310,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31310"
+   }
+  },
+  {
+   "id": 31311,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31311"
+   }
+  },
+  {
+   "id": 31312,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31312"
+   }
+  },
+  {
+   "id": 31313,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel",
+    "ENGLISH": "Puente colgante largo de acero verde"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31313"
+   }
+  },
+  {
+   "id": 31340,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31340"
+   }
+  },
+  {
+   "id": 31341,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31341"
+   }
+  },
+  {
+   "id": 31342,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31342"
+   }
+  },
+  {
+   "id": 31343,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31343"
+   }
+  },
+  {
+   "id": 31344,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31344"
+   }
+  },
+  {
+   "id": 31345,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31345"
+   }
+  },
+  {
+   "id": 31346,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31346"
+   }
+  },
+  {
+   "id": 31347,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31347"
+   }
+  },
+  {
+   "id": 31348,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31348"
+   }
+  },
+  {
+   "id": 31349,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31349"
+   }
+  },
+  {
+   "id": 31350,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31350"
+   }
+  },
+  {
+   "id": 31351,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31351"
+   }
+  },
+  {
+   "id": 31352,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31352"
+   }
+  },
+  {
+   "id": 31353,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31353"
+   }
+  },
+  {
+   "id": 31354,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31354"
+   }
+  },
+  {
+   "id": 31355,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31355"
+   }
+  },
+  {
+   "id": 31356,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31356"
+   }
+  },
+  {
+   "id": 31357,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31357"
+   }
+  },
+  {
+   "id": 31358,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31358"
+   }
+  },
+  {
+   "id": 31359,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31359"
+   }
+  },
+  {
+   "id": 31360,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31360"
+   }
+  },
+  {
+   "id": 31361,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31361"
+   }
+  },
+  {
+   "id": 31362,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31362"
+   }
+  },
+  {
+   "id": 31363,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31363"
+   }
+  },
+  {
+   "id": 31364,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31364"
+   }
+  },
+  {
+   "id": 31365,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31365"
+   }
+  },
+  {
+   "id": 31366,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31366"
+   }
+  },
+  {
+   "id": 31367,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31367"
+   }
+  },
+  {
+   "id": 31368,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31368"
+   }
+  },
+  {
+   "id": 31369,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31369"
+   }
+  },
+  {
+   "id": 31370,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31370"
+   }
+  },
+  {
+   "id": 31371,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31371"
+   }
+  },
+  {
+   "id": 31372,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31372"
+   }
+  },
+  {
+   "id": 31373,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31373"
+   }
+  },
+  {
+   "id": 31374,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31374"
+   }
+  },
+  {
+   "id": 31375,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31375"
+   }
+  },
+  {
+   "id": 31376,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31376"
+   }
+  },
+  {
+   "id": 31377,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31377"
+   }
+  },
+  {
+   "id": 31378,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31378"
+   }
+  },
+  {
+   "id": 31379,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31379"
+   }
+  },
+  {
+   "id": 31380,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31380"
+   }
+  },
+  {
+   "id": 31381,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, green steel, one piece with its twin",
+    "ENGLISH": "Puente colgante largo de acero verde, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31381"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 0,
+   "expect": {
+    "axis": 0,
+    "min_len": 18,
+    "a": [
+     [
+      16067,
+      2
+     ]
+    ],
+    "b": [
+     [
+      11266,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11304,
+      2
+     ],
+     [
+      11303,
+      2
+     ],
+     [
+      11302,
+      2
+     ],
+     [
+      11301,
+      2
+     ],
+     [
+      11300,
+      2
+     ],
+     [
+      11301,
+      0
+     ],
+     [
+      11302,
+      0
+     ],
+     [
+      11303,
+      0
+     ],
+     [
+      11304,
+      0
+     ]
+    ],
+    "d": [
+     [
+      11266,
+      0
+     ]
+    ],
+    "e": [
+     [
+      16067,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 0,
+   "record": {
+    "axis": 0,
+    "min_len": 18,
+    "a": [
+     [
+      31300,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31301,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31302,
+      2
+     ],
+     [
+      31303,
+      2
+     ],
+     [
+      31304,
+      2
+     ],
+     [
+      31305,
+      2
+     ],
+     [
+      31306,
+      2
+     ],
+     [
+      31305,
+      0
+     ],
+     [
+      31304,
+      0
+     ],
+     [
+      31303,
+      0
+     ],
+     [
+      31302,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31301,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31300,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 1,
+   "expect": {
+    "axis": 1,
+    "min_len": 18,
+    "a": [
+     [
+      16070,
+      2
+     ]
+    ],
+    "b": [
+     [
+      16048,
+      0
+     ]
+    ],
+    "span": [
+     [
+      16053,
+      0
+     ],
+     [
+      16052,
+      0
+     ],
+     [
+      16051,
+      0
+     ],
+     [
+      16050,
+      0
+     ],
+     [
+      16049,
+      0
+     ],
+     [
+      16050,
+      2
+     ],
+     [
+      16051,
+      2
+     ],
+     [
+      16052,
+      2
+     ],
+     [
+      16053,
+      2
+     ]
+    ],
+    "d": [
+     [
+      16048,
+      2
+     ]
+    ],
+    "e": [
+     [
+      16070,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 1,
+   "record": {
+    "axis": 1,
+    "min_len": 18,
+    "a": [
+     [
+      31307,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31308,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31309,
+      0
+     ],
+     [
+      31310,
+      0
+     ],
+     [
+      31311,
+      0
+     ],
+     [
+      31312,
+      0
+     ],
+     [
+      31313,
+      0
+     ],
+     [
+      31312,
+      2
+     ],
+     [
+      31311,
+      2
+     ],
+     [
+      31310,
+      2
+     ],
+     [
+      31309,
+      2
+     ]
+    ],
+    "d": [
+     [
+      31308,
+      2
+     ]
+    ],
+    "e": [
+     [
+      31307,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 31340 31301 1 x",
+  "spb 31341 31301 2 x",
+  "spb 31342 31301 3 x",
+  "spb 31343 31302 1 x",
+  "spb 31344 31302 2 x",
+  "spb 31345 31302 3 x",
+  "spb 31346 31303 1 x",
+  "spb 31347 31303 2 x",
+  "spb 31348 31303 3 x",
+  "spb 31349 31304 1 x",
+  "spb 31350 31304 2 x",
+  "spb 31351 31304 3 x",
+  "spb 31352 31305 1 x",
+  "spb 31353 31305 2 x",
+  "spb 31354 31305 3 x",
+  "spb 31355 31306 1 x",
+  "spb 31356 31306 2 x",
+  "spb 31357 31306 3 x",
+  "spb 31358 31308 1 z",
+  "spb 31359 31308 2 z",
+  "spb 31360 31308 3 z",
+  "spb 31361 31309 1 z",
+  "spb 31362 31309 2 z",
+  "spb 31363 31309 3 z",
+  "spb 31364 31310 1 z",
+  "spb 31365 31310 2 z",
+  "spb 31366 31310 3 z",
+  "spb 31367 31311 1 z",
+  "spb 31368 31311 2 z",
+  "spb 31369 31311 3 z",
+  "spb 31370 31312 1 z",
+  "spb 31371 31312 2 z",
+  "spb 31372 31312 3 z",
+  "spb 31373 31313 1 z",
+  "spb 31374 31313 2 z",
+  "spb 31375 31313 3 z",
+  "spb 31376 31300 1 x",
+  "spb 31377 31300 2 x",
+  "spb 31378 31300 3 x",
+  "spb 31379 31307 1 z",
+  "spb 31380 31307 2 z",
+  "spb 31381 31307 3 z"
+ ]
+}

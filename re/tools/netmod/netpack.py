@@ -934,9 +934,10 @@ def compile_pack(stock, pack_dir, man):
         tok = ln.split()                                             # spb <variant> <base> <mask 1..3> <axis x|z>
         if len(tok) != 5 or tok[0] != "spb" or not tok[1].isdigit() or not tok[2].isdigit() or \
                 tok[3] not in ("1", "2", "3") or tok[4] not in ("x", "z") or int(tok[1]) not in vids or \
-                vids[int(tok[1])]["net"] != "ROAD" or vids[int(tok[1])]["base"] != int(tok[2]):
-            raise NetpackError("%s onepiece_lines %d: '%s' is not `spb <ROAD variant of this package> <its base> <1|2|3> "
-                               "<x|z>`" % (pname, n + 1, ln))
+                vids[int(tok[1])]["net"] != "ROAD" or (vids[int(tok[1])]["base"] != int(tok[2]) and   # stream bridgemat:
+                (int(tok[2]) not in vids or vids[int(tok[2])]["base"] != vids[int(tok[1])]["base"])):  # look = a variant
+            raise NetpackError("%s onepiece_lines %d: '%s' is not `spb <ROAD variant of this package> <its base, or a "
+                               "variant of this package with the same base (the look)> <1|2|3> <x|z>`" % (pname, n + 1, ln))
         out["onepiece_lines"].append(ln)
     for n, ln in enumerate(man.get("boulevard_slope_lines", [])):    # task avslope: sc3netmod BVS (BV) lines, raw
         tok = ln.split()                                             # bvs o <piece> <slope piece> <side>, bvs m <piece> <slope piece>

@@ -1,0 +1,1060 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_susp_redbrick",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
+ "description": "Suspension bridge, red brick towers: every new suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build susp_redbrick` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 31500,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31500"
+   }
+  },
+  {
+   "id": 31501,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31501"
+   }
+  },
+  {
+   "id": 31502,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31502"
+   }
+  },
+  {
+   "id": 31503,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31503"
+   }
+  },
+  {
+   "id": 31504,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31504"
+   }
+  },
+  {
+   "id": 31505,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31505"
+   }
+  },
+  {
+   "id": 31506,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31506"
+   }
+  },
+  {
+   "id": 31507,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31507"
+   }
+  },
+  {
+   "id": 31508,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31508"
+   }
+  },
+  {
+   "id": 31509,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31509"
+   }
+  },
+  {
+   "id": 31510,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31510"
+   }
+  },
+  {
+   "id": 31511,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31511"
+   }
+  },
+  {
+   "id": 31512,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31512"
+   }
+  },
+  {
+   "id": 31513,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31513"
+   }
+  },
+  {
+   "id": 31540,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31540"
+   }
+  },
+  {
+   "id": 31541,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31541"
+   }
+  },
+  {
+   "id": 31542,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31542"
+   }
+  },
+  {
+   "id": 31543,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31543"
+   }
+  },
+  {
+   "id": 31544,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31544"
+   }
+  },
+  {
+   "id": 31545,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31545"
+   }
+  },
+  {
+   "id": 31546,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31546"
+   }
+  },
+  {
+   "id": 31547,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31547"
+   }
+  },
+  {
+   "id": 31548,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31548"
+   }
+  },
+  {
+   "id": 31549,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31549"
+   }
+  },
+  {
+   "id": 31550,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31550"
+   }
+  },
+  {
+   "id": 31551,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31551"
+   }
+  },
+  {
+   "id": 31552,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31552"
+   }
+  },
+  {
+   "id": 31553,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31553"
+   }
+  },
+  {
+   "id": 31554,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31554"
+   }
+  },
+  {
+   "id": 31555,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31555"
+   }
+  },
+  {
+   "id": 31556,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31556"
+   }
+  },
+  {
+   "id": 31557,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31557"
+   }
+  },
+  {
+   "id": 31558,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31558"
+   }
+  },
+  {
+   "id": 31559,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31559"
+   }
+  },
+  {
+   "id": 31560,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31560"
+   }
+  },
+  {
+   "id": 31561,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31561"
+   }
+  },
+  {
+   "id": 31562,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31562"
+   }
+  },
+  {
+   "id": 31563,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31563"
+   }
+  },
+  {
+   "id": 31564,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31564"
+   }
+  },
+  {
+   "id": 31565,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31565"
+   }
+  },
+  {
+   "id": 31566,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31566"
+   }
+  },
+  {
+   "id": 31567,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31567"
+   }
+  },
+  {
+   "id": 31568,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31568"
+   }
+  },
+  {
+   "id": 31569,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31569"
+   }
+  },
+  {
+   "id": 31570,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31570"
+   }
+  },
+  {
+   "id": 31571,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31571"
+   }
+  },
+  {
+   "id": 31572,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31572"
+   }
+  },
+  {
+   "id": 31573,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31573"
+   }
+  },
+  {
+   "id": 31574,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31574"
+   }
+  },
+  {
+   "id": 31575,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31575"
+   }
+  },
+  {
+   "id": 31576,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31576"
+   }
+  },
+  {
+   "id": 31577,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31577"
+   }
+  },
+  {
+   "id": 31578,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31578"
+   }
+  },
+  {
+   "id": 31579,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31579"
+   }
+  },
+  {
+   "id": 31580,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31580"
+   }
+  },
+  {
+   "id": 31581,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, red brick towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de ladrillo rojo, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31581"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 2,
+   "expect": {
+    "axis": 0,
+    "min_len": 10,
+    "a": [
+     [
+      18051,
+      2
+     ]
+    ],
+    "b": [
+     [
+      88,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11268,
+      0
+     ],
+     [
+      11269,
+      0
+     ],
+     [
+      83,
+      0
+     ],
+     [
+      82,
+      0
+     ],
+     [
+      81,
+      0
+     ]
+    ],
+    "d": [
+     [
+      88,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18051,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 2,
+   "record": {
+    "axis": 0,
+    "min_len": 10,
+    "a": [
+     [
+      31500,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31501,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31502,
+      0
+     ],
+     [
+      31503,
+      0
+     ],
+     [
+      31504,
+      0
+     ],
+     [
+      31505,
+      0
+     ],
+     [
+      31506,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31501,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31500,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 3,
+   "expect": {
+    "axis": 1,
+    "min_len": 10,
+    "a": [
+     [
+      18050,
+      2
+     ]
+    ],
+    "b": [
+     [
+      11271,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11270,
+      0
+     ],
+     [
+      11272,
+      0
+     ],
+     [
+      11275,
+      0
+     ],
+     [
+      11274,
+      0
+     ],
+     [
+      11273,
+      0
+     ]
+    ],
+    "d": [
+     [
+      11271,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18050,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 3,
+   "record": {
+    "axis": 1,
+    "min_len": 10,
+    "a": [
+     [
+      31507,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31508,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31509,
+      0
+     ],
+     [
+      31510,
+      0
+     ],
+     [
+      31511,
+      0
+     ],
+     [
+      31512,
+      0
+     ],
+     [
+      31513,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31508,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31507,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 31540 31500 1 x",
+  "spb 31541 31500 2 x",
+  "spb 31542 31500 3 x",
+  "spb 31543 31501 1 x",
+  "spb 31544 31501 2 x",
+  "spb 31545 31501 3 x",
+  "spb 31546 31507 1 z",
+  "spb 31547 31507 2 z",
+  "spb 31548 31507 3 z",
+  "spb 31549 31508 1 z",
+  "spb 31550 31508 2 z",
+  "spb 31551 31508 3 z",
+  "spb 31552 31502 1 x",
+  "spb 31553 31502 2 x",
+  "spb 31554 31502 3 x",
+  "spb 31555 31503 1 x",
+  "spb 31556 31503 2 x",
+  "spb 31557 31503 3 x",
+  "spb 31558 31504 1 x",
+  "spb 31559 31504 2 x",
+  "spb 31560 31504 3 x",
+  "spb 31561 31505 1 x",
+  "spb 31562 31505 2 x",
+  "spb 31563 31505 3 x",
+  "spb 31564 31506 1 x",
+  "spb 31565 31506 2 x",
+  "spb 31566 31506 3 x",
+  "spb 31567 31509 1 z",
+  "spb 31568 31509 2 z",
+  "spb 31569 31509 3 z",
+  "spb 31570 31510 1 z",
+  "spb 31571 31510 2 z",
+  "spb 31572 31510 3 z",
+  "spb 31573 31511 1 z",
+  "spb 31574 31511 2 z",
+  "spb 31575 31511 3 z",
+  "spb 31576 31512 1 z",
+  "spb 31577 31512 2 z",
+  "spb 31578 31512 3 z",
+  "spb 31579 31513 1 z",
+  "spb 31580 31513 2 z",
+  "spb 31581 31513 3 z"
+ ]
+}

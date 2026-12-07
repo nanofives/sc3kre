@@ -1,0 +1,1060 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_susp_concrete",
+ "version": "0.1.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
+ "description": "Suspension bridge, concrete towers: every new suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build susp_concrete` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 31400,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31400"
+   }
+  },
+  {
+   "id": 31401,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31401"
+   }
+  },
+  {
+   "id": 31402,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31402"
+   }
+  },
+  {
+   "id": 31403,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31403"
+   }
+  },
+  {
+   "id": 31404,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31404"
+   }
+  },
+  {
+   "id": 31405,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31405"
+   }
+  },
+  {
+   "id": 31406,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31406"
+   }
+  },
+  {
+   "id": 31407,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31407"
+   }
+  },
+  {
+   "id": 31408,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31408"
+   }
+  },
+  {
+   "id": 31409,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31409"
+   }
+  },
+  {
+   "id": 31410,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31410"
+   }
+  },
+  {
+   "id": 31411,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31411"
+   }
+  },
+  {
+   "id": 31412,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31412"
+   }
+  },
+  {
+   "id": 31413,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers",
+    "ENGLISH": "Puente colgante con torres de hormigon"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31413"
+   }
+  },
+  {
+   "id": 31440,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31440"
+   }
+  },
+  {
+   "id": 31441,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31441"
+   }
+  },
+  {
+   "id": 31442,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31442"
+   }
+  },
+  {
+   "id": 31443,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31443"
+   }
+  },
+  {
+   "id": 31444,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31444"
+   }
+  },
+  {
+   "id": 31445,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31445"
+   }
+  },
+  {
+   "id": 31446,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31446"
+   }
+  },
+  {
+   "id": 31447,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31447"
+   }
+  },
+  {
+   "id": 31448,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31448"
+   }
+  },
+  {
+   "id": 31449,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31449"
+   }
+  },
+  {
+   "id": 31450,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31450"
+   }
+  },
+  {
+   "id": 31451,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31451"
+   }
+  },
+  {
+   "id": 31452,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31452"
+   }
+  },
+  {
+   "id": 31453,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31453"
+   }
+  },
+  {
+   "id": 31454,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31454"
+   }
+  },
+  {
+   "id": 31455,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31455"
+   }
+  },
+  {
+   "id": 31456,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31456"
+   }
+  },
+  {
+   "id": 31457,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31457"
+   }
+  },
+  {
+   "id": 31458,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31458"
+   }
+  },
+  {
+   "id": 31459,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31459"
+   }
+  },
+  {
+   "id": 31460,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31460"
+   }
+  },
+  {
+   "id": 31461,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31461"
+   }
+  },
+  {
+   "id": 31462,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31462"
+   }
+  },
+  {
+   "id": 31463,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31463"
+   }
+  },
+  {
+   "id": 31464,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31464"
+   }
+  },
+  {
+   "id": 31465,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31465"
+   }
+  },
+  {
+   "id": 31466,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31466"
+   }
+  },
+  {
+   "id": 31467,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31467"
+   }
+  },
+  {
+   "id": 31468,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31468"
+   }
+  },
+  {
+   "id": 31469,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31469"
+   }
+  },
+  {
+   "id": 31470,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31470"
+   }
+  },
+  {
+   "id": 31471,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31471"
+   }
+  },
+  {
+   "id": 31472,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31472"
+   }
+  },
+  {
+   "id": 31473,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31473"
+   }
+  },
+  {
+   "id": 31474,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31474"
+   }
+  },
+  {
+   "id": 31475,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31475"
+   }
+  },
+  {
+   "id": 31476,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31476"
+   }
+  },
+  {
+   "id": 31477,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31477"
+   }
+  },
+  {
+   "id": 31478,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31478"
+   }
+  },
+  {
+   "id": 31479,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31479"
+   }
+  },
+  {
+   "id": 31480,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31480"
+   }
+  },
+  {
+   "id": 31481,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece with its twin",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31481"
+   }
+  }
+ ],
+ "bridges": [
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 2,
+   "expect": {
+    "axis": 0,
+    "min_len": 10,
+    "a": [
+     [
+      18051,
+      2
+     ]
+    ],
+    "b": [
+     [
+      88,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11268,
+      0
+     ],
+     [
+      11269,
+      0
+     ],
+     [
+      83,
+      0
+     ],
+     [
+      82,
+      0
+     ],
+     [
+      81,
+      0
+     ]
+    ],
+    "d": [
+     [
+      88,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18051,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 2,
+   "record": {
+    "axis": 0,
+    "min_len": 10,
+    "a": [
+     [
+      31400,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31401,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31402,
+      0
+     ],
+     [
+      31403,
+      0
+     ],
+     [
+      31404,
+      0
+     ],
+     [
+      31405,
+      0
+     ],
+     [
+      31406,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31401,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31400,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "network": "ROAD",
+   "record": 3,
+   "expect": {
+    "axis": 1,
+    "min_len": 10,
+    "a": [
+     [
+      18050,
+      2
+     ]
+    ],
+    "b": [
+     [
+      11271,
+      0
+     ]
+    ],
+    "span": [
+     [
+      11270,
+      0
+     ],
+     [
+      11272,
+      0
+     ],
+     [
+      11275,
+      0
+     ],
+     [
+      11274,
+      0
+     ],
+     [
+      11273,
+      0
+     ]
+    ],
+    "d": [
+     [
+      11271,
+      0
+     ]
+    ],
+    "e": [
+     [
+      18050,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "op": "insert",
+   "network": "ROAD",
+   "at": 3,
+   "record": {
+    "axis": 1,
+    "min_len": 10,
+    "a": [
+     [
+      31407,
+      2
+     ]
+    ],
+    "b": [
+     [
+      31408,
+      0
+     ]
+    ],
+    "span": [
+     [
+      31409,
+      0
+     ],
+     [
+      31410,
+      0
+     ],
+     [
+      31411,
+      0
+     ],
+     [
+      31412,
+      0
+     ],
+     [
+      31413,
+      0
+     ]
+    ],
+    "d": [
+     [
+      31408,
+      0
+     ]
+    ],
+    "e": [
+     [
+      31407,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 31440 31400 1 x",
+  "spb 31441 31400 2 x",
+  "spb 31442 31400 3 x",
+  "spb 31443 31401 1 x",
+  "spb 31444 31401 2 x",
+  "spb 31445 31401 3 x",
+  "spb 31446 31407 1 z",
+  "spb 31447 31407 2 z",
+  "spb 31448 31407 3 z",
+  "spb 31449 31408 1 z",
+  "spb 31450 31408 2 z",
+  "spb 31451 31408 3 z",
+  "spb 31452 31402 1 x",
+  "spb 31453 31402 2 x",
+  "spb 31454 31402 3 x",
+  "spb 31455 31403 1 x",
+  "spb 31456 31403 2 x",
+  "spb 31457 31403 3 x",
+  "spb 31458 31404 1 x",
+  "spb 31459 31404 2 x",
+  "spb 31460 31404 3 x",
+  "spb 31461 31405 1 x",
+  "spb 31462 31405 2 x",
+  "spb 31463 31405 3 x",
+  "spb 31464 31406 1 x",
+  "spb 31465 31406 2 x",
+  "spb 31466 31406 3 x",
+  "spb 31467 31409 1 z",
+  "spb 31468 31409 2 z",
+  "spb 31469 31409 3 z",
+  "spb 31470 31410 1 z",
+  "spb 31471 31410 2 z",
+  "spb 31472 31410 3 z",
+  "spb 31473 31411 1 z",
+  "spb 31474 31411 2 z",
+  "spb 31475 31411 3 z",
+  "spb 31476 31412 1 z",
+  "spb 31477 31412 2 z",
+  "spb 31478 31412 3 z",
+  "spb 31479 31413 1 z",
+  "spb 31480 31413 2 z",
+  "spb 31481 31413 3 z"
+ ]
+}
