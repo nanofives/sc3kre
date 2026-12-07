@@ -103,7 +103,7 @@ cuadros.tab_health=Gesundheit
 # en: Population
 cuadros.tab_population=Bevölkerung
 # en: Power
-cuadros.tab_power=Energie
+cuadros.tab_power=Strom
 # en: Transport
 cuadros.tab_transport=Verkehr
 # en: Water
@@ -221,7 +221,7 @@ graphs.grp_income_expenses=Einnahmen/Ausgaben
 # en: Jobs/Workers
 graphs.grp_jobs_workers=Jobs/Arbeiter
 # en: Power sup./dem.
-graphs.grp_power_sup_dem=Energie Ang./Nachfr.
+graphs.grp_power_sup_dem=Strom Ang./Bedarf
 # en: RCI demand
 graphs.grp_rci_demand=Nachfrage WGI
 # en: Schools
@@ -247,11 +247,11 @@ graphs.jobs=Jobs
 # en: Patients
 graphs.patients=Patienten
 # en: Power demand
-graphs.power_demand=Energienachfrage
+graphs.power_demand=Strombedarf
 # en: Power supply
-graphs.power_supply=Energieangebot
+graphs.power_supply=Stromangebot
 # en: Power used
-graphs.power_used=Energieverbrauch
+graphs.power_used=Stromverbrauch
 # en: R demand
 graphs.r_demand=Nachfrage W
 # en: R tax
@@ -307,7 +307,7 @@ landfill.not_enough_funds_costs=Nicht genug Geld: kostet $%s
 # en: Not a landfill
 landfill.not_landfill=Keine Deponie
 # en: Not ready yet: let the game run for a moment
-landfill.not_ready_yet_let=Noch nicht bereit: lass das Spiel kurz laufen
+landfill.not_ready_yet_let=Noch nicht bereit: Spiel kurz laufen lassen
 # en: This landfill: %d%% full
 landfill.this_landfill_full=Diese Deponie: %d%% voll
 # en: %s of %s tons (%s free)
@@ -373,7 +373,7 @@ lifespan.restored=Erneuert ($%s)
 # en: Teachers (this one):
 lifespan.teachers_this_one=Lehrer (diese):
 # en: %d that age. Funds $%s
-lifespan.that_age_funds=%d, die altern. Geld $%s
+lifespan.that_age_funds=%d altern. Geld $%s
 # en: %ldy
 lifespan.y=%ld J.
 # en: %ldy %ldm
@@ -381,7 +381,7 @@ lifespan.y_m=%ld J. %ld M.
 
 # ---- rcibars
 # en: Capacity in use: Airport %ld%%, Seaport %ld%%
-rcibars.tooltip=Kapazität in Gebrauch: Flughafen %ld%%, Hafen %ld%%
+rcibars.tooltip=Auslastung: Flughafen %ld%%, Hafen %ld%%
 
 # ---- resize
 # en: After restarting the game
@@ -397,7 +397,7 @@ resize.autosave_2=Autospeichern
 # en: Back
 resize.back=Zurück
 # en: Build over zones
-resize.build_over_zones=Über Zonen bauen
+resize.build_over_zones=Über Baugebiete bauen
 # en: Buildings
 resize.buildings=Gebäude
 # en: Camera
@@ -421,7 +421,7 @@ resize.fps_limit=FPS-Limit:
 # en: Interface
 resize.interface=Oberfläche
 # en: Interface scale:
-resize.interface_scale=Skalierung der Oberfläche:
+resize.interface_scale=Oberflächengröße:
 # en: Language
 resize.language=Sprache
 # en: Mod options...
@@ -443,11 +443,11 @@ resize.performance=Leistung
 # en: Picker (Ctrl+F)
 resize.picker=Pipette (Strg+F)
 # en: Picker: this has no build tool
-resize.picker_no_build_tool=Pipette: dafür gibt es kein Bauwerkzeug
+resize.picker_no_build_tool=Pipette: Dafür gibt es kein Bauwerkzeug
 # en: Picker: the game has no tool for this
-resize.picker_no_game_tool=Pipette: das Spiel hat dafür kein Werkzeug
+resize.picker_no_game_tool=Pipette: Das Spiel hat dafür kein Werkzeug
 # en: Picker: nothing to pick here
-resize.picker_nothing_here=Pipette: hier gibt es nichts zu kopieren
+resize.picker_nothing_here=Pipette: Hier gibt es nichts zu kopieren
 # en: Picker: only one per city
 resize.picker_one_per_city=Pipette: nur einer pro Stadt
 # en: Push camera when building
@@ -483,7 +483,7 @@ restore.could_not_restore=Erneuern nicht möglich
 # en: No budget
 restore.no_budget=Kein Budget
 # en: Not enough funds: costs $%s, you have $%s
-restore.not_enough_funds_costs=Nicht genug Geld: kostet $%s, du hast $%s
+restore.not_enough_funds_costs=Nicht genug Geld: kostet $%s, Sie haben $%s
 # en: Restored for $%s
 restore.restored_for=Erneuert für $%s
 # en: %d restored for $%s
@@ -521,11 +521,11 @@ dataview.use_transit=Mit ÖPNV
 # en: Cannot be rebuilt
 lifespan.cannot_be_rebuilt=Wiederaufbau nicht möglich
 # en: Cannot build there
-lifespan.cannot_build_there=Hier kann nicht gebaut werden
+lifespan.cannot_build_there=Hier nicht baubar
 # en: Date damaged: free repair
-lifespan.date_damaged_free_repair=Datum beschädigt: kostenlose Reparatur
+lifespan.date_damaged_free_repair=Datum defekt: kostenlose Reparatur
 # en: Dead (date damaged). Free
-lifespan.dead_date_damaged_free=Verfallen (Datum beschädigt). Kostenlos
+lifespan.dead_date_damaged_free=Verfallen (Datum defekt). Gratis
 # en: Dead. Rebuild: $%s
 lifespan.dead_rebuild=Verfallen. Wiederaufbau: $%s
 # en: End of its life: it can be rebuilt
@@ -543,7 +543,7 @@ lifespan.no_longer_rubble=Nicht mehr verfallen
 # en: Not available (Mover is off)
 lifespan.not_available_mover_off=Nicht verfügbar (Versetzen aus)
 # en: Not enough funds: costs $%s, you have $%s
-lifespan.not_enough_funds_costs=Nicht genug Geld: kostet $%s, du hast $%s
+lifespan.not_enough_funds_costs=Nicht genug Geld: kostet $%s, Sie haben $%s
 # en: Previous
 lifespan.previous=Zurück
 # en: Rebuild $%s
@@ -563,7 +563,7 @@ lifespan.repair=Reparieren
 # en: Repair (free)
 lifespan.repair_free=Reparieren (gratis)
 # en: %d that age, %d dead. $%s
-lifespan.that_age_dead=%d, die altern, %d verfallen. $%s
+lifespan.that_age_dead=%d altern, %d verfallen. $%s
 # en: Airport
 placehints.airport=Flughafen
 # en: red
@@ -573,11 +573,11 @@ placehints.land_value=Bodenwert %s  %s  %s  |  %s %c %s%ld%% oder mehr bis %ld F
 # en: marked
 placehints.marked=markiert
 # en: "piers: 5 edge cells on water, "
-placehints.piers="Kai: 5 Wasserkanten, "
+placehints.piers="Pier: 5 Randfelder am Wasser, "
 # en: %s %ld cells, %ld without transport (red)  |  cap. %s +%ld, use %ld%% to %ld%%  |  %s ceiling %ld to %ld  |  %sneeds power and water
 placehints.port_hint=%s %ld Felder, %ld ohne Verkehr (rot)  |  Kap. %s +%ld, Nutzung %ld%% - %ld%%  |  Limit %s %ld - %ld  |  %sbraucht Strom, Wasser
 # en: "runway: 3x5 or more, "
-placehints.runway="Piste: ab 3x5, "
+placehints.runway="Landebahn: ab 3x5, "
 # en: Seaport
 placehints.seaport=Hafen
 # en: Date repaired, free
@@ -673,7 +673,7 @@ resize.mt_netmod=Alleen und Autobahnen
 # en: Changes apply the next time the game starts.
 resize.mt_note=Änderungen gelten beim nächsten Start.
 # en: A big city or one with avenues needs its mod to load.
-resize.mt_note2=Große Städte oder Alleen brauchen ihren Mod.
+resize.mt_note2=Große Städte oder Städte mit Alleen laden nur mit ihrem Mod.
 # en: Camera past the edge
 resize.mt_overscroll=Kamera über den Rand
 # en: FPS and profiler
@@ -685,17 +685,17 @@ resize.mt_placehints=Platzierungshilfen
 # en: Copy ID button
 resize.mt_queryid=ID-kopieren-Knopf
 # en: Detailed RCI bars
-resize.mt_rcibars=RCI-Balken
+resize.mt_rcibars=Detaillierte WGI-Balken
 # en: Restore buildings
-resize.mt_restore=Gebäude renovieren
+resize.mt_restore=Gebäude erneuern
 # en: Simulation tweaks
 resize.mt_simrun=Simulation
 # en: Siren fix
 resize.mt_sirens=Sirenen-Fix
 # en: Station warnings
-resize.mt_stationwarn=Bahnhofswarnung
+resize.mt_stationwarn=Stationswarnungen
 # en: Turn mods and features on or off
-resize.mt_title=Mods und Funktionen
+resize.mt_title=Mods und Funktionen an/aus
 # en: Hide-UI button
 resize.mt_uitoggle=UI-ausblenden-Knopf
 # en: Undo
@@ -715,7 +715,7 @@ resize.mt_terrpanel=Größeres Geländefenster
 # en: Dense forest
 resize.tp_forest=Dichter Wald
 # en: More options:
-resize.tp_more=Weitere Optionen:
+resize.tp_more=Mehr Optionen:
 # en: Natural World
 resize.tp_natworld=Natural World
 # en: Weather switch
@@ -741,28 +741,28 @@ resize.mt_modtrain=Moderne Züge (ab 1960)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Look %d of %d: %s
-resize.cv_look=Ansicht %d von %d: %s
+resize.cv_look=Optik %d von %d: %s
 # en: Look %d of %d: original
-resize.cv_look_stock=Ansicht %d von %d: Original
+resize.cv_look_stock=Optik %d von %d: Original
 # en: Civic buildings: more looks
-resize.mt_civvar=Stadtbauten: mehr Ansichten
+resize.mt_civvar=Öffentliche Bauten: mehr Optiken
 # en: New rewards
 resize.mt_newreward=Neue Belohnungen
-resize.mt_lotgrow=Zonen: nicht quadratische Gebäude
+resize.mt_lotgrow=Gebiete: nicht quadr. Gebäude
 # en: Simulation and buildings
 resize.mt_simbld=Simulation und Gebäude
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Imported look. Same service and same price as the original.
-resize.cd_desc_look=Importierte Ansicht. Gleicher Dienst und gleicher Preis wie das Original.
+resize.cd_desc_look=Importierte Optik. Gleiche Leistung und gleicher Preis wie das Original.
 # en: The game's own building.
 resize.cd_desc_stock=Das Originalgebäude des Spiels.
 # en: Look %d of %d
-resize.cd_lookn=Ansicht %d von %d
+resize.cd_lookn=Optik %d von %d
 # en: Price: $%s
 resize.cd_price=Preis: $%s
 # en: Choose a look
-resize.cd_title=Ansicht wählen
+resize.cd_title=Optik wählen
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: No pause in pop-ups
@@ -788,7 +788,7 @@ resize.sp_ea=EU+Asia
 # en: Asian
 resize.cs_as=Asiatisch
 # en: %s style, the game's own art. Same service and same price as the original.
-resize.cs_desc_look=Stil %s, mit der Grafik des Spiels. Gleicher Dienst und gleicher Preis wie das Original.
+resize.cs_desc_look=Stil %s, mit der Grafik des Spiels. Gleiche Leistung und gleicher Preis wie das Original.
 # en: The game's own building, in this city's style (%s).
 resize.cs_desc_stock=Das Originalgebäude des Spiels im Stil dieser Stadt (%s).
 # en: European
@@ -798,7 +798,7 @@ resize.cs_na=Nordamerikanisch
 # en: %s: %s
 resize.cs_row=%s: %s
 # en: Civic + rewards: game styles
-resize.mt_civstyle=Bauten + Belohnungen: Stile
+resize.mt_civstyle=Öffentliche + Belohnungen: Stile
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Asia
@@ -842,41 +842,41 @@ resize.lml_badrule=eine unverstandene Regel (%.80s)
 # en: %ld buildings of type %lu
 resize.lml_built=%ld Gebäude vom Typ %lu
 # en: crime %ld or less
-resize.lml_crime=Kriminalität %ld oder weniger
+resize.lml_crime=Kriminalität max. %ld
 # en: workforce education %ld
-resize.lml_eq=Bildung der Erwerbstätigen %ld
+resize.lml_eq=Bildung der Arbeitskräfte %ld
 # en: $%s in the treasury
 resize.lml_funds=$%s in der Kasse
 # en: Unlocks at %.400s.
-resize.lml_label=Freigeschaltet bei %.400s.
+resize.lml_label=Freischaltung: %.400s.
 # en: %ld landmarks built
-resize.lml_landmarks=%ld Wahrzeichen gebaut
+resize.lml_landmarks=%ld Baudenkmäler gebaut
 # en: land value %ld
 resize.lml_landvalue=Grundstückswert %ld
 # en: workforce life expectancy %ld
-resize.lml_le=Lebenserwartung der Erwerbstätigen %ld
+resize.lml_le=Lebenserwartung der Arbeitskräfte %ld
 # en: %s%s (now %s)
 resize.lml_now=%s%s (jetzt %s)
 # en: pollution %ld or less
-resize.lml_pollution=Verschmutzung %ld oder weniger
+resize.lml_pollution=Verschmutzung max. %ld
 # en: population %s
 resize.lml_pop=%s Einwohner
 # en: mayor rating %ld%%
-resize.lml_rating=Beliebtheit des Bürgermeisters %ld%%
+resize.lml_rating=Bewertung %ld%%
 # en: %ld rewards built
 resize.lml_rewards=%ld Belohnungen gebaut
 # en: next month
-resize.lml_soon=nächsten Monat
+resize.lml_soon=nächster Monat
 # en: New landmark available: %.80s
-resize.lml_unlocked=Neues Wahrzeichen verfügbar: %.80s
+resize.lml_unlocked=Neues Baudenkmal verfügbar: %.80s
 # en: %d new landmarks (%.30s), among them %.80s
-resize.lml_unlocked_cls=%d neue Wahrzeichen (%.30s), darunter %.80s
+resize.lml_unlocked_cls=%d neue Baudenkmäler (%.30s), darunter %.80s
 # en: %d new landmarks, among them %.80s
-resize.lml_unlocked_n=%d neue Wahrzeichen, darunter %.80s
+resize.lml_unlocked_n=%d neue Baudenkmäler, darunter %.80s
 # en: year %ld
 resize.lml_year=Jahr %ld
 # en: Landmarks: by milestones
-resize.mt_lmlock=Wahrzeichen: nach Zielen
+resize.mt_lmlock=Baudenkmäler: nach Zielen
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: more than %s airport buildings
@@ -890,11 +890,11 @@ rewlock.country=In dieser Version des Spiels nicht verfügbar.
 # en: Business deal: offered when the treasury stays under $%s for 3 months
 rewlock.deal=Geschäftsvertrag: angeboten, wenn die Kasse 3 Monate unter $%s bleibt
 # en: Business deal: it comes as a petition and unlocks when you accept it.
-rewlock.deal_any=Geschäftsvertrag: kommt als Petition und wird freigeschaltet, wenn Sie annehmen.
+rewlock.deal_any=Geschäftsvertrag: kommt als Petition, wird bei Annahme freigeschaltet.
 # en: %.400s. It unlocks when you accept it.
-rewlock.deal_end=%.400s. Wird freigeschaltet, wenn Sie annehmen.
+rewlock.deal_end=%.400s. Wird bei Annahme freigeschaltet.
 # en: Business deal: offered when the treasury stays under $%s (now $%s) for 3 months
-rewlock.deal_now=Geschäftsvertrag: angeboten, wenn die Kasse unter $%s (jetzt $%s) 3 Monate bleibt
+rewlock.deal_now=Geschäftsvertrag: angeboten, wenn die Kasse 3 Monate unter $%s (jetzt $%s) bleibt
 # en: , with the %.80s ordinance
 rewlock.deal_ord=, mit der Verordnung %.80s
 # en: , from %lu
@@ -910,7 +910,7 @@ rewlock.holidays=Feiertage aktiviert
 # en: life expectancy above %s
 rewlock.le_gt=Lebenserwartung über %s
 # en: Unlocks at
-rewlock.lead=Freigeschaltet bei
+rewlock.lead=Freischaltung:
 # en: Not available yet.
 rewlock.locked=Noch nicht verfügbar.
 # en: January
@@ -950,7 +950,7 @@ rewlock.parks_gt=mehr als %s Parks
 # en: %s %.420s and accepting the petition that comes then.
 rewlock.pet=%s %.420s und Annahme der dann eintreffenden Petition.
 # en: A petition comes (or came): accept it to unlock this.
-rewlock.pet_due=Eine Petition kommt (oder kam): nehmen Sie sie an, um dies freizuschalten.
+rewlock.pet_due=Eine Petition kommt (oder kam): Annehmen schaltet dies frei.
 # en: population %s
 rewlock.pop=%s Einwohner
 # en: Unlocks at the City Planner's next check.
@@ -960,21 +960,21 @@ rewlock.year=Jahr %s
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: %d landmarks, among them %.80s
-resize.lmp_many=%d Wahrzeichen, darunter %.80s
+resize.lmp_many=%d Baudenkmäler, darunter %.80s
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: shops and industry nearby gain value, much more room for shops and some commercial demand
 resize.lmb_business=Geschäfte und Industrie in der Nähe gewinnen an Wert, viel mehr Platz für Geschäfte und etwas Gewerbenachfrage
 # en: homes and shops nearby gain value, better approval and more room for homes
-resize.lmb_culture=Wohnungen und Geschäfte in der Nähe gewinnen an Wert, bessere Zustimmung und mehr Platz für Wohnungen
+resize.lmb_culture=Wohnungen und Geschäfte in der Nähe gewinnen an Wert, bessere Bewertung und mehr Platz für Wohnungen
 # en: shops nearby gain value, better approval and much less crime
-resize.lmb_government=Geschäfte in der Nähe gewinnen an Wert, bessere Zustimmung und viel weniger Kriminalität
+resize.lmb_government=Geschäfte in der Nähe gewinnen an Wert, bessere Bewertung und viel weniger Kriminalität
 # en: Effect, size %d (%d %%): %.200s.
 resize.lmb_line=Wirkung, Größe %d (%d %%): %.200s.
 # en: homes nearby gain value, better approval and much more room for homes
-resize.lmb_monument=Wohnungen in der Nähe gewinnen an Wert, bessere Zustimmung und viel mehr Platz für Wohnungen
+resize.lmb_monument=Wohnungen in der Nähe gewinnen an Wert, bessere Bewertung und viel mehr Platz für Wohnungen
 # en: homes nearby gain a lot of value, better approval, less crime and more room for homes
-resize.lmb_palace=Wohnungen in der Nähe gewinnen viel an Wert, bessere Zustimmung, weniger Kriminalität und mehr Platz für Wohnungen
+resize.lmb_palace=Wohnungen in der Nähe gewinnen viel an Wert, bessere Bewertung, weniger Kriminalität und mehr Platz für Wohnungen
 # en: homes and shops nearby gain value, cleaner air and some commercial demand
 resize.lmb_square=Wohnungen und Geschäfte in der Nähe gewinnen an Wert, sauberere Luft und etwas Gewerbenachfrage
 # en: shops nearby gain value, more commercial demand and more room for shops
@@ -982,13 +982,13 @@ resize.lmb_tower=Geschäfte in der Nähe gewinnen an Wert, mehr Gewerbenachfrage
 # en: shops nearby gain value, much more commercial demand, more room for homes and a little more crime
 resize.lmb_venue=Geschäfte in der Nähe gewinnen an Wert, viel mehr Gewerbenachfrage, mehr Platz für Wohnungen und etwas mehr Kriminalität
 # en: homes nearby gain value, better approval, less crime and more room for homes
-resize.lmb_worship=Wohnungen in der Nähe gewinnen an Wert, bessere Zustimmung, weniger Kriminalität und mehr Platz für Wohnungen
+resize.lmb_worship=Wohnungen in der Nähe gewinnen an Wert, bessere Bewertung, weniger Kriminalität und mehr Platz für Wohnungen
 # en: Landmarks: effects
-resize.mt_lmbuff=Wahrzeichen: Wirkungen
+resize.mt_lmbuff=Baudenkmäler: Wirkungen
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Business
-resize.lmb_n_business=Geschäft
+resize.lmb_n_business=Wirtschaft
 # en: Culture
 resize.lmb_n_culture=Kultur
 # en: Government
@@ -1002,7 +1002,7 @@ resize.lmb_n_square=Platz
 # en: Tower
 resize.lmb_n_tower=Turm
 # en: Venue
-resize.lmb_n_venue=Veranstaltungsort
+resize.lmb_n_venue=Spielstätte
 # en: Worship
 resize.lmb_n_worship=Gotteshaus
 # en: Effect (%d %%): %.40s.
@@ -1012,7 +1012,7 @@ resize.lmb_short=Wirkung (%d %%): %.40s.
 # en: Hide
 resize.exb_hide=Ausblenden
 # en: Globe button (Exchange):
-resize.exb_label=Globus-Taste (Exchange):
+resize.exb_label=Globus-Knopf (Exchange):
 # en: "Simtropolis "
 resize.exb_site="Simtropolis "
 # en: Stock
@@ -1038,7 +1038,7 @@ mp.e_nocity=Vor dem Start eine Stadt öffnen
 # en: Invalid port (1 to 65535)
 mp.e_port=Ungültiger Port (1 bis 65535)
 # en: The city could not be saved
-mp.e_save=Die Stadt konnte nicht gespeichert werden
+mp.e_save=Speichern der Stadt fehlgeschlagen
 # en: A session is already running
 mp.e_state=Es läuft bereits eine Sitzung
 # en: Host
@@ -1052,7 +1052,7 @@ mp.leave=Verlassen
 # en: Name:
 mp.name=Name:
 # en: No session: the message was not sent
-mp.no_session=Keine Sitzung: die Nachricht wurde nicht gesendet
+mp.no_session=Keine Sitzung: Nachricht nicht gesendet
 # en: Players
 mp.players=Spieler
 # en: Port:
@@ -1070,7 +1070,7 @@ mp.st_idle=Keine Sitzung. Spiel hosten oder einem beitreten.
 # en: Connecting to the host
 mp.st_joining=Verbindung zum Host
 # en: Hosting on port %s (%d players)
-mp.st_lobby=Host auf Port %s (%d Spieler)
+mp.st_lobby=Gehostet auf Port %s (%d Spieler)
 # en: Resyncing the city
 mp.st_resync=Stadt wird neu abgeglichen
 # en: In game: %d players
@@ -1120,7 +1120,7 @@ mp.err_net=Netzwerkstart fehlgeschlagen
 # en: load or start a city first
 mp.err_nocity=zuerst eine Stadt laden oder starten
 # en: only the host can start, from the lobby
-mp.err_onlyhost=nur der Host kann starten, und zwar aus der Lobby
+mp.err_onlyhost=Nur der Host kann starten (aus der Lobby)
 # en: port must be 1..65535
 mp.err_port=Port muss 1..65535 sein
 # en: Could not prepare the city file for sending (error %lu)
@@ -1134,7 +1134,7 @@ mp.err_rxwrite=Die empfangene Stadt kann nicht nach %s geschrieben werden (Fehle
 # en: The game could not save the city for the session (%s)
 mp.err_save=Das Spiel konnte die Stadt für die Sitzung nicht speichern (%s)
 # en: Could not write %s (error %lu)
-mp.err_write=%s konnte nicht geschrieben werden (Fehler %lu)
+mp.err_write=Schreiben von %s fehlgeschlagen (Fehler %lu)
 # en: The host ended the session
 mp.host_ended=Der Host hat die Sitzung beendet
 # en: %s joined
@@ -1142,9 +1142,9 @@ mp.joined=%s ist beigetreten
 # en: Joined the session as player %d
 mp.joined_as=Der Sitzung als Spieler %d beigetreten
 # en: %s left
-mp.left=%s hat die Sitzung verlassen
+mp.left=%s ist gegangen
 # en: %s left during the city transfer
-mp.left_xfer=%s hat während der Stadtübertragung die Sitzung verlassen
+mp.left_xfer=%s ist während der Stadtübertragung gegangen
 # en: City loaded, waiting for the others
 mp.loaded_wait=Stadt geladen, warte auf die anderen
 # en: Lost the connection to the host (%s)
@@ -1193,9 +1193,9 @@ mp.started_n=Die Sitzung hat begonnen (%d Spieler)
 mp.ramp_corner=Im Mehrspielermodus können Auffahrten nur auf geraden Abschnitten gebaut werden
 # en: Undo is not available in multiplayer
 # en: Not now (between turns)
-mp.not_now=Jetzt nicht (zwischen Runden)
+mp.not_now=Jetzt nicht (zwischen Zügen)
 # en: Queued: next turn
-mp.queued=In Warteschlange: nächste Runde
+mp.queued=Wartet: nächster Zug
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot redo: %s has changed the same cells
@@ -1203,31 +1203,31 @@ mp.redo_conflict=Wiederholen nicht möglich: %s hat dieselben Felder verändert
 # en: Not enough funds to redo
 mp.redo_funds=Nicht genug Geld zum Wiederholen
 # en: Nothing of yours to redo
-mp.redo_none=Nichts von dir zum Wiederholen
+mp.redo_none=Nichts von Ihnen zum Wiederholen
 # en: Cannot undo: %s has built on the same cells since
 mp.undo_conflict=Rückgängig nicht möglich: %s hat darüber gebaut
 # en: Nothing of yours to undo
-mp.undo_none=Nichts von dir zum Rückgängigmachen
+mp.undo_none=Nichts von Ihnen rückgängig zu machen
 # en: Pause the game to undo or redo
-mp.undo_pause=Halte das Spiel an, um etwas rückgängig zu machen oder zu wiederholen
+mp.undo_pause=Zum Rückgängigmachen/Wiederholen Spiel anhalten
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game
 mp.err_noperf=Der Mehrspielermodus braucht den Mod sc3perf: auf der Mod-Seite einschalten und das Spiel neu starten
 # en: %s joined the running session: everyone reloads the city at the next turn
-mp.joined_late=%s ist der laufenden Sitzung beigetreten: alle laden die Stadt im nächsten Zug neu
+mp.joined_late=%s ist der laufenden Sitzung beigetreten: Alle laden die Stadt im nächsten Zug neu
 # en: The session is running: the host sends the city at the next turn
-mp.late_wait=Die Sitzung läuft: der Host sendet die Stadt im nächsten Zug
+mp.late_wait=Die Sitzung läuft: Der Host sendet die Stadt im nächsten Zug
 # en: Cheat codes are off in multiplayer
 mp.no_cheat=Cheats sind im Mehrspielermodus ausgeschaltet
 # en: The cities went out of sync: reloading the host's
-mp.resync=Die Städte sind nicht mehr synchron: die Stadt des Hosts wird neu geladen
+mp.resync=Die Städte sind nicht mehr synchron: Die Stadt des Hosts wird neu geladen
 # en: The cities went out of sync: sending this city to everyone again
-mp.resync_host=Die Städte sind nicht mehr synchron: diese Stadt wird erneut an alle gesendet
+mp.resync_host=Die Städte sind nicht mehr synchron: Diese Stadt wird erneut an alle gesendet
 # en: %s is joining: reloading the host's city
-mp.resync_join=%s tritt bei: die Stadt des Hosts wird neu geladen
+mp.resync_join=%s tritt bei: Die Stadt des Hosts wird neu geladen
 # en: The cities keep going out of sync after 3 reloads: reloading stopped
-mp.resync_loop=Die Städte laufen nach 3 Neuladungen weiter auseinander: es wird nicht mehr neu geladen
+mp.resync_loop=Die Städte laufen nach 3 Neuladungen weiter auseinander: Neuladen gestoppt
 # en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
 mp.rj_started=Die Sitzung hat bereits begonnen und der Host nimmt keine neuen Spieler auf (rejoin=0 in sc3mp.ini)
 
@@ -1235,33 +1235,33 @@ mp.rj_started=Die Sitzung hat bereits begonnen und der Host nimmt keine neuen Sp
 # en: Esc: close
 mp.cp_hint=Esc: schließen
 # en: You were fired: you left the session
-mp.fired_guest=Sie wurden gefeuert: Sie haben die Sitzung verlassen
+mp.fired_guest=Gefeuert: Sie haben die Sitzung verlassen
 # en: You were fired: the session is over for everyone
 # en: Budget
-mp.hold_budget=Haushalt
+mp.hold_budget=Budget
 # en: %s: You're fired! (the city is in debt)
 mp.hold_fired=%s: Sie sind gefeuert! (die Stadt ist verschuldet)
 # en: You were fired for debt: picking an option leaves the session
 # en: You're fired!
 mp.hold_gameover=Sie sind gefeuert!
 # en: Landmarks / Rewards
-mp.hold_list=Wahrzeichen / Belohnungen
+mp.hold_list=Baudenkmäler / Belohnungen
 # en: The others wait while you have %s open
 mp.hold_me=Die anderen warten, solange Sie %s geöffnet haben
 # en: %s closed %s: the session goes on
-mp.hold_off=%s hat %s geschlossen: Die Sitzung geht weiter
+mp.hold_off=%s hat %s geschlossen: Sitzung läuft weiter
 # en: %s: %s (everyone waits)
 mp.hold_on=%s: %s (alle warten)
 # en: Preferences
 mp.hold_prefs=Einstellungen
 # en: Query
-mp.hold_query=Abfrage
+mp.hold_query=Information
 # en: a window
 mp.hold_window=ein Fenster
 # en: The host was fired: the session is over
 mp.host_fired=Der Host wurde gefeuert: Die Sitzung ist beendet
 # en: %s was fired and left the session
-mp.left_fired=%s wurde gefeuert und hat die Sitzung verlassen
+mp.left_fired=%s wurde gefeuert und ist gegangen
 # en: the session is full (1 player)
 mp.rj_full1=Die Sitzung ist voll (1 Spieler)
 # en: Sending the city "%s" (%lu KB) to 1 player
@@ -1269,7 +1269,7 @@ mp.sending_1=Stadt "%s" (%lu KB) wird an 1 Spieler gesendet
 # en: In the lobby: 1 player. Waiting for the host.
 mp.st_guest1=In der Lobby: 1 Spieler. Warten auf den Host.
 # en: Hosting on port %s (1 player)
-mp.st_lobby1=Host auf Port %s (1 Spieler)
+mp.st_lobby1=Gehostet auf Port %s (1 Spieler)
 # en: In game: 1 player
 mp.st_running1=Im Spiel: 1 Spieler
 # en: The session has started (1 player)
@@ -1281,15 +1281,15 @@ mp.st_wait=". Warten auf "
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: No city loaded. Open or start a city first.
-mp.st_nocity=Keine Stadt geladen. Zuerst eine Stadt öffnen.
+mp.st_nocity=Keine Stadt geladen. Erst Stadt öffnen oder starten.
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Nobody is hosting on port %d at that address: check the address and the port, or wait until the host clicks Host
 mp.cant_join_refused=An dieser Adresse hostet niemand auf Port %d: Adresse und Port prüfen oder warten, bis der Host auf Hosten klickt
 # en: The host does not answer on port %d. If they play outside your network, they must open that port on their router (guide: port forwarding / UPnP) and allow the game in the firewall
-mp.cant_join_timeout=Der Host antwortet nicht auf Port %d. Spielt er außerhalb deines Netzwerks, muss er diesen Port in seinem Router öffnen (Anleitung: Portweiterleitung / UPnP) und das Spiel in der Firewall erlauben
+mp.cant_join_timeout=Der Host antwortet nicht auf Port %d. Spielt er außerhalb Ihres Netzwerks, muss er diesen Port in seinem Router öffnen (Anleitung: Portweiterleitung / UPnP) und das Spiel in der Firewall erlauben
 # en: Friends outside your network
-mp.rt_ask=Freunde außerhalb deines Netzwerks
+mp.rt_ask=Freunde außerhalb Ihres Netzwerks
 # en: Opens when you host
 mp.rt_auto=Öffnet sich beim Hosten
 # en: Close port
@@ -1299,9 +1299,9 @@ mp.rt_btn_open=Port öffnen
 # en: Opening port %d
 mp.rt_busy=Port %d wird geöffnet
 # en: Asking the router (UPnP / NAT-PMP)
-mp.rt_busy2=Frage den Router (UPnP / NAT-PMP)
+mp.rt_busy2=Router wird abgefragt (UPnP / NAT-PMP)
 # en: Your ISP uses CGNAT
-mp.rt_cgnat=Dein Anbieter nutzt CGNAT
+mp.rt_cgnat=Ihr Anbieter nutzt CGNAT
 # en: Friends outside cannot connect: see the guide (VPN)
 mp.rt_cgnat2=Von außen kommt niemand herein: siehe Anleitung (VPN)
 # en: Port closed on the router
@@ -1311,11 +1311,11 @@ mp.rt_disabled=Router: ausgeschaltet
 # en: Two routers (double NAT)
 mp.rt_double=Zwei Router (doppeltes NAT)
 # en: Also open port %d on the main router
-mp.rt_double2=Öffne Port %d auch im Hauptrouter
+mp.rt_double2=Port %d auch im Hauptrouter öffnen
 # en: Forward TCP %d to %s by hand (guide)
 mp.rt_hand=TCP %d von Hand an %s weiterleiten (Anleitung)
 # en: On your network: %s  port %d
-mp.rt_lan=In deinem Netzwerk: %s  Port %d
+mp.rt_lan=In Ihrem Netzwerk: %s  Port %d
 # en: The router has no UPnP
 mp.rt_none=Der Router hat kein UPnP
 # en: %s. %s
@@ -1327,7 +1327,7 @@ mp.rt_ok_checked=Port %d offen (geprüft)
 # en: The router did not open the port
 mp.rt_refused=Der Router hat den Port nicht geöffnet
 # en: For your friends: %s  port %d
-mp.rt_share=Für deine Freunde: %s  Port %d
+mp.rt_share=Für Ihre Freunde: %s  Port %d
 # en: Port %d is already taken
 mp.rt_taken=Port %d ist schon belegt
 # en: It goes to another device %s: use another port
@@ -1335,29 +1335,29 @@ mp.rt_taken2=Er geht an ein anderes Gerät %s: anderen Port wählen
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: The host's new city is on its way: the session goes on there
-mp.go_city_comes=Die neue Stadt des Hosts kommt: die Sitzung geht dort weiter
+mp.go_city_comes=Die neue Stadt des Hosts kommt: Die Sitzung geht dort weiter
 # en: You were fired for debt: the host picks for everyone, wait for the host
-mp.go_fired_guest=Sie wurden wegen Schulden gefeuert: der Host wählt für alle. Warten auf den Host
+mp.go_fired_guest=Sie wurden wegen Schulden gefeuert: Der Host wählt für alle. Warten auf den Host
 # en: You were fired for debt: your pick (Load / New / Quit) is for the whole session
 mp.go_fired_host=Sie wurden wegen Schulden gefeuert: Ihre Wahl (Laden, Neu oder Beenden) gilt für die ganze Sitzung
 # en: You picked Load City: the city you load is everyone's
-mp.go_host_load=Sie haben Stadt laden gewählt: die Stadt, die Sie laden, gehört allen
+mp.go_host_load=Sie haben Stadt laden gewählt: Die Stadt, die Sie laden, gehört allen
 # en: You picked New City: once it runs, it is everyone's
-mp.go_host_new=Sie haben Neue Stadt gewählt: sobald sie läuft, gehört sie allen
+mp.go_host_new=Sie haben Neue Stadt gewählt: Sobald sie läuft, gehört sie allen
 # en: The host picked Quit SimCity 3000: the session is over
-mp.go_host_quit=Der Host hat SimCity 3000 beenden gewählt: die Sitzung ist vorbei
+mp.go_host_quit=Der Host hat SimCity 3000 beenden gewählt: Die Sitzung ist vorbei
 # en: %s is back at the fired window: still picking
 mp.go_news_back=%s ist zurück im Entlassungsfenster: wählt noch
 # en: %s picked Load City: the city they load is everyone's
-mp.go_news_load=%s hat Stadt laden gewählt: die geladene Stadt gehört allen
+mp.go_news_load=%s hat Stadt laden gewählt: Die geladene Stadt gehört allen
 # en: %s picked New City: once it runs, it is everyone's
-mp.go_news_new=%s hat Neue Stadt gewählt: sobald sie läuft, gehört sie allen
+mp.go_news_new=%s hat Neue Stadt gewählt: Sobald sie läuft, gehört sie allen
 # en: You picked Quit: the session is over for everyone
-mp.go_quit_host=Sie haben Beenden gewählt: die Sitzung ist für alle vorbei
+mp.go_quit_host=Sie haben Beenden gewählt: Die Sitzung ist für alle vorbei
 # en: Only the host picks: waiting for %s
 mp.go_refused=Nur der Host wählt: warten auf %s
 # en: Your new city becomes the session's: sending it to everyone
-mp.go_sending=Ihre neue Stadt wird die Stadt der Sitzung: sie wird an alle gesendet
+mp.go_sending=Ihre neue Stadt wird zur Sitzungsstadt und an alle gesendet
 # en: %s's city is on its way
 mp.go_st_city=Die Stadt von %s kommt
 # en: Fired: you pick for everyone
@@ -1383,7 +1383,7 @@ caphint.fire=Feuerwachen: %ld + 1
 # en: Beds: %s + %s (patients %s)
 caphint.hospital=Betten: %s + %s (Patienten %s)
 # en: Garbage last month: %s, burnt %s  |  this burns up to %s a month
-caphint.incinerator=Müll letzten Monat: %s, verbrannt %s  |  diese verbrennt bis %s im Monat
+caphint.incinerator=Müll letzten Monat: %s, verbrannt %s  |  diese verbrennt bis zu %s im Monat
 # en: Jail places: %s + %s (%ld jails)
 caphint.jail=Gefängnisplätze: %s + %s (%ld Gefängnisse)
 # en: Library places: %s + %s
@@ -1395,17 +1395,17 @@ caphint.police=Polizeiwachen: %ld + 1
 # en: Power: %s + %s (demand %s)
 caphint.power=Strom: %s + %s (Bedarf %s)
 # en: Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
-caphint.recycling=Müll letzten Monat: %s, recycelt %s  |  dieses recycelt %lu%% davon für bis %s Einwohner
+caphint.recycling=Müll letzten Monat: %s, recycelt %s  |  diese recycelt %lu%% davon für bis zu %s Einwohner
 # en: School places: %s + %s (pupils %s)
 caphint.school=Schulplätze: %s + %s (Schüler %s)
 # en: Water pollution last month: %s, treated %s  |  this treats up to %s a month
-caphint.treatment=Wasserverschmutzung letzten Monat: %s, geklärt %s  |  diese klärt bis %s im Monat
+caphint.treatment=Wasserverschmutzung letzten Monat: %s, geklärt %s  |  diese klärt bis zu %s im Monat
 # en: Water: %s + up to %s (delivered %s)
-caphint.water=Wasser: %s + bis %s (geliefert %s)
+caphint.water=Wasser: %s + bis zu %s (geliefert %s)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Garbage last month: %s, to energy %s  |  this burns up to %s a month
-caphint.wte=Müll letzten Monat: %s, zu Energie %s  |  diese verbrennt bis %s im Monat
+caphint.wte=Müll letzten Monat: %s, zu Energie %s  |  diese verbrennt bis zu %s im Monat
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: output %ld of %ld  |  needs power
@@ -1413,9 +1413,9 @@ waterhint.detail=Leistung %ld von %ld  |  braucht Strom
 # en: Water: DRY, %s
 waterhint.dry=Wasser: TROCKEN, %s
 # en: fresh water: a pump works here, not a desalination plant
-waterhint.dry_fresh=Süßwasser: hier passt eine Pumpe, keine Entsalzungsanlage
+waterhint.dry_fresh=Süßwasser: Hier passt eine Pumpe, keine Entsalzungsanlage
 # en: no fresh water within 2 cells
-waterhint.dry_nofresh=kein Süßwasser in 2 Feldern
+waterhint.dry_nofresh=kein Süßwasser bis 2 Felder weit
 # en: touches no salt water
 waterhint.dry_nosalt=berührt kein Salzwasser
 # en: Water: DRY, the water is too polluted
@@ -1429,7 +1429,7 @@ waterhint.ok_pump=Wasser: wird pumpen (Süßwasser daneben)
 # en: Water: will pump at %ld%% (fresh water 2 cells away)
 waterhint.ok_pump2=Wasser: wird mit %ld%% pumpen (Süßwasser 2 Felder entfernt)
 # en: Water: a tower needs no water next to it
-waterhint.ok_tower=Wasser: ein Wasserturm braucht kein Wasser daneben
+waterhint.ok_tower=Wasser: Ein Turm braucht kein Wasser daneben
 # en: , %ld%% less from pollution
 waterhint.polluted_part=, %ld%% weniger durch Verschmutzung
 # en: Interchange: valid but unused, neither rail nor subway leads to another station
@@ -1456,11 +1456,11 @@ xferhint.rule=berührt an jeder Seite, ohne Ecken; von der Bahn geht es mit der 
 waterhint.refused=Hier nicht baubar (%s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Force bridge is not available in a multiplayer session
-forcebridge.mp=Erzwungene Brücke ist in einer Mehrspielerpartie nicht verfügbar
+forcebridge.mp=Brücke erzwingen ist in einer Mehrspielerpartie nicht verfügbar
 # en: Force bridge: roads and rail only
-forcebridge.net=Erzwungene Brücke: nur Straßen und Schienen
+forcebridge.net=Brücke erzwingen: nur Straßen und Schienen
 # en: Force bridge is not available: the game files differ from the expected version
-forcebridge.off=Erzwungene Brücke nicht verfügbar: Die Spieldateien entsprechen nicht der erwarteten Version
+forcebridge.off=Brücke erzwingen nicht verfügbar: Die Spieldateien weichen von der erwarteten Version ab
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Close
 menubtn.close=Schließen
@@ -1480,7 +1480,7 @@ resize.mt_roadmenu=Straßen: Allee in einem Zug
 # en: Avenue
 resize.roadmenu_avenue=Allee
 # en: Boulevard (3 wide)
-resize.roadmenu_boulevard=Boulevard (3 Spuren)
+resize.roadmenu_boulevard=Boulevard (3 Reihen)
 # en: Force bridge
 resize.roadmenu_bridge=Brücke erzwingen
 # en: Cannot build: row %d has no cells
@@ -1488,9 +1488,9 @@ resize.roadmenu_empty=Nicht möglich: Reihe %d hat keine Felder
 # en: Cannot build: row 1 has no cells
 resize.roadmenu_empty1=Nicht möglich: Reihe 1 hat keine Felder
 # en: Forced tunnel and bridge: not installed
-resize.roadmenu_noforce=Erzwungener Tunnel und Brücke: nicht installiert
+resize.roadmenu_noforce=Tunnel/Brücke erzwingen: nicht installiert
 # en: Cannot build: row %d is off the map
-resize.roadmenu_offmap=Nicht möglich: Reihe %d liegt außerhalb der Karte
+resize.roadmenu_offmap=Nicht möglich: Reihe %d verlässt die Karte
 # en: Cannot build: row %d, cell %ld,%ld (%s)
 resize.roadmenu_refused=Nicht möglich: Reihe %d, Feld %ld,%ld (%s)
 # en: Road
@@ -1502,7 +1502,7 @@ resize.roadmenu_title_rail=Gleise
 # en: Force tunnel
 resize.roadmenu_tunnel=Tunnel erzwingen
 # en: something built in the way
-resize.roadmenu_why_block=etwas ist im Weg gebaut
+resize.roadmenu_why_block=etwas Gebautes im Weg
 # en: road rule
 resize.roadmenu_why_rule=Straßenregel
 # en: slope
@@ -1515,37 +1515,37 @@ forcetunnel.ask=Einen Tunnel mit %d Feldern für %%s bauen?
 # en: Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
 forcetunnel.ask_earth=Einen Tunnel mit %d Feldern für %%s bauen? Dazu wird das Gelände an %d Punkten verändert.
 # en: the tunnel leaves the map
-forcetunnel.edge=der Tunnel verlässt die Karte
+forcetunnel.edge=Der Tunnel verlässt die Karte
 # en: the ground is too high
-forcetunnel.high=das Gelände ist zu hoch
+forcetunnel.high=Das Gelände ist zu hoch
 # en: the drag is longer than %d cells
-forcetunnel.long=die Strecke ist länger als %d Felder
+forcetunnel.long=Die Strecke ist länger als %d Felder
 # en: there is not enough money
-forcetunnel.money=es ist nicht genug Geld da
+forcetunnel.money=Nicht genug Geld
 # en: Another mod handles rail tunnels (monorail)
 forcetunnel.monorail=Ein anderer Mod verwaltet Bahntunnel (Einschienenbahn)
 # en: Force tunnel is not available in a multiplayer session
-forcetunnel.mp=Erzwungene Tunnel gibt es nicht im Mehrspielermodus
+forcetunnel.mp=Tunnel erzwingen ist in einer Mehrspielerpartie nicht verfügbar
 # en: a building or another network is where the ground would have to move
-forcetunnel.occupied=ein Gebäude oder ein anderes Netz steht dort, wo das Gelände bewegt werden müsste
+forcetunnel.occupied=Ein Gebäude oder anderes Netz steht dort, wo das Gelände bewegt werden müsste
 # en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
-forcetunnel.off=Erzwungene Tunnel sind abgeschaltet (SC3NETMOD_FORCETUNNEL=0)
+forcetunnel.off=Tunnel erzwingen ist abgeschaltet (SC3NETMOD_FORCETUNNEL=0)
 # en: Cannot force a tunnel: %s
 forcetunnel.refused=Tunnel kann nicht erzwungen werden: %s
 # en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
-forcetunnel.short=die Strecke muss mindestens 5 Felder lang sein (Straße, Portal, Tunnel, Portal, Straße)
+forcetunnel.short=Die Strecke muss mindestens 5 Felder lang sein (Straße, Portal, Tunnel, Portal, Straße)
 # en: a tunnel must run in a straight line along the grid
-forcetunnel.straight=ein Tunnel muss gerade entlang des Rasters verlaufen
+forcetunnel.straight=Ein Tunnel muss gerade entlang des Rasters verlaufen
 # en: the ground would have to move at %d points (the limit is %d)
-forcetunnel.toomany=das Gelände müsste an %d Punkten bewegt werden (Grenze %d)
+forcetunnel.toomany=Das Gelände müsste an %d Punkten bewegt werden (Grenze %d)
 # en: the ground would have to move more than %d cells away from the tunnel
-forcetunnel.toomuch=das Gelände müsste mehr als %d Felder vom Tunnel entfernt bewegt werden
+forcetunnel.toomuch=Das Gelände müsste mehr als %d Felder vom Tunnel entfernt bewegt werden
 # en: there is already a tunnel on that line
-forcetunnel.tunnel=auf dieser Linie gibt es schon einen Tunnel
+forcetunnel.tunnel=Auf dieser Linie gibt es schon einen Tunnel
 # en: there is water in the way
 forcetunnel.water=Wasser ist im Weg
 # en: it would have to dig below the water level
-forcetunnel.watertable=es müsste unter den Wasserspiegel gegraben werden
+forcetunnel.watertable=Es müsste unter den Wasserspiegel gegraben werden
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: <  Mods and buildings
 resize.mt_page_back=<  Mods und Gebäude
@@ -1556,11 +1556,11 @@ resize.mt_page_next=Funktionen  >
 resize.mt_mainmenu=Hauptmenü
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: building style %s: its buildings differ from the host's
-mp.rj_ydiff=Baustil %s: seine Gebäude weichen von denen des Gastgebers ab
+mp.rj_ydiff=Baustil %s: Seine Gebäude weichen von denen des Hosts ab
 # en: building style %s: the host has it installed, you do not
-mp.rj_yhost=Baustil %s: der Gastgeber hat ihn installiert, du nicht
+mp.rj_yhost=Baustil %s: beim Host installiert, bei Ihnen nicht
 # en: building style %s: you have it installed, the host does not
-mp.rj_yyou=Baustil %s: du hast ihn installiert, der Gastgeber nicht
+mp.rj_yyou=Baustil %s: bei Ihnen installiert, beim Host nicht
 # en: Asian
 resize.ss_as=Asiatisch
 # en: European
@@ -1610,7 +1610,7 @@ resize.ssw_c8900=Ind. sauber, mittel
 # en: Ind. clean, dense
 resize.ssw_c9100=Ind. sauber, dicht
 # en: Farm
-resize.ssw_c9300=Bauernhof
+resize.ssw_c9300=Farm
 # en: This city: %s (City Properties)
 resize.ssw_city=Diese Stadt: %s (Stadtoptionen)
 # en: Close
@@ -1648,7 +1648,7 @@ resize.ssw_e_in=Zum Stil hinzufügen
 # en: None shown
 resize.ssw_e_none=Keines
 # en: Saved changes apply at once, no restart.
-resize.ssw_e_note=Gespeichert gilt sofort, ohne Neustart.
+resize.ssw_e_note=Gespeicherte Änderungen gelten sofort, ohne Neustart.
 # en: Remove from the style
 resize.ssw_e_out=Aus dem Stil entfernen
 # en: Save
@@ -1656,7 +1656,7 @@ resize.ssw_e_save=Speichern
 # en: Edit: %s
 resize.ssw_e_title=Bearbeiten: %s
 # en: " (not saved)"
-resize.ssw_e_unsaved=" (nicht gespeichert)"
+resize.ssw_e_unsaved=" (ungespeichert)"
 # en: View: %s (read-only: duplicate it to change it)
 resize.ssw_e_view=Ansehen: %s (schreibgeschützt: zum Ändern duplizieren)
 # en: Edit...
@@ -1672,17 +1672,17 @@ resize.ssw_f_src_all=Herkunft: alle
 # en: Only the style's
 resize.ssw_f_src_in=Nur die des Stils
 # en: Zone: %s
-resize.ssw_f_zone=Zone: %s
+resize.ssw_f_zone=Gebiet: %s
 # en: Style "%s" made (%s)
 resize.ssw_made=Stil "%s" erstellt (%s)
 # en: Tick the styles new cities start with.
-resize.ssw_menu=Haken Sie die Stile an, mit denen neue Städte beginnen.
+resize.ssw_menu=Stile anhaken, mit denen neue Städte beginnen.
 # en: "  (mine)"
-resize.ssw_mine_tag="  (meins)"
+resize.ssw_mine_tag="  (eigen)"
 # en: Name:
 resize.ssw_name=Name:
 # en: Type the new name in the Name line
-resize.ssw_need_name=Neuen Namen in die Zeile Name schreiben
+resize.ssw_need_name=Neuen Namen in der Zeile Name eingeben
 # en: New
 resize.ssw_new=Neu
 # en: My style %d
@@ -1724,24 +1724,24 @@ resize.ssw_view=Ansehen...
 resize.ssw_mp_refuse=Während einer Mehrspielerpartie werden keine Stile bearbeitet
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot force the bridge: a column would stand on another network
-forcebridge.r_column=Brücke nicht erzwingbar: ein Pfeiler stünde auf einem anderen Netz
+forcebridge.r_column=Brücke nicht erzwingbar: Ein Pfeiler stünde auf einem anderen Netz
 # en: Cannot force the bridge: the drag leaves the map
-forcebridge.r_edge=Brücke nicht erzwingbar: die Strecke verlässt die Karte
+forcebridge.r_edge=Brücke nicht erzwingbar: Die Strecke verlässt die Karte
 # en: Cannot force the bridge: a building or another network is under the span
 forcebridge.r_occupied=Brücke nicht erzwingbar: Gebäude oder anderes Netz unter dem Brückenfeld
 # en: Cannot force the bridge: the ground under the span is higher than both ends (use Force tunnel)
 forcebridge.r_ridge=Brücke nicht erzwingbar: Gelände höher als beide Enden (Tunnel erzwingen)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot cross here: a bridge column stands in the way
-forcebridge.r_pier=Hier nicht kreuzbar: ein Brückenpfeiler steht im Weg
+forcebridge.r_pier=Hier nicht kreuzbar: Ein Brückenpfeiler steht im Weg
 # en: Cannot pass this network under the bridge here (bridge type or ground level)
 forcebridge.r_under=Dieses Netz kann hier nicht unter der Brücke durch (Brückentyp oder Geländehöhe)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the game did not accept the drag, nothing was built
-forcetunnel.notbuilt=das Spiel hat die Strecke nicht angenommen, nichts wurde gebaut
+forcetunnel.notbuilt=Das Spiel hat die Strecke nicht angenommen, nichts wurde gebaut
 # en: the avenue's rows need different ground
-forcetunnel.rows=die Spuren der Allee brauchen unterschiedliches Gelände
+forcetunnel.rows=Die Reihen der Allee brauchen unterschiedliches Gelände
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Build %d tunnels of %d cells for %%s? This includes moving the ground at %d points.
@@ -1757,4 +1757,4 @@ resize.mt_extra_more=und %d weitere (siehe sc3mods.log)
 # en: Cannot force the bridge: water pipes or subway under an approach
 forcebridge.r_pipes=Brücke nicht erzwingbar: Wasserrohre oder U-Bahn unter einer Zufahrt
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
-forcebridge.r_beside=Brücke nicht erzwingbar: etwas neben einer Zufahrt verhindert die Erdarbeiten
+forcebridge.r_beside=Brücke nicht erzwingbar: Etwas neben einer Zufahrt verhindert die Erdarbeiten

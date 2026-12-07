@@ -11,7 +11,7 @@ autosave.failed=Autosave mislukt
 # en: Autosaved %02d:%02d
 autosave.saved_at=Autosave %02d:%02d
 # en: Autosaving...
-autosave.saving=Autosave...
+autosave.saving=Autosave bezig...
 
 # ---- bigcity
 # en: Huge
@@ -55,7 +55,7 @@ cuadros.mode_none=Geen netwerk
 # en: Rail
 cuadros.mode_rail=Trein
 # en: Streets
-cuadros.mode_streets=Straten
+cuadros.mode_streets=Wegen
 # en: Subway
 cuadros.mode_subway=Metro
 # en: Museums
@@ -65,7 +65,7 @@ cuadros.no=nee
 # en: No education data
 cuadros.no_education_data=Geen onderwijsgegevens
 # en: No health data
-cuadros.no_health_data=Geen gezondheidsgegevens
+cuadros.no_health_data=Geen zorggegevens
 # en: No water layer
 cuadros.no_water_layer=Geen waternet
 # en: none in the city
@@ -139,7 +139,7 @@ cuadros.yes=ja
 # en: Highway congestion (V)
 dataview.cap_congestion_highways=Files op snelwegen (V)
 # en: Road congestion (V)
-dataview.cap_congestion_roads=Files op straten (V)
+dataview.cap_congestion_roads=Files op wegen (V)
 # en: Subway congestion (V: back)
 dataview.cap_congestion_subway=Drukte in de metro (V: terug)
 # en: Radiation (V: back)
@@ -189,9 +189,9 @@ graphs.abandoned=Verlaten
 # en: Air pollution
 graphs.air_pollution=Luchtvervuiling
 # en: C demand
-graphs.c_demand=Vraag C
+graphs.c_demand=Vraag H
 # en: C tax
-graphs.c_tax=Belasting C
+graphs.c_tax=Belasting H
 # en: College capacity
 graphs.college_capacity=Capaciteit hogesch.
 # en: College students
@@ -223,11 +223,11 @@ graphs.grp_jobs_workers=Banen/Werkenden
 # en: Power sup./dem.
 graphs.grp_power_sup_dem=Energie aanb./vraag
 # en: RCI demand
-graphs.grp_rci_demand=Vraag RCI
+graphs.grp_rci_demand=Vraag WHI
 # en: Schools
 graphs.grp_schools=Scholen
 # en: Tax rates
-graphs.grp_tax_rates=Belastingtarieven
+graphs.grp_tax_rates=Belastingen
 # en: Unpowered
 graphs.grp_unpowered=Zonder stroom
 # en: Water sup./deliv.
@@ -253,9 +253,9 @@ graphs.power_supply=Aanbod energie
 # en: Power used
 graphs.power_used=Energieverbruik
 # en: R demand
-graphs.r_demand=Vraag R
+graphs.r_demand=Vraag W
 # en: R tax
-graphs.r_tax=Belasting R
+graphs.r_tax=Belasting W
 # en: Recycled
 graphs.recycled=Gerecycled
 # en: School capacity
@@ -273,7 +273,7 @@ graphs.tab_services=Diensten
 # en: Utilities
 graphs.tab_utilities=Netten
 # en: To landfill
-graphs.to_landfill=Naar stortplaats
+graphs.to_landfill=Naar vuilnisbelt
 # en: Unpowered
 graphs.unpowered=Zonder stroom
 # en: Water delivered
@@ -297,7 +297,7 @@ landfill.emptied_tons_for=Geleegd: %s ton voor $%s
 # en: Emptying it costs $%s
 landfill.emptying_costs=Legen kost $%s
 # en: Emptying in a few seconds
-landfill.emptying_in_few_seconds=Wordt over enkele seconden geleegd
+landfill.emptying_in_few_seconds=Legen over enkele seconden
 # en: Emptying is off (landfill.ini)
 landfill.emptying_off_landfill_ini=Legen staat uit (landfill.ini)
 # en: " (%d not connected)"
@@ -305,11 +305,11 @@ landfill.not_connected=" (%d zonder toegang)"
 # en: Not enough funds: it costs $%s
 landfill.not_enough_funds_costs=Niet genoeg geld: kost $%s
 # en: Not a landfill
-landfill.not_landfill=Geen stortplaats
+landfill.not_landfill=Geen vuilnisbelt
 # en: Not ready yet: let the game run for a moment
 landfill.not_ready_yet_let=Nog niet klaar: laat het spel even lopen
 # en: This landfill: %d%% full
-landfill.this_landfill_full=Deze stortplaats: %d%% vol
+landfill.this_landfill_full=Deze vuilnisbelt: %d%% vol
 # en: %s of %s tons (%s free)
 landfill.tons_free=%s van %s ton (%s vrij)
 
@@ -381,11 +381,11 @@ lifespan.y_m=%ld j %ld m
 
 # ---- rcibars
 # en: Capacity in use: Airport %ld%%, Seaport %ld%%
-rcibars.tooltip=Capaciteit in gebruik: luchthaven %ld%%, haven %ld%%
+rcibars.tooltip=Capaciteit in gebruik: vliegveld %ld%%, haven %ld%%
 
 # ---- resize
 # en: After restarting the game
-resize.after_restarting_game=Na het herstarten van het spel
+resize.after_restarting_game=Na herstart van het spel
 # en: Arrow speed
 resize.arrow_speed=Pijlsnelheid
 # en: Automatic
@@ -397,7 +397,7 @@ resize.autosave_2=Autosave
 # en: Back
 resize.back=Terug
 # en: Build over zones
-resize.build_over_zones=Bouwen op zones
+resize.build_over_zones=Bouwen op stadsgebied
 # en: Buildings
 resize.buildings=Gebouwen
 # en: Camera
@@ -421,7 +421,7 @@ resize.fps_limit=FPS-limiet:
 # en: Interface
 resize.interface=Interface
 # en: Interface scale:
-resize.interface_scale=Schaal van de interface:
+resize.interface_scale=Interfaceschaal:
 # en: Language
 resize.language=Taal
 # en: Mod options...
@@ -453,7 +453,7 @@ resize.picker_one_per_city=Pipet: maar één per stad
 # en: Push camera when building
 resize.push_camera_when_building=Camera duwen bij bouwen
 # en: Save to the original city
-resize.save_original_city=Opslaan in de originele stad
+resize.save_original_city=Bewaren in de originele stad
 # en: "Auto   "
 resize.scale_auto="Auto   "
 # en: "Normal   "
@@ -509,7 +509,7 @@ dataview.no_trip_data_sc3resize=Geen ritgegevens (sc3resize TRIPCELLS uit)
 # en: No trips counted yet
 dataview.no_trips_counted_yet=Nog geen ritten geteld
 # en: Public transit map
-dataview.public_transit_map=Kaart van het openbaar vervoer
+dataview.public_transit_map=Kaart openbaar vervoer
 # en: Red: trips with no bus, rail or subway
 dataview.red_trips_with_no=Rood: ritten zonder bus, trein of metro
 # en: This month so far
@@ -525,9 +525,9 @@ lifespan.cannot_build_there=Kan hier niet bouwen
 # en: Date damaged: free repair
 lifespan.date_damaged_free_repair=Datum beschadigd: gratis reparatie
 # en: Dead (date damaged). Free
-lifespan.dead_date_damaged_free=In verval (datum beschadigd). Gratis
+lifespan.dead_date_damaged_free=In puin (datum beschadigd). Gratis
 # en: Dead. Rebuild: $%s
-lifespan.dead_rebuild=In verval. Herbouwen: $%s
+lifespan.dead_rebuild=In puin. Herbouwen: $%s
 # en: End of its life: it can be rebuilt
 lifespan.end_its_life_can=Einde levensduur: kan herbouwd worden
 # en: It is gone
@@ -539,7 +539,7 @@ lifespan.move_in_progress=Er loopt een verhuizing
 # en: Next
 lifespan.next=Volgende
 # en: No longer rubble
-lifespan.no_longer_rubble=Niet meer in verval
+lifespan.no_longer_rubble=Niet meer in puin
 # en: Not available (Mover is off)
 lifespan.not_available_mover_off=Niet beschikbaar (Verplaats uit)
 # en: Not enough funds: costs $%s, you have $%s
@@ -563,19 +563,19 @@ lifespan.repair=Repareren
 # en: Repair (free)
 lifespan.repair_free=Repareren (gratis)
 # en: %d that age, %d dead. $%s
-lifespan.that_age_dead=%d die verouderen, %d in verval. $%s
+lifespan.that_age_dead=%d die verouderen, %d in puin. $%s
 # en: Airport
-placehints.airport=Luchthaven
+placehints.airport=Vliegveld
 # en: red
 placehints.in_red=rood
 # en: Land value %s  %s  %s  |  %s %c %s%ld%% or more up to %ld cells
-placehints.land_value=Grondwaarde %s  %s  %s  |  %s %c %s%ld%% of meer tot %ld vakken
+placehints.land_value=Grondprijs %s  %s  %s  |  %s %c %s%ld%% of meer tot %ld cellen
 # en: marked
 placehints.marked=gemarkeerd
 # en: "piers: 5 edge cells on water, "
-placehints.piers="kades: 5 waterranden, "
+placehints.piers="kades: 5 randcellen aan water, "
 # en: %s %ld cells, %ld without transport (red)  |  cap. %s +%ld, use %ld%% to %ld%%  |  %s ceiling %ld to %ld  |  %sneeds power and water
-placehints.port_hint=%s %ld vakken, %ld zonder weg (rood)  |  cap. %s +%ld, gebruik %ld%% - %ld%%  |  plafond %s %ld - %ld  |  %snodig: stroom, water
+placehints.port_hint=%s %ld cellen, %ld zonder weg (rood)  |  cap. %s +%ld, gebruik %ld%% - %ld%%  |  plafond %s %ld - %ld  |  %snodig: stroom, water
 # en: "runway: 3x5 or more, "
 placehints.runway="baan: min. 3x5, "
 # en: Seaport
@@ -591,15 +591,15 @@ placehints.in_green=groen
 # en: Bus stop
 placehints.st_bus=Bushalte
 # en: touches no road: 0 trips (red)
-placehints.st_dead_bus=raakt geen straat: 0 ritten
+placehints.st_dead_bus=raakt geen weg: 0 ritten
 # en: touches no rail: 0 trips (red)
 placehints.st_dead_rail=raakt geen spoor: 0 ritten
 # en: touches no rail or subway: 0 trips (red)
-placehints.st_dead_railsub=raakt geen spoor of tunnel: 0 ritten
+placehints.st_dead_railsub=raakt geen spoor of metro: 0 ritten
 # en: touches no subway: 0 trips (red)
-placehints.st_dead_subway=raakt geen tunnel: 0 ritten
+placehints.st_dead_subway=raakt geen metro: 0 ritten
 # en: connects through %d cells
-placehints.st_links=verbonden via %d vakken
+placehints.st_links=verbonden via %d cellen
 # en: no trip data (TRIPCELLS off)
 placehints.st_notrips=geen ritgegevens (TRIPCELLS uit)
 # en: Train station
@@ -613,9 +613,9 @@ placehints.st_trips=%ld ritten per maand beginnen hier, %ld met ov (groen)
 # en: %ld trips since the city loaded start here, %ld by transit (green)
 placehints.st_trips_load=%ld ritten sinds het laden beginnen hier, %ld met ov (groen)
 # en: %s: walk R %d C %d I %d cells  |  %s  |  %s
-placehints.station=%s: lopen R %d C %d I %d vakken  |  %s  |  %s
+placehints.station=%s: lopen R %d C %d I %d cellen  |  %s  |  %s
 # en: no street next to it
-stationwarn.bus_no_street=geen straat ernaast
+stationwarn.bus_no_street=geen weg ernaast
 # en: connected
 stationwarn.connected=in orde
 # en: Connection:
@@ -625,7 +625,7 @@ stationwarn.cuadros_bad=Stations zonder verbinding: %ld van %ld
 # en: Stations: %ld, all connected
 stationwarn.cuadros_ok=Stations: %ld, alle verbonden
 # en: no street or buildings
-stationwarn.no_access=geen straat of huizen
+stationwarn.no_access=geen weg of gebouwen
 # en: No passengers:
 stationwarn.no_passengers=Geen reizigers:
 # en: no other station on it
@@ -641,21 +641,21 @@ stationwarn.subway_no_track=raakt de metro niet
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the rail leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_rail=het spoor leidt naar geen ander station en geen rand: 0 ritten
+placehints.st_nodest_rail=het spoor leidt niet naar een ander station of de rand: 0 ritten
 # en: neither rail nor subway leads to another station or a map edge: 0 trips (red)
-placehints.st_nodest_railsub=spoor noch tunnel leidt naar een ander station of de rand: 0 ritten
+placehints.st_nodest_railsub=spoor noch metro leidt naar een ander station of de rand: 0 ritten
 # en: the subway leads to no other station and no map edge: 0 trips (red)
-placehints.st_nodest_subway=de tunnel leidt naar geen ander station en geen rand: 0 ritten
+placehints.st_nodest_subway=de metro leidt niet naar een ander station of de rand: 0 ritten
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Autosave
-resize.mt_autosave=Automatisch opslaan
+resize.mt_autosave=Autosave
 # en: Big cities
 resize.mt_bigcity=Grote steden
 # en: Turn mods on/off...
 resize.mt_button=Mods aan/uit...
 # en: Building renewal
-resize.mt_churn=Vernieuwing
+resize.mt_churn=Gebouwvernieuwing
 # en: Extra data layers
 resize.mt_dataview=Extra datalagen
 # en: Features
@@ -665,7 +665,7 @@ resize.mt_graphs=Betere grafieken
 # en: P and 1-4 keys
 resize.mt_keys=Toetsen P en 1-4
 # en: Landfills
-resize.mt_landfill=Stortplaatsen
+resize.mt_landfill=Vuilnisbelten
 # en: Mods
 resize.mt_mods=Mods
 # en: Avenues and highways
@@ -673,7 +673,7 @@ resize.mt_netmod=Lanen en snelwegen
 # en: Changes apply the next time the game starts.
 resize.mt_note=Wijzigingen gelden bij de volgende start.
 # en: A big city or one with avenues needs its mod to load.
-resize.mt_note2=Een grote stad of met lanen heeft zijn mod nodig.
+resize.mt_note2=Grote steden en steden met lanen laden alleen met hun mod.
 # en: Camera past the edge
 resize.mt_overscroll=Camera voorbij de rand
 # en: FPS and profiler
@@ -685,11 +685,11 @@ resize.mt_placehints=Plaatsingshulp
 # en: Copy ID button
 resize.mt_queryid=Knop ID kopiëren
 # en: Detailed RCI bars
-resize.mt_rcibars=Gedetailleerde RCI
+resize.mt_rcibars=Detailbalken WHI
 # en: Restore buildings
 resize.mt_restore=Gebouwen herstellen
 # en: Simulation tweaks
-resize.mt_simrun=Simulatie
+resize.mt_simrun=Simulatie-aanpassingen
 # en: Siren fix
 resize.mt_sirens=Sirene-fix
 # en: Station warnings
@@ -727,9 +727,9 @@ resize.wx_rain=Regen en wolken
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Gentler abandonment
-resize.mt_gentle=Milder verval
+resize.mt_gentle=Mildere leegstand
 # en: Sandbox: no abandonment
-resize.mt_sandbox=Sandbox: geen verval
+resize.mt_sandbox=Sandbox: geen leegstand
 # en: Simulation
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
@@ -745,7 +745,7 @@ resize.cv_look=Uiterlijk %d van %d: %s
 # en: Look %d of %d: original
 resize.cv_look_stock=Uiterlijk %d van %d: origineel
 # en: Civic buildings: more looks
-resize.mt_civvar=Openbare gebouwen: meer uiterlijken
+resize.mt_civvar=Openbaar: meer uiterlijken
 # en: New rewards
 resize.mt_newreward=Nieuwe beloningen
 resize.mt_lotgrow=Zones: niet-vierkante gebouwen
@@ -754,7 +754,7 @@ resize.mt_simbld=Simulatie en gebouwen
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Imported look. Same service and same price as the original.
-resize.cd_desc_look=Geïmporteerd uiterlijk. Dezelfde dienst en dezelfde prijs als het origineel.
+resize.cd_desc_look=Geïmporteerd uiterlijk. Zelfde dienst en zelfde prijs als het origineel.
 # en: The game's own building.
 resize.cd_desc_stock=Het originele gebouw van het spel.
 # en: Look %d of %d
@@ -842,7 +842,7 @@ resize.lml_badrule=een onbegrepen regel (%.80s)
 # en: %ld buildings of type %lu
 resize.lml_built=%ld gebouwen van type %lu
 # en: crime %ld or less
-resize.lml_crime=criminaliteit %ld of minder
+resize.lml_crime=misdaad %ld of minder
 # en: workforce education %ld
 resize.lml_eq=onderwijs beroepsbevolking %ld
 # en: $%s in the treasury
@@ -850,9 +850,9 @@ resize.lml_funds=$%s in kas
 # en: Unlocks at %.400s.
 resize.lml_label=Komt vrij bij %.400s.
 # en: %ld landmarks built
-resize.lml_landmarks=%ld bezienswaardigheden gebouwd
+resize.lml_landmarks=%ld monumenten gebouwd
 # en: land value %ld
-resize.lml_landvalue=grondwaarde %ld
+resize.lml_landvalue=grondprijs %ld
 # en: workforce life expectancy %ld
 resize.lml_le=levensverwachting beroepsbevolking %ld
 # en: %s%s (now %s)
@@ -862,39 +862,39 @@ resize.lml_pollution=vervuiling %ld of minder
 # en: population %s
 resize.lml_pop=%s inwoners
 # en: mayor rating %ld%%
-resize.lml_rating=populariteit burgemeester %ld%%
+resize.lml_rating=goedkeuring beleid %ld%%
 # en: %ld rewards built
 resize.lml_rewards=%ld beloningen gebouwd
 # en: next month
 resize.lml_soon=volgende maand
 # en: New landmark available: %.80s
-resize.lml_unlocked=Nieuwe bezienswaardigheid beschikbaar: %.80s
+resize.lml_unlocked=Nieuw monument beschikbaar: %.80s
 # en: %d new landmarks (%.30s), among them %.80s
-resize.lml_unlocked_cls=%d nieuwe bezienswaardigheden (%.30s), waaronder %.80s
+resize.lml_unlocked_cls=%d nieuwe monumenten (%.30s), waaronder %.80s
 # en: %d new landmarks, among them %.80s
-resize.lml_unlocked_n=%d nieuwe bezienswaardigheden, waaronder %.80s
+resize.lml_unlocked_n=%d nieuwe monumenten, waaronder %.80s
 # en: year %ld
 resize.lml_year=jaar %ld
 # en: Landmarks: by milestones
-resize.mt_lmlock=Bezienswaardigheden: per mijlpaal
+resize.mt_lmlock=Monumenten: per mijlpaal
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: more than %s airport buildings
-rewlock.airports_gt=meer dan %s luchthavengebouwen
+rewlock.airports_gt=meer dan %s vliegveldgebouwen
 # en: %.80s built
 rewlock.built=%.80s in de stad
 # en: Secret: reject the deal in the "%.60s" petition and type the codeword you are given.
-rewlock.castle=Geheim: wijs de deal in de petitie "%.60s" af en typ het codewoord dat u krijgt.
+rewlock.castle=Geheim: wijs de deal in de petitie "%.60s" af en typ het codewoord dat je krijgt.
 # en: Not available in this version of the game.
 rewlock.country=Niet beschikbaar in deze versie van het spel.
 # en: Business deal: offered when the treasury stays under $%s for 3 months
-rewlock.deal=Zakencontract: aangeboden als de schatkist 3 maanden onder $%s blijft
+rewlock.deal=Zakelijk contract: aangeboden als de gemeentekas 3 maanden onder $%s blijft
 # en: Business deal: it comes as a petition and unlocks when you accept it.
-rewlock.deal_any=Zakencontract: komt als petitie en komt vrij als u het aanneemt.
+rewlock.deal_any=Zakelijk contract: verschijnt als petitie en komt vrij als je die aanneemt.
 # en: %.400s. It unlocks when you accept it.
-rewlock.deal_end=%.400s. Komt vrij als u het aanneemt.
+rewlock.deal_end=%.400s. Komt vrij als je die aanneemt.
 # en: Business deal: offered when the treasury stays under $%s (now $%s) for 3 months
-rewlock.deal_now=Zakencontract: aangeboden als de schatkist onder $%s (nu $%s) 3 maanden blijft
+rewlock.deal_now=Zakelijk contract: aangeboden als de gemeentekas 3 maanden onder $%s (nu $%s) blijft
 # en: , with the %.80s ordinance
 rewlock.deal_ord=, met de verordening %.80s
 # en: , from %lu
@@ -904,7 +904,7 @@ rewlock.deal_year_now=, vanaf %lu (nu %ld)
 # en: education above %s
 rewlock.eq_gt=onderwijs boven %s
 # en: more than $%s in the treasury
-rewlock.funds_gt=meer dan $%s in de schatkist
+rewlock.funds_gt=meer dan $%s in de gemeentekas
 # en: holiday features on
 rewlock.holidays=feestdagen aan
 # en: life expectancy above %s
@@ -954,13 +954,13 @@ rewlock.pet_due=Er komt (of kwam) een petitie: neem die aan om dit vrij te geven
 # en: population %s
 rewlock.pop=%s inwoners
 # en: Unlocks at the City Planner's next check.
-rewlock.soon=Komt vrij bij de volgende controle van de stadsplanner.
+rewlock.soon=Komt vrij bij de volgende controle van de stadsplanoloog.
 # en: year %s
 rewlock.year=jaar %s
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: %d landmarks, among them %.80s
-resize.lmp_many=%d bezienswaardigheden, waaronder %.80s
+resize.lmp_many=%d monumenten, waaronder %.80s
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: shops and industry nearby gain value, much more room for shops and some commercial demand
@@ -984,7 +984,7 @@ resize.lmb_venue=winkels in de buurt stijgen in waarde, veel meer commerciële v
 # en: homes nearby gain value, better approval, less crime and more room for homes
 resize.lmb_worship=woningen in de buurt stijgen in waarde, betere goedkeuring, minder misdaad en meer ruimte voor woningen
 # en: Landmarks: effects
-resize.mt_lmbuff=Bezienswaardigheden: effecten
+resize.mt_lmbuff=Monumenten: effecten
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Business
@@ -994,7 +994,7 @@ resize.lmb_n_culture=Cultuur
 # en: Government
 resize.lmb_n_government=Bestuur
 # en: Monument
-resize.lmb_n_monument=Monument
+resize.lmb_n_monument=Gedenkteken
 # en: Palace
 resize.lmb_n_palace=Paleis
 # en: Square
@@ -1002,7 +1002,7 @@ resize.lmb_n_square=Plein
 # en: Tower
 resize.lmb_n_tower=Toren
 # en: Venue
-resize.lmb_n_venue=Evenementenlocatie
+resize.lmb_n_venue=Evenementen
 # en: Worship
 resize.lmb_n_worship=Gebedshuis
 # en: Effect (%d %%): %.40s.
@@ -1034,11 +1034,11 @@ mp.e_disabled=Multiplayer uit (SC3MP=0)
 # en: Network error
 mp.e_net=Netwerkfout
 # en: Open a city before starting
-mp.e_nocity=Open een stad voor het starten
+mp.e_nocity=Open eerst een stad
 # en: Invalid port (1 to 65535)
 mp.e_port=Ongeldige poort (1 tot 65535)
 # en: The city could not be saved
-mp.e_save=De stad kon niet worden opgeslagen
+mp.e_save=De stad kon niet worden bewaard
 # en: A session is already running
 mp.e_state=Er loopt al een sessie
 # en: Host
@@ -1072,7 +1072,7 @@ mp.st_joining=Verbinden met de host
 # en: Hosting on port %s (%d players)
 mp.st_lobby=Host op poort %s (%d spelers)
 # en: Resyncing the city
-mp.st_resync=Stad wordt opnieuw gesynchroniseerd
+mp.st_resync=Stad wordt gesynchroniseerd
 # en: In game: %d players
 mp.st_running=In het spel: %d spelers
 # en: Sending and loading the city
@@ -1132,7 +1132,7 @@ mp.err_rxfail=schrijven van de ontvangen stad mislukt (fout %lu)
 # en: cannot write the received city to %s (error %lu)
 mp.err_rxwrite=kan de ontvangen stad niet naar %s schrijven (fout %lu)
 # en: The game could not save the city for the session (%s)
-mp.err_save=Het spel kon de stad niet opslaan voor de sessie (%s)
+mp.err_save=Het spel kon de stad niet bewaren voor de sessie (%s)
 # en: Could not write %s (error %lu)
 mp.err_write=Kon %s niet schrijven (fout %lu)
 # en: The host ended the session
@@ -1195,11 +1195,11 @@ mp.ramp_corner=In multiplayer kunnen opritten alleen op rechte stukken worden ge
 # en: Not now (between turns)
 mp.not_now=Nu niet (tussen beurten)
 # en: Queued: next turn
-mp.queued=In de wachtrij: volgende beurt
+mp.queued=In wachtrij: volgende beurt
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot redo: %s has changed the same cells
-mp.redo_conflict=Opnieuw doen kan niet: %s heeft dezelfde vakken veranderd
+mp.redo_conflict=Opnieuw doen kan niet: %s heeft dezelfde cellen veranderd
 # en: Not enough funds to redo
 mp.redo_funds=Niet genoeg geld om opnieuw te doen
 # en: Nothing of yours to redo
@@ -1221,11 +1221,11 @@ mp.late_wait=De sessie loopt: de host stuurt de stad bij de volgende beurt
 # en: Cheat codes are off in multiplayer
 mp.no_cheat=Cheatcodes staan uit in multiplayer
 # en: The cities went out of sync: reloading the host's
-mp.resync=De steden lopen niet meer gelijk: de stad van de host wordt opnieuw geladen
+mp.resync=De steden lopen niet meer gelijk: stad van de host wordt herladen
 # en: The cities went out of sync: sending this city to everyone again
-mp.resync_host=De steden lopen niet meer gelijk: deze stad wordt opnieuw naar iedereen gestuurd
+mp.resync_host=De steden lopen niet meer gelijk: deze stad gaat opnieuw naar iedereen
 # en: %s is joining: reloading the host's city
-mp.resync_join=%s doet mee: de stad van de host wordt opnieuw geladen
+mp.resync_join=%s doet mee: de stad van de host wordt herladen
 # en: The cities keep going out of sync after 3 reloads: reloading stopped
 mp.resync_loop=De steden lopen na 3 keer herladen nog steeds uiteen: herladen gestopt
 # en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
@@ -1238,7 +1238,7 @@ mp.cp_hint=Esc: sluiten
 mp.fired_guest=Je bent ontslagen: je hebt de sessie verlaten
 # en: You were fired: the session is over for everyone
 # en: Budget
-mp.hold_budget=Begroting
+mp.hold_budget=Budget
 # en: %s: You're fired! (the city is in debt)
 mp.hold_fired=%s: Je bent ontslagen! (de stad heeft schulden)
 # en: You were fired for debt: picking an option leaves the session
@@ -1253,9 +1253,9 @@ mp.hold_off=%s heeft %s gesloten: de sessie gaat door
 # en: %s: %s (everyone waits)
 mp.hold_on=%s: %s (iedereen wacht)
 # en: Preferences
-mp.hold_prefs=Voorkeuren
+mp.hold_prefs=Instellingen
 # en: Query
-mp.hold_query=Informatie
+mp.hold_query=Onderzoek
 # en: a window
 mp.hold_window=een venster
 # en: The host was fired: the session is over
@@ -1299,7 +1299,7 @@ mp.rt_btn_open=Poort openen
 # en: Opening port %d
 mp.rt_busy=Poort %d wordt geopend
 # en: Asking the router (UPnP / NAT-PMP)
-mp.rt_busy2=Router vragen (UPnP / NAT-PMP)
+mp.rt_busy2=Router raadplegen (UPnP / NAT-PMP)
 # en: Your ISP uses CGNAT
 mp.rt_cgnat=Je provider gebruikt CGNAT
 # en: Friends outside cannot connect: see the guide (VPN)
@@ -1313,7 +1313,7 @@ mp.rt_double=Twee routers (dubbele NAT)
 # en: Also open port %d on the main router
 mp.rt_double2=Open poort %d ook op de hoofdrouter
 # en: Forward TCP %d to %s by hand (guide)
-mp.rt_hand=Stuur TCP %d met de hand door naar %s (handleiding)
+mp.rt_hand=TCP %d handmatig doorsturen naar %s (handleiding)
 # en: On your network: %s  port %d
 mp.rt_lan=In je netwerk: %s  poort %d
 # en: The router has no UPnP
@@ -1331,7 +1331,7 @@ mp.rt_share=Voor je vrienden: %s  poort %d
 # en: Port %d is already taken
 mp.rt_taken=Poort %d is al in gebruik
 # en: It goes to another device %s: use another port
-mp.rt_taken2=Hij gaat naar een ander apparaat %s: kies een andere poort
+mp.rt_taken2=Gaat naar ander apparaat %s: kies een andere poort
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: The host's new city is on its way: the session goes on there
@@ -1357,7 +1357,7 @@ mp.go_quit_host=Je koos Afsluiten: de sessie is voorbij voor iedereen
 # en: Only the host picks: waiting for %s
 mp.go_refused=Alleen de host kiest: wachten op %s
 # en: Your new city becomes the session's: sending it to everyone
-mp.go_sending=Je nieuwe stad wordt de stad van de sessie: wordt naar iedereen gestuurd
+mp.go_sending=Je nieuwe stad wordt de sessiestad en gaat nu naar iedereen
 # en: %s's city is on its way
 mp.go_st_city=De stad van %s komt eraan
 # en: Fired: you pick for everyone
@@ -1395,7 +1395,7 @@ caphint.police=Politiebureaus: %ld + 1
 # en: Power: %s + %s (demand %s)
 caphint.power=Stroom: %s + %s (vraag %s)
 # en: Garbage last month: %s, recycled %s  |  this recycles %lu%% of it for up to %s people
-caphint.recycling=Afval vorige maand: %s, gerecycled %s  |  dit recyclet %lu%% ervan voor tot %s inwoners
+caphint.recycling=Afval vorige maand: %s, gerecycled %s  |  dit recyclet %lu%% van het afval van max. %s inwoners
 # en: School places: %s + %s (pupils %s)
 caphint.school=Schoolplaatsen: %s + %s (leerlingen %s)
 # en: Water pollution last month: %s, treated %s  |  this treats up to %s a month
@@ -1415,7 +1415,7 @@ waterhint.dry=Water: DROOG, %s
 # en: fresh water: a pump works here, not a desalination plant
 waterhint.dry_fresh=zoet water: hier werkt een pomp, geen ontziltingsinstallatie
 # en: no fresh water within 2 cells
-waterhint.dry_nofresh=geen zoet water binnen 2 vakken
+waterhint.dry_nofresh=geen zoet water binnen 2 cellen
 # en: touches no salt water
 waterhint.dry_nosalt=raakt geen zout water
 # en: Water: DRY, the water is too polluted
@@ -1427,9 +1427,9 @@ waterhint.ok_desal=Water: zal leveren (zout water ernaast)
 # en: Water: will pump (fresh water next to it)
 waterhint.ok_pump=Water: zal pompen (zoet water ernaast)
 # en: Water: will pump at %ld%% (fresh water 2 cells away)
-waterhint.ok_pump2=Water: zal pompen op %ld%% (zoet water op 2 vakken)
+waterhint.ok_pump2=Water: zal pompen op %ld%% (zoet water op 2 cellen)
 # en: Water: a tower needs no water next to it
-waterhint.ok_tower=Water: een watertoren heeft geen water ernaast nodig
+waterhint.ok_tower=Water: een watertoren hoeft geen water ernaast
 # en: , %ld%% less from pollution
 waterhint.polluted_part=, %ld%% minder door vervuiling
 # en: Interchange: valid but unused, neither rail nor subway leads to another station
@@ -1453,7 +1453,7 @@ xferhint.rule=raakt aan elke kant, hoeken niet; van de trein gaat het verder met
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot build here (%s)
-waterhint.refused=Hier kan niet gebouwd worden (%s)
+waterhint.refused=Kan hier niet bouwen (%s)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Force bridge is not available in a multiplayer session
 forcebridge.mp=Geforceerde brug is niet beschikbaar in een multiplayerspel
@@ -1484,15 +1484,15 @@ resize.roadmenu_boulevard=Boulevard (3 breed)
 # en: Force bridge
 resize.roadmenu_bridge=Brug forceren
 # en: Cannot build: row %d has no cells
-resize.roadmenu_empty=Kan niet: rij %d heeft geen vakken
+resize.roadmenu_empty=Kan niet: rij %d heeft geen cellen
 # en: Cannot build: row 1 has no cells
-resize.roadmenu_empty1=Kan niet: rij 1 heeft geen vakken
+resize.roadmenu_empty1=Kan niet: rij 1 heeft geen cellen
 # en: Forced tunnel and bridge: not installed
 resize.roadmenu_noforce=Geforceerde tunnel en brug: niet geïnstalleerd
 # en: Cannot build: row %d is off the map
 resize.roadmenu_offmap=Kan niet: rij %d valt buiten de kaart
 # en: Cannot build: row %d, cell %ld,%ld (%s)
-resize.roadmenu_refused=Kan niet: rij %d, vak %ld,%ld (%s)
+resize.roadmenu_refused=Kan niet: rij %d, cel %ld,%ld (%s)
 # en: Road
 resize.roadmenu_road=Weg
 # en: Roads
@@ -1511,35 +1511,35 @@ resize.roadmenu_why_slope=helling
 resize.roadmenu_why_water=water
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Build a %d-cell tunnel for %%s?
-forcetunnel.ask=Een tunnel van %d vakken bouwen voor %%s?
+forcetunnel.ask=Een tunnel van %d cellen bouwen voor %%s?
 # en: Build a %d-cell tunnel for %%s? This includes moving the ground at %d points.
-forcetunnel.ask_earth=Een tunnel van %d vakken bouwen voor %%s? Daarbij wordt het terrein op %d punten verplaatst.
+forcetunnel.ask_earth=Een tunnel van %d cellen bouwen voor %%s? Inclusief grondverzet op %d punten.
 # en: the tunnel leaves the map
-forcetunnel.edge=de tunnel loopt van de kaart af
+forcetunnel.edge=de tunnel gaat buiten de kaart
 # en: the ground is too high
 forcetunnel.high=het terrein is te hoog
 # en: the drag is longer than %d cells
-forcetunnel.long=het traject is langer dan %d vakken
+forcetunnel.long=het traject is langer dan %d cellen
 # en: there is not enough money
 forcetunnel.money=er is niet genoeg geld
 # en: Another mod handles rail tunnels (monorail)
 forcetunnel.monorail=Een andere mod regelt spoortunnels (monorail)
 # en: Force tunnel is not available in a multiplayer session
-forcetunnel.mp=Een geforceerde tunnel is niet beschikbaar in een multiplayerspel
+forcetunnel.mp=Geforceerde tunnel is niet beschikbaar in een multiplayerspel
 # en: a building or another network is where the ground would have to move
-forcetunnel.occupied=er staat een gebouw of een ander netwerk waar het terrein zou moeten verschuiven
+forcetunnel.occupied=er staat een gebouw of ander netwerk waar het terrein moet verschuiven
 # en: Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)
 forcetunnel.off=Geforceerde tunnel staat uit (SC3NETMOD_FORCETUNNEL=0)
 # en: Cannot force a tunnel: %s
 forcetunnel.refused=Kan geen tunnel forceren: %s
 # en: the drag must be at least 5 cells long (road, portal, tunnel, portal, road)
-forcetunnel.short=het traject moet minstens 5 vakken lang zijn (weg, ingang, tunnel, ingang, weg)
+forcetunnel.short=het traject moet minstens 5 cellen lang zijn (weg, ingang, tunnel, ingang, weg)
 # en: a tunnel must run in a straight line along the grid
 forcetunnel.straight=een tunnel moet in een rechte lijn langs het raster lopen
 # en: the ground would have to move at %d points (the limit is %d)
-forcetunnel.toomany=het terrein zou op %d punten moeten verschuiven (de grens is %d)
+forcetunnel.toomany=het terrein zou op %d punten moeten verschuiven (maximum is %d)
 # en: the ground would have to move more than %d cells away from the tunnel
-forcetunnel.toomuch=het terrein zou op meer dan %d vakken van de tunnel moeten verschuiven
+forcetunnel.toomuch=het terrein zou op meer dan %d cellen van de tunnel moeten verschuiven
 # en: there is already a tunnel on that line
 forcetunnel.tunnel=er ligt al een tunnel op die lijn
 # en: there is water in the way
@@ -1568,11 +1568,11 @@ resize.ss_eu=Europees
 # en: North American
 resize.ss_na=Noord-Amerikaans
 # en: Res. light, low wealth
-resize.ssw_c3100=Woon laag, arm
+resize.ssw_c3100=Woon licht, arm
 # en: Res. light, mid wealth
-resize.ssw_c3300=Woon laag, midden
+resize.ssw_c3300=Woon licht, midden
 # en: Res. light, high wealth
-resize.ssw_c3500=Woon laag, rijk
+resize.ssw_c3500=Woon licht, rijk
 # en: Res. medium, low wealth
 resize.ssw_c3700=Woon midden, arm
 # en: Res. medium, mid wealth
@@ -1586,25 +1586,25 @@ resize.ssw_c4500=Woon dicht, midden
 # en: Res. dense, high wealth
 resize.ssw_c4700=Woon dicht, rijk
 # en: Comm. light, low wealth
-resize.ssw_c5100=Comm. laag, arm
+resize.ssw_c5100=Hand. licht, arm
 # en: Comm. light, high wealth
-resize.ssw_c5500=Comm. laag, rijk
+resize.ssw_c5500=Hand. licht, rijk
 # en: Comm. medium, low wealth
-resize.ssw_c5700=Comm. midden, arm
+resize.ssw_c5700=Hand. midden, arm
 # en: Comm. medium, high wealth
-resize.ssw_c6100=Comm. midden, rijk
+resize.ssw_c6100=Hand. midden, rijk
 # en: Comm. dense, low wealth
-resize.ssw_c6300=Comm. dicht, arm
+resize.ssw_c6300=Hand. dicht, arm
 # en: Comm. dense, high wealth
-resize.ssw_c6700=Comm. dicht, rijk
+resize.ssw_c6700=Hand. dicht, rijk
 # en: Ind. dirty, light
-resize.ssw_c8100=Ind. vuil, laag
+resize.ssw_c8100=Ind. vuil, licht
 # en: Ind. dirty, medium
 resize.ssw_c8300=Ind. vuil, midden
 # en: Ind. dirty, dense
 resize.ssw_c8500=Ind. vuil, dicht
 # en: Ind. clean, light
-resize.ssw_c8700=Ind. schoon, laag
+resize.ssw_c8700=Ind. schoon, licht
 # en: Ind. clean, medium
 resize.ssw_c8900=Ind. schoon, midden
 # en: Ind. clean, dense
@@ -1616,7 +1616,7 @@ resize.ssw_city=Deze stad: %s (Stadsopties)
 # en: Close
 resize.ssw_close=Sluiten
 # en: Residential %d, commercial %d, industrial %d, other %d
-resize.ssw_cnt1=Woon %d, comm. %d, ind. %d, overig %d
+resize.ssw_cnt1=Woon %d, hand. %d, ind. %d, overig %d
 # en: Civic %d, rewards %d
 resize.ssw_cnt2=Openbaar %d, beloningen %d
 # en: Civic %d, rewards %d; %d not installed
@@ -1642,21 +1642,21 @@ resize.ssw_e_all=Alle getoonde
 # en: Back
 resize.ssw_e_back=Terug
 # en: In the style: residential %d, commercial %d, industrial %d, other %d%s
-resize.ssw_e_cnt=In de stijl: woon %d, commercieel %d, industrie %d, overig %d%s
+resize.ssw_e_cnt=In de stijl: woonwijk %d, handel %d, industrie %d, overig %d%s
 # en: Add to the style
 resize.ssw_e_in=Aan de stijl toevoegen
 # en: None shown
 resize.ssw_e_none=Geen
 # en: Saved changes apply at once, no restart.
-resize.ssw_e_note=Opgeslagen geldt meteen, zonder herstart.
+resize.ssw_e_note=Bewaren werkt meteen, zonder herstart.
 # en: Remove from the style
 resize.ssw_e_out=Uit de stijl halen
 # en: Save
-resize.ssw_e_save=Opslaan
+resize.ssw_e_save=Bewaren
 # en: Edit: %s
 resize.ssw_e_title=Bewerken: %s
 # en: " (not saved)"
-resize.ssw_e_unsaved=" (niet opgeslagen)"
+resize.ssw_e_unsaved=" (niet bewaard)"
 # en: View: %s (read-only: duplicate it to change it)
 resize.ssw_e_view=Bekijken: %s (alleen-lezen: dupliceer om te wijzigen)
 # en: Edit...
@@ -1708,7 +1708,7 @@ resize.ssw_s_nac=Noord-Amerikaanse kopieën
 # en: Other packages
 resize.ssw_s_other=Andere pakketten
 # en: Saved: %s
-resize.ssw_saved=Opgeslagen: %s
+resize.ssw_saved=Bewaard: %s
 # en: The game's own set
 resize.ssw_src_game=Set van het spel
 # en: Made in the game
@@ -1733,19 +1733,19 @@ forcebridge.r_occupied=Brug forceren kan niet: gebouw of ander netwerk onder de 
 forcebridge.r_ridge=Brug forceren kan niet: grond hoger dan beide uiteinden (Tunnel forceren)
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Cannot cross here: a bridge column stands in the way
-forcebridge.r_pier=Hier kan niet worden gekruist: een brugpijler staat in de weg
+forcebridge.r_pier=Kruisen kan hier niet: een brugpijler staat in de weg
 # en: Cannot pass this network under the bridge here (bridge type or ground level)
 forcebridge.r_under=Dit netwerk kan hier niet onder de brug door (brugtype of grondhoogte)
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the game did not accept the drag, nothing was built
-forcetunnel.notbuilt=het spel heeft het traject niet aangenomen, er is niets gebouwd
+forcetunnel.notbuilt=het spel accepteerde het traject niet, er is niets gebouwd
 # en: the avenue's rows need different ground
 forcetunnel.rows=de rijen van de laan hebben verschillend terrein nodig
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Build %d tunnels of %d cells for %%s? This includes moving the ground at %d points.
-forcetunnel.ask_rows=%d tunnels van %d vakken bouwen voor %%s? Daarbij wordt het terrein op %d punten verplaatst.
+forcetunnel.ask_rows=%d tunnels van %d cellen bouwen voor %%s? Inclusief grondverzet op %d punten.
 # en: row %d of %d: %s
 forcetunnel.rowwhy=rij %d van %d: %s
 # ---- added by sc3lang.py merge (machine translation, needs native review)
@@ -1755,6 +1755,6 @@ resize.mt_extra=Andere pakketten
 resize.mt_extra_more=en nog %d (zie sc3mods.log)
 # ---- added by forcebridge round 3 (machine translation, needs native review)
 # en: Cannot force the bridge: water pipes or subway under an approach
-forcebridge.r_pipes=Brug niet te forceren: waterleidingen of metro onder een oprit
+forcebridge.r_pipes=Brug forceren kan niet: waterleidingen of metro onder een oprit
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
-forcebridge.r_beside=Brug niet te forceren: iets naast een oprit blokkeert het grondwerk
+forcebridge.r_beside=Brug forceren kan niet: iets naast een oprit blokkeert het grondverzet

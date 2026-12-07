@@ -103,7 +103,7 @@ cuadros.tab_health=Hälsa
 # en: Population
 cuadros.tab_population=Befolkning
 # en: Power
-cuadros.tab_power=Energi
+cuadros.tab_power=El
 # en: Transport
 cuadros.tab_transport=Transport
 # en: Water
@@ -119,7 +119,7 @@ cuadros.total=Totalt
 # en: treated / produced
 cuadros.treated_produced=renat / producerat
 # en: Trip counting is off (SC3RESIZE_TRIPMODES=0 or sc3cartrips loaded)
-cuadros.trip_counting_off_sc3resize=Resräkning av (SC3RESIZE_TRIPMODES=0 eller sc3cartrips laddad)
+cuadros.trip_counting_off_sc3resize=Resräkning avstängd (SC3RESIZE_TRIPMODES=0 eller sc3cartrips laddad)
 # en: Trips using each network (%s, %s trips)
 cuadros.trips_using_each_network=Resor per nät (%s, %s resor)
 # en: Trips with no destination (last month): %s
@@ -189,9 +189,9 @@ graphs.abandoned=Övergivna
 # en: Air pollution
 graphs.air_pollution=Luftförorening
 # en: C demand
-graphs.c_demand=Efterfrågan C
+graphs.c_demand=Behov A
 # en: C tax
-graphs.c_tax=Skatt C
+graphs.c_tax=Skatt A
 # en: College capacity
 graphs.college_capacity=Högskoleplatser
 # en: College students
@@ -207,11 +207,11 @@ graphs.garbage_made=Sopor producerade
 # en: Abandoned
 graphs.grp_abandoned=Övergivna
 # en: Air/water pollut.
-graphs.grp_air_water_pollut=Förorening luft/vatten
+graphs.grp_air_water_pollut=Föror. luft/vatten
 # en: Colleges
 graphs.grp_colleges=Högskolor
 # en: Debt (bonds)
-graphs.grp_debt_bonds=Skuld (obligationer)
+graphs.grp_debt_bonds=Skuld (obl.)
 # en: Garbage
 graphs.grp_garbage=Sopor
 # en: Hospitals
@@ -221,13 +221,13 @@ graphs.grp_income_expenses=Intäkter/Utgifter
 # en: Jobs/Workers
 graphs.grp_jobs_workers=Jobb/Arbetare
 # en: Power sup./dem.
-graphs.grp_power_sup_dem=Energi utbud/efterfr.
+graphs.grp_power_sup_dem=El utbud/efterfr.
 # en: RCI demand
-graphs.grp_rci_demand=Efterfrågan RCI
+graphs.grp_rci_demand=BAI-behov
 # en: Schools
 graphs.grp_schools=Skolor
 # en: Tax rates
-graphs.grp_tax_rates=Skattesatser
+graphs.grp_tax_rates=Skatter
 # en: Unpowered
 graphs.grp_unpowered=Utan ström
 # en: Water sup./deliv.
@@ -235,7 +235,7 @@ graphs.grp_water_sup_deliv=Vatten utbud/lev.
 # en: Hospital capacity
 graphs.hospital_capacity=Sjukhusplatser
 # en: I demand
-graphs.i_demand=Efterfrågan I
+graphs.i_demand=Behov I
 # en: I tax
 graphs.i_tax=Skatt I
 # en: Incinerated
@@ -247,15 +247,15 @@ graphs.jobs=Jobb
 # en: Patients
 graphs.patients=Patienter
 # en: Power demand
-graphs.power_demand=Efterfrågan energi
+graphs.power_demand=Efterfrågan el
 # en: Power supply
-graphs.power_supply=Utbud energi
+graphs.power_supply=Utbud el
 # en: Power used
-graphs.power_used=Energiförbrukning
+graphs.power_used=Elförbrukning
 # en: R demand
-graphs.r_demand=Efterfrågan R
+graphs.r_demand=Behov B
 # en: R tax
-graphs.r_tax=Skatt R
+graphs.r_tax=Skatt B
 # en: Recycled
 graphs.recycled=Återvunnet
 # en: School capacity
@@ -273,7 +273,7 @@ graphs.tab_services=Tjänster
 # en: Utilities
 graphs.tab_utilities=Försörjning
 # en: To landfill
-graphs.to_landfill=Till deponi
+graphs.to_landfill=Till soptipp
 # en: Unpowered
 graphs.unpowered=Utan ström
 # en: Water delivered
@@ -303,13 +303,13 @@ landfill.emptying_off_landfill_ini=Tömning är av (landfill.ini)
 # en: " (%d not connected)"
 landfill.not_connected=" (%d utan anslutning)"
 # en: Not enough funds: it costs $%s
-landfill.not_enough_funds_costs=Inte tillräckligt med pengar: kostar $%s
+landfill.not_enough_funds_costs=För lite pengar: det kostar $%s
 # en: Not a landfill
-landfill.not_landfill=Inte en deponi
+landfill.not_landfill=Ingen soptipp
 # en: Not ready yet: let the game run for a moment
 landfill.not_ready_yet_let=Inte klart än: låt spelet gå en stund
 # en: This landfill: %d%% full
-landfill.this_landfill_full=Denna deponi: %d%% full
+landfill.this_landfill_full=Denna soptipp: %d%% full
 # en: %s of %s tons (%s free)
 landfill.tons_free=%s av %s ton (%s ledigt)
 
@@ -357,7 +357,7 @@ lifespan.no_funds=Inga pengar ($%s)
 # en: Not done
 lifespan.not_done=Gick inte
 # en: Output:
-lifespan.output=Prestanda:
+lifespan.output=Produktion:
 # en: . Page %d/%d
 lifespan.page=. Sida %d/%d
 # en: Professors (this one):
@@ -373,7 +373,7 @@ lifespan.restored=Renoverad ($%s)
 # en: Teachers (this one):
 lifespan.teachers_this_one=Lärare (denna):
 # en: %d that age. Funds $%s
-lifespan.that_age_funds=%d som åldras. Pengar $%s
+lifespan.that_age_funds=%d som åldras. Tillgångar $%s
 # en: %ldy
 lifespan.y=%ld år
 # en: %ldy %ldm
@@ -397,7 +397,7 @@ resize.autosave_2=Autospara
 # en: Back
 resize.back=Tillbaka
 # en: Build over zones
-resize.build_over_zones=Bygg på zoner
+resize.build_over_zones=Bygg över zoner
 # en: Buildings
 resize.buildings=Byggnader
 # en: Camera
@@ -413,7 +413,7 @@ resize.edge_scroll=Kantrullning
 # en: Empty
 resize.empty=Töm
 # en: Every:
-resize.every=Var:
+resize.every=Varje:
 # en: Extra zoom
 resize.extra_zoom=Extra zoom
 # en: FPS limit:
@@ -421,7 +421,7 @@ resize.fps_limit=FPS-gräns:
 # en: Interface
 resize.interface=Gränssnitt
 # en: Interface scale:
-resize.interface_scale=Gränssnittets skala:
+resize.interface_scale=Gränssnittsskala:
 # en: Language
 resize.language=Språk
 # en: Mod options...
@@ -431,9 +431,9 @@ resize.mod_options_2=Modalternativ
 # en: Move
 resize.move=Flytta
 # en: Move button
-resize.move_button=Knappen Flytta
+resize.move_button=Flyttknapp
 # en: No limit
-resize.no_limit=Obegr.
+resize.no_limit=Ingen
 # en: " (on restart)"
 resize.on_restart=" (vid omstart)"
 # en: Past the map edge
@@ -475,7 +475,7 @@ resize.undo_buttons=Ångra-knappar
 # en: Already as good as new
 restore.already_as_good_as=Redan som ny
 # en: The building is gone
-restore.building_gone=Byggnaden finns inte längre
+restore.building_gone=Byggnaden är borta
 # en: The cost is now $%s: click again
 restore.cost_now_click_again=Kostnaden är nu $%s: klicka igen
 # en: Could not restore
@@ -483,7 +483,7 @@ restore.could_not_restore=Kunde inte renovera
 # en: No budget
 restore.no_budget=Ingen budget
 # en: Not enough funds: costs $%s, you have $%s
-restore.not_enough_funds_costs=Inte tillräckligt med pengar: kostar $%s, du har $%s
+restore.not_enough_funds_costs=För lite pengar: kostar $%s, du har $%s
 # en: Restored for $%s
 restore.restored_for=Renoverad för $%s
 # en: %d restored for $%s
@@ -509,7 +509,7 @@ dataview.no_trip_data_sc3resize=Inga resdata (sc3resize TRIPCELLS av)
 # en: No trips counted yet
 dataview.no_trips_counted_yet=Inga resor räknade än
 # en: Public transit map
-dataview.public_transit_map=Karta över kollektivtrafiken
+dataview.public_transit_map=Kollektivtrafikkarta
 # en: Red: trips with no bus, rail or subway
 dataview.red_trips_with_no=Rött: resor utan buss, tåg eller tunnelbana
 # en: This month so far
@@ -531,7 +531,7 @@ lifespan.dead_rebuild=Förfallen. Bygg om: $%s
 # en: End of its life: it can be rebuilt
 lifespan.end_its_life_can=Livets slut: kan byggas om
 # en: It is gone
-lifespan.gone=Finns inte längre
+lifespan.gone=Den är borta
 # en: Lifespan
 lifespan.lifespan_2=Livslängd
 # en: A move is in progress
@@ -543,7 +543,7 @@ lifespan.no_longer_rubble=Inte längre förfallen
 # en: Not available (Mover is off)
 lifespan.not_available_mover_off=Inte tillgänglig (Flytta av)
 # en: Not enough funds: costs $%s, you have $%s
-lifespan.not_enough_funds_costs=Inte tillräckligt med pengar: kostar $%s, du har $%s
+lifespan.not_enough_funds_costs=För lite pengar: kostar $%s, du har $%s
 # en: Previous
 lifespan.previous=Föregående
 # en: Rebuild $%s
@@ -655,7 +655,7 @@ resize.mt_bigcity=Stora städer
 # en: Turn mods on/off...
 resize.mt_button=Moddar på/av...
 # en: Building renewal
-resize.mt_churn=Förnyelse
+resize.mt_churn=Byggnadsförnyelse
 # en: Extra data layers
 resize.mt_dataview=Extra datalager
 # en: Features
@@ -669,11 +669,11 @@ resize.mt_landfill=Soptippar
 # en: Mods
 resize.mt_mods=Moddar
 # en: Avenues and highways
-resize.mt_netmod=Alléer och motorvägar
+resize.mt_netmod=Avenyer och motorvägar
 # en: Changes apply the next time the game starts.
 resize.mt_note=Ändringar gäller vid nästa start.
 # en: A big city or one with avenues needs its mod to load.
-resize.mt_note2=En stor stad eller med alléer behöver sin modd.
+resize.mt_note2=En stor stad eller en stad med avenyer kräver sin modd.
 # en: Camera past the edge
 resize.mt_overscroll=Kamera förbi kanten
 # en: FPS and profiler
@@ -683,21 +683,21 @@ resize.mt_picker=Pipett
 # en: Placement hints
 resize.mt_placehints=Placeringshjälp
 # en: Copy ID button
-resize.mt_queryid=Knapp Kopiera ID
+resize.mt_queryid=Kopiera ID-knapp
 # en: Detailed RCI bars
-resize.mt_rcibars=Detaljerade RCI
+resize.mt_rcibars=Detaljerade BAI-staplar
 # en: Restore buildings
 resize.mt_restore=Renovera byggnader
 # en: Simulation tweaks
-resize.mt_simrun=Simulering
+resize.mt_simrun=Justera simulering
 # en: Siren fix
 resize.mt_sirens=Sirenfix
 # en: Station warnings
 resize.mt_stationwarn=Stationsvarning
 # en: Turn mods and features on or off
-resize.mt_title=Slå på/av moddar
+resize.mt_title=Slå på/av moddar och funktioner
 # en: Hide-UI button
-resize.mt_uitoggle=Knapp dölj UI
+resize.mt_uitoggle=Dölj UI-knapp
 # en: Undo
 resize.mt_undo=Ångra
 # en: Sharp data maps
@@ -745,7 +745,7 @@ resize.cv_look=Utseende %d av %d: %s
 # en: Look %d of %d: original
 resize.cv_look_stock=Utseende %d av %d: original
 # en: Civic buildings: more looks
-resize.mt_civvar=Offentliga byggnader: fler utseenden
+resize.mt_civvar=Offentliga: fler utseenden
 # en: New rewards
 resize.mt_newreward=Nya belöningar
 resize.mt_lotgrow=Zoner: icke-kvadratiska byggnader
@@ -828,13 +828,13 @@ resize.lms_all=Alla
 # en: Small
 resize.lms_c1=Små
 # en: Medium
-resize.lms_c2=Mellan
+resize.lms_c2=Medelstora
 # en: Large
 resize.lms_c3=Stora
 # en: Huge
 resize.lms_c4=Enorma
 # en: Giant
-resize.lms_c5=Jättar
+resize.lms_c5=Jättestora
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: a rule not understood (%.80s)
@@ -842,9 +842,9 @@ resize.lml_badrule=en regel som inte förstods (%.80s)
 # en: %ld buildings of type %lu
 resize.lml_built=%ld byggnader av typ %lu
 # en: crime %ld or less
-resize.lml_crime=brottslighet %ld eller mindre
+resize.lml_crime=brott högst %ld
 # en: workforce education %ld
-resize.lml_eq=arbetskraftens utbildning %ld
+resize.lml_eq=arbetskraftens utbildningskvot %ld
 # en: $%s in the treasury
 resize.lml_funds=$%s i kassan
 # en: Unlocks at %.400s.
@@ -854,15 +854,15 @@ resize.lml_landmarks=%ld landmärken byggda
 # en: land value %ld
 resize.lml_landvalue=markvärde %ld
 # en: workforce life expectancy %ld
-resize.lml_le=arbetskraftens förväntade livslängd %ld
+resize.lml_le=arbetskraftens medellivslängd %ld
 # en: %s%s (now %s)
 resize.lml_now=%s%s (nu %s)
 # en: pollution %ld or less
-resize.lml_pollution=föroreningar %ld eller mindre
+resize.lml_pollution=föroreningar högst %ld
 # en: population %s
 resize.lml_pop=%s invånare
 # en: mayor rating %ld%%
-resize.lml_rating=borgmästarens popularitet %ld%%
+resize.lml_rating=invånarnas betyg %ld%%
 # en: %ld rewards built
 resize.lml_rewards=%ld belöningar byggda
 # en: next month
@@ -902,7 +902,7 @@ rewlock.deal_year=, från %lu
 # en: , from %lu (now %ld)
 rewlock.deal_year_now=, från %lu (nu %ld)
 # en: education above %s
-rewlock.eq_gt=utbildning över %s
+rewlock.eq_gt=utbildningskvot över %s
 # en: more than $%s in the treasury
 rewlock.funds_gt=mer än $%s i kassan
 # en: holiday features on
@@ -966,15 +966,15 @@ resize.lmp_many=%d landmärken, bland dem %.80s
 # en: shops and industry nearby gain value, much more room for shops and some commercial demand
 resize.lmb_business=butiker och industri i närheten ökar i värde, mycket mer plats för butiker och lite efterfrågan på handel
 # en: homes and shops nearby gain value, better approval and more room for homes
-resize.lmb_culture=bostäder och butiker i närheten ökar i värde, bättre stöd och mer plats för bostäder
+resize.lmb_culture=bostäder och butiker i närheten ökar i värde, högre betyg och mer plats för bostäder
 # en: shops nearby gain value, better approval and much less crime
-resize.lmb_government=butiker i närheten ökar i värde, bättre stöd och mycket mindre brott
+resize.lmb_government=butiker i närheten ökar i värde, högre betyg och mycket mindre brott
 # en: Effect, size %d (%d %%): %.200s.
 resize.lmb_line=Effekt, storlek %d (%d %%): %.200s.
 # en: homes nearby gain value, better approval and much more room for homes
-resize.lmb_monument=bostäder i närheten ökar i värde, bättre stöd och mycket mer plats för bostäder
+resize.lmb_monument=bostäder i närheten ökar i värde, högre betyg och mycket mer plats för bostäder
 # en: homes nearby gain a lot of value, better approval, less crime and more room for homes
-resize.lmb_palace=bostäder i närheten ökar mycket i värde, bättre stöd, mindre brott och mer plats för bostäder
+resize.lmb_palace=bostäder i närheten ökar mycket i värde, högre betyg, mindre brott och mer plats för bostäder
 # en: homes and shops nearby gain value, cleaner air and some commercial demand
 resize.lmb_square=bostäder och butiker i närheten ökar i värde, renare luft och lite efterfrågan på handel
 # en: shops nearby gain value, more commercial demand and more room for shops
@@ -982,7 +982,7 @@ resize.lmb_tower=butiker i närheten ökar i värde, mer efterfrågan på handel
 # en: shops nearby gain value, much more commercial demand, more room for homes and a little more crime
 resize.lmb_venue=butiker i närheten ökar i värde, mycket mer efterfrågan på handel, mer plats för bostäder och lite mer brott
 # en: homes nearby gain value, better approval, less crime and more room for homes
-resize.lmb_worship=bostäder i närheten ökar i värde, bättre stöd, mindre brott och mer plats för bostäder
+resize.lmb_worship=bostäder i närheten ökar i värde, högre betyg, mindre brott och mer plats för bostäder
 # en: Landmarks: effects
 resize.mt_lmbuff=Landmärken: effekter
 
@@ -1004,7 +1004,7 @@ resize.lmb_n_tower=Torn
 # en: Venue
 resize.lmb_n_venue=Arena
 # en: Worship
-resize.lmb_n_worship=Gudstjänst
+resize.lmb_n_worship=Gudshus
 # en: Effect (%d %%): %.40s.
 resize.lmb_short=Effekt (%d %%): %.40s.
 
@@ -1042,7 +1042,7 @@ mp.e_save=Staden kunde inte sparas
 # en: A session is already running
 mp.e_state=En session pågår redan
 # en: Host
-mp.host=Vara värd
+mp.host=Var värd
 # en: (host)
 mp.host_tag=(värd)
 # en: Join
@@ -1066,7 +1066,7 @@ mp.st_error=Fel: %s
 # en: In the lobby: %d players. Waiting for the host.
 mp.st_guest=I lobbyn: %d spelare. Väntar på värden.
 # en: No session. Host a game or join one.
-mp.st_idle=Ingen session. Var värd för ett spel eller anslut till ett.
+mp.st_idle=Ingen session. Var värd eller anslut till ett spel.
 # en: Connecting to the host
 mp.st_joining=Ansluter till värden
 # en: Hosting on port %s (%d players)
@@ -1086,7 +1086,7 @@ mp.waiting=väntar
 # en: Multiplayer
 resize.exb_mp=Flerspelarläge
 # en: Multiplayer: host a game or join one
-resize.exb_mp_tip=Flerspelarläge: var värd för ett spel eller anslut till ett
+resize.exb_mp_tip=Flerspelarläge: var värd eller anslut till ett spel
 # en: Multiplayer...
 resize.mpui_button=Flerspelarläge...
 
@@ -1094,9 +1094,9 @@ resize.mpui_button=Flerspelarläge...
 # en: %s could not join: %s
 mp.cant_join=%s kunde inte gå med: %s
 # en: Could not join: %s
-mp.cant_join_net=Det gick inte att gå med: %s
+mp.cant_join_net=Kunde inte gå med: %s
 # en: %s could not load the city: %s
-mp.cant_load_p=%s kunde inte läsa in staden: %s
+mp.cant_load_p=%s kunde inte ladda staden: %s
 # en: type the host's address
 mp.err_addr=skriv värdens adress
 # en: already in a session
@@ -1108,17 +1108,17 @@ mp.err_damaged=den mottagna staden är skadad (%lu av %lu byte, SHA-256 %s)
 # en: cannot host: %s
 mp.err_host=kan inte vara värd: %s
 # en: The host could not load the session city %s
-mp.err_hostload=Värden kunde inte läsa in sessionsstaden %s
+mp.err_hostload=Värden kunde inte ladda sessionsstaden %s
 # en: load or start a city first, then join
-mp.err_joincity=läs in eller starta en stad först och gå sedan med
+mp.err_joincity=ladda eller starta en stad först och gå sedan med
 # en: the game could not load the received city %s
-mp.err_load=Spelet kunde inte läsa in den mottagna staden %s
+mp.err_load=Spelet kunde inte ladda den mottagna staden %s
 # en: no city is loaded to replace
-mp.err_loadnocity=ingen stad är inläst att ersätta
+mp.err_loadnocity=ingen stad är laddad att ersätta
 # en: network start failed
 mp.err_net=nätverksstarten misslyckades
 # en: load or start a city first
-mp.err_nocity=läs in eller starta en stad först
+mp.err_nocity=ladda eller starta en stad först
 # en: only the host can start, from the lobby
 mp.err_onlyhost=bara värden kan starta, från lobbyn
 # en: port must be 1..65535
@@ -1146,7 +1146,7 @@ mp.left=%s lämnade
 # en: %s left during the city transfer
 mp.left_xfer=%s lämnade under stadsöverföringen
 # en: City loaded, waiting for the others
-mp.loaded_wait=Staden är inläst, väntar på de andra
+mp.loaded_wait=Staden laddad, väntar på de andra
 # en: Lost the connection to the host (%s)
 mp.lost_host=Anslutningen till värden bröts (%s)
 # en: Lost the connection to the host during the city transfer (%s)
@@ -1164,25 +1164,25 @@ mp.refused=Värden avvisade: %s
 # en: %s differs from the host's (host %s, yours %s)
 mp.rj_fdiff=%s skiljer sig från värdens (värd %s, din %s)
 # en: %s: the host has it loaded, you do not
-mp.rj_fhost=%s: inläst hos värden, inte hos dig
+mp.rj_fhost=%s: laddad hos värden, inte hos dig
 # en: the session is full (%d players)
 mp.rj_full=sessionen är full (%d spelare)
 # en: %s: you have it loaded, the host does not
-mp.rj_fyou=%s: inläst hos dig, inte hos värden
+mp.rj_fyou=%s: laddad hos dig, inte hos värden
 # en: and %d more (see sc3mp.log on the host)
 mp.rj_more=och %d till (se sc3mp.log hos värden)
 # en: protocol version %d, the host runs version %d: use the same sc3mp.dll
 mp.rj_proto=protokollversion %d, värden kör version %d: använd samma sc3mp.dll
 # en: switch %s differs (host %s, yours %s)
-mp.rj_sdiff=omkopplaren %s skiljer sig (värd %s, din %s)
+mp.rj_sdiff=inställningen %s skiljer sig (värd %s, din %s)
 # en: switch %s: the host has %s, you do not set it
-mp.rj_shost=omkopplare %s: värden har %s, du har den inte inställd
+mp.rj_shost=inställning %s: värden har %s, du har den inte satt
 # en: switch %s: yours is %s, the host does not set it
-mp.rj_syou=omkopplare %s: du har %s, värden har den inte inställd
+mp.rj_syou=inställning %s: du har %s, värden har den inte satt
 # en: Sending the city "%s" (%lu KB) to %d player(s)
 mp.sending=Skickar staden "%s" (%lu KB) till %d spelare
 # en: Start failed: no city is loaded
-mp.start_nocity=Starten misslyckades: ingen stad är inläst
+mp.start_nocity=Starten misslyckades: ingen stad är laddad
 # en: The session has started
 mp.started=Sessionen har startat
 # en: The session has started (%d player(s))
@@ -1201,7 +1201,7 @@ mp.queued=I kö: nästa tur
 # en: Cannot redo: %s has changed the same cells
 mp.redo_conflict=Kan inte göra om: %s har ändrat samma rutor
 # en: Not enough funds to redo
-mp.redo_funds=Inte tillräckligt med pengar för att göra om
+mp.redo_funds=För lite pengar för att göra om
 # en: Nothing of yours to redo
 mp.redo_none=Inget av ditt att göra om
 # en: Cannot undo: %s has built on the same cells since
@@ -1215,17 +1215,17 @@ mp.undo_pause=Pausa spelet för att ångra eller göra om
 # en: Multiplayer needs the sc3perf mod: turn it on on the mods page and restart the game
 mp.err_noperf=Flerspelarläget behöver moden sc3perf: slå på den på modsidan och starta om spelet
 # en: %s joined the running session: everyone reloads the city at the next turn
-mp.joined_late=%s gick med i den pågående sessionen: alla läser in staden igen vid nästa tur
+mp.joined_late=%s gick med i den pågående sessionen: alla laddar om staden vid nästa tur
 # en: The session is running: the host sends the city at the next turn
 mp.late_wait=Sessionen pågår: värden skickar staden vid nästa tur
 # en: Cheat codes are off in multiplayer
 mp.no_cheat=Fuskkoder är avstängda i flerspelarläge
 # en: The cities went out of sync: reloading the host's
-mp.resync=Städerna är inte längre synkroniserade: värdens stad läses in igen
+mp.resync=Städerna kom ur synk: värdens stad laddas om
 # en: The cities went out of sync: sending this city to everyone again
-mp.resync_host=Städerna är inte längre synkroniserade: den här staden skickas till alla igen
+mp.resync_host=Städerna kom ur synk: den här staden skickas till alla igen
 # en: %s is joining: reloading the host's city
-mp.resync_join=%s går med: värdens stad läses in igen
+mp.resync_join=%s går med: värdens stad laddas om
 # en: The cities keep going out of sync after 3 reloads: reloading stopped
 mp.resync_loop=Städerna går fortfarande isär efter 3 omladdningar: omladdningen stoppad
 # en: the session has already started and the host does not take new players (rejoin=0 in sc3mp.ini)
@@ -1301,7 +1301,7 @@ mp.rt_busy=Öppnar port %d
 # en: Asking the router (UPnP / NAT-PMP)
 mp.rt_busy2=Frågar routern (UPnP / NAT-PMP)
 # en: Your ISP uses CGNAT
-mp.rt_cgnat=Din leverantör använder CGNAT
+mp.rt_cgnat=Din operatör använder CGNAT
 # en: Friends outside cannot connect: see the guide (VPN)
 mp.rt_cgnat2=Ingen kan ansluta utifrån: se guiden (VPN)
 # en: Port closed on the router
@@ -1377,7 +1377,7 @@ mp.go_yours=Ditt avskedsfönster fungerar igen: du väljer
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: College places: %s + %s (students %s)
-caphint.college=Studieplatser: %s + %s (studenter %s)
+caphint.college=Högskoleplatser: %s + %s (studenter %s)
 # en: Fire stations: %ld + 1
 caphint.fire=Brandstationer: %ld + 1
 # en: Beds: %s + %s (patients %s)
@@ -1423,21 +1423,21 @@ waterhint.dry_polluted=Vatten: TORRT, vattnet är för förorenat
 # en: salt water: needs a desalination plant
 waterhint.dry_salt=saltvatten: behöver ett avsaltningsverk
 # en: Water: will produce (salt water next to it)
-waterhint.ok_desal=Vatten: kommer att ge vatten (saltvatten bredvid)
+waterhint.ok_desal=Vatten: ger vatten (saltvatten bredvid)
 # en: Water: will pump (fresh water next to it)
-waterhint.ok_pump=Vatten: kommer att pumpa (sötvatten bredvid)
+waterhint.ok_pump=Vatten: pumpar (sötvatten bredvid)
 # en: Water: will pump at %ld%% (fresh water 2 cells away)
-waterhint.ok_pump2=Vatten: kommer att pumpa %ld%% (sötvatten 2 rutor bort)
+waterhint.ok_pump2=Vatten: pumpar %ld%% (sötvatten 2 rutor bort)
 # en: Water: a tower needs no water next to it
-waterhint.ok_tower=Vatten: ett vattentorn behöver inget vatten bredvid
+waterhint.ok_tower=Vatten: ett torn behöver inget vatten bredvid
 # en: , %ld%% less from pollution
-waterhint.polluted_part=, %ld%% mindre på grund av föroreningar
+waterhint.polluted_part=, %ld%% mindre p.g.a. föroreningar
 # en: Interchange: valid but unused, neither rail nor subway leads to another station
 xferhint.nodest_both=Byte: giltigt men oanvänt, varken tåg eller tunnelbana leder till en annan station
 # en: Interchange: valid but unused, the rail leads to no other station or map edge
-xferhint.nodest_rail=Byte: giltigt men oanvänt, spåret leder inte till någon annan station eller kanten
+xferhint.nodest_rail=Byte: giltigt men oanvänt, spåret leder inte till annan station eller kanten
 # en: Interchange: valid but unused, the subway leads to no other station or map edge
-xferhint.nodest_sub=Byte: giltigt men oanvänt, tunnelbanan leder inte till någon annan station eller kanten
+xferhint.nodest_sub=Byte: giltigt men oanvänt, tunnelbanan leder inte till annan station eller kanten
 # en: Interchange: NO, touches no rail and no subway
 xferhint.none=Byte: NEJ, rör varken spår eller tunnelbana
 # en: Interchange: NO, touches no rail (works as a subway station only)
@@ -1471,7 +1471,7 @@ menubtn.page_box=Knappar för flerspelarläge och stilar i menyn
 # en: Styles
 menubtn.styles=Stilar
 # en: Available with the styles mod.
-menubtn.styles_stub=Finns med stil-modden.
+menubtn.styles_stub=Tillgänglig med stilmodden.
 # en: Styles
 menubtn.styles_title=Stilar
 # ---- added by sc3lang.py merge (machine translation, needs native review)
@@ -1480,7 +1480,7 @@ resize.mt_roadmenu=Vägar: aveny i ett drag
 # en: Avenue
 resize.roadmenu_avenue=Aveny
 # en: Boulevard (3 wide)
-resize.roadmenu_boulevard=Boulevard (3 breda)
+resize.roadmenu_boulevard=Boulevard (3 rader)
 # en: Force bridge
 resize.roadmenu_bridge=Tvinga bro
 # en: Cannot build: row %d has no cells
@@ -1521,7 +1521,7 @@ forcetunnel.high=marken är för hög
 # en: the drag is longer than %d cells
 forcetunnel.long=sträckan är längre än %d rutor
 # en: there is not enough money
-forcetunnel.money=det finns inte tillräckligt med pengar
+forcetunnel.money=pengarna räcker inte
 # en: Another mod handles rail tunnels (monorail)
 forcetunnel.monorail=En annan mod hanterar järnvägstunnlar (monorail)
 # en: Force tunnel is not available in a multiplayer session
@@ -1568,17 +1568,17 @@ resize.ss_eu=Europeisk
 # en: North American
 resize.ss_na=Nordamerikansk
 # en: Res. light, low wealth
-resize.ssw_c3100=Bost. låg, fattig
+resize.ssw_c3100=Bost. gles, fattig
 # en: Res. light, mid wealth
-resize.ssw_c3300=Bost. låg, medel
+resize.ssw_c3300=Bost. gles, medel
 # en: Res. light, high wealth
-resize.ssw_c3500=Bost. låg, rik
+resize.ssw_c3500=Bost. gles, rik
 # en: Res. medium, low wealth
-resize.ssw_c3700=Bost. medel, fattig
+resize.ssw_c3700=Bost. normal, fattig
 # en: Res. medium, mid wealth
-resize.ssw_c3900=Bost. medel, medel
+resize.ssw_c3900=Bost. normal, medel
 # en: Res. medium, high wealth
-resize.ssw_c4100=Bost. medel, rik
+resize.ssw_c4100=Bost. normal, rik
 # en: Res. dense, low wealth
 resize.ssw_c4300=Bost. tät, fattig
 # en: Res. dense, mid wealth
@@ -1586,27 +1586,27 @@ resize.ssw_c4500=Bost. tät, medel
 # en: Res. dense, high wealth
 resize.ssw_c4700=Bost. tät, rik
 # en: Comm. light, low wealth
-resize.ssw_c5100=Handel låg, fattig
+resize.ssw_c5100=Handel gles, fattig
 # en: Comm. light, high wealth
-resize.ssw_c5500=Handel låg, rik
+resize.ssw_c5500=Handel gles, rik
 # en: Comm. medium, low wealth
-resize.ssw_c5700=Handel medel, fattig
+resize.ssw_c5700=Handel normal, fattig
 # en: Comm. medium, high wealth
-resize.ssw_c6100=Handel medel, rik
+resize.ssw_c6100=Handel normal, rik
 # en: Comm. dense, low wealth
 resize.ssw_c6300=Handel tät, fattig
 # en: Comm. dense, high wealth
 resize.ssw_c6700=Handel tät, rik
 # en: Ind. dirty, light
-resize.ssw_c8100=Ind. smutsig, låg
+resize.ssw_c8100=Ind. smutsig, gles
 # en: Ind. dirty, medium
-resize.ssw_c8300=Ind. smutsig, medel
+resize.ssw_c8300=Ind. smutsig, normal
 # en: Ind. dirty, dense
 resize.ssw_c8500=Ind. smutsig, tät
 # en: Ind. clean, light
-resize.ssw_c8700=Ind. ren, låg
+resize.ssw_c8700=Ind. ren, gles
 # en: Ind. clean, medium
-resize.ssw_c8900=Ind. ren, medel
+resize.ssw_c8900=Ind. ren, normal
 # en: Ind. clean, dense
 resize.ssw_c9100=Ind. ren, tät
 # en: Farm
@@ -1755,6 +1755,6 @@ resize.mt_extra=Andra paket
 resize.mt_extra_more=och %d till (se sc3mods.log)
 # ---- added by forcebridge round 3 (machine translation, needs native review)
 # en: Cannot force the bridge: water pipes or subway under an approach
-forcebridge.r_pipes=Kan inte tvinga fram bron: vattenledningar eller tunnelbana under en påfart
+forcebridge.r_pipes=Kan inte tvinga bron: vattenledningar eller tunnelbana under en påfart
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
-forcebridge.r_beside=Kan inte tvinga fram bron: något bredvid en påfart hindrar markarbetet
+forcebridge.r_beside=Kan inte tvinga bron: något bredvid en påfart hindrar markarbetet
