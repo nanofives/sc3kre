@@ -4,7 +4,7 @@ bridges, one per family. SC3_PID / SC3_CITY as roadover_drive.py. Start the game
 Road tool lays two rows) and, for bridges over land, SC3NETMOD_FORCESPAN=2. Each drag: camera on its middle, Road
 tool, posted drag, then a posted click on "Si" of the bridge question (one question per avenue, roadmenu ONEASK).
 
-  py -3.12 spb_build.py X0,Z0 X1,Z1 [X0,Z0 X1,Z1 ...] [--gz]
+  py -3.12 spb_build.py X0,Z0 X1,Z1 [X0,Z0 X1,Z1 ...] [--gz] [--tool road|rail|hway]
 
 --gz (stream spbridge2): the drag goes through fb_drive.py gzdrag (the engine's own GZ mouse events) and the bridge
 question is answered Yes inside the call, a refusal (0x285) answered No: no modal dialog stays up. Measured
@@ -31,6 +31,10 @@ def run(*a):
 
 def main(a):
     gz = "--gz" in a
+    tool = "road"
+    if "--tool" in a:                          # stream hwrail1: rail / hway drags (roadover_drive tool names)
+        tool = a[a.index("--tool") + 1]
+        del a[a.index("--tool"):a.index("--tool") + 2]
     a = [t for t in a if t != "--gz"]
     if len(a) < 3 or len(a) % 2 == 0:
         print(__doc__)
@@ -41,7 +45,7 @@ def main(a):
         x1, z1 = map(int, p1.split(","))
         for _ in range(2):                      # the first camera call can leave the old centre: set it twice
             run(RD, "cam", "%d,%d" % ((x0 + x1) // 2, (z0 + z1) // 2), "2")
-        run(RD, "tool", "road")
+        run(RD, "tool", tool)
         time.sleep(0.5)
         if gz:
             sys.path.insert(0, os.path.dirname(RD))

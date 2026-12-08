@@ -144,3 +144,75 @@ road bridge RUN (ramp to ramp along one axis) whose neighbour row holds a run wi
 state at every step is a pair; each deck cell gets the variant open towards each side that has a twin, or goes back
 to its base. Written with the game's piece writer `FUN_10008919` at the cell's own altitude (occupant vt+0xc0), so a
 forced land bridge keeps its deck height. Saves as the stock piece. Off: `SC3NETMOD_SPB=0`.
+
+## 6. Rail and highway bridges (stream hwrail1, round 2026-12-06 part 4)
+
+Owner 2026-12-07: the last kind of the special bridges, "autopista y riel". Results and pictures: `verify/hwrail1/RESULTS.md`.
+
+### 6.1 The records (`RAIL_GRND_Bridges.txt`, `HWAY_GRND_Bridges.txt`, raw values `id << 8 | state`)
+
+| net | record | axis key | minLen | A | B | C (repeats) | D | E |
+|---|---:|---|---:|---|---|---|---|---|
+| RAIL | 0 | 0 (x) | 1 | 59.2 | 16002.0 | 90.0 16002.0 | 16002.0 | 59.0 |
+| RAIL | 1 | 1 (z) | 1 | 60.2 | 16003.0 | 16003.0 91.0 | 16003.0 | 60.0 |
+| HWAY | 0 | 0 | 1 | 16055.0 | 16045.0 | 16045.0 16043.2 16045.0 | 16045.0 | 16054.2 |
+| HWAY | 1 | 1 | 1 | 16047.2 | 16044.0 | 16044.0 16042.0 16044.0 | 16044.0 | 16046.0 |
+| HWAY | 2 | 2 | 1 | 16054.0 | 16045.2 | 16045.2 16043.0 16045.2 | 16045.2 | 16055.2 |
+| HWAY | 3 | 3 | 1 | 16046.2 | 16044.2 | 16044.2 16042.2 16044.2 | 16044.2 | 16047.0 |
+
+`SUBW_GRND_Bridges.txt` holds no record (its first value, the count, is 0) and the subway is underground: no subway
+bridge exists. `POWR_GRND_Bridges.txt` has one record per axis (power line spans on towers, no deck): nothing to join,
+not treated.
+
+- **Rail**: the same builder as road (`FUN_10014a23` -> manager vt+0x144 = `FUN_1000122a` for netType 2, section 2),
+  the first record of the run's axis with minLen <= the water cell count. minLen is 1, one record per axis: every rail
+  bridge is one family, a ballast deck on two red truss girders (16002 / 16003), a trestle pier on a stone base every
+  second cell (90 / 91), masonry abutments (59 / 60). Measured in game (two lab cities, five sites): 4, 5, 6, 12 and 18
+  water cells built A / C x k / B, D / E exactly as the layout rule of section 2 predicts (`verify/hwrail1/RESULTS.md`).
+- **Highway**: `FUN_10014a23` -> manager vt+0x148 = `FUN_10002693` (`sc3_ntwrk_build_median_run`). Its loop runs twice
+  (`param_2._3_1_` 0 and 1, the second at `code_r0x10002c0f`), takes one record per carriageway (lane key 0 / 2 for an x
+  run, 1 / 3 along z; minLen is never read, NETBRIDGE.md 2), and writes every step as a PAIR of cells: the first
+  record's piece at (`local_68`, `local_6c`) and the second's at (+`local_48`, +`local_58`), the cell across
+  [CONFIRMED @ 0x10002693, the `sc3_ntwrk_write_piece` pairs after `local_11 != 0`]. The layout is road's: k whole C
+  lists, (rest >> 1) B cells, the rest D (`local_90`, `local_98`, `local_a4`). So a highway bridge is always ONE
+  structure of two cells. Measured: x 81..92, z 0 = 16055.0 16045.0 16043.2 16045.0 ... 16054.2, z 1 = 16054.0 16045.2
+  16043.0 16045.2 ... 16055.2.
+
+### 6.2 What the stock game draws (pictures `verify/hwrail1/owner_shots/07`, `08`, offline `spb_preview.py`)
+
+- **Highway: already one piece.** Each carriageway cell is half of the bridge: its lanes sit off-centre (lanekit:
+  16045 lanes at z 110 / 194 of 256, 16043 at 61 / 145), a wide shoulder and a white edge line on the outer edge, half
+  of the median barrier on the inner edge, and the pier 16043 draws half of one hammerhead pier, so the two cells read
+  as one deck with one median and one pier row. Nothing to change.
+- **Two highway bridges never touch.** The stock highway tool refuses a highway band directly beside another (nothing
+  built, no dialog), on land and on water; one free row between them is the closest it builds (U-087). So the "highway
+  next to a parallel highway" case does not exist in the stock game.
+- **Rail: two separate bridges.** The ballast deck stops 0.18 of a cell short of each edge (2 / 98 percentiles of the
+  ballast pixels, all 4 slots agree), the girders stand there, and the cell edge is empty: a pair shows girder, gap,
+  girder and two pier rows.
+- **Building a rail pair** (stock behaviour, U-088): a rail drag directly beside an existing rail bridge is refused
+  (nothing built, no dialog) wherever the first rail's approach terraform left the next row twisted; it builds where
+  both rows run over terrain already shaped alike (in the lab: old avenue sites). Demolishing one span cell of a rail
+  pair removes BOTH rail bridges whole, ramps included (stock pieces, SPB off, same cells: the same).
+
+### 6.3 One-piece rail bridges (package `bridge_onepiece_rail`, SPB block)
+
+- Art (`spbridge_art.py build <dir> --net rail`, `rail_open_frames`): deck surface fitted on the stock frames: e = 58
+  zoom-3 px on 16002 / 90 / 16003 / 91 (the only height where the ballast spans the same cross band in all 4 slots),
+  0.5 + 16 u (59) and 0.5 - 16 v (60) on the abutments (their lanes equal the road ramps' 18051 / 18050, fit spread
+  0.005). An open side: every pixel whose line meets the deck between that edge and 0.17 of the width takes the
+  ballast of the middle band between the two tracks (0.43..0.57, mirrored back and forth) at the same point along the
+  deck, so the deck reaches the edge and the girder top goes; at the back the deck runs on 0.03 past the edge and what
+  this cell draws further back is cleared; at the front what hangs below the deck (the girder truss, the pier) stays,
+  the twin in front covers it. The frames get a canvas holding the whole cell diamond (the stock frames are up to 8 px
+  narrower than the cell at zoom 4: without it every cell joint of the seam showed a hole) and an `anchors.json`. The
+  abutments carry the open band 0.08 further at their high end (the stock abutment meets the deck 1.5 px low).
+  Piers stay: two pier rows under one deck.
+- Rule (`sc3netmod_spbridge.c`): the road rule with the rail pieces (twins: same ends, same piece and state at every
+  step) plus one more test: the two runs stand at the same altitude (occupant vt+0xc0 of the middle cell). The run walk
+  reads RAIL occupants (manager vt+0x14c with netType 2), on the rail retile pass (`FUN_1001547b` with net 2, rb_pass)
+  and once after a load. Off: `SC3NETMOD_SPB=0` (all) or `SC3NETMOD_SPB_RAIL=0` (rail only).
+- Ids 32800..32817 (3 per piece: 59, 16002, 90, 60, 16003, 91), saved as the stock piece.
+- Mixed neighbours (road beside rail): not built. They do not fall out of this code: the twin test needs the same piece
+  in both rows, the decks stand at different heights (road 55, rail 58), and road and rail bridges of one length belong
+  to different families with different piece layouts. Owner call.

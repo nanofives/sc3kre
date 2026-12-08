@@ -139,6 +139,7 @@ static void avl_stats(void);                                                 /* 
 static int g_spb_n;                                                          /* stream spbridge: SPB (sc3netmod_spbridge.c) */
 static void spb_line(const char *path, const char *line);                    /* stream spbridge */
 static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who);  /* stream spbridge */
+static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, const char *who);  /* stream hwrail1 */
 static void spb_stats(void);                                                 /* stream spbridge */
 static void hwave_stats(void);                                               /* task hwave */
 static void sle_line(const char *path, const char *line);                    /* task slopeend: SLE block */
@@ -440,6 +441,19 @@ static void __fastcall rb_pass(BYTE *mgr, void *edx, DWORD list, int net, int *b
         }
         InterlockedDecrement(&g_rb_busy);
     }
+    if (net == 2 && box && !g_rb_busy && g_spb_n && box[0] != 0x7fffffff && box[1] != 0x7fffffff &&
+        box[3] != 0x7fffffff && box[4] != 0x7fffffff) {                       /* stream hwrail1: SPB on rail bridges */
+        g_rb_mgr = mgr;
+        InterlockedIncrement(&g_rb_busy);
+        __try {
+            spb_run_net(mgr, 2, min(box[0], box[3]) >> 8, min(box[1], box[4]) >> 8, max(box[0], box[3]) >> 8,
+                        max(box[1], box[4]) >> 8, "edit");
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            InterlockedIncrement(&g_rb_n_fault);
+            logf("### spb: exception 0x%08lX in the rail pass", GetExceptionCode());
+        }
+        InterlockedDecrement(&g_rb_busy);
+    }
     if (net == 4 && box && !g_rb_busy && g_hwy_np && box[0] != 0x7fffffff && box[1] != 0x7fffffff) {  /* task hwcore */
         g_rb_mgr = mgr;
         InterlockedIncrement(&g_rb_busy);
@@ -504,6 +518,7 @@ static void rb_load_pass(void) {
         if (g_sle_on) sle_run(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");            /* task slopeend */
         if (g_avl_on) avl_pass(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");       /* task avcore: last (+ its post hooks) */
         if (g_spb_n) spb_run(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");         /* stream spbridge: SPB */
+        if (g_spb_n) spb_run_net(mgr, 2, 0, 0, 0x7fffff, 0x7fffff, "load");  /* stream hwrail1: SPB on rail bridges */
         avf_pass(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");                     /* task avflow: class grid, after all writers */
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedIncrement(&g_rb_n_fault);

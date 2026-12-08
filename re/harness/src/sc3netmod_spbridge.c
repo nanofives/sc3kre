@@ -33,6 +33,17 @@
  * compare looks, so a grey long suspension bridge pairs only with a grey one and gets the grey one-piece forms. A
  * variant with no line of its own (another package's piece, a material ramp) still counts as its stock piece for the
  * run walk and is never written. Stock lines behave exactly as before.
+ *
+ * RAIL (stream hwrail1, round 2026-12-06 part 4, re/analysis/BRIDGE_TYPES.md 6): the same rule for rail bridges. A line
+ * whose variant is a RAIL variant (package bridge_onepiece_rail) names a rail bridge piece: abutments 59 (x) / 60 (z),
+ * decks 16002 / 16003, piers 90 / 91 (RAIL_GRND_Bridges.txt: one record per axis, A 59.2 / B 16002 / C 90 16002 / D
+ * 16002 / E 59.0 along x, 60.2 / 16003 / 16003 91 / 16003 / 60.0 along z). The run walk reads the RAIL occupants
+ * (manager vt+0x14c with netType 2, as rb_read does with 1), and runs on the rail retile pass (FUN_1001547b with net 2,
+ * rb_pass) and once after a load. Rail twins need the same piece and state at every step, as road. Off for rail only:
+ * SC3NETMOD_SPB_RAIL=0 (SC3NETMOD_SPB=0 turns off both).
+ * Highways get nothing: the stock highway bridge (FUN_10002693) already builds both carriageways as one structure (one
+ * deck, the median shared, one pier per pier cell pair), and the stock highway tool refuses a highway directly beside
+ * another (measured in game, BRIDGE_TYPES.md 6), so no two highway bridges ever touch.
  */
 
 #define SPB_MAXRUN 1100                                     /* longest run walked (a 1024 map side + its ramps) */
@@ -42,6 +53,7 @@ static BYTE g_spb_axis[65536];                              /* base -> 1 along x
 static WORD g_spb_base[65536];                              /* our variant -> the look it is a form of */
 static BYTE g_spb_look[65536];                              /* 1 = this id (stock or variant) has one-piece forms */
 static int g_spb_on = -1;                                    /* g_spb_n: declared in sc3netmod_rbt.c */
+static int g_spb_rail_on = -1;                               /* stream hwrail1: SC3NETMOD_SPB_RAIL */
 static volatile LONG g_spb_n_cells, g_spb_n_rev, g_spb_n_runs, g_spb_n_pairs;
 
 /* the stock piece of a look: a stock id itself, a variant its base (0 = unknown variant) */
@@ -73,6 +85,13 @@ static int spb_on(void) {
     }
     return g_spb_on;
 }
+static int spb_rail_on(void) {                               /* stream hwrail1 */
+    if (g_spb_rail_on < 0) {
+        g_spb_rail_on = spb_on() && !env_off("SC3NETMOD_SPB_RAIL");
+        logf("spb: one-piece parallel rail bridges %s", g_spb_rail_on ? "on" : "off (SC3NETMOD_SPB=0 or SC3NETMOD_SPB_RAIL=0)");
+    }
+    return g_spb_rail_on;
+}
 
 /* the stock road bridge pieces (ROAD_GRND_Bridges.txt, the 8 records, netcat tables): 1 along x, 2 along z, 0 none */
 static int spb_stock_axis(WORD b) {
@@ -88,6 +107,15 @@ static int spb_stock_axis(WORD b) {
     }
     return 0;
 }
+/* stream hwrail1: the stock rail bridge pieces (RAIL_GRND_Bridges.txt, netcat tables): 1 along x, 2 along z, 0 none */
+static int spb_rail_axis(WORD b) {
+    switch (b) {
+    case 59: case 16002: case 90: return 1;
+    case 60: case 16003: case 91: return 2;
+    }
+    return 0;
+}
+static int spb_axis_n(int net, WORD b) { return net == 2 ? spb_rail_axis(b) : spb_stock_axis(b); }
 static WORD spb_base_of(WORD id) {                          /* -> the look: our form -> its look; a look -> itself; */
     if (g_spb_base[id]) return g_spb_base[id];              /* another package's variant -> its stock piece */
     if (g_spb_look[id]) return id;
@@ -96,11 +124,29 @@ static WORD spb_base_of(WORD id) {                          /* -> the look: our 
 static int spb_ramp(WORD b, int axis) {
     return axis == 1 ? (b == 16067 || b == 18051 || b == 18052) : (b == 16070 || b == 18050 || b == 18053);
 }
+static int spb_ramp_n(int net, WORD b, int axis) {          /* stream hwrail1: the rail abutments 59 / 60 */
+    if (net == 2) return axis == 1 ? b == 59 : b == 60;
+    return spb_ramp(b, axis);
+}
 
-typedef struct { BYTE *mgr; void *lay; int W, H; } SpbPass;
+typedef struct { BYTE *mgr; void *lay; int W, H, net; } SpbPass;
 
 static DWORD spb_read(SpbPass *p, int x, int z) {           /* 0x80000000 | state << 16 | id, 0 = no road there */
-    return rb_read(p->mgr, p->lay, x, z, p->W, p->H);
+    void *occ = NULL;
+    DWORD r = 0, vt;
+    if (p->net == 1) return rb_read(p->mgr, p->lay, x, z, p->W, p->H);
+    /* stream hwrail1: the surface occupant the manager's network test vt+0x14c accepts for this netType (rb_read's
+       test with net 2 instead of 1; sc3netmod_davxn.c reads rail and highway cells the same way) */
+    if (x < 0 || z < 0 || x >= p->W || z >= p->H) return 0;
+    if (!((PFN_At)VT(p->lay, 0x7c))(p->lay, 0, x, z, &occ) || !occ) return 0;
+    vt = *(DWORD *)occ;
+    /* only a rail bridge piece (stock or a variant of one) matters: the id test first, the network test after it */
+    if (vt >= (DWORD)g_rb_m && vt < (DWORD)g_rb_m + g_rb_msize &&
+        spb_rail_axis(spb_root(spb_base_of((WORD)(*(DWORD *)((BYTE *)occ + 0x14) & 0xffff)))) &&
+        ((PFN_Pred)VT(p->mgr, 0x14c))(p->mgr, 0, (DWORD)p->net, occ))
+        r = 0x80000000UL | ((*(DWORD *)((BYTE *)occ + 0x10) >> 30) << 16) | (*(DWORD *)((BYTE *)occ + 0x14) & 0xffff);
+    ((PFN_B0)VT(occ, 8))(occ);
+    return r;
 }
 /* the cell's base bridge piece of this axis, or 0 */
 static WORD spb_cell(SpbPass *p, int axis, int along, int cross, int *st) {
@@ -108,7 +154,7 @@ static WORD spb_cell(SpbPass *p, int axis, int along, int cross, int *st) {
     WORD b;
     if (!v) return 0;
     b = spb_base_of((WORD)(v & 0xffff));
-    if (spb_stock_axis(spb_root(b)) != axis) return 0;
+    if (spb_axis_n(p->net, spb_root(b)) != axis) return 0;
     if (st) *st = (int)((v >> 16) & 3);
     return b;
 }
@@ -120,9 +166,23 @@ static int spb_run_of(SpbPass *p, int axis, int along, int cross, int *k0, int *
     n = 0;
     while (n++ < SPB_MAXRUN && spb_cell(p, axis, b + 1, cross, NULL)) b++;
     *k0 = a; *k1 = b;
-    return b - a >= 2 && spb_ramp(spb_root(spb_cell(p, axis, a, cross, NULL)), axis) &&
-           spb_ramp(spb_root(spb_cell(p, axis, b, cross, NULL)), axis);
+    return b - a >= 2 && spb_ramp_n(p->net, spb_root(spb_cell(p, axis, a, cross, NULL)), axis) &&
+           spb_ramp_n(p->net, spb_root(spb_cell(p, axis, b, cross, NULL)), axis);
 }
+typedef char (__fastcall *PFN_SpbAt)(void *lay, void *edx, int x, int z, void **out);
+typedef DWORD (__fastcall *PFN_SpbV)(void *obj, void *edx);
+typedef void (__fastcall *PFN_SpbRel)(void *obj, void *edx);
+
+/* stream hwrail1: the cell occupant's altitude (vt+0xc0 low byte, as spb_put), -1 = none */
+static int spb_alt(SpbPass *p, int x, int z) {
+    void *occ = NULL;
+    int alt;
+    if (!((PFN_SpbAt)VT(p->lay, 0x7c))(p->lay, 0, x, z, &occ) || !occ) return -1;
+    alt = (int)(((PFN_SpbV)VT(occ, 0xc0))(occ, 0) & 0xff);
+    ((PFN_SpbRel)VT(occ, 8))(occ, 0);
+    return alt;
+}
+
 /* is the run in row `cross2` the same bridge as the one in `cross` over k0..k1 */
 static int spb_twin(SpbPass *p, int axis, int cross, int cross2, int k0, int k1) {
     int j0, j1, k;
@@ -133,6 +193,13 @@ static int spb_twin(SpbPass *p, int axis, int cross, int cross2, int k0, int k1)
         WORD a = spb_cell(p, axis, k, cross, &s1), b = spb_cell(p, axis, k, cross2, &s2);
         if (!a || a != b || s1 != s2) return 0;
     }
+    if (p->net == 2) {                  /* stream hwrail1: rail twins also share the deck altitude (separate drags, a
+                                           forced bridge's deck follows its approaches: FORCE_BRIDGE.md 2) */
+        int m = (k0 + k1) / 2;
+        int a1 = axis == 1 ? spb_alt(p, m, cross) : spb_alt(p, cross, m);
+        int a2 = axis == 1 ? spb_alt(p, m, cross2) : spb_alt(p, cross2, m);
+        if (a1 < 0 || a1 != a2) return 0;
+    }
     return 1;
 }
 /* world sides with a twin (bit 0 = the -cross row, bit 1 = the +cross row) -> the piece's local mask at state st */
@@ -142,10 +209,6 @@ static int spb_local(int axis, int st, int world) {
     if (st == 2) return axis == 1 ? (hi ? 1 : 0) | (lo ? 2 : 0) : (lo ? 1 : 0) | (hi ? 2 : 0);
     return 0;                                                  /* states 1 / 3: not a stock bridge layout */
 }
-
-typedef char (__fastcall *PFN_SpbAt)(void *lay, void *edx, int x, int z, void **out);
-typedef DWORD (__fastcall *PFN_SpbV)(void *obj, void *edx);
-typedef void (__fastcall *PFN_SpbRel)(void *obj, void *edx);
 
 static int spb_put(SpbPass *p, int x, int z, WORD id, int st) {
     void *occ = NULL;
@@ -158,12 +221,15 @@ static int spb_put(SpbPass *p, int x, int z, WORD id, int st) {
     return 1;
 }
 
-static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
+static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, const char *who) {
     SpbPass P;
     BYTE *seen;
     int x, z, n = 0, nrev = 0, nruns = 0, npairs = 0, on;
+    LARGE_INTEGER t0, t1;
     if (!g_spb_n) return;
-    on = spb_on();
+    QueryPerformanceCounter(&t0);
+    on = net == 2 ? spb_rail_on() : spb_on();
+    P.net = net;
     P.mgr = mgr; P.lay = *(void **)(mgr + 0x3c);
     P.W = (*(int *)(mgr + 0x5c) >> 8) + 1; P.H = (*(int *)(mgr + 0x60) >> 8) + 1;
     if (P.W < 4 || P.H < 4 || P.W > 4096 || P.H > 4096) return;
@@ -183,7 +249,7 @@ static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
             v = spb_read(&P, x, z);
             if (!v) continue;
             b = spb_base_of((WORD)(v & 0xffff));
-            axis = spb_stock_axis(spb_root(b));
+            axis = spb_axis_n(net, spb_root(b));
             if (!axis) continue;
             along = axis == 1 ? x : z; cross = axis == 1 ? z : x;
             ok = spb_run_of(&P, axis, along, cross, &k0, &k1);
@@ -210,7 +276,7 @@ static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
                 if (!cv) continue;
                 cur = (WORD)(cv & 0xffff); st = (int)((cv >> 16) & 3);
                 b = spb_base_of(cur);
-                if (spb_stock_axis(spb_root(b)) != axis) continue;
+                if (spb_axis_n(net, spb_root(b)) != axis) continue;
                 if (cur != b && !g_spb_base[cur]) continue;        /* another package's variant: never touched */
                 m = spb_local(axis, st, world);
                 want = m ? g_spb_var[b][m - 1] : 0;
@@ -222,13 +288,25 @@ static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
             }
         }
     VirtualFree(seen, 0, MEM_RELEASE);
-    if (n || nrev || !strcmp(who, "load"))
-        logf("spb: %s pass over (%d,%d)-(%d,%d): %d bridge run(s), %d with a twin, %d cell(s) written, %d put back%s",
-             who, x0, z0, x1, z1, nruns, npairs, n, nrev, on ? "" : " (SPB off: variants back to stock)");
+    QueryPerformanceCounter(&t1);
+    if (n || nrev || !strcmp(who, "load")) {
+        if (net == 2)                                          /* stream hwrail1: + the pass time */
+            logf("spb: rail %s pass over (%d,%d)-(%d,%d): %d bridge run(s), %d with a twin, %d cell(s) written, %d put "
+                 "back%s, %.1f ms", who, x0, z0, x1, z1, nruns, npairs, n, nrev,
+                 on ? "" : " (SPB off: variants back to stock)",
+                 (double)(t1.QuadPart - t0.QuadPart) * 1000.0 / (double)g_freq.QuadPart);
+        else
+            logf("spb: %s pass over (%d,%d)-(%d,%d): %d bridge run(s), %d with a twin, %d cell(s) written, %d put back%s",
+                 who, x0, z0, x1, z1, nruns, npairs, n, nrev, on ? "" : " (SPB off: variants back to stock)");
+    }
     InterlockedExchangeAdd(&g_spb_n_cells, n);
     InterlockedExchangeAdd(&g_spb_n_rev, nrev);
     InterlockedExchangeAdd(&g_spb_n_runs, nruns);
     InterlockedExchangeAdd(&g_spb_n_pairs, npairs);
+}
+
+static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
+    spb_run_net(mgr, 1, x0, z0, x1, z1, who);
 }
 
 static void spb_stats(void) {

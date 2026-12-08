@@ -30,6 +30,7 @@ the SPB block picks (sc3netmod_spbridge.c, spb_local_side).
 
     py -3.12 spbridge_art.py build <package dir>          # art/<id>/, manifest variants + lines (ids 31000..)
     py -3.12 spbridge_art.py sheet <out.png> [--zoom 3]   # stock pair vs one-piece pair, every family, 4 views
+    py -3.12 spbridge_art.py build <package dir> --net rail   # stream hwrail1: rail bridges (bridge_onepiece_rail)
 Game art: art/ is built from the game's frames, never committed or shipped (.gitignore).
 """
 import json
@@ -1105,6 +1106,176 @@ def build(pack, only=None, zooms=range(5)):
     print("%d variants, %d lines -> %s" % (len(variants), len(lines), pack))
 
 
+
+# --------------------------------------------------------------------------------------------- rail (stream hwrail1)
+# One-piece parallel RAIL bridges (round 2026-12-06 part 4, re/analysis/BRIDGE_TYPES.md 6). RAIL_GRND_Bridges.txt has
+# one record per axis (59.2 / 16002 / [90 16002] / 16002 / 59.0 along x, 60.2 / 16003 / [16003 91] / 16003 / 60.0 along
+# z), so every rail bridge is the same family: a ballast deck on two red truss girders, a trestle pier (90 / 91) every
+# second cell, masonry abutments (59 / 60). No rail bridge piece has a layer 1: everything is in layer 0.
+# Measured on the stock frames (zoom 4, all 4 slots agree): the deck surface is e = 58 zoom-3 px on 16002 / 90 / 16003 /
+# 91 (the one height where the ballast spans the same cross band in every slot, 0.18..0.82 at the 2 / 98 percentiles),
+# the ramps 0.5 + 16 u (59) and 0.5 - 16 v (60) (their lanes equal the road ramps' 18051 / 18050). The girders stand
+# outside the ballast, and the deck stops about 0.06 of a cell short of the cell edge, so two stock rail bridges side by
+# side show girder, gap, girder.
+# An open side: every pixel whose line meets the deck plane between that edge and RAIL_LIM takes the ballast of the
+# middle band between the two tracks (RAIL_SRC, mirrored back and forth so the texture continues) at the same point
+# along the deck: the deck reaches the cell edge and the girder top goes. At the BACK in that slot the deck runs on
+# RAIL_OVER past the edge and anything this cell draws further back (the girder top seen from the front) is cleared:
+# the twin behind shows there. At the FRONT, what hangs below the deck past the edge (the girder truss, the pier) stays:
+# the twin in front is drawn later and its deck covers it. Ids from RAIL_ID0, 3 per piece (mask 1 A, 2 B, 3 both) in
+# RAIL_PIECES order; a slot never moves (saves hold the ids).
+
+RAIL_ID0 = 32800                   # stream hwrail1 grant 32800..33599 (NETPACK.md 11)
+RAIL_PIECES = [(59, "x"), (16002, "x"), (90, "x"), (60, "z"), (16003, "z"), (91, "z")]
+RAIL_DECK = {16002: (58.0, 0.0), 90: (58.0, 0.0), 16003: (58.0, 0.0), 91: (58.0, 0.0), 59: (0.5, 16.0), 60: (0.5, -16.0)}
+RAIL_LIM = 0.17                    # cell fraction from an open edge: girder + gap, refilled with ballast
+RAIL_SRC = (0.43, 0.57)            # ballast between the two tracks (lanes at 80 / 175 of 256: track centres 0.31 / 0.68)
+RAIL_OVER = 0.03                   # past an open BACK edge the deck runs on this far (covers the seam)
+RAIL_PACKAGE = "bridge_onepiece_rail"
+RAIL_VERSION = "0.1.0"
+RAIL_NAME = {"*": "Rail bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente ferroviario unido al de al lado"}
+
+
+def rail_hfn(pid, axis):
+    e0, k = RAIL_DECK[pid]
+    if axis == "x":
+        return lambda u, v: e0 + k * np.asarray(u, float)
+    return lambda u, v: e0 + k * np.asarray(v, float)
+
+
+def _rail_pad(im0, LT, z, hfn):
+    """the stock frame on a canvas that holds the whole cell diamond at deck height (the stock rail frames are up to
+    8 px narrower than the cell at zoom 4: the deck stops short of the cell edge, and the extended deck's corners would
+    fall outside the frame box: holes at every cell joint of the seam) -> (RGBA array, (L, T))."""
+    W = netart.TILE_W[z]
+    L, T = LT
+    es = [float(hfn(u, v)) for u in (0.0, 1.0) for v in (0.0, 1.0)]
+    y_lo = -W / 4.0 - max(es) * W / 64.0 - 2          # registration-relative pixel rows the cell's deck spans
+    y_hi = W / 4.0 - min(es) * W / 64.0 + 2
+    pl = max(0, int(np.ceil(1 - L)))                   # image x of the registration point = L: need x_rel -1 .. W + 1
+    pr = max(0, int(np.ceil(W + 1 - (im0.width - L))))
+    pt = max(0, int(np.ceil(-y_lo - T)))
+    pb = max(0, int(np.ceil(y_hi - (im0.height - T))))
+    a = np.zeros((im0.height + pt + pb, im0.width + pl + pr, 4), np.uint8)
+    a[pt:pt + im0.height, pl:pl + im0.width] = np.array(im0.convert("RGBA"))
+    return a, (L + pl, T + pt)
+
+
+def rail_open_frames(pid, axis, open_sides, fr0, z, r):
+    """-> (layer-0 image, (L, T)) of slot r of a rail bridge piece with these local sides open (a larger canvas than the
+    stock frame, cropped to its content: anchors.json carries the registration point)."""
+    W = netart.TILE_W[z]
+    im0, LT0 = fr0[(z, r)]
+    hfn0 = rail_hfn(pid, axis)
+    a0, LT = _rail_pad(im0, LT0, z, hfn0)
+    h, w = a0.shape[:2]
+    hfn = hfn0
+    X, Y = grid((w, h), LT, z)
+    lu, lv = deck_point(X, Y, r, hfn)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv
+    opaque = a0[:, :, 3] > 0
+    front = [s for s in ("A", "B") if edge_is_front(axis, s, r)][0]
+    inal = (al > -0.02) & (al < 1.02)
+    k = RAIL_DECK[pid][1]
+    if k > 0:                                          # ramps: the high end stands 1.5 zoom-3 px below the deck (the
+        inal = (al > -0.02) & (al < 1.08)              # stock art; fit above): carry the open band 0.08 further there
+    elif k < 0:                                        # so the seam has no hole at the joint
+        inal = (al > -0.08) & (al < 1.02)
+    fill = np.zeros((h, w), bool)
+    rem = np.zeros((h, w), bool)
+    dist = np.zeros((h, w))
+    for s in open_sides:
+        d = c if s == "A" else 1.0 - c                 # inward from that edge
+        lo = 0.0 if s == front else -RAIL_OVER
+        f = inal & (d >= lo) & (d < RAIL_LIM)
+        fill |= f
+        dist[f] = d[f]
+        if s != front:
+            rem |= opaque & (d < -RAIL_OVER) & (al > -0.6) & (al < 1.6)
+    out0 = a0.copy()
+    out0[rem] = 0
+    ys, xs = np.nonzero(fill)
+    if len(ys):
+        band = RAIL_SRC[1] - RAIL_SRC[0]
+        t = np.mod(RAIL_LIM - dist[ys, xs], 2.0 * band)
+        t = np.where(t > band, 2.0 * band - t, t)
+        cs = RAIL_SRC[0] + t
+        done = np.zeros(len(ys), bool)
+        for da in (0.0, 0.06, -0.06, 0.12, -0.12, 0.2, -0.2, 0.3, -0.3):
+            als = np.clip(al[ys, xs] + da, 0.03, 0.97)
+            cu, cv = (als, cs) if axis == "x" else (cs, als)
+            e2 = hfn(cu, cv)
+            tu, tv = netart.rot_uv(cu, cv, r)
+            xi = np.floor((tu + tv) * W / 2.0 + LT[0]).astype(int)
+            yi = np.floor((tv - tu) * W / 4.0 - e2 * W / 64.0 + LT[1]).astype(int)
+            inb = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+            xc, yc = np.clip(xi, 0, w - 1), np.clip(yi, 0, h - 1)
+            good = ~done & inb & opaque[yc, xc] & ~fill[yc, xc] & ~rem[yc, xc]
+            out0[ys[good], xs[good]] = a0[yc[good], xc[good]]
+            done |= good
+        hole = np.zeros((h, w), bool)
+        hole[ys[~done], xs[~done]] = True
+        if os.environ.get("SPB_DEBUG"):
+            out0[hole] = (255, 0, 255, 255)
+        else:
+            _grow(out0, hole, None)
+    ys, xs = np.nonzero(out0[:, :, 3] > 0)
+    x0, y0 = int(xs.min()), int(ys.min())
+    out0 = out0[y0:int(ys.max()) + 1, x0:int(xs.max()) + 1]
+    return Image.fromarray(out0, "RGBA"), (LT[0] - x0, LT[1] - y0)
+
+
+def rail_variant_id(index, mask):
+    return RAIL_ID0 + index * 3 + (mask - 1)
+
+
+def build_rail(pack, only=None, zooms=range(5)):
+    """package bridge_onepiece_rail: art/<id>/ + manifest (RAIL variants, `spb` lines)."""
+    os.makedirs(pack, exist_ok=True)
+    variants, lines = [], []
+    for idx, (pid, axis) in enumerate(RAIL_PIECES):
+        f0 = {k: v for k, v in netart.stock_frames(pid, 0).items() if k[0] in zooms}
+        for mask in (1, 2, 3):
+            vid = rail_variant_id(idx, mask)
+            d = os.path.join(pack, "art", str(vid))
+            if only is None or pid in only:
+                os.makedirs(d, exist_ok=True)
+                sides = [sd for sd, b in (("A", 1), ("B", 2)) if mask & b]
+                n, anc = 0, {}
+                for (zz, r) in sorted(f0):
+                    img, lt = rail_open_frames(pid, axis, sides, f0, zz, r)
+                    img.save(os.path.join(d, netart.frame_name(zz, r, 0)))
+                    anc[netart.frame_name(zz, r, 0)] = [int(lt[0]), int(lt[1])]
+                    n += 1
+                with open(os.path.join(d, "anchors.json"), "w", newline="\n") as fh:
+                    json.dump(anc, fh, indent=1, sort_keys=True)
+                print("%d: %d (rail, %s) open %s, %d frames" % (vid, pid, axis, "A B AB".split()[mask - 1], n), flush=True)
+            variants.append({"id": vid, "base": pid, "network": "RAIL", "name": RAIL_NAME, "trblkatt": "copy_base",
+                             "art": {"from": pid, "png_dir": "art/%d" % vid}})
+            lines.append("spb %d %d %d %s" % (vid, pid, mask, axis))
+    man = {
+        "netpack": 1,
+        "lang_twin": True,
+        "name": RAIL_PACKAGE,
+        "version": RAIL_VERSION,
+        "author": "netmod (stream hwrail1, round 2026-12-06 part 4)",
+        "description": "Parallel rail bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, "
+                       "re/analysis/BRIDGE_TYPES.md 6) finds rail bridges side by side with the same ends and the same "
+                       "piece in every row (two or three rails dragged across water or with Force bridge), and writes on "
+                       "each cell the variant whose side towards its twin is open: the girder there goes and the ballast "
+                       "runs on to the edge, so the tracks share one deck with the girders on its outer edges only. "
+                       "Abutments, decks and piers, both axes, 3 variants per piece (side A open, side B open, both: the "
+                       "middle row of three), saved as the stock piece: a game without the mod loads the stock bridges. "
+                       "Off: SC3NETMOD_SPB=0 (every network) or SC3NETMOD_SPB_RAIL=0 (rail only). Art built by "
+                       "`py -3.12 spbridge_art.py build <this folder> --net rail` from the game's frames (not shipped).",
+        "variants": variants,
+        "onepiece_lines": lines,
+    }
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    print("%d variants, %d lines -> %s" % (len(variants), len(lines), pack))
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("build",):
         print(__doc__)
@@ -1114,4 +1285,7 @@ if __name__ == "__main__":
     only = None
     if "--only" in sys.argv:
         only = {int(t) for t in sys.argv[sys.argv.index("--only") + 1].split(",")}
-    build(os.path.abspath(sys.argv[2]), only)
+    if "--net" in sys.argv and sys.argv[sys.argv.index("--net") + 1] == "rail":     # stream hwrail1
+        build_rail(os.path.abspath(sys.argv[2]), only)
+    else:
+        build(os.path.abspath(sys.argv[2]), only)
