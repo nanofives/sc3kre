@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "avenue_bridge",
- "version": "0.3.0",
- "author": "netmod (stream roadmenu rounds 3 and 4)",
- "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction. Round 4 (0.3.0, sc3netmod BV block BVB, line bvb 21745 21746 21747): a boulevard ending at three parallel road bridges. 21745 / 21746 = the merge / split lanes under BV's own ids, art of the boulevard's outer row (boulevard art/20700, copied into art/20700 at build); 21747 = the boulevard middle row on the transition column, its two third lanes (z 14 / z 241) moved to the ramp's slots (z 80 / z 175, same directions), plain road art (29), two-way, saved as 29.",
+ "version": "0.4.0",
+ "author": "netmod (stream roadmenu rounds 3 and 4); stream bridgelanes (round 2026-12-06 part 5)",
+ "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction. Round 4 (0.3.0, sc3netmod BV block BVB, line bvb 21745 21746 21747): a boulevard ending at three parallel road bridges. 21745 / 21746 = the merge / split lanes under BV's own ids, art of the boulevard's outer row (boulevard art/20700, copied into art/20700 at build); 21747 = the boulevard middle row on the transition column, its two third lanes (z 14 / z 241) moved to the ramp's slots (z 80 / z 175, same directions), plain road art (29), two-way, saved as 29. 0.4.0 (stream bridgelanes): the land cells next to the bridges draw the avenue / boulevard: ABT (sc3netmod_abt.c, SC3NETMOD_ABT=0 off) writes avenue_lanes' slope look twins on an avenue's stock slope rows and this package's twins 33600..33611 (slopes 31 / 32 / 11201 / 11202, side A / B / both open) on a boulevard's slope columns; stock lanes, saved as the base. 21747 draws a boulevard middle (no sidewalks, two-line median). Art built by `py -3.12 approach_art.py build <this folder>` (not shipped).",
  "variants": [
   {
    "id": 21743,
@@ -72,7 +72,188 @@
    },
    "trblkatt": "copy_base",
    "art": {
-    "from": 29
+    "from": 29,
+    "png_dir": "art/21747"
+   }
+  },
+  {
+   "id": 33600,
+   "base": 31,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 31,
+    "png_dir": "art/33600",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33601,
+   "base": 31,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 31,
+    "png_dir": "art/33601",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33602,
+   "base": 31,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 31,
+    "png_dir": "art/33602",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33603,
+   "base": 32,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 32,
+    "png_dir": "art/33603",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33604,
+   "base": 32,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 32,
+    "png_dir": "art/33604",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33605,
+   "base": 32,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 32,
+    "png_dir": "art/33605",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33606,
+   "base": 11201,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11201,
+    "png_dir": "art/33606",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33607,
+   "base": 11201,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11201,
+    "png_dir": "art/33607",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33608,
+   "base": 11201,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11201,
+    "png_dir": "art/33608",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33609,
+   "base": 11202,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11202,
+    "png_dir": "art/33609",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33610,
+   "base": 11202,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11202,
+    "png_dir": "art/33610",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33611,
+   "base": 11202,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a bridge",
+    "ENGLISH": "Acceso de bulevar a un puente"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11202,
+    "png_dir": "art/33611",
+    "first_pass": false
    }
   }
  ],
@@ -99,7 +280,19 @@
   }
  ],
  "avenue_lines": [
-  "avlb 21743 21744"
+  "avlb 21743 21744",
+  "avla 33600 31 1",
+  "avla 33601 31 2",
+  "avla 33602 31 3",
+  "avla 33603 32 1",
+  "avla 33604 32 2",
+  "avla 33605 32 3",
+  "avla 33606 11201 1",
+  "avla 33607 11201 2",
+  "avla 33608 11201 3",
+  "avla 33609 11202 1",
+  "avla 33610 11202 2",
+  "avla 33611 11202 3"
  ],
  "boulevard_slope_lines": [
   "bvb 21745 21746 21747"

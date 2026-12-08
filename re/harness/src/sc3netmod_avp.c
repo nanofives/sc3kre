@@ -21,6 +21,7 @@
  */
 
 #define AVP_MAX 64
+static int abt_keep(int x, int z);                         /* stream bridgelanes (sc3netmod_abt.c) */
 static WORD g_avp_of[AVP_MAX + 1];                          /* index -> the AVL piece it is the twin of */
 static int g_avp_n, g_avp_on = -1;
 static volatile LONG g_avp_n_cells, g_avp_n_rev, g_avp_n_bands;
@@ -172,7 +173,7 @@ static void avp_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
         for (x = x0 < 0 ? 0 : x0; x <= x1 && x < P.W; x++) {
             DWORD v = avl_at(&P, x, z);
             int pos[3];
-            if (!v || !(v & AVP_IX) || mark[z * P.W + x]) continue;
+            if (!v || !(v & AVP_IX) || mark[z * P.W + x] || abt_keep(x, z)) continue;   /* bridgelanes: ABT's */
             pos[0] = x << 8; pos[1] = z << 8; pos[2] = 0;
             ((PFN_Put)(g_rb_m + 0x8919))(mgr, 0, P.lay, pos, ((DWORD)AVL_ID(v) << 8) | AVL_ST(v), -1, 8, 0);
             nrv++;

@@ -905,9 +905,9 @@ def compile_pack(stock, pack_dir, man):
                 raise NetpackError("%s avenue_lines %d: '%s' is not a davx / davxg / davxw / dbvx / dbvxg / dbvxw / davxr line" % (pname, n + 1, ln))
             out["avenue_lines"].append(ln)                           # (another package's piece in a davxw: checked
             continue                                                 #  against the composed set at install)
-        if not tok or tok[0] not in ("avls", "avlu", "avlk", "avlc", "avlq", "avlj", "avlt", "avlp", "avlm", "avlb", "davw", "davq") or \
-                len(tok) < 2 or not tok[1].isdigit():                # avlt / avlp: task avpaint, davw: avrbtchain, avlq: orthfix AVXART, davq: avsweep DAVSQEND, avlm: avsweep AVMERGE, avlb: roadmenu AVB (bridge ends)
-            raise NetpackError("%s avenue_lines %d: '%s' is not an avls / avlu / avlk / avlc / avlq / avlj / avlt / avlp / avlm / davw / davq line" %
+        if not tok or tok[0] not in ("avls", "avlu", "avlk", "avlc", "avlq", "avlj", "avlt", "avlp", "avlm", "avlb", "avla", "davw", "davq") or \
+                len(tok) < 2 or not tok[1].isdigit():                # avlt / avlp: task avpaint, davw: avrbtchain, avlq: orthfix AVXART, davq: avsweep DAVSQEND, avlm: avsweep AVMERGE, avlb: roadmenu AVB (bridge ends), avla: bridgelanes ABT
+            raise NetpackError("%s avenue_lines %d: '%s' is not an avls / avlu / avlk / avlc / avlq / avlj / avlt / avlp / avlm / avlb / avla / davw / davq line" %
                                (pname, n + 1, ln))
         nets = ("ROAD", "HWAY") if tok[0] == "avlj" else ("ROAD",)     # avlj: hwave's ground row is HWAY (avmisc)
         if int(tok[1]) not in vids or vids[int(tok[1])]["net"] not in nets:

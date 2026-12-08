@@ -1010,6 +1010,181 @@ def despeckle(img):
     return Image.fromarray(a, "RGBA")
 
 
+# ------------------------------------------------------------------------- lane markings (stream bridgelanes, 0.3.0)
+# Owner 2026-12-08: "veo que las lineas blancas que indican 2 carriles en una avenida no se estan pasando al puente".
+# Measured 2026-12-08 (unwrapped top-down, zoom 4, all 4 slots; verify/bridgelanes/RESULTS.md 1): the land avenue half
+# 21700 (avenue_lanes' 11204 art) and every stock road deck share one cross-section: solid white edge lines at c 0.16 /
+# 0.84 (deck 0.15..0.17 / 0.81..0.84, land 0.16..0.18 / 0.83..0.85), the centre line at c 0.46..0.52 (7 of 128
+# columns on both). The land half paints that centre line as white dashes (lanelines.py: 4 per cell, dash 0.375 of the
+# 0.25 period, centred, zoom 2 and up; nothing below), the deck keeps the stock yellow one. So:
+#   mask 1 / 2 (an avenue row, a boulevard outer row): the yellow centre line becomes the land's white dashes, same
+#       footprint, same phase (dash_on of the along coordinate: symmetric in a cell, so any state and direction meets
+#       the land road's dashes), same colours (lanelines.white). Both solid edge lines stay: on land the median side
+#       has one too, and between the two rows' inner lines the deck is plain asphalt where the land has its median.
+#   mask 3 (the middle row of a boulevard, two-way on the bridge: BVB moves the third lanes to its two stock slots):
+#       the yellow line becomes the median, two solid white lines at c0 -+ MEDIAN_D, and its own edge lines at the two
+#       open edges go (else the deck shows a second pair of lines between the second and third lanes).
+# Only layer 0 (the deck); a pixel whose deck point is behind structure keeps its colour (the colour tests skip
+# brick / rust / steel / red pixels).
+MEDIAN_D = 0.045                   # cell fraction: each median line's centre from the centre line's centre (mask 3)
+LINE_W = 0.024                     # cell fraction: solid line width (the stock edge lines: 3 of 128 columns at zoom 4)
+EDGE_LINE = (0.10, 0.225)          # cell fraction from an edge: a row's own solid edge line and its edge (mask 3 removes it)
+EDGE_SHIFT = 0.14                  # ... taking the asphalt this much further in
+EDGE_C = 0.16                      # cell fraction: a deck's solid edge line centre (measured 0.15..0.17)
+
+
+def _strong_yellow(ai):
+    R, G, B = ai[:, :, 0], ai[:, :, 1], ai[:, :, 2]
+    return (ai[:, :, 3] > 0) & (R - B > 60) & (G >= 0.6 * R) & (G <= R + 5)
+
+
+def _warm_line(ai):
+    """the centre line's pixels and their anti-aliased edge (yellow blended into asphalt): warmer than the asphalt,
+    green close to red (red / rust structure has green well below red)."""
+    R, G, B = ai[:, :, 0], ai[:, :, 1], ai[:, :, 2]
+    return (ai[:, :, 3] > 0) & (R - B > 14) & (G <= R + 6) & (G >= 0.72 * R)
+
+
+def _asphalt(ai):
+    R, G, B = ai[:, :, 0], ai[:, :, 1], ai[:, :, 2]
+    mx = np.maximum(np.maximum(R, G), B)
+    mn = np.minimum(np.minimum(R, G), B)
+    return (ai[:, :, 3] > 0) & (mx < 150) & (mx - mn < 30) & ~((R - B > 14) & (G >= 0.72 * R))
+
+
+def _whiteish(ai):
+    R, G, B = ai[:, :, 0], ai[:, :, 1], ai[:, :, 2]
+    mx = np.maximum(np.maximum(R, G), B)
+    mn = np.minimum(np.minimum(R, G), B)
+    return (ai[:, :, 3] > 0) & (mn >= 140) & (mx - mn < 36)
+
+
+def _fill_asphalt(out, src_ai, ys, xs, c, al, LT, z, r, hfn, axis, away):
+    """out[ys, xs] <- the frame's own lane asphalt `away(c, k)` across at the same point along the deck (k = 1..),
+    else the nearest asphalt neighbour (4-connected grow)."""
+    asp = _asphalt(src_ai)
+    done = np.zeros(len(ys), bool)
+    for k in range(1, 9):
+        for da in (0.0, 0.04, -0.04):
+            cs = away(c, k)
+            als = np.clip(al + da, 0.02, 0.98)
+            W = netart.TILE_W[z]
+            cu, cv = (als, cs) if axis == "x" else (cs, als)
+            e = hfn(cu, cv)
+            tu, tv = netart.rot_uv(cu, cv, r)
+            xr = np.floor((tu + tv) * W / 2.0 + LT[0]).astype(int)
+            yr = np.floor((tv - tu) * W / 4.0 - e * W / 64.0 + LT[1]).astype(int)
+            inb = (xr >= 0) & (xr < src_ai.shape[1]) & (yr >= 0) & (yr < src_ai.shape[0])
+            xi, yi = np.clip(xr, 0, src_ai.shape[1] - 1), np.clip(yr, 0, src_ai.shape[0] - 1)
+            good = ~done & inb & asp[yi, xi]
+            out[ys[good], xs[good]] = src_ai[yi[good], xi[good]].astype(np.uint8)
+            done |= good
+    if (~done).any():
+        hole = np.zeros(out.shape[:2], bool)
+        hole[ys[~done], xs[~done]] = True
+        _grow(out, hole, _asphalt(out.astype(int)) & ~hole)
+    return done
+
+
+def lane_paint(img, LT, pid, axis, z, r, mask):
+    """layer-0 image of a one-piece form -> the same with the avenue / boulevard markings (see the block comment)."""
+    import lanelines as LL
+    a = np.array(img.convert("RGBA"))
+    ai = a.astype(int)
+    h, w = a.shape[:2]
+    hfn = deck_height_fn(pid, axis)
+    X, Y = grid((w, h), LT, z)
+    lu, lv = deck_point(X, Y, r, hfn)
+    c = lv if axis == "x" else lu
+    al = lu if axis == "x" else lv
+    incell = (al > -0.03) & (al < 1.03)
+    core = _strong_yellow(ai) & incell & (c > 0.36) & (c < 0.64)
+    out = a.copy()
+    n_dash = n_line = n_edge = 0
+    if core.sum() >= 2:
+        cc = c[core]
+        lo, hi = float(np.percentile(cc, 2)), float(np.percentile(cc, 98))
+        c0 = 0.5 * (lo + hi)
+        m = 0.014
+        foot = (_warm_line(ai) | core) & incell & (c >= lo - m) & (c <= hi + m)
+        ys, xs = np.nonzero(foot)
+        fc, fa = c[ys, xs], al[ys, xs]
+        dash = np.zeros(len(ys), bool)
+        if mask in (1, 2) and z >= LL.MIN_ZOOM:
+            dash = np.array([LL.dash_on(float(t)) for t in fa], bool)
+            for k in np.nonzero(dash)[0]:
+                out[ys[k], xs[k]] = LL.white(z, float(lu[ys[k], xs[k]]), float(lv[ys[k], xs[k]]))
+            n_dash = int(dash.sum())
+        rest = ~dash
+        if rest.any():
+            # asphalt reflected about the line's near edge, a little further out each try
+            def away(cv_, k, lo=lo, hi=hi, c0=c0):
+                return np.where(cv_ <= c0, lo - m - (cv_ - (lo - m)).clip(0) - 0.012 * k,
+                                hi + m + ((hi + m) - cv_).clip(0) + 0.012 * k)
+            _fill_asphalt(out, ai, ys[rest], xs[rest], fc[rest], fa[rest], LT, z, r, hfn, axis, away)
+    else:
+        c0 = 0.49
+    if mask in (1, 2) and z >= LL.MIN_ZOOM:
+        # the open side's solid line (the land avenue's median edge line): the deck pieces keep the stock one, the ramp
+        # / curb / long deck cut (ramp_open_frames) fills that strip with asphalt, so the line stopped at every ramp.
+        # Painted where the strip holds no line (sampled along the cell at the line's centre: under 30% white)
+        side = "A" if mask == 1 else "B"
+        cl = EDGE_C if side == "A" else 1.0 - EDGE_C
+        oi = out.astype(int)
+        als = np.linspace(0.08, 0.92, 24)
+        cu, cv = (als, np.full(24, cl)) if axis == "x" else (np.full(24, cl), als)
+        e = hfn(cu, cv)
+        W = netart.TILE_W[z]
+        tu, tv = netart.rot_uv(cu, cv, r)
+        xi = np.floor((tu + tv) * W / 2.0 + LT[0]).astype(int)
+        yi = np.floor((tv - tu) * W / 4.0 - e * W / 64.0 + LT[1]).astype(int)
+        ok = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+        wh = _whiteish(oi)
+        hit = np.zeros(24, bool)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                hit |= ok & wh[np.clip(yi + dy, 0, h - 1), np.clip(xi + dx, 0, w - 1)]
+        if ok.sum() >= 6 and hit[ok].mean() < 0.3:
+            surf = _asphalt(oi)
+            band = (np.abs(c - cl) <= LINE_W / 2.0) & (al > -0.02) & (al < 1.02) & surf
+            ys, xs = np.nonzero(band)
+            for y, x in zip(ys, xs):
+                out[y, x] = LL.white(z, float(lu[y, x]), float(lv[y, x]))
+            n_edge = -len(ys)
+    if mask == 3:
+        surf = _asphalt(out.astype(int)) | _whiteish(out.astype(int))
+        # the two open edges' own solid lines go (asphalt from further in)
+        for side in ("A", "B"):
+            d = c if side == "A" else 1.0 - c
+            oi = out.astype(int)
+            mx, mn = oi[:, :, :3].max(2), oi[:, :, :3].min(2)
+            # the whole band of deck surface (line, its anti-aliased edge, the asphalt around it: low saturation)
+            # takes the asphalt EDGE_SHIFT further in at the same point along the deck, so the texture continues
+            band = incell & (d >= EDGE_LINE[0]) & (d <= EDGE_LINE[1]) & (oi[:, :, 3] > 0) & (mx - mn < 36)
+            ys, xs = np.nonzero(band)
+            if len(ys):
+                sgn = 1.0 if side == "A" else -1.0
+                def away(cv_, k, sgn=sgn):
+                    return cv_ + sgn * (EDGE_SHIFT + 0.012 * (k - 1))
+                _fill_asphalt(out, ai, ys, xs, c[ys, xs], al[ys, xs], LT, z, r, hfn, axis, away)
+                n_edge += len(ys)
+        if z >= LL.MIN_ZOOM:
+            oi = out.astype(int)
+            surf = _asphalt(oi) | _whiteish(oi)
+            for cl in (c0 - MEDIAN_D, c0 + MEDIAN_D):
+                band = (np.abs(c - cl) <= LINE_W / 2.0) & (al > -0.02) & (al < 1.02) & surf
+                ys, xs = np.nonzero(band)
+                for y, x in zip(ys, xs):
+                    out[y, x] = LL.white(z, float(lu[y, x]), float(lv[y, x]))
+                n_line += len(ys)
+    _LANE_LOG.append((pid, mask, z, r, n_dash, n_line, n_edge))
+    return Image.fromarray(out, "RGBA")
+
+
+_LANE_LOG = []
+LANE_PAINT = [True]                # False: the 0.2.0 art (no markings step), for before / after comparisons
+
+
 def build_piece(pid, axis, mask, frames0, frames1):
     """-> {(layer, z, r): (img, LT)} of the variant (mask 1 A, 2 B, 3 both)."""
     sides = [s for s, b in (("A", 1), ("B", 2)) if mask & b]
@@ -1026,6 +1201,8 @@ def build_piece(pid, axis, mask, frames0, frames1):
                 i0 = tower_deck_restore(pid, axis, i0, frames0[(z, r)], z, r,
                                         None if front in sides else frames1.get((z, r)))
             i0 = despeckle(i0)
+        if LANE_PAINT[0]:
+            i0 = lane_paint(i0, frames0[(z, r)][1], pid, axis, z, r, mask)
         out[(0, z, r)] = (i0, frames0[(z, r)][1])
         if i1 is not None:
             out[(1, z, r)] = (i1, frames1[(z, r)][1])
@@ -1035,7 +1212,7 @@ def build_piece(pid, axis, mask, frames0, frames1):
 # --------------------------------------------------------------------------------------------- package build
 
 PACKAGE = "bridge_onepiece"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 NAME = {"*": "Bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente unido al de al lado"}
 
 
@@ -1086,7 +1263,7 @@ def build(pack, only=None, zooms=range(5)):
         "lang_twin": True,
         "name": PACKAGE,
         "version": VERSION,
-        "author": "netmod (streams spbridge and spbridge2, round 2026-12-06 parts 3 and 4)",
+        "author": "netmod (streams spbridge, spbridge2 and bridgelanes, round 2026-12-06 parts 3 to 5)",
         "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, "
                        "re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the "
                        "same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and "
@@ -1094,7 +1271,10 @@ def build(pack, only=None, zooms=range(5)):
                        "leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long "
                        "suspension bridges, both axes, the bridge-end ramps and the arch approach decks included (0.2.0: "
                        "no median of inner railings or curbs at the ends); the suspension towers and arch-end pylons "
-                       "keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 3 variants "
+                       "keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 0.3.0: the deck carries the "
+                       "avenue's markings (the yellow centre line of each row becomes the land avenue's white dashes, "
+                       "same footprint and phase; the inner solid line runs on over the ramps; the boulevard middle row "
+                       "gets a two-line median and loses its own edge lines). 3 variants "
                        "per piece "
                        "(side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a "
                        "game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by "
