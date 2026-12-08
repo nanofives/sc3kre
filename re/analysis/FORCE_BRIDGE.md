@@ -155,11 +155,44 @@ obeys a piece's own matrix when LANEDENSITY `ld_eval` evaluates the cell; `ld_ev
 - `sc3netmod_forcerows.c` (forcetunnel round 3) plans every forced row before row 1; `fb_pipes_row` gives it the
   FBPIPES test per row, so a pipes refusal on row 2 builds nothing.
 
+### 4d. Round 4 (stream lowbank, 2026-12-08): across water where the stock game offers no bridge (FBWATER)
+
+Release known issue 4 (verify/mods_release_1208): with Force bridge on, a road stopped at the bank and the road panel
+refused an avenue. Evidence and pictures: `verify/lowbank/RESULTS.md`. Probe: `re/tools/netmod/lb_probe.py`.
+
+Cause 1, the drag compute (measured in game, compute traced): the road / rail path's compute (path vtable 0x1002c3e8 +0xc
+= `FUN_1000488d`) marks every drag cell 0x23 or 0x24 before Apply, and `FUN_10014a23` builds only the 0x23 cells, so the
+bridge builder (manager vt+0x144, which FORCEBRIDGE wraps) never sees a span the compute refused. Over water it refuses:
+
+| rule | measured (Roadless Paradise, water 80, land 82, shore cells 81) |
+|---|---|
+| (a) fewer than 4 land cells inside the drag before or after the water | row 71, water 74..91: 70..95 valid, 71..95 and 70..94 red from the first water cell; x = 32 (water 47..54): 43..58 valid, 44..57 red. Rail the same (19..29 red, 18..30 valid). The 12-08 smoke drags all had 3 land cells on one side |
+| (b) a sloped shore cell whose fall line is not along the drag | 39..43 on row 68 (no water at all) is red from 40: the start cell [81,81,82,82] sets the step direction across the drag (the slope branch 0x100050b1..0x100052d8 calls the water test 0x100109ce on (39,67)). 8 of 230 straight crossings with 5 dry cells each side are refused this way, every one also refused as a plain land drag of its first or last 5 cells |
+| (c) a second water run | `local_78 < 2` in the cell loop (static) |
+
+Cause 2, fb_prepare (measured, nb_drive build through slot +0xf0 on the same line): "ground under the span (82) higher
+than both ends (81): a ridge". The ridge test compared the band with the ENDS, and the deck rule (lower end - 2 = 79)
+put the deck below the water surface (80).
+
+FBWATER (`SC3NETMOD_FBWATER=0` off), mode 2, road and rail, not in a session:
+
+| part | what |
+|---|---|
+| a | `FUN_1000488d` detoured at its entry (5-byte `mov eax, imm32`, the EH_prolog call stays; roadmenu's per-row calls reach it). After the stock compute: a straight drag >= 9 cells that crosses water, both end cells dry, point vector = that line, no cell blocked by the stock occupant rule of 0x10010731 (drag predicate path+0x40 vt+0xc, no occupant on a water cell), cells x path+0x94 <= budget vt+0x10, gets every cell painted 0x23 (highlighter vt+0x2c, rect pushed vt+0x58). Apply then reaches the forced plan |
+| b | `fb_deck_rule` (fb_prepare and forcerows): deck surface = lower end - 2, raised to the water surface (lowest `FUN_1001a5b5` vertex of the band's water cells) when the band holds water; the band may hold ground up to deck + 2 (the land rule's own clearance) before it counts as a ridge. Land-only bands: unchanged (ridge = the higher end) |
+| c | `fb_level_batch` (forcerows, before row 1, rows sharing axis and span): the end vertices (drag positions lo, lo+1, lo+2 and hi-1, hi, hi+1) of every line of the rows set to one height per position, the value most lines already have (tie: the higher), validate 0x1000986f / place 0x10009613; a refused vertex puts the moved ones back and refuses the drag (r_pipes / r_beside). Why (traced): a later row's approach road `FUN_100077e7` graded a vertex on the line shared with the row built before it, whose cell held that row's ramp (Protected), and refused [CONFIRMED @ 0x100077e7, occupant test with sc3_ntwrk_is_protected_piece], so a boulevard over a low bank built 2 of 3 rows |
+
+Still refused, with the reason in the Engineer's Report: an end cell in water (the drag must start and end on land), an
+occupant on a water cell or one the drag predicate refuses (stock), ground in the span more than 2 above the deck
+(`r_ridge`), the existing forcebridge refusals (occupied span, pipes / subway or another occupant beside an approach,
+columns, edge). Approach cells may be water (a bank-to-bank drag): the stock builder raises their vertices to deck + 5 /
+deck + 3 as on land.
+
 ## 5. Multiplayer
 
 A session replays a network drag from its Apply arguments (manager vt+0xf0, MP_COMMANDS.md `net`) on every PC, each
 with its own local mode, and the mode is not in the record. So in a session the block does nothing (stock drags, logged
-once; UNDER is off in a session too) and `sc3_force_bridge_blocked` gives the reason, as forcetunnel does. **Forced bridges are not replayed.** What a
+once; UNDER and FBWATER are off in a session too) and `sc3_force_bridge_blocked` gives the reason, as forcetunnel does. **Forced bridges are not replayed.** What a
 replay would take: record the mode with the `net` command and set it around the apply on every PC (the band, heights
 and refusals are computed from the cells and the terrain, which a session keeps identical).
 

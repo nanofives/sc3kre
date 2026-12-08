@@ -587,6 +587,233 @@ static int fb_pipes_row(BYTE *mgr, DWORD net, int lo, int hi, BYTE surf, int row
     return r;
 }
 
+/* ---------------------------------------------------------------- FBWATER: forced bridges across water (stream lowbank)
+ * Owner report (release 2026-12-08, known issue 4): with Force bridge on, a drag across water where the stock game offers
+ * no bridge did not cross (a road stopped at the bank, the road panel refused an avenue). Measured (verify/lowbank):
+ *  1. The stock drag compute (road / rail path vtable 0x1002c3e8 +0xc = FUN_1000488d) marks every cell of the drag 0x23
+ *     (valid) or 0x24 (red) before any build; FUN_10014a23 builds only the 0x23 cells, so the bridge builder (manager
+ *     vt+0x144, which FORCEBRIDGE wraps) never sees a span the compute refused. On a drag that crosses water the compute
+ *     refuses (a) when the drag holds fewer than 4 land cells before or after the water, (b) when a sloped cell's fall
+ *     line does not run along the drag (the slope test sets the step direction, 0x100050b1..0x100052d8, the shore cells
+ *     one unit above the water are sloped), (c) a second water run. FORCEBRIDGE's land path ran only because the compute
+ *     accepts flat land.
+ *  2. fb_prepare's ridge test compared the ground under the span with the ENDS: a bank one unit above the water (ends 81,
+ *     water 80, the land beside the water 82) read as a ridge, and the deck rule (lower end - 2 = 79) put the deck
+ *     below the water surface (80).
+ * The block, with Force bridge on (mode 2), road and rail, not in a multiplayer session:
+ *  a. FUN_1000488d is detoured at its entry (the 5-byte `mov eax, imm32` before its EH_prolog call; roadmenu's per-row
+ *     calls reach it too). After the stock compute, a straight drag of at least FB_MINCELLS cells that crosses water,
+ *     starts and ends on a dry cell, whose point vector is exactly that line, with no cell blocked by an occupant (the
+ *     stock occupant rule of 0x10010731: the drag predicate path+0x40 vt+0xc, and no occupant on a water cell), and that
+ *     the city can pay (cells x path+0x94 <= budget vt+0x10) has every cell painted 0x23. Apply then hands the whole
+ *     line to FUN_10014a23 and FORCEBRIDGE plans it as a forced bridge (span = drag minus 4 cells each end).
+ *  b. fb_deck_rule: deck surface = lower end - 2 (the land rule), raised to the water surface when the span holds water
+ *     (FUN_1001a5b5 on a water vertex = the water surface, the stock deck rule), and the ground under the span may reach
+ *     deck + 2 (the land rule's own clearance: lower end = deck + 2) before it counts as a ridge.
+ * Off: SC3NETMOD_FBWATER=0 (both parts; the stock compute and the round 3 deck rule). */
+typedef char (__fastcall *PFN_FbW)(void *t, void *edx, int x, int z);                       /* terrain vt+0x54 / +0xd0 */
+typedef char (__fastcall *PFN_FbVP)(void *mgr, void *edx, int x, int z, DWORD h, DWORD net);    /* validate / place */
+typedef void (__fastcall *PFN_FbSetAlt)(void *mgr, void *edx, int x, int z, DWORD h);          /* FUN_1001a581 ret 0xc */
+static DWORD g_fb_setalt;
+static BYTE *g_fb_m0w;
+typedef char (__fastcall *PFN_FbWc)(void *mgr, void *edx, int *cell);                       /* FUN_10016d69 ret 4 */
+static int g_fbw_on;
+
+/* the water surface under the band (-1: no water cell in the band): the lowest vertex altitude of the band's water cells
+   (FUN_1001a5b5 = terrain vt+0x48 reads the water surface on a submerged vertex), the stock walk's deck rule over its run */
+static int fb_water_top(BYTE *mgr) {
+    int i, k, top = 256;
+    for (i = g_fb_lo; i <= g_fb_hi; i++) {
+        int cell[3], x = g_fb_axis ? g_fb_fixed : i, z = g_fb_axis ? i : g_fb_fixed;
+        cell[0] = x << 8; cell[1] = z << 8; cell[2] = 0;
+        if (!((PFN_FbWc)g_fb_water)(mgr, 0, cell)) continue;
+        for (k = 0; k < 4; k++) {
+            BYTE v = 0;
+            if (((PFN_FbAlt)g_fb_alt)(mgr, 0, x + (k & 1), z + (k >> 1), &v) && (int)v < top) top = v;
+        }
+    }
+    return top > 255 ? -1 : top;
+}
+
+/* deck surface for ends ea / eb (lowest vertex of each end's 4 approach cells); *ridge = the highest ground the span
+   may hold. Land (round 1): lower end + SC3NETMOD_FBRAISE, ridge = the higher end. FBWATER: not below the water surface,
+   ridge at least deck + 2. */
+static int fb_deck_rule(BYTE *mgr, int ea, int eb, int *ridge) {
+    int lowend = ea < eb ? ea : eb, hiend = ea > eb ? ea : eb, s = lowend + g_fb_raise, w;
+    *ridge = hiend;
+    if (g_fbw_on && (w = fb_water_top(mgr)) >= 0) {
+        if (s < w) {
+            logf("forcebridge: water under the span (surface %d): deck surface %d -> %d", w, s, w);
+            s = w;
+        }
+        if (s + 2 > *ridge) *ridge = s + 2;
+    }
+    return s < 0 ? 0 : s > 250 ? 250 : s;
+}
+
+typedef char (__fastcall *PFN_FbCmp)(void *path, void *edx, LONG *st, LONG *en, void **out, LONG *bounds);
+typedef char (__fastcall *PFN_FbHl2)(void *hl, void *edx, void *pt, DWORD code);           /* highlighter vt+0x2c */
+typedef char (__fastcall *PFN_FbHlGet)(void *hl, void *edx, void *pt, DWORD *code);        /* highlighter vt+0x30 */
+typedef char (__fastcall *PFN_FbHlRect)(void *hl, void *edx, void *rect);                  /* highlighter vt+0x58 */
+typedef char (__fastcall *PFN_FbPred)(void *pred, void *edx, void *obj);                   /* drag predicate vt+0xc */
+typedef LONGLONG (__fastcall *PFN_FbFunds)(void *bud, void *edx);                           /* budget vt+0x10 */
+static BYTE *g_fbw_tramp, *g_fbw_m;
+static volatile LONG g_fbw_n_lift, g_fbw_n_kept;
+static LONG g_fbw_last[4] = { -1, -1, -1, -1 };
+
+static int fbw_net(BYTE *path) {   /* the drag predicate's vtable (path+0x40): 1 road, 2 rail, 0 any other tool */
+    BYTE *p = *(BYTE **)(path + 0x40);
+    DWORD vt;
+    if (!p || IsBadReadPtr(p, 4)) return 0;
+    vt = *(DWORD *)p;
+    return vt == (DWORD)g_fbw_m + 0x2c590 ? 1 : vt == (DWORD)g_fbw_m + 0x2c57c ? 2 : 0;
+}
+
+static void fbw_say(LONG x0, LONG z0, LONG x1, LONG z1, const char *what, int a, int b) {
+    if (g_fbw_last[0] == x0 && g_fbw_last[1] == z0 && g_fbw_last[2] == x1 && g_fbw_last[3] == z1) return;  /* hover spam */
+    g_fbw_last[0] = x0; g_fbw_last[1] = z0; g_fbw_last[2] = x1; g_fbw_last[3] = z1;
+    logf("forcebridge water: drag (%ld,%ld)..(%ld,%ld): %s (%d, %d)", x0, z0, x1, z1, what, a, b);
+}
+
+static char __stdcall fbw_compute(BYTE *path, LONG *st, LONG *en, void **out, LONG *bounds) {
+    char r = ((PFN_FbCmp)g_fbw_tramp)(path, 0, st, en, out, bounds);
+    LONG x0, z0, x1, z1;
+    int net, i, n, L, dx, dz, red = 0, water = 0;
+    if (!g_fbw_on || sc3_force_span_get() != 2 || !st || !en || sc3mp_running()) return r;
+    __try {
+        BYTE *b, *e, *hl, *terr, *lay, *pred;
+        if (!(net = fbw_net(path))) return r;
+        x0 = st[0] >> 8; z0 = st[1] >> 8; x1 = en[0] >> 8; z1 = en[1] >> 8;
+        if (x0 != x1 && z0 != z1) return r;
+        L = (int)(labs(x1 - x0) + labs(z1 - z0)) + 1;
+        if (L < FB_MINCELLS) return r;
+        dx = x1 > x0 ? 1 : x1 < x0 ? -1 : 0; dz = z1 > z0 ? 1 : z1 < z0 ? -1 : 0;
+        b = *(BYTE **)(path + 8); e = *(BYTE **)(path + 0xc);
+        hl = *(BYTE **)(path + 0x50); terr = *(BYTE **)(path + 0x54); lay = *(BYTE **)(path + 0x3c); pred = *(BYTE **)(path + 0x40);
+        if (!b || !hl || !terr || !lay || !pred) return r;
+        n = (int)((e - b) / 12);
+        for (i = 0; i < n; i++) {
+            LONG *p = (LONG *)(b + 12 * i);
+            DWORD k = 0;
+            int x = (int)(p[0] >> 8), z = (int)(p[1] >> 8), w, cell[3];
+            void *o = NULL;
+            if (n != L || x != x0 + dx * i || z != z0 + dz * i) { fbw_say(x0, z0, x1, z1, "path is not the straight line, stock", n, L); return r; }
+            if (!((PFN_FbW)VT(terr, 0xd0))(terr, 0, x, z)) return r;                      /* off the map */
+            ((PFN_FbHlGet)VT(hl, 0x30))(hl, 0, p, &k);
+            if ((k & 0xff) != 0x23) red++;
+            w = ((PFN_FbW)VT(terr, 0x54))(terr, 0, x, z) != 0;
+            water += w;
+            if (w && (i == 0 || i == n - 1)) { if (red) fbw_say(x0, z0, x1, z1, "an end cell is water, stock", x, z); return r; }
+            cell[0] = x << 8; cell[1] = z << 8; cell[2] = 0;
+            if (((PFN_FbGet)VT(lay, 0x78))(lay, 0, cell, &o) && o) {      /* the stock occupant rule of 0x10010731 */
+                char ok = !w && ((PFN_FbPred)VT(pred, 0xc))(pred, 0, o);
+                ((PFN_FbRel)VT(o, 8))(o, 0);
+                if (!ok) { if (red) fbw_say(x0, z0, x1, z1, "an occupant blocks a cell, stock", x, z); return r; }
+            }
+        }
+        if (!red || !water) return r;
+        {   LONGLONG funds = ((PFN_FbFunds)VT(*(BYTE **)(path + 0x58), 0x10))(*(BYTE **)(path + 0x58), 0);
+            if ((LONGLONG)n * *(LONG *)(path + 0x94) > funds) { fbw_say(x0, z0, x1, z1, "funds short, stock", n, *(LONG *)(path + 0x94)); return r; } }
+        for (i = 0; i < n; i++) ((PFN_FbHl2)VT(hl, 0x2c))(hl, 0, b + 12 * i, 0x23);
+        {   LONG rr[6];
+            rr[0] = (x0 < x1 ? x0 : x1) << 8; rr[1] = (z0 < z1 ? z0 : z1) << 8; rr[2] = 0;
+            rr[3] = ((x0 > x1 ? x0 : x1) + 1) << 8; rr[4] = ((z0 > z1 ? z0 : z1) + 1) << 8; rr[5] = 0;
+            ((PFN_FbHlRect)VT(hl, 0x58))(hl, 0, rr); }
+        InterlockedIncrement(&g_fbw_n_lift);
+        fbw_say(x0, z0, x1, z1, "stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water)", red, water);
+        r = 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge water: compute fault 0x%08lX", GetExceptionCode()); }
+    return r;
+}
+
+static __declspec(naked) void fbw_thunk(void) {
+    __asm {
+        push dword ptr [esp + 0x10]     ; bounds
+        push dword ptr [esp + 0x10]     ; out
+        push dword ptr [esp + 0x10]     ; end
+        push dword ptr [esp + 0x10]     ; start
+        push ecx                        ; path
+        call fbw_compute
+        ret 0x10
+    }
+}
+
+static void fbw_install(BYTE *m) {
+    BYTE *at = m + 0x488d, *t;
+    DWORD rel;
+    if (env_off("SC3NETMOD_FBWATER")) { logf("forcebridge water: off (SC3NETMOD_FBWATER=0)"); return; }
+    g_fbw_on = 1;                                         /* the deck rule (part b) even if the detour does not go in */
+    g_fbw_m = m;
+    g_fb_m0w = m;
+    if (IsBadReadPtr(at, 10) || at[0] != 0xB8 || at[5] != 0xE8) {
+        logf("### forcebridge water: FUN_1000488d entry is not mov eax / call EH_prolog: compute not detoured");
+        return;
+    }
+    rel = *(DWORD *)(at + 6);
+    if ((DWORD)(at + 10) + rel != (DWORD)m + 0x266d4) {
+        logf("### forcebridge water: FUN_1000488d entry calls 0x%08lX, not EH_prolog: compute not detoured", (DWORD)(at + 10) + rel);
+        return;
+    }
+    t = (BYTE *)VirtualAlloc(NULL, 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!t) return;
+    memcpy(t, at, 5);                                     /* mov eax, imm32 (relocated in place) */
+    t[5] = 0xE9; *(DWORD *)(t + 6) = (DWORD)(at + 5) - (DWORD)(t + 10);   /* jmp to the EH_prolog call */
+    FlushInstructionCache(GetCurrentProcess(), t, 16);
+    g_fbw_tramp = t;
+    if (!write_rel(at, 0xE9, (void *)fbw_thunk, 5)) { g_fbw_tramp = NULL; logf("### forcebridge water: detour not written"); return; }
+    logf("forcebridge water: on (drag compute FUN_1000488d detoured at its entry; deck rule clears the water)");
+}
+
+/* FBWATER part c, multi-row drags (sc3netmod_forcerows.c calls it once every row passed, before row 1). Measured
+   (verify/lowbank, boulevard over a low bank): the approach road FUN_100077e7 of a later row graded a vertex on the line it
+   shares with the row built before it, and that vertex's cells hold the earlier row's ramp, a Protected piece, so it
+   refused (the occupant test with sc3_ntwrk_is_protected_piece [CONFIRMED @ 0x100077e7]) and only some rows were built.
+   It moves a shared vertex when the row's two vertex lines differ at the approach ends. So before row 1 the end vertices
+   (drag positions lo, lo+1, lo+2 and hi-1, hi, hi+1) of every line of the rows are set to one height per position: the
+   height most of those lines already have (fewest points moved; a tie takes the higher), through the stock vertex calls
+   validate 0x1000986f / place 0x10009613. A vertex validate refuses ends the batch: the moved vertices go back and the
+   drag is refused with the FBPIPES reason. Returns 0 = done (or nothing to do), else the reason (refused, dialog shown). */
+static int fb_level_batch(BYTE *mgr, DWORD net, int axis, int lo, int hi, int l0, int l1) {
+    static const int dp[6] = { 0, 1, 2, -2, -1, 0 };
+    int moved_x[64], moved_z[64], nm = 0, k, line, n0 = 0;
+    BYTE moved_h[64];
+    if (!g_fbw_on || l1 - l0 + 1 > 8 || l1 < l0 + 2) return 0;
+    for (k = 0; k < 6; k++) {
+        int p = k < 3 ? lo + dp[k] : hi + 1 + dp[k], cnt[256], best = -1, i;
+        BYTE hv[8];
+        memset(cnt, 0, sizeof(cnt));
+        for (line = l0; line <= l1; line++) {
+            BYTE v = 0;
+            int x = axis ? line : p, z = axis ? p : line;
+            if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, x, z, &v)) return 0;
+            hv[line - l0] = v; cnt[v]++;
+        }
+        for (i = 255; i >= 0; i--) if (cnt[i] && (best < 0 || cnt[i] > cnt[best])) best = i;
+        for (line = l0; line <= l1; line++) {
+            int x = axis ? line : p, z = axis ? p : line;
+            if (hv[line - l0] == best) continue;
+            n0++;
+            if (nm >= 64 || !((PFN_FbVal)g_fb_val)(mgr, 0, x, z, (DWORD)best, net)) {
+                int pipes = 0, cx, cz, j;
+                for (cx = x - 1; cx <= x; cx++) for (cz = z - 1; cz <= z; cz++)
+                    pipes |= fb_layer_hit(mgr, 0x40, cx, cz) | fb_layer_hit(mgr, 0x44, cx, cz);
+                for (j = nm - 1; j >= 0; j--) ((PFN_FbSetAlt)g_fb_setalt)(mgr, 0, moved_x[j], moved_z[j], moved_h[j]);
+                logf("forcebridge water: rows' approach ends not levelled: vertex (%d,%d) %u -> %d refused, %d put back", x, z,
+                     hv[line - l0], best, nm);
+                InterlockedIncrement(&g_fb_n_pipes);
+                fb_refuse(mgr, pipes ? FB_R_PIPES : FB_R_BESIDE, pipes ? "rows' approach vertex (%d,%d) must move and a pipe "
+                          "or subway lies on one of its 4 cells" : "rows' approach vertex (%d,%d) must move and an occupant on "
+                          "one of its 4 cells stops it", x, z);
+                return pipes ? FB_R_PIPES : FB_R_BESIDE;
+            }
+            moved_x[nm] = x; moved_z[nm] = z; moved_h[nm] = hv[line - l0]; nm++;
+            ((PFN_FbVP)((DWORD)g_fb_m0w + 0x9613))(mgr, 0, x, z, (DWORD)best, net);
+        }
+    }
+    if (n0) logf("forcebridge water: rows' approach ends levelled before row 1: %d vertex(es) on lines %d..%d", n0, l0, l1);
+    return 0;
+}
+
 /* 0 = stock, 1 = refused (return 1 to FUN_10014a23: nothing built), 2 = forced (run the stock builder) */
 static int __stdcall fb_prepare(BYTE *mgr, int **path, int net) {
     int *head, *n, cnt = 0, x0 = 0, z0 = 0, xmin = 1 << 30, xmax = -(1 << 30), zmin = 1 << 30, zmax = -(1 << 30);
@@ -648,17 +875,17 @@ static int __stdcall fb_prepare(BYTE *mgr, int **path, int net) {
     } else {
         /* heights: the two vertices across the road at every cell, ends = the four approach cells inside the drag */
         int ea = fb_vmin(mgr, lo, lo + FB_APPROACH - 1), eb = fb_vmin(mgr, hi - FB_APPROACH + 1, hi);
-        int bmax = fb_vmax(mgr, g_fb_lo, g_fb_hi + 1), lowend = ea < eb ? ea : eb, hiend = ea > eb ? ea : eb, s;
+        int bmax = fb_vmax(mgr, g_fb_lo, g_fb_hi + 1), s, ridge;
         if (g_fb_batch) {
             g_fb_plan.on = 1; g_fb_plan.refused = 1; g_fb_plan.axis = g_fb_axis; g_fb_plan.fixed = g_fb_fixed;
             g_fb_plan.lo = g_fb_lo; g_fb_plan.hi = g_fb_hi;
         }
         if (ea < 0 || eb < 0 || bmax < 0) return fb_refuse(mgr, FB_R_EDGE, "a cell of the drag is outside the map", 0, 0);
-        if (bmax > hiend)
+        s = fb_deck_rule(mgr, ea, eb, &ridge);       /* FBWATER (stream lowbank): the deck clears the water */
+        if (bmax > ridge)
             return fb_refuse(mgr, FB_R_RIDGE, "the ground under the span (%d) is higher than both ends (%d): a ridge, not a "
-                                  "valley (Force tunnel)", bmax, hiend);
-        s = lowend + g_fb_raise;
-        g_fb_surf = (BYTE)(s < 0 ? 0 : s > 250 ? 250 : s);
+                                  "valley (Force tunnel)", bmax, ridge);
+        g_fb_surf = (BYTE)s;
         if (g_fb_batch) { g_fb_plan.refused = 0; g_fb_plan.surf = g_fb_surf; }
         logf("forcebridge: ends %d / %d, span ground max %d -> deck surface %d (lower end %+d)", ea, eb, bmax,
              g_fb_surf, g_fb_raise);
@@ -685,10 +912,8 @@ static int __stdcall fb_prepare(BYTE *mgr, int **path, int net) {
    of the drag). On 1 every vertex of the drag's box (+1 around) goes back to its height before the run, through the
    game's own setter (FUN_1001a581 -> DirtBag vt+0x84), so a forced refusal leaves the ground as it was. */
 typedef char (__fastcall *PFN_FbBuild)(void *mgr, void *edx, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
-typedef void (__fastcall *PFN_FbSetAlt)(void *mgr, void *edx, int x, int z, DWORD h);   /* FUN_1001a581 ret 0xc */
 #define FB_SNAPMAX 4096
 static BYTE g_fb_snap[FB_SNAPMAX];
-static DWORD g_fb_setalt;
 static volatile LONG g_fb_n_restored;
 
 static char __stdcall fb_forced(BYTE *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6) {
@@ -870,9 +1095,9 @@ static __declspec(naked) void fb_alt2_thunk(void) {
 /* ---------------------------------------------------------------- trace (SC3NETMOD_FBTRACE=1, diagnosis only)
    While a forced drag runs, log every validate (0x1000986f) / place (0x10009613) call of FUN_1000122a and the approach
    road call manager vt+0x150 (FUN_100077e7), with arguments and result: which stock check refuses a forced bridge. */
-typedef char (__fastcall *PFN_FbVP)(void *mgr, void *edx, int x, int z, DWORD h, DWORD net);
 typedef char (__fastcall *PFN_FbAppr)(void *mgr, void *edx, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6, DWORD a7);
 static DWORD g_fb_validate, g_fb_place, g_fb_orig150;
+static BYTE *g_fb_m0;
 
 static char __stdcall fb_tr_vp(void *mgr, int which, int x, int z, DWORD h, DWORD net) {
     char r = ((PFN_FbVP)(which ? g_fb_place : g_fb_validate))(mgr, 0, x, z, h, net);
@@ -909,18 +1134,33 @@ static __declspec(naked) void fb_tr_place(void) {
 }
 static char __stdcall fb_tr_appr_c(void *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6, DWORD a7) {
     char r = ((PFN_FbAppr)g_fb_orig150)(mgr, 0, a1, a2, a3, a4, a5, a6, a7);
-    if (g_fb_on) {
-        int *pts = (int *)a2, *head, *n, k = 0;
-        char buf[400];
-        int j = 0;
+    if (g_fb_on && !r) {   /* stream lowbank: which part of FUN_100077e7 refused (its terrain call vt+0x104(a2, rect, a4) first,
+                              then the occupants around every vertex terrain vt+0x144 marks in the rect) */
         __try {
-            head = (int *)pts[1];                 /* the point list object passed by FUN_1000122a (local_68 + 4) */
-            for (n = (int *)*head; n != head && k < 12; n = (int *)*n, k++)
-                j += _snprintf(buf + j, sizeof(buf) - j - 1, " (%d,%d,h%d)", n[2] >> 8, n[3] >> 8, n[4] >> 8);
-        } __except (EXCEPTION_EXECUTE_HANDLER) { j += _snprintf(buf + j, sizeof(buf) - j - 1, " ?"); }
-        buf[j < 0 ? 0 : j] = 0;
-        logf("forcebridge trace: approach vt+0x150 net %lu points%s -> %d", a1, buf, r);
+            BYTE *t = *(BYTE **)((BYTE *)mgr + 0x30);
+            int *rc = (int *)a3, x, z, k;
+            char cp = ((char (__fastcall *)(void *, void *, DWORD, DWORD, DWORD))VT(t, 0x104))(t, 0, a2, a3, a4);
+            logf("forcebridge trace: approach refused: rect (%d,%d)..(%d,%d), terrain vt+0x104 -> %d", rc[0] >> 8, rc[1] >> 8,
+                 rc[3] >> 8, rc[4] >> 8, cp);
+            for (x = rc[0] >> 8; x <= rc[3] >> 8; x++) for (z = rc[1] >> 8; z <= rc[4] >> 8; z++) {
+                if (!((char (__fastcall *)(void *, void *, int, int))VT(t, 0x144))(t, 0, x, z)) continue;
+                for (k = 0; k < 4; k++) {
+                    int cx = x - (k & 1), cz = z - (k >> 1), off;
+                    for (off = 0x3c; off <= 0x44; off += 4) {
+                        void *lay = *(void **)((BYTE *)mgr + off), *o = NULL;
+                        int cell[3];
+                        cell[0] = cx << 8; cell[1] = cz << 8; cell[2] = 0;
+                        if (((PFN_FbGet)VT(lay, 0x78))(lay, 0, cell, &o) && o) {
+                            logf("forcebridge trace:   vertex (%d,%d) moves: cell (%d,%d) layer +0x%x id %lu major %d", x, z, cx, cz,
+                                 off, ((PFN_FbId)((DWORD)g_fb_m0 + 0x1a93d))(o) & 0xffff, ((PFN_FbMajor)VT(o, 0x54))(o, 0));
+                            ((PFN_FbRel)VT(o, 8))(o, 0);
+                        }
+                    }
+                }
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { logf("forcebridge trace: approach detail faulted"); }
     }
+    if (g_fb_on) logf("forcebridge trace: approach vt+0x150 net %lu -> %d", a1, r);
     return r;
 }
 static __declspec(naked) void fb_tr_appr(void) {
@@ -946,6 +1186,7 @@ static void fb_trace_install(BYTE *m) {
     int i, nv = 0, np = 0;
     if (!env_on("SC3NETMOD_FBTRACE")) return;
     g_fb_validate = (DWORD)m + 0x986f;
+    g_fb_m0 = m;
     g_fb_place = (DWORD)m + 0x9613;
     for (i = 0; i < (int)(sizeof(g_fb_vsites) / 4); i++) nv += retarget_call(m, g_fb_vsites[i], 0x986f, (void *)fb_tr_validate) != 0;
     for (i = 0; i < (int)(sizeof(g_fb_psites) / 4); i++) np += retarget_call(m, g_fb_psites[i], 0x9613, (void *)fb_tr_place) != 0;
@@ -1091,13 +1332,14 @@ static void forcebridge_install(BYTE *m) {
     logf("forcebridge: armed (slot +0x144 wrapped, walk calls 0x100012eb/0x10001302/0x10001368/0x100013b9, lowering loop 0x10001dbb/0x10001df4), deck = lower end %+d, mode %d",
          g_fb_raise, sc3_force_span_get());
     fb_trace_install(m);
+    fbw_install(m);                       /* FBWATER (stream lowbank) */
     if (!env_off("SC3NETMOD_FORCEBRIDGE_KEYS")) CreateThread(NULL, 0, fb_key_thread, NULL, 0, NULL);
 }
 
 static void forcebridge_stats(void) {
     if (g_fb_n_forced || g_fb_n_refused || g_fb_n_stock)
         logf("stats(forcebridge): forced=%ld refused=%ld stock=%ld water-answers=%ld alt-answers=%ld ground-kept=%ld restored=%ld"
-             " under-crossings=%ld under-failed=%ld pier-refusals=%ld approach-refusals=%ld", g_fb_n_forced, g_fb_n_refused,
-             g_fb_n_stock, g_fb_n_water, g_fb_n_alt, g_fb_n_keep, g_fb_n_restored, g_fbx_n_made, g_fbx_n_fail, g_fbx_n_pier,
-             g_fb_n_pipes);
+             " under-crossings=%ld under-failed=%ld pier-refusals=%ld approach-refusals=%ld water-drags-lifted=%ld",
+             g_fb_n_forced, g_fb_n_refused, g_fb_n_stock, g_fb_n_water, g_fb_n_alt, g_fb_n_keep, g_fb_n_restored, g_fbx_n_made,
+             g_fbx_n_fail, g_fbx_n_pier, g_fb_n_pipes, g_fbw_n_lift);
 }

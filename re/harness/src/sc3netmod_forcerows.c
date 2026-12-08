@@ -32,6 +32,7 @@ static volatile LONG g_frows_n_calls, g_frows_n_ok, g_frows_n_refused;
 /* mode 2: 1 = every row passes the forced-bridge tests (or is not a forced bridge), 0 = refused (fb_refuse called) */
 static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const int *rb, const int *re) {
     int k, first = 0, f_axis = 0, f_fixed = 0, f_lo = 0, f_hi = 0, res = 1;
+    int nfr = 0, same = 1, l0 = 1 << 30, l1 = -(1 << 30), d_lo = 0, d_hi = 0;   /* stream lowbank: rows for fb_level_batch */
     BYTE surf = 0, f_surf = 0;                    /* deck surfaces: this row, the first row (FBPIPES, forcebridge r3) */
     int s_axis = g_fb_axis, s_fixed = g_fb_fixed, s_lo = g_fb_lo, s_hi = g_fb_hi, s_nunder = g_fb_nunder;
     if (!g_fb_armed || (net != 1 && net != 2) || sc3mp_running()) return 1;
@@ -69,13 +70,14 @@ static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const
         reuse = first && f_axis == g_fb_axis && f_lo == g_fb_lo && f_hi == g_fb_hi && g_fb_fixed >= f_fixed - 3 && g_fb_fixed <= f_fixed + 3;
         if (!reuse) {
             int ea = fb_vmin(mgr, lo, lo + FB_APPROACH - 1), eb = fb_vmin(mgr, hi - FB_APPROACH + 1, hi);
-            int bmax = fb_vmax(mgr, g_fb_lo, g_fb_hi + 1), hiend = ea > eb ? ea : eb;
+            int bmax = fb_vmax(mgr, g_fb_lo, g_fb_hi + 1), hiend, sv;
             if (ea < 0 || eb < 0 || bmax < 0) {
                 logf("forcerows: bridge row %d of %d refused before row 1: nothing built", k + 1, nrows);
                 fb_refuse(mgr, FB_R_EDGE, "a cell of the drag is outside the map", 0, 0);
                 res = 0;
                 break;
             }
+            sv = fb_deck_rule(mgr, ea, eb, &hiend);   /* stream lowbank FBWATER: the same deck / ridge rule as fb_prepare */
             if (bmax > hiend) {
                 logf("forcerows: bridge row %d of %d refused before row 1: nothing built", k + 1, nrows);
                 fb_refuse(mgr, FB_R_RIDGE, "the ground under the span (%d) is higher than both ends (%d): a ridge, not a "
@@ -83,17 +85,21 @@ static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const
                 res = 0;
                 break;
             }
-            { int lowend = ea < eb ? ea : eb, sv = lowend + g_fb_raise;
-              surf = (BYTE)(sv < 0 ? 0 : sv > 250 ? 250 : sv); }
+            surf = (BYTE)sv;
         }
         if (!first) f_surf = surf;
         /* stream forcebridge round 3, FBPIPES: the stock builder's approach earthworks on this row (pipes, subway or
            an occupant beside an approach), with this row's deck surface (the first row's when it reuses that deck) */
         if (fb_pipes_row(mgr, (DWORD)net, lo, hi, reuse ? f_surf : surf, k + 1, nrows)) { res = 0; break; }
-        if (!first) { first = 1; f_axis = g_fb_axis; f_fixed = g_fb_fixed; f_lo = g_fb_lo; f_hi = g_fb_hi; }
+        if (!first) { first = 1; f_axis = g_fb_axis; f_fixed = g_fb_fixed; f_lo = g_fb_lo; f_hi = g_fb_hi; d_lo = lo; d_hi = hi; }
+        else if (!reuse || lo != d_lo || hi != d_hi) same = 0;
+        nfr++;
+        if (g_fb_fixed < l0) l0 = g_fb_fixed;
+        if (g_fb_fixed + 1 > l1) l1 = g_fb_fixed + 1;
         logf("forcerows: bridge row %d of %d passes (%s %d, span %d..%d%s)", k + 1, nrows, g_fb_axis ? "x =" : "z =", g_fb_fixed,
              g_fb_lo, g_fb_hi, reuse ? ", reuses the first row's deck" : "");
     }
+    if (res && nfr >= 2 && same && fb_level_batch(mgr, (DWORD)net, f_axis, d_lo, d_hi, l0, l1)) res = 0;   /* FBWATER c */
     if (!res && g_fb_batch) {   /* what fb_refuse_row records: if the rows are built anyway (an older caller), they are skipped */
         g_fb_plan.on = 1; g_fb_plan.refused = 1; g_fb_plan.axis = g_fb_axis; g_fb_plan.fixed = g_fb_fixed;
         g_fb_plan.lo = g_fb_lo; g_fb_plan.hi = g_fb_hi;
