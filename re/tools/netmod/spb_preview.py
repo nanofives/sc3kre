@@ -9,6 +9,7 @@ zoom. Rows of the sheet: stock on top, one-piece below; columns: the 4 views.
     py -3.12 spb_preview.py <package dir> <out.png> [--family plain|arch|suspension|long] [--axis x|z]
                             [--rows 2|3] [--span N] [--zoom Z] [--ends N]
 --ends N keeps only the first N cells of each row (the ramp end, for close-ups). Default: every family, both axes.
+--family rail (stream hwrail1): the rail record (RAIL_GRND_Bridges.txt) and package bridge_onepiece_rail.
 """
 import os
 import sys
@@ -20,13 +21,19 @@ from PIL import Image  # noqa: E402
 import netart  # noqa: E402
 import spbridge_art as S  # noqa: E402
 
-SPANS = {"plain": 4, "arch": 7, "suspension": 12, "long": 20}
+SPANS = {"plain": 4, "arch": 7, "suspension": 12, "long": 20, "rail": 6}
+# stream hwrail1: the rail record per axis (A, B, C, D, E as (piece, state)), RAIL_GRND_Bridges.txt
+RAIL_RECORDS = {"x": ((59, 2), (16002, 0), [(90, 0), (16002, 0)], (16002, 0), (59, 0)),
+                "z": ((60, 2), (16003, 0), [(16003, 0), (91, 0)], (16003, 0), (60, 0))}
 
 
 def ramp_lift(pid, axis):
     """zoom-3 px a ramp cell stands above the deck cells' registration (whole altitude units, 8 px each): its high
     end meets the deck (55). The registration vertex is the low corner of 18051 (fit 0..14) and the high corner of
     18050 (fit -2..-16), so 40 px and 56 px."""
+    if pid in (59, 60):                            # stream hwrail1: the rail ramps (deck 0.5 +- 16 along, flat decks 58)
+        e0, k = S.RAIL_DECK[pid]
+        return round((58.0 - max(e0, e0 + k)) / 8.0) * 8.0
     fit = S.fit_deck(pid, axis)
     if not fit:
         return 40.0
@@ -89,7 +96,7 @@ def _frames(c, layer=0):
 
 def layout_row(fam, axis, n):
     """-> [(piece, state)] ramp, B.., C x k, D.., ramp for n water cells (BRIDGE_TYPES.md 2, layout)."""
-    A, B, C, D, E = (S.RECORDS if axis == "x" else S.RECORDS_Z)[fam]
+    A, B, C, D, E = RAIL_RECORDS[axis] if fam == "rail" else (S.RECORDS if axis == "x" else S.RECORDS_Z)[fam]
     k = n // len(C)
     ac = (n - k * len(C)) >> 1
     row = [B] * ac + list(C) * k
@@ -98,6 +105,10 @@ def layout_row(fam, axis, n):
 
 
 def variant_dir(pack, pid, mask):
+    if pid in dict(S.RAIL_PIECES):                 # stream hwrail1
+        idx = [p for p, _ in S.RAIL_PIECES].index(pid)
+        d = os.path.join(pack, "art", str(S.rail_variant_id(idx, mask)))
+        return d if os.path.isdir(d) else None
     for idx, (p, axis, fam) in enumerate(S.art_pieces()):
         if p == pid:
             d = os.path.join(pack, "art", str(S.variant_id(idx, mask)))

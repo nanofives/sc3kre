@@ -1,0 +1,282 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_onepiece_rail",
+ "version": "0.1.0",
+ "author": "netmod (stream hwrail1, round 2026-12-06 part 4)",
+ "description": "Parallel rail bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 6) finds rail bridges side by side with the same ends and the same piece in every row (two or three rails dragged across water or with Force bridge), and writes on each cell the variant whose side towards its twin is open: the girder there goes and the ballast runs on to the edge, so the tracks share one deck with the girders on its outer edges only. Abutments, decks and piers, both axes, 3 variants per piece (side A open, side B open, both: the middle row of three), saved as the stock piece: a game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0 (every network) or SC3NETMOD_SPB_RAIL=0 (rail only). Art built by `py -3.12 spbridge_art.py build <this folder> --net rail` from the game's frames (not shipped).",
+ "variants": [
+  {
+   "id": 32800,
+   "base": 59,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 59,
+    "png_dir": "art/32800"
+   }
+  },
+  {
+   "id": 32801,
+   "base": 59,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 59,
+    "png_dir": "art/32801"
+   }
+  },
+  {
+   "id": 32802,
+   "base": 59,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 59,
+    "png_dir": "art/32802"
+   }
+  },
+  {
+   "id": 32803,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16002,
+    "png_dir": "art/32803"
+   }
+  },
+  {
+   "id": 32804,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16002,
+    "png_dir": "art/32804"
+   }
+  },
+  {
+   "id": 32805,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16002,
+    "png_dir": "art/32805"
+   }
+  },
+  {
+   "id": 32806,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 90,
+    "png_dir": "art/32806"
+   }
+  },
+  {
+   "id": 32807,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 90,
+    "png_dir": "art/32807"
+   }
+  },
+  {
+   "id": 32808,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 90,
+    "png_dir": "art/32808"
+   }
+  },
+  {
+   "id": 32809,
+   "base": 60,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 60,
+    "png_dir": "art/32809"
+   }
+  },
+  {
+   "id": 32810,
+   "base": 60,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 60,
+    "png_dir": "art/32810"
+   }
+  },
+  {
+   "id": 32811,
+   "base": 60,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 60,
+    "png_dir": "art/32811"
+   }
+  },
+  {
+   "id": 32812,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16003,
+    "png_dir": "art/32812"
+   }
+  },
+  {
+   "id": 32813,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16003,
+    "png_dir": "art/32813"
+   }
+  },
+  {
+   "id": 32814,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16003,
+    "png_dir": "art/32814"
+   }
+  },
+  {
+   "id": 32815,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 91,
+    "png_dir": "art/32815"
+   }
+  },
+  {
+   "id": 32816,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 91,
+    "png_dir": "art/32816"
+   }
+  },
+  {
+   "id": 32817,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail bridge deck, one piece with its twin",
+    "ENGLISH": "Tablero de puente ferroviario unido al de al lado"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 91,
+    "png_dir": "art/32817"
+   }
+  }
+ ],
+ "onepiece_lines": [
+  "spb 32800 59 1 x",
+  "spb 32801 59 2 x",
+  "spb 32802 59 3 x",
+  "spb 32803 16002 1 x",
+  "spb 32804 16002 2 x",
+  "spb 32805 16002 3 x",
+  "spb 32806 90 1 x",
+  "spb 32807 90 2 x",
+  "spb 32808 90 3 x",
+  "spb 32809 60 1 z",
+  "spb 32810 60 2 z",
+  "spb 32811 60 3 z",
+  "spb 32812 16003 1 z",
+  "spb 32813 16003 2 z",
+  "spb 32814 16003 3 z",
+  "spb 32815 91 1 z",
+  "spb 32816 91 2 z",
+  "spb 32817 91 3 z"
+ ]
+}

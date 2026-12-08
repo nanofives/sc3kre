@@ -6,7 +6,7 @@ occupant). Writes OUT.txt (one row per z: '~' water, '=' water with an occupant,
 length, the first straight pair of rows (2 cells wide, along x or z) whose cells are water for exactly that many cells
 with free dry land at both ends (2 cells each side for the ramp and the approach).
 
-  py -3.12 spb_water.py OUT.txt [--spans 4,6-9,12,20] [--box X0,Z0,X1,Z1]
+  py -3.12 spb_water.py OUT.txt [--spans 4,6-9,12,20] [--box X0,Z0,X1,Z1] [--width N]
 """
 import os
 import sys
@@ -54,6 +54,7 @@ BANK_H = 2                          # --bank H: bank cells at least H above the 
 
 
 APPROACH = 4                        # land cells each side: the stock approach is validated on vertices -4..-1, +1..+4
+WIDTH = 2                           # --width N (stream hwrail1): rows across (2 = a pair; 4 = two highways side by side)
 
 
 def find(cells, box, n, used):
@@ -67,7 +68,7 @@ def find(cells, box, n, used):
         for c in range(z0 if axis == "x" else x0, (z1 if axis == "x" else x1)):
             for a in range((x0 if axis == "x" else z0) + A + 1, (x1 if axis == "x" else z1) - n - A - 1):
                 ok = True
-                for row in (c, c + 1):
+                for row in range(c, c + WIDTH):
                     at = (lambda i, row=row: k(i, row)) if axis == "x" else (lambda i, row=row: k(row, i))
                     if any(at(i) not in LAND for i in list(range(a - A - 1, a)) + list(range(a + n, a + n + A + 1))):
                         ok = False
@@ -81,12 +82,12 @@ def find(cells, box, n, used):
                     if ok and SAME_LEVEL:
                         alt = (lambda i, row=row: cells[(i, row) if axis == "x" else (row, i)]["a"])
                         lv = {alt(i) for i in range(a, a + n)}
-                        if len(lv) != 1 or (row == c + 1 and lv != lv0):
+                        if len(lv) != 1 or (row > c and lv != lv0):
                             ok = False
                         lv0 = lv
                     if not ok:
                         break
-                cellset = {(i, row) if axis == "x" else (row, i) for row in (c - 1, c, c + 1, c + 2)
+                cellset = {(i, row) if axis == "x" else (row, i) for row in range(c - 1, c + WIDTH + 1)
                            for i in range(a - A - 2, a + n + A + 2)}
                 if ok and not (cellset & used):
                     used |= cellset
@@ -106,7 +107,9 @@ def main(a):
     box = (0, 0, 255, 255)
     if "--box" in a:
         box = tuple(int(t) for t in a[a.index("--box") + 1].split(","))
-    global BANK_H, LAND, SAME_LEVEL
+    global BANK_H, LAND, SAME_LEVEL, WIDTH
+    if "--width" in a:
+        WIDTH = int(a[a.index("--width") + 1])
     SAME_LEVEL = "--level" in a
     if "--trees" in a:
         LAND = ".#"
