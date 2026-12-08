@@ -262,6 +262,6 @@ id another installed package holds; this list is the record of what is reserved 
 | 31800..31999 | `bridge_viaduct` (task viaduct): 31800..31803 pier and ramp pieces, 31804..31809 reserved, 31810..31821 one-piece forms, 31822..31999 free | 2026-12-07 (orchestrator, round 12-06 part 4) |
 | 32000..32799 | decorated bridges (task bridgedeco): `bridge_deco_lamps` / `towers` / `statues` / `obelisks`, package k at 32000 + 200 k, pieces from slot 0, one-piece forms from slot 40; used 32000..32051, 32200..32257, 32400..32457, 32600..32657 | 2026-12-07 (orchestrator, round 12-06 part 4) |
 | 32800..33599 | one-piece rail bridges (task hwrail1): `bridge_onepiece_rail` uses 32800..32817 (3 per rail bridge piece 59, 16002, 90, 60, 16003, 91, in that order); 32818..33599 free. Slots never move | 2026-12-07 (orchestrator, round 12-06 part 4) |
-| 33600..33799 | look-only twins of the slope / transition cells before an avenue or boulevard bridge (task bridgelanes) | 2026-12-08 (orchestrator, round 12-06 part 5) |
+| 33600..33799 | look-only twins of the slope / transition cells before a boulevard bridge (task bridgelanes, block ABT, package `avenue_bridge` 0.4.0): 33600..33611 used; avenues reuse avenue_lanes twins 21728..21731 | 2026-12-08 (orchestrator, round 12-06 part 5) |
 | 36000.. | landmark / growable packages (36001, 36100..36121) | 2026-11 / 12 |
 | 45000..54103, 60000..60090 | third party: thronekidd's SC3KU (Estate / farm roads, monorail; re/analysis/SC3KU_INTEGRATION.md 3.11) | not ours |
