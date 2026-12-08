@@ -1,0 +1,5 @@
+vs sc3mods_2026-12-06.zip: 952 added (916 under extras/), 128 changed, 0 removed
+vs the first 12-08 zip (no extras): 916 added, changed ['Apps/sc3netmod.dll', 'README.txt'], 0 removed
+entries also in stage/release_1208: 266 byte-equal, differing: ['mods/netmod/overlay/Apps/Sys/SYS.PAK']
+extras look files: 915, equal to the tested look folders: 915
+ledger / packs / bldimport in zip: []

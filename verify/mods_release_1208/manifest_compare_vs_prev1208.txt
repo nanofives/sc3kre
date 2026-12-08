@@ -1,0 +1,2 @@
+stage/release_1208/manifest.json vs verify/mods_release_1208/work/manifest_release_1208_prev.json: 0 added, 1 changed, 0 removed
+M Apps/sc3netmod.dll
