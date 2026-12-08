@@ -93,6 +93,9 @@ static int avl_is_m(WORD id) {
     return 0;
 }
 static void avp_line(const char *path, const char *line);     /* task avpaint: avlp (AVP block) */
+static void abt_line(const char *path, const char *line);     /* stream bridgelanes: avla (ABT block) */
+static void abt_plan(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who);
+static void abt_write(BYTE *mgr, const char *who);
 
 /* AVB (stream roadmenu round 3, 2026-12-06; orchestrator: "an avenue stays an avenue up to and across parallel bridges").
    A band may END on a row of two road bridge ramps along the band (ROAD_GRND_Bridges.txt records, A / E lists: 16067 /
@@ -195,6 +198,7 @@ static void avl_line(const char *path, const char *line) {
         return;
     }
     if (!strncmp(line, "avlp ", 5)) { avp_line(path, line); return; }
+    if (!strncmp(line, "avla ", 5)) { abt_line(path, line); return; }   /* stream bridgelanes: ABT */
     if (!strncmp(line, "avls ", 5) || !strncmp(line, "avlu ", 5) || !strncmp(line, "avlk ", 5)) {
         int u = line[3] == 'u', kc = line[3] == 'k';
         if (sscanf(line + 5, "%lu", &v) != 1 || !v || v > 0xffff || g_base[v] != (u || kc ? 11203 : 11204)) {
@@ -1426,7 +1430,9 @@ static void avl_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who)
         rb[0] = rb[1] = 0x7fffffff; rb[2] = rb[3] = -1;
         PT_DO(PT_AVL_PAVX, g_avl_post[AVL_POST_AVX](mgr, x0, z0, x1, z1, who, rb));
     }
+    abt_plan(mgr, x0, z0, x1, z1, who);                            /* stream bridgelanes: ABT keeps its cells from AVP's give-back */
     PT_DO(PT_AVP, avp_run(mgr, x0, z0, x1, z1, who));                            /* task avpaint: last, on AVL's final band map */
+    abt_write(mgr, who);                                           /* stream bridgelanes: ABT twins on the bridge approaches */
 }
 
 static void avl_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {

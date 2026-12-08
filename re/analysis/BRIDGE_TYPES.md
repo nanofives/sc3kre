@@ -137,6 +137,35 @@ side's structure is found geometrically, per frame, from the stock frames only:
 - Lighting: the slots are lit differently, so deck pixels taken from the turned frame get a per-channel gain (median
   ratio over deck points both frames show) before use; the frame's own deck is tried first.
 
+### 5.1b Lane markings (stream bridgelanes, round 2026-12-06 part 5, `bridge_onepiece` 0.3.0)
+
+Owner 2026-12-08: the avenue's white lane lines did not carry onto the bridge. Measured on top-down unwraps of the
+frames (zoom 4, all 4 slots; `verify/bridgelanes/owner_shots/00_cross_sections_zoom4.jpg`): the land avenue half
+21700 and every stock road deck share one cross-section, solid white edge lines at 0.16 / 0.84 of the cell (deck
+0.15..0.17 / 0.81..0.84, land 0.16..0.18 / 0.83..0.85) and the centre line at 0.46..0.52 (7 of 128 columns on both).
+The land half paints the centre as white dashes (`lanelines.py`: 4 per cell, dash 0.375 of the 0.25 period, centred,
+zoom 2 and up), the deck kept its yellow line. `spbridge_art.lane_paint` runs after the cut on every one-piece form
+(so `bridgemat.py`, `viaduct_art.py` and `deco_art.py` get it too):
+- mask 1 / 2: the yellow footprint becomes the land dashes (same phase: `dash_on` is symmetric inside a cell, so any
+  state and direction meets the land road), the rest of the footprint lane asphalt reflected from beside the line;
+  the open side's solid line is repainted at 0.16 where the cut removed it (ramps, curb pieces, long decks).
+- mask 3 (boulevard middle row): the yellow footprint becomes a two-line median (white, c0 +- 0.045, line width
+  0.024) and the row's own edge lines at both open edges are replaced by asphalt from 0.14 further in.
+- Zoom 0 / 1: the yellow line becomes asphalt (the land has no lines there either).
+
+### 5.1c The land cells next to the bridges (ABT block, `sc3netmod_abt.c`, `avenue_bridge` 0.4.0)
+
+AVB leaves the plain road slope rows (31 / 32) between the transition row and the ramps stock and BVB leaves every
+slope column there stock (3 plain roads with sidewalks for 1 to 3 cells on every bridge built in the lab). ABT writes
+look-only twins on them (stock base, stock lanes, saved as the base) after AVL / BV, before AVP's give-back loop
+(which skips ABT's cells and returns the rest): the avenue's own one-way slope look (avenue_lanes' `avlp` twins
+21728..21731, chosen with `avl_cross_want` for the travel side of the transition cell) and, on a boulevard,
+`avla <twin> <base> <mask>` twins 33600..33611 (`approach_art.py`: 31 / 32 / 11201 / 11202, side A / B / both open:
+the ramp cut + `lane_paint`). 21747 (BVB middle transition) draws a boulevard middle. Only ends whose transition piece
+is in place (an accepted AVB / BVB end). Off: `SC3NETMOD_ABT=0`. Slot-0 road axis of the slopes, measured from the
+yellow line: 31 / 11201 along v, 32 / 11202 along u; a local side's world side is (side at state 0 + state) & 3
+(`avl_row`'s rule), checked in game on both axes (boulevard along x and along z).
+
 ### 5.2 The rule (`re/harness/src/sc3netmod_spbridge.c`)
 
 See the file header. In short: after every ROAD retile pass and once after a city load (RBT's hooks, after AVL), every

@@ -1524,6 +1524,7 @@ static int netramp_install(BYTE *m) {
 #include "sc3netmod_sle.c"          /* task slopeend: SLE, rounded road ends on slopes (SC3NETMOD_SLE=0) */
 #include "sc3netmod_avl.c"          /* task avcore: AVL, one-way avenue halves on RBT's hooks (SC3NETMOD_AVL=0) */
 #include "sc3netmod_avp.c"          /* task avpaint: AVP, the avenue look on bands AVL leaves two-way (SC3NETMOD_AVP=0) */
+#include "sc3netmod_abt.c"          /* stream bridgelanes: ABT, avenue / boulevard look at bridge approaches (SC3NETMOD_ABT=0) */
 #include "sc3netmod_spbridge.c"     /* stream spbridge: SPB, parallel road bridges drawn as one deck (SC3NETMOD_SPB=0) */
 #include "sc3netmod_lanes.c"        /* task lanedensity: road density honours turn matrices (SC3NETMOD_LANEDENSITY) */
 #include "sc3netmod_stylepick.c"    /* task stylepick: the building style picks new buildings (SC3NETMOD_STYLEPICK=0) */
