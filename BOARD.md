@@ -40,12 +40,25 @@ and the owner said "not yet" on 2026-12-07. Part 3 is NOT in that prepared build
 | menubtn4 | MAXIS block at stock size / one border line / board edge; MENULBL sharp menu labels (`SC3RESIZE_MENULBL`) | `verify/menubtn/RESULTS.md` round 4 |
 | spbridge | parallel road bridges drawn as one bridge: SPB block (`SC3NETMOD_SPB`), netpack `bridge_onepiece` 0.1.0 (ids 31003..31119, art in MAIN gitignored, NOT installed in `stage\src`) | `verify/spbridge/RESULTS.md`, `re/analysis/BRIDGE_TYPES.md` |
 
-Open before a release:
-- Install `bridge_onepiece` into `stage\src` (about 5 min), combined smoke on main, new release prep (the 12-06b zip is stale).
-- Not run: multiplayer with SPB, a fresh non-forced one-piece bridge over water, netpack selftest to the end (stopped at 1 h, 38 passed).
-- spbridge leftovers: ramp cells 18051 / 18050 at the bridge ends keep two inner railings; specks on the long suspension deck at zoom 4.
-- New text after langrev (menu_sharp_labels row, mt_spbridge row) is unreviewed in de / fr / it / nl / sv.
-- Owner calls open: bridge type selector, median on the one-piece deck, more bridge kinds; MAXIS block size and Multijugador label under its sheet; Brick Lane ticked by default; building name translations.
+Part 4 (2026-12-07 / 08, owner answers in the brief) is merged and pushed too. All 13 DLLs build on main.
+
+| part 4 stream | what is on main | record |
+|---|---|---|
+| spbridge2 | `bridge_onepiece` 0.2.0: ramp and approach variants (no median at the ends), long deck fill; session mod check hashes netpack tables (`SC3MP_PACKCHECK`) | `verify/spbridge/RESULTS.md` round 2 |
+| bridgemat | six `bridge_mat_*` packages (grey / green long suspension, concrete / red brick suspension, steel / green arch), one per family per install | `verify/bridgemat/RESULTS.md` |
+| viaduct | `bridge_viaduct`: every road bridge as a low viaduct on concrete piers; pier variants refuse a road (`SC3NETMOD_FBVARCOL`) | `verify/viaduct/RESULTS.md` |
+| bridgedeco | `bridge_deco_lamps` / `towers` / `statues` / `obelisks`, one per span band | `verify/bridgedeco/RESULTS.md` |
+| hwrail1 | `bridge_onepiece_rail` 0.1.0 + SPB rail mode (`SC3NETMOD_SPB_RAIL`); highway needs nothing (stock draws one deck, refuses adjacent highways: U-087, U-088) | `verify/hwrail1/RESULTS.md`, `re/analysis/BRIDGE_TYPES.md` 6 |
+| selftest | netpack selftest links only the game folders: 47 of 47 in 87 s | `verify/selftest/RESULTS.md` |
+
+All bridge package art is in MAIN under `re/tools/netmod/examples/<package>/art` (gitignored). None of the bridge packages is installed in `stage\src`. Test cities: `stage\spbridge_cities`.
+
+Open before a release (owner: "not yet"):
+- Decide which bridge packages ship (viaduct, materials and decorated ones exclude each other per family), install them into `stage\src`, combined smoke, new release prep (the 12-06b zip is stale).
+- Owner calls open: session undo of an avenue takes one row (roadmenu / mpundo); SPB clearing leftovers of a demolished pair; red dots near long suspension towers; which material variants ship; viaduct scope (all spans / 6+ / one family) and pier rhythm; decorated bridge bands, road under a stone deck, decoration scale; rail: double-track drag, single shared pier, mods page row; road beside rail.
+- Not run: multiplayer with material / viaduct / decorated / rail packages; traffic per row on a viaduct pair; a boulevard rebuilt in game with the new ramps; forced avenue pair on land for the new looks (second row refused by the first row's earthworks).
+- Still open from before: Europolis 1024 forced bridge refused; a game exit with no fault after a refusal dialog (viaduct run, not investigated).
+- New text after langrev (menu_sharp_labels, mt_spbridge) left unreviewed by owner decision.
 - The reply to Blitzprog (`verify/sizeopt/RESULTS.md`) waits for the release.
 
 ## Current state, 2026-12-01 (read this first)
