@@ -236,3 +236,15 @@ Then: merge all, combined smoke, release (owner asked for the release "after eve
 | bridgemat (opus / high) | `dev\bridgemat` | Material / colour variants of the stock road bridges made from game art (e.g. the iron arch in stone, the red long suspension in grey steel, towers of one family on the deck of another). No type selector exists (owner: not now), so say how a player gets a variant with what exists (`example_bridge_style` netpack reskin, a per-city or per-install choice) and build that. Each variant must also have its one-piece forms (`spbridge_art.py`). Ids from a new grant 31200..31999 |
 | selftest (sonnet / medium) | none (main, read only on sources) | run `netpack.py selftest` to the end, however long, with progress lines; report pass / fail per check and fix nothing |
 | queued, in order, after bridgemat | | long low viaduct (repeated piers, no towers); decorated bridges (lamps, arches, towers from building art); one-piece highway and rail bridges |
+
+## After the release (owner answers 2026-12-08; `sc3mods-2026-12-08` is on GitHub, target dbb361b9)
+
+| call | answer |
+|---|---|
+| LAN | give LIVING-PC SSH access to mariano-server2 and deploy there |
+| `deploy_lan_release.sh` | fix it: target server2, final check compares the served label with the local one |
+| forum post | the owner posts it; HTML copy with the pictures handed over |
+| optional bridge looks | build an in-game selector that survives updates (next round) |
+| next round, in this order | forced bridges / tunnels in multiplayer; session undo of an avenue (one entry per drag); road under the stone decorated decks; Europolis 1024 forced span |
+| rail | NO double / triple track drag ("no quiero la funcion de doble o triple en rieles") |
+| stage cleanup | after the LAN is updated |
