@@ -53,6 +53,22 @@
  * Switches: sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0: nothing installed (stock road tool).
  * SC3RESIZE_ROADMENU_MODE=0|1|2 starts in Road / Avenue / Boulevard (tests). SC3RESIZE_ROADMENU_LOG=1: one line per
  * compute. The pick lives for the session (default Road). */
+/* TOOLPANEL (round 2026-12-09, sc3resize_toolpanel.c, #included after this file): kinds 3 (a plopped building) and 4 (the
+   airport / seaport zone tool) of this panel. Kinds 1 / 2 (Road / Rail) are untouched by it. */
+static int  tbp_on(void);
+static int  tbp_kind(BYTE *t, int *changed);
+static int  tbp_build(void *fac, BYTE *p, DWORD txt);
+static void tbp_layout(int kind, int emb, int w, int h);
+static int  tbp_cmd(DWORD id);
+static void tbp_tick(BYTE *t);
+static int  tbp_width(int emb);
+static int  tbp_height_f(void);
+static void tbp_ini(void);
+static void tbp_after_build(void);
+static void tbp_plan(int kind, int emb, int w, int h);
+static void tbp_bevels(void *R);
+#define RDM_NLAY 16                      /* layouts: (kind - 1) * 4 + why * 2 + floating, kinds 1..4 */
+static int g_rdm_fw = 236;               /* the floating window's width (RDM_W, wider for a toolpanel kind that needs it) */
 static int   g_rdm = 1, g_rdm_log, g_rdm_tab = 1;   /* g_rdm_tab: round 4 TAB key */
 static volatile LONG g_rdm_mode;             /* 0 road, 1 avenue (2 rows), 2 boulevard (3 rows) */
 static BYTE *g_rdm_nt;                       /* SIMNTWRK base */
@@ -490,6 +506,7 @@ static void rdm_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_DOCK", v, sizeof(v))) g_rdm_dockon = atoi(v);     /* roadpanel2 */
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_UNTICK", v, sizeof(v))) g_rdm_untick = atoi(v);   /* roadpanel2 */
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_EMBED", v, sizeof(v))) g_rdm_embed = atoi(v);     /* roadpanel3 */
+    tbp_ini();   /* TOOLPANEL: its switches (the panel runs for buildings with ROADMENU off too) */
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
     while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
     if (!n) { logf("ROADMENU> SIMNTWRK.DLL not loaded: off"); g_rdm = 0; return; }
@@ -627,7 +644,7 @@ static int    g_rdm_shown, g_rdm_kind;   /* kind shown: 1 road, 2 rail */
 static DWORD  g_rdm_selid;               /* radio id last seen */
 static int    g_rdm_tun_on = -1, g_rdm_bri_on = -1, g_rdm_en[2] = { -1, -1 };
 static void  *g_rdm_why_w;               /* the reason line under the controls */
-static void  *g_rdm_bgk[8];              /* background raster per layout: (kind - 1) * 4 + why * 2 + floating */
+static void  *g_rdm_bgk[RDM_NLAY];       /* background raster per layout: (kind - 1) * 4 + why * 2 + floating */
 static void  *g_rdm_tile;                /* the body tile (cSC3Buffer), kept for the rasters made later */
 static int    g_rdm_lay = -1;            /* layout shown */
 static int    g_rdm_flt = -1;            /* 1 floating, 0 docked, -1 not decided */
@@ -750,6 +767,7 @@ static void *rdm_raster(BYTE *p, int w, int h, int th) {
         RDM_FILL(RDM_FRAME, RDM_FRAME + th, w - RDM_FRAME, RDM_FRAME + th + 1, cl);
 #undef RDM_FILL
     }
+    tbp_bevels(R);   /* TOOLPANEL: raised frames under its buttons (none for Road / Rail) */
     return R;
 }
 
@@ -795,6 +813,7 @@ static void *rdm_raster_bar(BYTE *p, int w, int h, BYTE *bar) {
         RDM_FILL(x0, y1 - 1, x1, y1, lt); RDM_FILL(x1 - 1, y0, x1, y1, lt);
 #undef RDM_FILL
     }
+    tbp_bevels(R);   /* TOOLPANEL: raised frames under its buttons (none for Road / Rail) */
     logf("ROADPANEL> embedded background %d x %d from the bar filler (source [%ld %ld %ld %ld])", w, h, sr[0], sr[1], sr[2], sr[3]);
     return R;
 }
@@ -860,6 +879,7 @@ static int rdm_group(void *fac, void *win, DWORD gid, const DWORD *ids, const ch
 static void __cdecl rdm_cmd(DWORD cmd, DWORD win, void *ctx) {
     (void)ctx;
     __try {
+        if (cmd == 0x10 && win && g_rdm_shown && tbp_cmd(ho_v((void *)win, 0xe8, 0, 0, 0, 0, 0, 0))) __leave;   /* TOOLPANEL buttons */
         if (cmd == 0x10 && win && ho_v((void *)win, 0xe8, 0, 0, 0, 0, 0, 0) == RDM_ID_CLOSE && g_rdm_shown) {
             g_rdm_closed = 1;
             logf("ROADPANEL> closed with the X (the tool keeps width %s, force mode as it is): TAB or picking a tool reopens it",
@@ -875,6 +895,7 @@ static int rdm_emb(int flt) { return !flt && g_rdm_embed; }   /* the docked case
 static int rdm_height(int kind, int why, int flt) {
     int h = rdm_body_y(flt) + (kind == 1 ? 54 : 36) + (why ? 4 + 16 : 0) + RDM_FRAME + 2;
     if (rdm_emb(flt)) return g_rdm_eh;
+    if (kind >= 3) return tbp_height_f();   /* TOOLPANEL */
     return h < RDM_MINH ? RDM_MINH : h;
 }
 
@@ -882,11 +903,14 @@ static int rdm_height(int kind, int why, int flt) {
 static int rdm_text_w(const char *t) { int n = t ? lstrlenA(t) : 0; return (int)(g_rdm_pc0 + g_rdm_ppc * n * 1.03 + 8.5); }
 static int rdm_why_w(void) { return g_rdm_why_t[0] ? rdm_text_w(g_rdm_why_t) - (int)g_rdm_pc0 : 0; }
 static int rdm_emb_width(int kind, int why) {
+    if (kind >= 3) return tbp_width(1);   /* TOOLPANEL */
+    {
     int r2 = RDM_EX + g_rdm_cbw[0] + RDM_ESP + g_rdm_cbw[1], r1 = kind == 1 ? RDM_EX + g_rdm_gw1 : 0;
     if (why) r2 += RDM_ESP + rdm_why_w();
     return (r1 > r2 ? r1 : r2) + RDM_EX;
+    }
 }
-static int rdm_width(int kind, int why, int flt) { return rdm_emb(flt) ? rdm_emb_width(kind, why) : RDM_W; }
+static int rdm_width(int kind, int why, int flt) { return rdm_emb(flt) ? rdm_emb_width(kind, why) : kind >= 3 ? tbp_width(0) : RDM_W; }
 
 /* EMBEDDED: the flow layout steps each new column by the WIDEST option so far (sc3_gzwin_flow_layout keeps local_10
    across columns), so a short option after a long one leaves a gap ("Allee" after "Strasse": 11 px). Put the options
@@ -971,7 +995,7 @@ static int rdm_build(void *rt) {
     ho_str_free(s);
     ho_v(p + 0xa4, 0x54, 2, (DWORD)rdm_cmd, 0, 0, 0, 0);   /* cIGZWinGenDlg::SetCommandCallback(fn, ctx), as sc3mp_ui.c */
     if (!g_rdm_tile) g_rdm_tile = rdm_load_tile();
-    {   int k; for (k = 0; k < 8; k++) g_rdm_bgk[k] = NULL; }
+    {   int k; for (k = 0; k < RDM_NLAY; k++) g_rdm_bgk[k] = NULL; }
     /* Init needs a background before ChildAdd: the raster of the floating road layout */
     g_rdm_bgk[1] = rdm_raster(p, RDM_W, rdm_height(1, 0, 1), RDM_TITLEF);
     if (!g_rdm_bgk[1]) { logf("ROADMENU> panel background could not be made: no panel"); return 0; }
@@ -1017,10 +1041,12 @@ static int rdm_build(void *rt) {
     rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + (RDM_TITLEF - 22) / 2,
                   RDM_W - 2 * RDM_FRAME - 16 - RDM_XW - 4, 22, rdm_col(0xde, 0xdf, 0xff), 0xd);
     n += mp_button(fac, p, RDM_ID_CLOSE, "X", RDM_W - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (RDM_TITLEF - 24) / 2, RDM_XW, 24);
+    n += tbp_build(fac, p, txt);   /* TOOLPANEL: the building / zone controls, hidden */
     g_rdm_selid = ids[g_rdm_mode];
     g_rdm_tun_on = g_rdm_bri_on = -1; g_rdm_en[0] = g_rdm_en[1] = -1;
     g_rdm_lay = -1; g_rdm_flt = -1;
     logf("ROADMENU> panel built: 0x%08lX, %d controls, width %d (round 2026-12-09 layout)", (DWORD)p, n, RDM_W);
+    tbp_after_build();
     return 1;
 }
 
@@ -1113,7 +1139,7 @@ static void rdm_ini_pos(int save) {
 /* where the panel goes for the current layout: docked bottom-left, or floating at the player's spot / the round 2 spot */
 static void rdm_place(void *rt) {
     BYTE *sui = rdm_sui();
-    LONG x, y, w = RDM_W, h, cw, ch, dl, dt;
+    LONG x, y, w = g_rdm_fw, h, cw, ch, dl, dt;
     double f, hf = g_hs_ui > 1.0 ? g_hs_ui : 1.0, dw, dh;
     rdm_client(rt, &cw, &ch);
     h = g_rdm_lay >= 0 ? rdm_height((g_rdm_lay >> 2) + 1, (g_rdm_lay >> 1) & 1, g_rdm_lay & 1) : rdm_height(1, 0, 1);
@@ -1170,7 +1196,7 @@ static void rdm_place(void *rt) {
 static int rdm_is_panel(void *c) { return c && c == (void *)g_rdm_dlg; }
 
 /* controls, title, close box, drag flag, raster and height for the tool kind, the reason line and docked / floating */
-static int g_rdm_bgw[8], g_rdm_bgh[8];   /* size of each cached background */
+static int g_rdm_bgw[RDM_NLAY], g_rdm_bgh[RDM_NLAY];   /* size of each cached background */
 static void rdm_layout(void *rt, int kind, int why, int flt) {
     int lay = (kind - 1) * 4 + (why ? 2 : 0) + (flt ? 1 : 0), th = rdm_th(flt), y = rdm_body_y(flt), h, w, emb = rdm_emb(flt);
     void *c;
@@ -1182,13 +1208,23 @@ static void rdm_layout(void *rt, int kind, int why, int flt) {
         if (art && art[3] - art[1] >= 30 && art[3] - art[1] < 80) g_rdm_eh = (int)(art[3] - art[1]);
     }
     h = rdm_height(kind, why, flt); w = rdm_width(kind, why, flt);
+    if (!emb) g_rdm_fw = w;   /* TOOLPANEL: a building kind's floating window may be wider than RDM_W */
+    tbp_plan(kind, emb, w, h);   /* TOOLPANEL: control rects + button frames (nothing for Road / Rail) */
+    if (kind >= 3 && g_rdm_bgk[lay]) {   /* TOOLPANEL: each context draws its own frames: a new raster, the old one released once replaced */
+        void *old = g_rdm_bgk[lay], *nr = emb ? rdm_raster_bar(g_rdm_dlg, w, h, rdm_bar(rt)) : rdm_raster(g_rdm_dlg, w, h, th);
+        if (nr) {
+            g_rdm_bgk[lay] = nr; g_rdm_bgw[lay] = w; g_rdm_bgh[lay] = h;
+            *(void **)(g_rdm_dlg + 0xb4) = nr; *(DWORD *)(g_rdm_dlg + 0xd4) = 1;
+            ho_v(old, 0x08, 0, 0, 0, 0, 0, 0);
+        }
+    }
     if (g_rdm_bgk[lay] && (g_rdm_bgw[lay] != w || g_rdm_bgh[lay] != h)) {   /* a different size (reason text, bar height) */
         void *old = g_rdm_bgk[lay];
         g_rdm_bgk[lay] = NULL;
         if (*(void **)(g_rdm_dlg + 0xb4) != old) ho_v(old, 0x08, 0, 0, 0, 0, 0, 0);
     }
     if (!g_rdm_bgk[lay]) {
-        g_rdm_bgk[lay] = emb ? rdm_raster_bar(g_rdm_dlg, w, h, rdm_bar(rt)) : rdm_raster(g_rdm_dlg, RDM_W, h, th);
+        g_rdm_bgk[lay] = emb ? rdm_raster_bar(g_rdm_dlg, w, h, rdm_bar(rt)) : rdm_raster(g_rdm_dlg, w, h, th);
         g_rdm_bgw[lay] = w; g_rdm_bgh[lay] = h;
     }
     if (g_rdm_bgk[lay]) { *(void **)(g_rdm_dlg + 0xb4) = g_rdm_bgk[lay]; *(DWORD *)(g_rdm_dlg + 0xd4) = 1; }
@@ -1196,7 +1232,12 @@ static void rdm_layout(void *rt, int kind, int why, int flt) {
     if ((c = mp_child(g_rdm_dlg, RDM_ID_GRP2)) != NULL) ho_v(c, 0xf4, 2, 1, kind == 1 && emb ? 1 : 0, 0, 0, 0);
     if (g_rdm_why_w) ho_v(g_rdm_why_w, 0xf4, 2, 1, why ? 1 : 0, 0, 0, 0);
     if ((c = mp_child(g_rdm_dlg, RDM_ID_TITLE)) != NULL) ho_v(c, 0xf4, 2, 1, emb ? 0 : 1, 0, 0, 0);
-    if (emb) {
+    mp_vis(mp_child(g_rdm_dlg, RDM_ID_TUN), kind <= 2);   /* TOOLPANEL: the force boxes belong to Road / Rail */
+    mp_vis(mp_child(g_rdm_dlg, RDM_ID_BRI), kind <= 2);
+    tbp_layout(kind, emb, w, h);
+    if (kind >= 3) {   /* TOOLPANEL: its controls are placed; the title stays for the floating window */
+        mp_move(g_rdm_dlg, RDM_ID_TITLE, RDM_FRAME + 8, RDM_FRAME + (th - 22) / 2);
+    } else if (emb) {
         /* rows: 18 px controls, two rows split the well evenly; rail: one row in the middle */
         int y1 = (h - 36 - 4) / 3 + 3, y2 = h - 3 - (h - 36 - 4) / 3 - 18, yr = (h - 18) / 2 + 1, xb, yb;
         LONG *l;
@@ -1239,7 +1280,7 @@ static void rdm_layout(void *rt, int kind, int why, int flt) {
         }
         mp_move(g_rdm_dlg, RDM_ID_TITLE, RDM_FRAME + 8, RDM_FRAME + (th - 22) / 2);
     }
-    mp_move(g_rdm_dlg, RDM_ID_CLOSE, RDM_W - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (th - 24) / 2);
+    mp_move(g_rdm_dlg, RDM_ID_CLOSE, w - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (th - 24) / 2);
     if ((c = mp_child(g_rdm_dlg, RDM_ID_CLOSE)) != NULL) ho_v(c, 0xf4, 2, 1, flt ? 1 : 0, 0, 0, 0);
     ho_v(g_rdm_dlg, 0xf4, 2, 0x100, 0, 0, 0, 0);   /* not the game's drag (a press on the title lands on its label): rdm_mouse drags */
     {   LONG *l = (LONG *)(g_rdm_dlg + 0x80); ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + w), (DWORD)(l[1] + h), 0); }
@@ -1256,7 +1297,7 @@ static void rdm_layout(void *rt, int kind, int why, int flt) {
     }
     rdm_place(rt);
     ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
-    logf("ROADPANEL> layout %s, %s, %s: %d x %d", kind == 1 ? "road" : "rail", why ? "reason line" : "no reason line",
+    logf("ROADPANEL> layout %s, %s, %s: %d x %d", kind == 1 ? "road" : kind == 2 ? "rail" : kind == 3 ? "building (toolpanel)" : "zone (toolpanel)", why ? "reason line" : "no reason line",
          emb ? "embedded in the bar (no title, no X, no drag)" : flt ? "floating (title 32, X, drag)" : "docked (title 22)", w, h);
 }
 
@@ -1293,7 +1334,7 @@ static int rdm_mouse(UINT m, WPARAM wp, LPARAM lp) {
     }
     if (m != WM_LBUTTONDOWN || !g_rdm_dlg || !g_rdm_shown || g_rdm_flt != 1 || g_rdm_dl < 0) return 0;
     if (qx < g_rdm_dl || qx >= g_rdm_dl + g_rdm_dw || qy < g_rdm_dt || qy >= g_rdm_dt + (LONG)((RDM_FRAME + RDM_TITLEF) * g_rdm_df)) return 0;
-    if (qx >= g_rdm_dl + (LONG)((RDM_W - RDM_FRAME - 4 - RDM_XW) * g_rdm_df)) return 0;   /* the close box */
+    if (qx >= g_rdm_dl + (LONG)((g_rdm_fw - RDM_FRAME - 4 - RDM_XW) * g_rdm_df)) return 0;   /* the close box */
     g_rdm_drag = 1;
     g_rdm_dq[0] = qx; g_rdm_dq[1] = qy; g_rdm_d0[0] = g_rdm_dl; g_rdm_d0[1] = g_rdm_dt;
     if (g_hwnd) SetCapture(g_hwnd);
@@ -1316,7 +1357,7 @@ static void rdm_tick(void) {
     RDM_SPSET sset; RDM_SPGET sget;
     void *rt, *o;
     static int busy, posread;
-    if (!g_rdm || !g_rdm_nt || busy) return;   /* ChildAdd / Show paint, and the paint runs this pass */
+    if (((!g_rdm || !g_rdm_nt) && !tbp_on()) || busy) return;   /* ChildAdd / Show paint, and the paint runs this pass */
     busy = 1;
     __try {
         /* UNTICK: after the build that armed it, once no multi-row build is running */
@@ -1331,8 +1372,19 @@ static void rdm_tick(void) {
         if (!g_rdm_panel) __leave;
         t = rp_cur_tool(&view);
         if (t && !IsBadReadPtr(t, 4)) {
-            if (*(DWORD *)t == (DWORD)g_rdm_nt + 0x2bef8) kind = 1;
-            else if (*(DWORD *)t == (DWORD)g_rdm_nt + 0x2c048) kind = 2;
+            if (g_rdm && g_rdm_nt && *(DWORD *)t == (DWORD)g_rdm_nt + 0x2bef8) kind = 1;
+            else if (g_rdm && g_rdm_nt && *(DWORD *)t == (DWORD)g_rdm_nt + 0x2c048) kind = 2;
+            else {   /* TOOLPANEL: a building or the airport / seaport zone tool; a new context lays the panel out again */
+                int chg = 0;
+                kind = tbp_kind(t, &chg);
+                if (kind && chg && g_rdm_shown && kind == g_rdm_kind) {
+                    LONG cw, ch; double la;
+                    rdm_client(rz_ui_root(), &cw, &ch);
+                    g_rdm_lay = -1;
+                    g_rdm_flt = rdm_fits(rz_ui_root(), cw, ch, kind, 0, &la) == 1 ? 0 : 1;
+                    g_rdm_lart = la;
+                }
+            }
         }
         if (!kind || (void *)t != g_rdm_tool) {   /* another tool, or the tool picked again: a closed panel comes back */
             if (g_rdm_closed) logf("ROADPANEL> tool changed: the closed panel will show again");
@@ -1349,7 +1401,8 @@ static void rdm_tick(void) {
             void *tl = mp_child(g_rdm_dlg, RDM_ID_TITLE);
             BYTE s2[0x20];
             {   char tt[96];   /* round 4: the road title names the key */
-                lstrcpynA(tt, kind == 1 ? SC3TR(es, "resize.roadmenu_title", "Calles", "Roads") : SC3TR(es, "resize.roadmenu_title_rail", "V\xed" "as", "Rail"), 80);
+                lstrcpynA(tt, kind == 1 ? SC3TR(es, "resize.roadmenu_title", "Calles", "Roads") : kind == 2 ? SC3TR(es, "resize.roadmenu_title_rail", "Ví" "as", "Rail")
+                              : kind == 3 ? SC3TR(es, "resize.tbp_title_bld", "Edificio", "Building") : SC3TR(es, "resize.tbp_title_zone", "Zona", "Zone"), 80);
                 if (kind == 1 && g_rdm_tab) lstrcatA(tt, " (TAB)");
                 ho_str(s2, tt); }
             if (tl) ho_v(tl, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0);
@@ -1365,7 +1418,7 @@ static void rdm_tick(void) {
             rdm_show(1);
             ho_v(g_rdm_dlg, 0x50, 0, 0, 0, 0, 0, 0);   /* PullToFront */
             ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
-            logf("ROADMENU> panel shown for the %s tool", kind == 1 ? "road" : "rail");
+            logf("ROADMENU> panel shown for the %s tool", kind == 1 ? "road" : kind == 2 ? "rail" : kind == 3 ? "building" : "zone");
         }
         /* width (the embedded layout reads its one-row group, ids RDM_ID_ROAD2.., the same order) */
         o = NULL;
@@ -1395,8 +1448,8 @@ static void rdm_tick(void) {
             DWORD idk[2]; int *last[2];
             const char *why[2];
             /* forcetunnel / forcebridge: NULL = usable, else a reason in the game's language. net 1 road, 2 rail */
-            why[0] = rdm_blocked(0, kind); why[1] = rdm_blocked(1, kind);
-            if (!sset || !sget) why[0] = why[1] = SC3TR(ho_spanish(), "resize.roadmenu_noforce", "T\xfanel y puente forzados: no instalados", "Forced tunnel and bridge: not installed");
+            why[0] = kind <= 2 ? rdm_blocked(0, kind) : NULL; why[1] = kind <= 2 ? rdm_blocked(1, kind) : NULL;
+            if ((!sset || !sget) && kind <= 2) why[0] = why[1] = SC3TR(ho_spanish(), "resize.roadmenu_noforce", "T\xfanel y puente forzados: no instalados", "Forced tunnel and bridge: not installed");
             {   const char *w = why[0] ? why[0] : why[1] ? why[1] : "";
                 if (g_rdm_why_w && lstrcmpA(w, g_rdm_why_t)) {
                     BYTE s2[0x20];
@@ -1439,7 +1492,8 @@ static void rdm_tick(void) {
             rdm_wait:
                 rdm_layout(rt, kind, w[0] != 0, g_rdm_flt); }
             idk[0] = RDM_ID_TUN; idk[1] = RDM_ID_BRI; last[0] = &g_rdm_tun_on; last[1] = &g_rdm_bri_on;
-            for (k = 0; k < 2; k++) {
+            if (kind >= 3) tbp_tick(t);   /* TOOLPANEL: its boxes, the rotation caption, the look label */
+            for (k = 0; kind <= 2 && k < 2; k++) {
                 void *cb = NULL, *cw = mp_child(g_rdm_dlg, idk[k]);
                 int on;
                 if (cw) ho_v(cw, 0xf4, 2, 2, why[k] ? 0 : 1, 0, 0, 0);   /* greyed: no export, or the stream says why not */

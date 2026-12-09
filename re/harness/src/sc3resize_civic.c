@@ -508,7 +508,8 @@ static void cd_tick(void) {
 
 /* the list window for one base and its looks L[0..n-1] (L[0] = original): index picked, -1 = closed / Esc / failed.
    Game thread, inside GetCommand. reward = 1 (REWARDLOOK): inside the Rewards list's own command, which already holds
-   the sim pause (or NOPAUSE skipped it on purpose), so no pause of our own; reward wording in the description. */
+   the sim pause (or NOPAUSE skipped it on purpose), so no pause of our own; reward wording in the description.
+   reward = 3 (toolpanel, round 2026-12-09): reward wording, with our own pause (opened from the tool panel). */
 static int cd_dialog(DWORD base, const CV_LOOK *L, int n, int reward) {
     BYTE *S = (BYTE *)GetModuleHandleA("SIMUI.DLL"), *obj;
     void *city = NULL, *gz, *cat = NULL, *win = NULL, *wm, *cache, *layer, *bud = NULL, *mw;
@@ -522,7 +523,8 @@ static int cd_dialog(DWORD base, const CV_LOOK *L, int n, int reward) {
     __try {
         city = (void *)((CD_F0)(S + 0x8e7da))();
         if (!city) { logf("CIVDLG> no city: window not opened"); return -1; }
-        if (!reward) { ho_v(city, 0x21c, 0, 0, 0, 0, 0, 0); paused = 1; }     /* SimHiddenPause, as 0x10011919 */
+        if (!(reward & 1) || (reward & 2)) { ho_v(city, 0x21c, 0, 0, 0, 0, 0, 0); paused = 1; }   /* SimHiddenPause, as 0x10011919
+                                                   (reward | 2: a reward look list opened from the tool panel, outside the Rewards command) */
         gz = (void *)((CD_F0)(S + 0x8489d))();
         if (!gz || !(ho_v(gz, 0xc, 3, 0xe3091435, 0xa308d9ad, (DWORD)&cat, 0, 0) & 0xff) || !cat) {
             logf("CIVDLG> catalog class 0xe3091435 not created"); goto out; }
@@ -568,7 +570,7 @@ static int cd_dialog(DWORD base, const CV_LOOK *L, int n, int reward) {
             }
             wsprintfA(t, SC3TR(es, "resize.cd_lookn", "Aspecto %d de %d", "Look %d of %d"), i + 1, n);
             cd_setstr(item, 0x22f291ae, t);
-            if (L[i].style && reward) {                                         /* REWARDLOOK */
+            if (L[i].style && (reward & 1)) {                                   /* REWARDLOOK */
                 wsprintfA(t, i ? SC3TR(es, "resize.rl_desc_look", "Estilo %s, con el arte del propio juego. Es la misma recompensa, con el mismo efecto.",
                                        "%s style, the game's own art. The same reward, with the same effect.")
                                : SC3TR(es, "resize.rl_desc_stock", "La recompensa original del juego, en el estilo de esta ciudad (%s).",

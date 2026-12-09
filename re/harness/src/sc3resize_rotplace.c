@@ -95,6 +95,19 @@ static int rp_label(BYTE *view, char *out, int cap) {
     return out[0] != 0;
 }
 
+/* one rotation step for the current square building tool t (TAB, Shift+TAB, or the tool panel's Girar button, round
+   2026-12-09 toolpanel: both go through here, so the key and the button stay one state). Game window thread. */
+static void rp_step(BYTE *t, int back, const char *why) {
+    int mine;
+    {   int r = rp_rot_of(t, &mine);
+        g_rp_tool = t; memcpy(g_rp_key, t + 0x108, 12);
+        g_rp_rot = (r + (back ? 3 : 1)) & 3; }
+    logf("ROTPLACE> %s%s: rotation %d (%d degrees), tool 0x%08lX key 0x%08lX 0x%08lX 0x%08lX footprint %ux%u%s",
+         why, back ? " (Shift, back)" : "", g_rp_rot, g_rp_rot * 90, (DWORD)t, g_rp_key[0], g_rp_key[1], g_rp_key[2],
+         t[0x116] + 1, t[0x117] + 1, mine ? " (Mover)" : "");
+    __try { ph_repost(t); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+}
+
 /* rz_wndproc, game window thread. 1 = the message was ours (swallow it). */
 static int rp_key(UINT m, WPARAM wp, LPARAM lp) {
     BYTE *t, *view;
@@ -117,13 +130,8 @@ static int rp_key(UINT m, WPARAM wp, LPARAM lp) {
     g_rp_swallow = 1;
     if (lp & 0x40000000) return 1;   /* auto-repeat: one step per press */
     back = GetKeyState(VK_SHIFT) < 0;
-    {   int r = rp_rot_of(t, &mine);
-        g_rp_tool = t; memcpy(g_rp_key, t + 0x108, 12);
-        g_rp_rot = (r + (back ? 3 : 1)) & 3; }
-    logf("ROTPLACE> TAB%s: rotation %d (%d degrees), tool 0x%08lX key 0x%08lX 0x%08lX 0x%08lX footprint %ux%u%s",
-         back ? " (Shift, back)" : "", g_rp_rot, g_rp_rot * 90, (DWORD)t, g_rp_key[0], g_rp_key[1], g_rp_key[2],
-         t[0x116] + 1, t[0x117] + 1, mine ? " (Mover)" : "");
-    __try { ph_repost(t); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    rp_step(t, back, "TAB");
+    (void)mine;
     return 1;
 }
 

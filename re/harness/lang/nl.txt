@@ -1826,3 +1826,27 @@ resize.mt_bridgepick=Bruggen: type kiezen
 bridgepick.note_price=Aangevinkt: het type dat het spel zelf kiest. Meer constructie kost meer.
 # en: Bridges: price by structure
 resize.mt_bridgeprice=Bruggen: prijs naar constructie
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Building panel in the bar
+resize.mt_toolpanel=Gebouwpaneel in de balk
+# en: Asia
+resize.tbp_as=Azië
+# en: Details
+resize.tbp_details=Details
+# en: Europe
+resize.tbp_eu=Europa
+# en: %d of %d: %s
+resize.tbp_lookof=%d van %d: %s
+# en: Looks
+resize.tbp_looks=Uiterlijk
+# en: America
+resize.tbp_na=Amerika
+# en: Original
+resize.tbp_orig=Origineel
+# en: Rotate: %d degrees
+resize.tbp_rotate=Draaien %d°
+# en: Building
+resize.tbp_title_bld=Gebouw
+# en: Zone
+resize.tbp_title_zone=Zone
