@@ -1259,8 +1259,10 @@ static void forcebridge_xinstall(BYTE *m) {
 
 /* ---------------------------------------------------------------- the road tool panel (stream roadmenu) */
 /* begin 1 before the first row of a multi-row drag (avenue / boulevard), 0 after the last: rows share one plan */
+static void bp_batch(int begin);   /* BRIDGEPICK (sc3netmod_bridgepick.c): one bridge type for every row */
 __declspec(dllexport) void __cdecl sc3_force_bridge_batch(int begin) {
     g_fb_plan.on = 0;
+    bp_batch(begin);
     InterlockedExchange(&g_fb_batch, begin ? 1 : 0);
 }
 

@@ -1762,3 +1762,57 @@ forcebridge.r_beside=Brücke nicht erzwingbar: Etwas neben einer Zufahrt verhind
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Sharp menu text
 menulbl.page_box=Scharfe Menütexte
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build the bridge for $%s?
+bridgepick.ask=Die Brücke für $%s bauen?
+# en: Build the bridge for $%s (%d rows)?
+bridgepick.ask_rows=Die Brücke für $%s bauen (%d Reihen)?
+# en: This span crosses %d cells. Bridge types that fit:
+bridgepick.head=Dieses Brückenfeld überquert %d Felder. Passende Brückentypen:
+# en: No
+bridgepick.no=Nein
+# en: no picture
+bridgepick.nopic=kein Bild
+# en: Ticked when it opens: the one the game picks by itself. Same price for all.
+bridgepick.note=Beim Öffnen markiert: der Typ, den das Spiel selbst wählt. Gleicher Preis für alle.
+# en: Bridge (type %d)
+bridgepick.other=Brücke (Typ %d)
+# en: Arch, green painted iron
+bridgepick.pkg_arch_green=Bogenbrücke, grünes Eisen
+# en: Arch, grey painted steel
+bridgepick.pkg_arch_steel=Bogenbrücke, grauer Stahl
+# en: Lamp-lined viaduct
+bridgepick.pkg_deco_lamps=Viadukt mit Laternen
+# en: Stone bridge with obelisks
+bridgepick.pkg_deco_obelisks=Steinbrücke mit Obelisken
+# en: Memorial bridge with statues
+bridgepick.pkg_deco_statues=Denkmalbrücke mit Statuen
+# en: Stone bridge with gate towers
+bridgepick.pkg_deco_towers=Steinbrücke mit Tortürmen
+# en: Long suspension, green steel
+bridgepick.pkg_long_green=Lange Hängebrücke, grüner Stahl
+# en: Long suspension, grey steel
+bridgepick.pkg_long_grey=Lange Hängebrücke, grauer Stahl
+# en: Suspension, concrete towers
+bridgepick.pkg_susp_concrete=Hängebrücke, Betontürme
+# en: Suspension, red brick towers
+bridgepick.pkg_susp_redbrick=Hängebrücke, rote Ziegeltürme
+# en: Low viaduct
+bridgepick.pkg_viaduct=Niedriges Viadukt
+# en: Arch (original)
+bridgepick.stock_arch=Bogenbrücke (Original)
+# en: Long suspension (original)
+bridgepick.stock_long=Lange Hängebrücke (Original)
+# en: Girder (original)
+bridgepick.stock_plain=Balkenbrücke (Original)
+# en: Rail bridge (original)
+bridgepick.stock_rail=Eisenbahnbrücke (Original)
+# en: Suspension (original)
+bridgepick.stock_susp=Hängebrücke (Original)
+# en: Bridge
+bridgepick.title=Brücke
+# en: Yes
+bridgepick.yes=Ja
+# en: Bridges: choose the type
+resize.mt_bridgepick=Brücken: Typ wählen

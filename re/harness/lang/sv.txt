@@ -1762,3 +1762,57 @@ forcebridge.r_beside=Kan inte tvinga bron: något bredvid en påfart hindrar mar
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Sharp menu text
 menulbl.page_box=Skarpa menytexter
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build the bridge for $%s?
+bridgepick.ask=Bygga bron för $%s?
+# en: Build the bridge for $%s (%d rows)?
+bridgepick.ask_rows=Bygga bron för $%s (%d rader)?
+# en: This span crosses %d cells. Bridge types that fit:
+bridgepick.head=Detta brospann korsar %d rutor. Brotyper som passar:
+# en: No
+bridgepick.no=Nej
+# en: no picture
+bridgepick.nopic=ingen bild
+# en: Ticked when it opens: the one the game picks by itself. Same price for all.
+bridgepick.note=Markerad när fönstret öppnas: den spelet väljer själv. Samma pris för alla.
+# en: Bridge (type %d)
+bridgepick.other=Bro (typ %d)
+# en: Arch, green painted iron
+bridgepick.pkg_arch_green=Bågbro, grönt järn
+# en: Arch, grey painted steel
+bridgepick.pkg_arch_steel=Bågbro, grått stål
+# en: Lamp-lined viaduct
+bridgepick.pkg_deco_lamps=Viadukt med lyktor
+# en: Stone bridge with obelisks
+bridgepick.pkg_deco_obelisks=Stenbro med obelisker
+# en: Memorial bridge with statues
+bridgepick.pkg_deco_statues=Minnesbro med statyer
+# en: Stone bridge with gate towers
+bridgepick.pkg_deco_towers=Stenbro med porttorn
+# en: Long suspension, green steel
+bridgepick.pkg_long_green=Lång hängbro, grönt stål
+# en: Long suspension, grey steel
+bridgepick.pkg_long_grey=Lång hängbro, grått stål
+# en: Suspension, concrete towers
+bridgepick.pkg_susp_concrete=Hängbro, betongtorn
+# en: Suspension, red brick towers
+bridgepick.pkg_susp_redbrick=Hängbro, torn av rött tegel
+# en: Low viaduct
+bridgepick.pkg_viaduct=Låg viadukt
+# en: Arch (original)
+bridgepick.stock_arch=Bågbro (original)
+# en: Long suspension (original)
+bridgepick.stock_long=Lång hängbro (original)
+# en: Girder (original)
+bridgepick.stock_plain=Balkbro (original)
+# en: Rail bridge (original)
+bridgepick.stock_rail=Järnvägsbro (original)
+# en: Suspension (original)
+bridgepick.stock_susp=Hängbro (original)
+# en: Bridge
+bridgepick.title=Bro
+# en: Yes
+bridgepick.yes=Ja
+# en: Bridges: choose the type
+resize.mt_bridgepick=Broar: välj typ
