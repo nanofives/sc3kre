@@ -1762,3 +1762,57 @@ forcebridge.r_beside=Impossible de forcer le pont : un élément à côté d'un 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Sharp menu text
 menulbl.page_box=Textes du menu nets
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build the bridge for $%s?
+bridgepick.ask=Construire le pont pour $%s ?
+# en: Build the bridge for $%s (%d rows)?
+bridgepick.ask_rows=Construire le pont pour $%s (%d rangées) ?
+# en: This span crosses %d cells. Bridge types that fit:
+bridgepick.head=Cette travée franchit %d cases. Types de pont possibles :
+# en: No
+bridgepick.no=Non
+# en: no picture
+bridgepick.nopic=pas d'image
+# en: Ticked when it opens: the one the game picks by itself. Same price for all.
+bridgepick.note=Coché à l'ouverture : celui que le jeu choisit seul. Même prix pour tous.
+# en: Bridge (type %d)
+bridgepick.other=Pont (type %d)
+# en: Arch, green painted iron
+bridgepick.pkg_arch_green=Pont en arc, fer vert
+# en: Arch, grey painted steel
+bridgepick.pkg_arch_steel=Pont en arc, acier gris
+# en: Lamp-lined viaduct
+bridgepick.pkg_deco_lamps=Viaduc à lampadaires
+# en: Stone bridge with obelisks
+bridgepick.pkg_deco_obelisks=Pont de pierre à obélisques
+# en: Memorial bridge with statues
+bridgepick.pkg_deco_statues=Pont monumental à statues
+# en: Stone bridge with gate towers
+bridgepick.pkg_deco_towers=Pont de pierre à tours
+# en: Long suspension, green steel
+bridgepick.pkg_long_green=Grand pont suspendu, acier vert
+# en: Long suspension, grey steel
+bridgepick.pkg_long_grey=Grand pont suspendu, acier gris
+# en: Suspension, concrete towers
+bridgepick.pkg_susp_concrete=Pont suspendu, tours en béton
+# en: Suspension, red brick towers
+bridgepick.pkg_susp_redbrick=Pont suspendu, tours en brique rouge
+# en: Low viaduct
+bridgepick.pkg_viaduct=Viaduc bas
+# en: Arch (original)
+bridgepick.stock_arch=Pont en arc (original)
+# en: Long suspension (original)
+bridgepick.stock_long=Grand pont suspendu (original)
+# en: Girder (original)
+bridgepick.stock_plain=Pont à poutres (original)
+# en: Rail bridge (original)
+bridgepick.stock_rail=Pont ferroviaire (original)
+# en: Suspension (original)
+bridgepick.stock_susp=Pont suspendu (original)
+# en: Bridge
+bridgepick.title=Pont
+# en: Yes
+bridgepick.yes=Oui
+# en: Bridges: choose the type
+resize.mt_bridgepick=Ponts : choisir le type

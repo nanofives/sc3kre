@@ -245,3 +245,64 @@ not treated.
 - Mixed neighbours (road beside rail): not built. They do not fall out of this code: the twin test needs the same piece
   in both rows, the decks stand at different heights (road 55, rail 58), and road and rail bridges of one length belong
   to different families with different piece layouts. Owner call.
+
+## 7. The player picks the type (stream bridgepick, round 2026-12-09, BRIDGEPICK)
+
+Owner 2026-12-09: "si al construir un puente la longitud permite varios tipos que al elegir si o no el panel muestre que
+tipo de puentes hay disponibles". Built as option 3 of section 3 (the question becomes the chooser), with the record
+swapped at the question itself. Results and pictures: `verify/bridgepick/RESULTS.md`.
+
+### 7.1 Where (disassembly of FUN_1000122a, SIMNTWRK 2.0.949)
+
+| what | where |
+|---|---|
+| L (water cells, `local_28`) | `[ebp-0x24]`, set at 0x10001449 (`inc eax`, the extent + 1) |
+| axis | byte `[ebp+0xf]` (`param_2._3_1_`), 1 = along z, set at 0x10001445 / 0x1000148e |
+| netType | `[ebp+0x10]`; the vector end `[ebp+0x14]` (param_4 reused) |
+| record walk | 0x10001468..0x100014b6: ESI steps through the vector; it stops at the first record with `[esi+4] == axis` and `[esi+8] <= L`, ESI = record + 0xc, byte `[ebp-0xe]` = 1 [CONFIRMED @ 0x10001483..0x10001488] |
+| price | 0x100014b8: budget vt+0x54(0x3e82) x L (EDI), the same for every record |
+| question | 0x100014fc `call dword ptr [eax+0x140]` (push price, push 0x28b / 0x2d2), `sete [ebp-0x5d]` = declined |
+| decode | 0x1000153c..0x10001620: the five lists are copied from ESI into locals; the layout (k, ac) at 0x10001621 reads only the copies |
+
+So the record the builder lays is the one ESI points at when the question returns. sc3netmod BRIDGEPICK patches the 6-byte
+call at 0x100014fc to its own thunk (`sc3netmod_bridgepick.c`), which keeps ESI on the stack, answers, and pops it back.
+Nothing else in the function changes. Off: `SC3NETMOD_BRIDGEPICK=0` (the call is not patched).
+
+### 7.2 Which types are offered
+
+For one drag: every record of the game's own Bridges vector (`DAT_100323b0` road, `DAT_100323b8` rail: the stock file
+or the installed packages' merged one) plus every SHIPPED record (`k_bp_road` / `k_bp_rail`, generated from
+ROAD / RAIL_GRND_Bridges.txt of the GOG install), with the span's axis and minLen <= L, the same content listed once,
+longest band first. The game's own pick is selected when the window opens. With the release's installed packages
+(the four decorated looks) a road span lists:
+
+| L | types | stock pick |
+|---|---:|---|
+| 1..5 | 2 (obelisks, girder) | obelisks |
+| 6..9 | 4 (+ statues, arch) | statues |
+| 10..17 | 6 (+ gate towers, suspension) | gate towers |
+| 18+ | 8 (+ lamp viaduct, long suspension) | lamp viaduct |
+
+An optional look from `extras\bridge_looks` (a material variant or the viaduct) replaces the decorated record of its
+band in the vector, so the list then shows it instead (the chooser lists what the vector holds: files, not a menu). Rail
+has one record per axis: no window (the stock question). A picked stock family whose record a package deleted builds
+stock pieces (saved as themselves).
+
+Types above the span's band are not offered (the game's own minLen rule). Measured with the test switch
+`SC3NETMOD_BRIDGEPICK_ALL=1`: the long suspension record on a 6-cell span laid `16067.2, 11266 x 6, 16067.0`, k = 0, only
+the B / D deck piece, no towers and no cables (picture `verify/bridgepick/owner_shots/08`). The suspension family on a
+short span gets B / D = 88 (a plain deck), the arch family B / D = 18069 (the approach deck, no arch).
+
+### 7.3 Rows, forced bridges, multiplayer
+
+- Avenue / boulevard (roadmenu): `sc3_force_bridge_batch(1) .. (0)` brackets the rows; forcebridge.c calls `bp_batch`.
+  The first row's window shows the price times the rows (sc3resize ROADMENU `g_rdm_inb` / `g_rdm_ask_rows_left`), its
+  answer and look go to every later row (the same family or package on that row's own axis record, if it fits its span,
+  else that row's stock pick). One look on every row keeps SPB's one-piece rule (same piece at every step). When the first
+  row went through the stock question (one type), every row does (ONEASK as before).
+- Force bridge: the forced span reaches the same question, so the window opens on land too. Not when forcebridge planned
+  a crossing over a network under the span (`g_fb_nunder`): that plan was made for the stock pick, so the stock pick is
+  built.
+- Multiplayer: never in a session (`sc3mp_running`). A session records the drag and answers its questions Yes at apply on
+  every PC (`sc3mp_cmd.c` ask_answer), so a pick made on one PC could not replay: the session builds the stock pick.
+  Replaying a pick would need a byte in the `net` record (the drag's record) and the apply to set it before the commit.

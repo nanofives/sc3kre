@@ -9253,6 +9253,7 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_modtrain"),  "Trenes modernos (1960+)", "Modern trains (1960+)" }, NULL, "SC3SIMRUN_MODTRAIN" },   /* moderntrain 2026-12-02: sc3simrun MODTRAIN */
     { { SC3KEY("resize.mt_roadmenu"),  "Calles: avenida de un trazo", "Roads: avenue in one drag" }, NULL, "SC3RESIZE_ROADMENU" },   /* roadmenu 2026-12-06: sc3resize ROADMENU, 20th feature row: 84 + 20 x 14 = 364, inside 366 */
     { { SC3KEY("resize.mt_spbridge"),  "Puentes paralelos en uno", "Parallel bridges as one" }, NULL, "SC3NETMOD_SPB" },   /* spbridge 2026-12-07: sc3netmod SPB (one-piece parallel road bridges) */
+    { { SC3KEY("resize.mt_bridgepick"), "Puentes: elegir el tipo", "Bridges: choose the type" }, NULL, "SC3NETMOD_BRIDGEPICK" },   /* bridgepick 2026-12-09: sc3netmod BRIDGEPICK + this file's chooser window */
     { { SC3KEY("resize.mt_sandbox"),   "Sandbox: sin abandono",   "Sandbox: no abandonment" }, NULL, "+SC3SIMRUN_SANDBOX" },
     { { SC3KEY("resize.mt_gentle"),    "Abandono más suave",   "Gentler abandonment" },    NULL, "+SC3SIMRUN_GENTLE" },
     { { SC3KEY("resize.mt_nopause"),   "Sin pausa en ventanas",   "No pause in pop-ups" },    NULL, "+SC3SIMRUN_NOPAUSE" },   /* nopause 2026-11-21: sc3simrun NOPAUSE */
@@ -11575,6 +11576,7 @@ static int rz_text_focus(void);
 #include "sc3resize_mpcmd.c"       /* MPMODCMD: Mover, build-over, TAB rotation, rebuild, salt as multiplayer session commands */
 #include "sc3resize_ghostplace.c"  /* GHOSTPLACE: building ghost while placing, Q style key, no look window (SC3RESIZE_GHOST=0) */
 #include "sc3resize_roadmenu.c"    /* ROADMENU: Road / Avenue / Boulevard width pick, one drag lays 2 or 3 rows (SC3RESIZE_ROADMENU=0) */
+#include "sc3resize_bridgepick.c"  /* BRIDGEPICK: the bridge type chooser window, export sc3resize_bridgepick_ask (sc3netmod SC3NETMOD_BRIDGEPICK=0) */
 
 /* FRAMEDUMP (diag, task hudclick 2026-10-15). SC3RESIZE_FRAMEDUMP=<abs prefix>: when the file <prefix>req exists, the
  * next client-sized Blt onto the primary writes its source rect (the frame exactly as presented, after any HUDSCALE
@@ -16957,6 +16959,7 @@ static void __stdcall fnlog_enter(int idx, DWORD *f) {
         wx_tick();   /* WEATHER: re-request rain on a new city view */
         ft_tick();   /* FORESTTOOL: paint the 7th Paisaje button when its flyout opens */
         rdm_tick();  /* ROADMENU: the width panel while the road / rail tool is held */
+        bpw_tick();  /* BRIDGEPICK: the chooser's controls on the first frame of its modal loop */
         ssw_tick();  /* STYLESETS: start the Styles window UI timer */
         if (g_census_ms && GetTickCount() >= g_census_ms) { g_census_ms = 0; rz_census(); }
         if (g_hudlab) rz_hudlab_tick();

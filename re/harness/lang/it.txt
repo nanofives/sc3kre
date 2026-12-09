@@ -1762,3 +1762,57 @@ forcebridge.r_beside=Impossibile forzare il ponte: qualcosa accanto a un accesso
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Sharp menu text
 menulbl.page_box=Testi del menu nitidi
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build the bridge for $%s?
+bridgepick.ask=Costruire il ponte per $%s?
+# en: Build the bridge for $%s (%d rows)?
+bridgepick.ask_rows=Costruire il ponte per $%s (%d file)?
+# en: This span crosses %d cells. Bridge types that fit:
+bridgepick.head=Questa campata attraversa %d caselle. Tipi di ponte possibili:
+# en: No
+bridgepick.no=No
+# en: no picture
+bridgepick.nopic=nessuna immagine
+# en: Ticked when it opens: the one the game picks by itself. Same price for all.
+bridgepick.note=Selezionato all'apertura: quello che il gioco sceglie da solo. Stesso prezzo per tutti.
+# en: Bridge (type %d)
+bridgepick.other=Ponte (tipo %d)
+# en: Arch, green painted iron
+bridgepick.pkg_arch_green=Ponte ad arco, ferro verde
+# en: Arch, grey painted steel
+bridgepick.pkg_arch_steel=Ponte ad arco, acciaio grigio
+# en: Lamp-lined viaduct
+bridgepick.pkg_deco_lamps=Viadotto con lampioni
+# en: Stone bridge with obelisks
+bridgepick.pkg_deco_obelisks=Ponte di pietra con obelischi
+# en: Memorial bridge with statues
+bridgepick.pkg_deco_statues=Ponte monumentale con statue
+# en: Stone bridge with gate towers
+bridgepick.pkg_deco_towers=Ponte di pietra con torri
+# en: Long suspension, green steel
+bridgepick.pkg_long_green=Ponte sospeso lungo, acciaio verde
+# en: Long suspension, grey steel
+bridgepick.pkg_long_grey=Ponte sospeso lungo, acciaio grigio
+# en: Suspension, concrete towers
+bridgepick.pkg_susp_concrete=Ponte sospeso, torri in cemento
+# en: Suspension, red brick towers
+bridgepick.pkg_susp_redbrick=Ponte sospeso, torri in mattoni rossi
+# en: Low viaduct
+bridgepick.pkg_viaduct=Viadotto basso
+# en: Arch (original)
+bridgepick.stock_arch=Ponte ad arco (originale)
+# en: Long suspension (original)
+bridgepick.stock_long=Ponte sospeso lungo (originale)
+# en: Girder (original)
+bridgepick.stock_plain=Ponte a travi (originale)
+# en: Rail bridge (original)
+bridgepick.stock_rail=Ponte ferroviario (originale)
+# en: Suspension (original)
+bridgepick.stock_susp=Ponte sospeso (originale)
+# en: Bridge
+bridgepick.title=Ponte
+# en: Yes
+bridgepick.yes=Sì
+# en: Bridges: choose the type
+resize.mt_bridgepick=Ponti: scegliere il tipo

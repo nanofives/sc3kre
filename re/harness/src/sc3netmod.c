@@ -1531,6 +1531,7 @@ static int netramp_install(BYTE *m) {
 #include "sc3netmod_stylepick.c"    /* task stylepick: the building style picks new buildings (SC3NETMOD_STYLEPICK=0) */
 #include "sc3netmod_forcebridge.c"  /* task forcebridge: FORCEBRIDGE, bridges forced over land (SC3NETMOD_FORCEBRIDGE=0) */
 #include "sc3netmod_forcerows.c"    /* round 3 forcetunnel: FORCEROWS, all forced rows planned before row 1 (SC3NETMOD_FORCEROWS=0) */
+#include "sc3netmod_bridgepick.c"   /* stream bridgepick 12-09: BRIDGEPICK, bridge type chooser (SC3NETMOD_BRIDGEPICK=0) */
 
 /* ============================================================ arming */
 
@@ -1544,6 +1545,7 @@ static DWORD WINAPI watcher(LPVOID param) {
     netramp_install(m);                                          /* NETRAMP: table slots + classifier (section 4) */
     tmpl_install(m);                                             /* TMPL: multi-cell templates (task multitile) */
     forcebridge_install(m);                                      /* FORCEBRIDGE (task forcebridge) */
+    bridgepick_install(m);                                       /* BRIDGEPICK (stream bridgepick 12-09) */
     forcetunnel_install(m);                                      /* FORCETUNNEL: "Force tunnel" drags (round 12-06) */
     CreateThread(NULL, 0, lanedensity_thread, NULL, 0, NULL);   /* LANEDENSITY (task lanedensity) */
     if (!g_nvariants) { logf("### READY: no variants in the table, nothing patched"); return 0; }
@@ -1578,6 +1580,7 @@ static DWORD WINAPI watcher(LPVOID param) {
                  g_n_cross_map, g_n_pred_map, g_n_saved_base);
         bridge_stats();                  /* task netbridge */
         forcebridge_stats();             /* task forcebridge */
+        bridgepick_stats();              /* stream bridgepick */
     }
 }
 

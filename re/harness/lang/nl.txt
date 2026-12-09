@@ -1762,3 +1762,57 @@ forcebridge.r_beside=Brug forceren kan niet: iets naast een oprit blokkeert het 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Sharp menu text
 menulbl.page_box=Scherpe menuteksten
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Build the bridge for $%s?
+bridgepick.ask=De brug bouwen voor $%s?
+# en: Build the bridge for $%s (%d rows)?
+bridgepick.ask_rows=De brug bouwen voor $%s (%d rijen)?
+# en: This span crosses %d cells. Bridge types that fit:
+bridgepick.head=Deze overspanning kruist %d vakken. Passende brugtypen:
+# en: No
+bridgepick.no=Nee
+# en: no picture
+bridgepick.nopic=geen afbeelding
+# en: Ticked when it opens: the one the game picks by itself. Same price for all.
+bridgepick.note=Aangevinkt bij openen: het type dat het spel zelf kiest. Zelfde prijs voor alle.
+# en: Bridge (type %d)
+bridgepick.other=Brug (type %d)
+# en: Arch, green painted iron
+bridgepick.pkg_arch_green=Boogbrug, groen ijzer
+# en: Arch, grey painted steel
+bridgepick.pkg_arch_steel=Boogbrug, grijs staal
+# en: Lamp-lined viaduct
+bridgepick.pkg_deco_lamps=Viaduct met lantaarns
+# en: Stone bridge with obelisks
+bridgepick.pkg_deco_obelisks=Stenen brug met obelisken
+# en: Memorial bridge with statues
+bridgepick.pkg_deco_statues=Monumentale brug met beelden
+# en: Stone bridge with gate towers
+bridgepick.pkg_deco_towers=Stenen brug met poorttorens
+# en: Long suspension, green steel
+bridgepick.pkg_long_green=Lange hangbrug, groen staal
+# en: Long suspension, grey steel
+bridgepick.pkg_long_grey=Lange hangbrug, grijs staal
+# en: Suspension, concrete towers
+bridgepick.pkg_susp_concrete=Hangbrug, betonnen torens
+# en: Suspension, red brick towers
+bridgepick.pkg_susp_redbrick=Hangbrug, rode bakstenen torens
+# en: Low viaduct
+bridgepick.pkg_viaduct=Laag viaduct
+# en: Arch (original)
+bridgepick.stock_arch=Boogbrug (origineel)
+# en: Long suspension (original)
+bridgepick.stock_long=Lange hangbrug (origineel)
+# en: Girder (original)
+bridgepick.stock_plain=Liggerbrug (origineel)
+# en: Rail bridge (original)
+bridgepick.stock_rail=Spoorbrug (origineel)
+# en: Suspension (original)
+bridgepick.stock_susp=Hangbrug (origineel)
+# en: Bridge
+bridgepick.title=Brug
+# en: Yes
+bridgepick.yes=Ja
+# en: Bridges: choose the type
+resize.mt_bridgepick=Bruggen: type kiezen
