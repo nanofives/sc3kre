@@ -15,6 +15,20 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Round 2026-12-09: owner feedback on 12-08b (merged on main, NOT released)
+
+Brief: `re/sessions/ROUND_2026-12-09_owner_feedback.md`. All five streams merged, all 13 DLLs build.
+
+| stream | what is on main | record |
+|---|---|---|
+| roadpanel2 | Roads panel follows the dialog scale for Road and Rail; docked left of the bottom bar or floating with X + drag bar; force boxes untick after a successful build | `verify/roadpanel2/RESULTS.md` |
+| ftberlin | Force tunnel no longer switches itself off at start-up when roadmenu wrapped the manager slots first (FTSLOTWRAP); trees were never the cause | `verify/ftberlin/RESULTS.md` |
+| berlint | highway fork junctions (stock 15149 cells) drawn and routed: HWFORK + package `highway_fork`, 10 junctions in Berlin, Frankfurt, Moscow | `verify/berlint/RESULTS.md` |
+| bridgepick | "Puente" window: pick the bridge family when the span fits several (BRIDGEPICK); thumbnails made by `bridgepick_thumbs.py` at stage time | `verify/bridgepick/RESULTS.md` |
+| underbridge2 | roads / rail under every release bridge look at every height the art covers, refusals before the drag; `bridge_underpass` 0.4.0 (34000..34575) | `verify/underbridge2/RESULTS.md` |
+
+Before a release: install `highway_fork` and `bridge_underpass` 0.4.0 (art in MAIN examples, gitignored) into `stage\src` and remanifest; generate the bridgepick thumbnails into the stage; rebuild `extrasridge_looks` with 0.4.0. Owner calls open: panel spot / floating position memory / 16:9 cut; chooser always vs 3+ types vs Shift, per-type prices, multiplayer pick; stock long / arch and material looks under-deck art. Found, not fixed: road highlight left on tunnel cells after a forced avenue.
+
 ## Released 2026-12-09: `sc3mods-2026-12-08b` (GitHub + LAN)
 
 Point release on target `6e70b4ab`: only `Apps\sc3resize.dll` changed (menulbl2: the sharp main menu labels were drawn
