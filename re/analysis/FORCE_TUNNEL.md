@@ -73,3 +73,32 @@ Terraform prices: Raise / LowerTerrain add `units x BudgetLayer GetCost(9) / 4` 
 - Highway forced tunnels (`FUN_1001ca1a`, 2 lanes, the 4 HWAY tables): not done.
 - Avenue rows are planned one at a time: a refused later row leaves the earlier rows built. Planning all rows first
   needs the row count and side from roadmenu before row 1.
+
+## 4. Round 2026-12-09 (stream ftberlin): "always an error" in Berlin
+
+Owner: Force tunnel on flat ground with trees in Berlin always failed (sc3mods-2026-12-08b). Results:
+`verify/ftberlin/RESULTS.md`.
+
+- **Cause: start-up order race, not the trees.** `forcetunnel_install` accepted manager slots +0x138 / +0x140 only when
+  they held the stock functions (SIMNTWRK 0x1001ca1a / 0x10006018). sc3resize's roadmenu wraps +0x140 (`rdm_ask`, one
+  question per avenue) from its own thread, and both threads wait for SIMNTWRK. When roadmenu got there first the log
+  said `### forcetunnel: ... does not hold the shipped +0x138 / +0x140 - FORCETUNNEL OFF` and Force tunnel was off for
+  the whole session: the Road / Rail panel greyed the box with "Tunel forzado desactivado", F9 had no handler. Measured
+  2 of 6 starts on 2026-12-09 (one of them the first, cold start; live +0x140 = sc3resize.dll+0x82e0).
+- **Fix FTSLOTWRAP** (`ft_slot_ok`, off `SC3NETMOD_FTSLOTWRAP=0`): a slot we only call through counts as shipped when it
+  holds the stock function or a wrapper in another module (our calls go through the vtable, so the wrapper runs as it
+  does for the stock builders). A slot pointing elsewhere inside SIMNTWRK (another build) still turns the block off.
+- **Trees do not block.** Occupant scan of Berlin (`re/tools/netmod/ftb_scan.py`): 8,048 tree cells, all occupant type 5
+  on manager layer +0x3c (SIMGEOM flora vtable +0x29bcc), ids 7..12 and 7001..7056 (no clash with the portal ids 63 / 64 /
+  18019.. that `ft_tunnel_overlap` looks for). `ft_cell_free` and the stock `FUN_10009613` let type 5 through, and
+  `FUN_10009613` removes the flora of the 4 cells around each moved vertex (layer +0x3c vt+0x48 when vt+0x74). Nothing is
+  charged for the trees, as in the stock tunnel and road builders. Built over trees in Berlin: road, rail, Avenue,
+  40 cells, 7 cells.
+- Other occupants (static, from `ft_cell_free`): on the run's two road and two portal cells the stock portal rule applies
+  (nothing, flora, or a non-Protected piece this network may replace). Everywhere else the ground moves only under
+  nothing or flora: any other occupant type (buildings, other networks, power lines included) refuses with "hay un
+  edificio u otra red". The Berlin scan found only types 1, 2 and 5 in the three layers, so zoned empty land does not
+  refuse. Rubble and water pipes: not measured [UNCERTAIN: occupant type of rubble; whether pipes sit in these layers].
+- Seen, not fixed (roadmenu row loop, `sc3resize_roadmenu.c`): after a forced Avenue the tunnel cells of both rows show
+  the Road highlight colour until the city is reloaded (zoom does not clear it; the drag highlighter grid reads 0 there).
+  Also in round 3's `r3/t_pass_after.jpg`. Single-row forced tunnels do not show it.
