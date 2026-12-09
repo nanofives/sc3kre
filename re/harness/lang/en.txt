@@ -307,6 +307,10 @@ forcebridge.r_pipes=Cannot force the bridge: water pipes or subway under an appr
 forcebridge.r_ridge=Cannot force the bridge: the ground is higher than both ends (Force tunnel)
 # sc3netmod_forcebridge.c
 forcebridge.r_under=Cannot pass this network under the bridge here (bridge type or ground level)
+forcebridge.r_ulook=Cannot pass under this bridge: its type has no crossing underneath
+forcebridge.r_uhigh=Cannot pass under the bridge here: the ground is too high and the line would touch the deck
+forcebridge.r_ulow=Cannot pass under the bridge here: the ground is too far below the deck
+forcebridge.r_udig=Cannot pass under the bridge here: something beside the crossing blocks the earthworks
 
 # ---- forcetunnel
 # sc3netmod_forcetunnel.c

@@ -900,3 +900,7 @@ xferhint.nosub=Transbordo: NO, no toca el metro (solo estación de tren)
 xferhint.ok=Transbordo: SÍ, tren y metro llevan a otras estaciones
 xferhint.row=Transbordo:
 xferhint.rule=toca por cualquier lado, sin esquinas; del tren sale al metro y del metro al tren
+forcebridge.r_ulook=No se puede pasar bajo este puente: su tipo no tiene cruce por debajo
+forcebridge.r_uhigh=No se puede pasar bajo el puente aquí: el suelo está muy alto y la vía tocaría el tablero
+forcebridge.r_ulow=No se puede pasar bajo el puente aquí: el suelo está demasiado bajo bajo el tablero
+forcebridge.r_udig=No se puede pasar bajo el puente aquí: algo junto al cruce impide mover el terreno

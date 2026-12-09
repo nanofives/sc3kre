@@ -1737,6 +1737,10 @@ forcebridge.r_ridge=Kan inte tvinga bron: marken är högre än båda ändarna (
 forcebridge.r_pier=Kan inte korsa här: en bropelare står i vägen
 # en: Cannot pass this network under the bridge here (bridge type or ground level)
 forcebridge.r_under=Kan inte dra nätet under bron här (brotyp eller marknivå)
+forcebridge.r_ulook=Kan inte passera under den här bron: brotypen har ingen undergång
+forcebridge.r_uhigh=Kan inte passera under bron här: marken är för hög, linjen skulle nå brobanan
+forcebridge.r_ulow=Kan inte passera under bron här: marken ligger för långt under brobanan
+forcebridge.r_udig=Kan inte passera under bron här: något bredvid korsningen hindrar markarbetet
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the game did not accept the drag, nothing was built

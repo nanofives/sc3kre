@@ -188,6 +188,38 @@ occupant on a water cell or one the drag predicate refuses (stock), ground in th
 columns, edge). Approach cells may be water (a bank-to-bank drag): the stock builder raises their vertices to deck + 5 /
 deck + 3 as on land.
 
+### 4e. Round 5 (stream underbridge2, 2026-12-09): every deck look, every height, multi-row, the Rail tool
+
+Owner: "corregir la lógica para pasar caminos debajo de un puente". Lab `re/tools/netmod/ub_lab.py`, 192 game cases
+before / after, table and pictures in `verify/underbridge2/RESULTS.md`.
+
+Causes measured: (1) `g_fbx` matched 12 stock deck ids exactly, so every decorated / material look, every one-piece
+form and the stock long-suspension and arch decks stopped the road; (2) a crossing only at drop 2 / 3, checked after the
+stock drag (silent stop for ends 2+ apart and valleys); (3) arch piers 18057 / 18067 / 18058 / 18068 and long towers
+11300 / 16049 were not columns; (4) one deck cell's two neighbours were checked, so 2- and 3-row bridges never got a
+crossing, and SPB's twin test compared a crossing's id with the deck look; (5) the Rail tool's path cell test
+FUN_10010731 asks the rail drag predicate FUN_1001ade7 (vtable 0x1002c57c, flags 0x20800 or id 0xe / 0xf), which
+refuses every road bridge piece, so a real Rail drag stopped one cell before a road deck [measured, Frida on
+FUN_10010731]; (6) the 0.3.0 art drew no layer 1 (front railings).
+
+Rules now (switch `SC3NETMOD_FBUNDER2=0`: round 3 rules; `SC3NETMOD_UBADJ` cut / fill limit, default 2;
+`SC3NETMOD_UBRAIL=0`: no rail predicate wrap):
+
+| part | rule |
+|---|---|
+| deck table | `fbx_build` at the first drag: the 32 stock deck pieces of the Bridges records (road x / z, rail) and every variant of one through `g_base`; a one-piece form's look through SPB's `g_spb_base` |
+| crossing | `ubx <crossing> <deck look> <deck state> <under net> <drop>` lines (bridge_underpass 0.4.0, manifest key `underpass_lines`): same network = a variant of the deck's stock piece written at the deck's state; other network = a variant of 69 written at axis ^ (deck is rail) |
+| before the drag | per run of consecutive deck cells: art for the look and network (`r_ulook`), one deck height, an art drop within `UBADJ` of every vertex (`r_uhigh` / `r_ulow`); the vertices then go to deck + that drop (FUN_1001a581) when they differ, refused when a vertex's 4 cells hold anything but bridge pieces, crossings, trees, the dragged network, or a pipe / subway (`r_udig`); put back when the drag builds nothing |
+| after the drag | the network on both outer sides: each deck cell gets the crossing of the piece it holds then, then an SPB pass |
+| columns | + long towers and arch piers; road across a road column judged by the column's own axis (`fb_col_axis`) |
+| order b | the Bridges record's piece and state at the kept cell (`fbx_layout2`) need a crossing at the measured drop, else refused before the build (no cut under a built road) |
+| Rail tool | rail predicate answers 1 for a road deck / road column only when called from FUN_10010731 (return address 0x10010731..0x100107d1) |
+| SPB | `g_spb_xdeck` / `g_spb_xst`: a crossing counts as its deck look and deck state in the run walk, the axis test, the twin test and the form mask; crossing looks have SPB forms |
+
+Art drops from the deck undersides (zoom-3 frames, units above the deck surface): plain / suspension 4.4, arch
+4.9..5.0, rail 5.25, long suspension 3.4; a car needs about 1.4 (the 0.3.0 drop-3 case): drops 0..3, long 0..2. Tier A
+(release looks) is in 0.4.0; tier B (stock long / arch looks) and the material looks are refused with `r_ulook`.
+
 ## 5. Multiplayer
 
 A session replays a network drag from its Apply arguments (manager vt+0xf0, MP_COMMANDS.md `net`) on every PC, each

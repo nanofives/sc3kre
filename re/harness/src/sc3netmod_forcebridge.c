@@ -107,7 +107,8 @@ static int fb_vmax(BYTE *mgr, int a, int b) { return fb_vext(mgr, a, b, 1); }
 /* refuse the whole drag before anything is built or terraformed, nothing charged: the game's own Engineer's Report with
    the reason in the game's text language (force_span_dialog, sc3netmod_forcespan.c; the stock bridge refusal text if
    the text hook is not in place), the detail in sc3netmod.log */
-enum { FB_R_OCCUPIED = 1, FB_R_EDGE, FB_R_RIDGE, FB_R_COLUMN, FB_R_PIER, FB_R_UNDER, FB_R_PIPES, FB_R_BESIDE };
+enum { FB_R_OCCUPIED = 1, FB_R_EDGE, FB_R_RIDGE, FB_R_COLUMN, FB_R_PIER, FB_R_UNDER, FB_R_PIPES, FB_R_BESIDE,
+       FB_R_ULOOK, FB_R_UHIGH, FB_R_ULOW, FB_R_UDIG };   /* round 4 (underbridge2): under a deck */
 static const char *fb_reason(int r) {
     int es = fb_es();
     switch (r) {
@@ -132,6 +133,18 @@ static const char *fb_reason(int r) {
     case FB_R_PIPES: return SC3TR(es, "forcebridge.r_pipes",
         "No se puede forzar el puente: hay tuber\xed" "as o metro bajo un acceso",
         "Cannot force the bridge: water pipes or subway under an approach");
+    case FB_R_ULOOK: return SC3TR(es, "forcebridge.r_ulook",
+        "No se puede pasar bajo este puente: su tipo no tiene cruce por debajo",
+        "Cannot pass under this bridge: its type has no crossing underneath");
+    case FB_R_UHIGH: return SC3TR(es, "forcebridge.r_uhigh",
+        "No se puede pasar bajo el puente aqu\xed" ": el suelo est\xe1" " muy alto y la v\xed" "a tocar\xed" "a el tablero",
+        "Cannot pass under the bridge here: the ground is too high and the line would touch the deck");
+    case FB_R_ULOW: return SC3TR(es, "forcebridge.r_ulow",
+        "No se puede pasar bajo el puente aqu\xed" ": el suelo est\xe1" " demasiado bajo bajo el tablero",
+        "Cannot pass under the bridge here: the ground is too far below the deck");
+    case FB_R_UDIG: return SC3TR(es, "forcebridge.r_udig",
+        "No se puede pasar bajo el puente aqu\xed" ": algo junto al cruce impide mover el terreno",
+        "Cannot pass under the bridge here: something beside the crossing blocks the earthworks");
     case FB_R_BESIDE: return SC3TR(es, "forcebridge.r_beside",
         "No se puede forzar el puente: algo junto a un acceso impide mover el terreno",
         "Cannot force the bridge: something beside an approach blocks the earthworks");
@@ -185,23 +198,157 @@ static int fb_refuse(BYTE *mgr, int reason, const char *detail, int a, int b) {
  * cells beside it touch the under road's cells only diagonally, so the crossing cell is the only place a trip could
  * hop and its matrix closes it. A road drag passes a road deck only when it runs ACROSS the deck (the previous path
  * cell is beside the deck cell across the deck's axis; a drag along a bridge keeps the stock stop). */
-typedef struct { WORD span, axis, net, var, same; } FbDeck;   /* axis 0 = the deck runs along x; net 1 road, 2 rail deck */
-static const FbDeck g_fbx[] = {
-    {16002, 0, 2, 30100, 0}, {16003, 1, 2, 30101, 0},
-    {88, 0, 1, 30102, 30112}, {11268, 0, 1, 30103, 30113}, {11269, 0, 1, 30104, 30114}, {82, 0, 1, 30105, 30115},
-    {81, 0, 1, 30106, 30116}, {11271, 1, 1, 30107, 30117}, {11270, 1, 1, 30108, 30118}, {11272, 1, 1, 30109, 30119},
-    {11274, 1, 1, 30110, 30120}, {11273, 1, 1, 30111, 30121},
-};
+/* Round 4 (stream underbridge2, 2026-12-09, SC3NETMOD_FBUNDER2=0: the round 3 rules below the stone decks etc. stay
+ * off, see fbx_build). Owner: "corregir la logica para pasar caminos debajo de un puente". Measured before (ub_lab.py,
+ * 160 cases): the deck table knew 12 stock ids by exact id, so every decorated / material look, every one-piece form and
+ * the stock long suspension and arch decks stopped the road at the deck; a crossing was written only at a drop of 2 or
+ * 3 and that check ran after the stock drag (a silent stop); the arch piers and the long towers were not columns.
+ * Now: the deck table holds every stock deck piece of the 8 ROAD and the RAIL Bridges records and every variant of one
+ * (g_base: decorated, material, viaduct looks, one-piece forms), built at the first drag (fbx_build); the crossing to
+ * write comes from the `ubx <crossing> <deck look> <deck state> <under net> <drop>` lines of bridge_underpass 0.4.0
+ * (one set of art per look, from the look's own frames, drops 0..3, 0..2 under the long suspension deck); every check
+ * runs before the stock drag and refuses with a reason; the ground of a crossing cell may be cut or filled by up to
+ * SC3NETMOD_UBADJ (2) units to reach a drop the look has art for; a road under a 2- or 3-row bridge crosses every row;
+ * SPB treats a crossing as its look (one-piece forms of the crossings, sc3netmod_spbridge.c). */
+typedef struct { WORD span, axis, net, look; } FbDeck;   /* span = the deck piece (stock or variant), axis 0 = along x,
+                                                            net 1 road / 2 rail deck, look = the look its crossings use */
+#define FBX_MAX 2048
+static FbDeck g_fbx[FBX_MAX];
+static int g_fbx_n = -1;                 /* -1: not built yet (fbx_build at first use, after every table is read) */
+static WORD g_fbx_k[65536];              /* piece id -> deck index + 1 */
+static BYTE g_fbx_isx[65536];            /* 1 = a crossing piece: a ubx line's or an SPB form of one */
+typedef struct { WORD x, look; BYTE dst, unet, drop; } FbUbx;
+#define UBX_MAX 4096
+static FbUbx g_ubx[UBX_MAX];
+static int g_ubx_n, g_ubx_legacy;
+static int g_fb_adj = 2;                 /* SC3NETMOD_UBADJ: the most a crossing cell's ground is cut or filled */
 static int g_fbx_same_on;
-static const WORD g_fb_cols[] = { 90, 91, 87, 11265, 83, 11275 };          /* piers and towers: reach the ground */
-static const BYTE g_fb_col_net[] = { 2, 2, 1, 1, 1, 1 };
-#define FBX_N ((int)(sizeof(g_fbx) / sizeof(g_fbx[0])))
+static const WORD g_fb_decks[][3] = {    /* the stock deck pieces of the Bridges records: id, axis, network */
+    {88, 0, 1}, {11268, 0, 1}, {11269, 0, 1}, {82, 0, 1}, {81, 0, 1}, {11266, 0, 1}, {11301, 0, 1}, {11302, 0, 1},
+    {11303, 0, 1}, {11304, 0, 1}, {18069, 0, 1}, {18059, 0, 1}, {18061, 0, 1}, {18063, 0, 1}, {18065, 0, 1},
+    {11271, 1, 1}, {11270, 1, 1}, {11272, 1, 1}, {11274, 1, 1}, {11273, 1, 1}, {16048, 1, 1}, {16050, 1, 1},
+    {16051, 1, 1}, {16052, 1, 1}, {16053, 1, 1}, {18070, 1, 1}, {18060, 1, 1}, {18062, 1, 1}, {18064, 1, 1},
+    {18066, 1, 1}, {16002, 0, 2}, {16003, 1, 2},
+};
+#define FB_NDECKS ((int)(sizeof(g_fb_decks) / sizeof(g_fb_decks[0])))
+/* piers and towers (they reach the ground): rail 90 / 91, plain 87 / 11265, suspension 83 / 11275, round 4: long
+   suspension towers 11300 / 16049 and arch abutment piers 18057 / 18067 / 18058 / 18068 (frames: the underside of
+   every other deck piece is 3.4..5.3 units above the deck surface, these reach below it, ub_art.py notes) */
+static const WORD g_fb_cols[] = { 90, 91, 87, 11265, 83, 11275, 11300, 16049, 18057, 18067, 18058, 18068 };
+static const BYTE g_fb_col_net[] = { 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 #define FB_DROP 2                  /* ground vertex - deck surface, the art's assumption (fb_underart.py DECK_DROP) */
-/* round 3 (packs smoke, Roadless: ends 82 / 81 -> deck 79 under ground 82): a second art set for drop 3, ids = the drop-2
-   id + FB_DROP3_OFF (30122..30143, bridge_underpass 0.3.0), used when it is installed */
-#define FB_DROP3_OFF 22
-static int fbx_drop_ok(int drop, DWORD vid) {
-    return drop == FB_DROP || (drop == FB_DROP + 1 && vid >= 30100 && g_base[vid + FB_DROP3_OFF] == g_base[vid]);
+#define FB_DROP3_OFF 22            /* 0.3.0: the drop-3 ids = drop-2 id + 22 */
+
+static void fbx_ubx_add(DWORD x, DWORD look, DWORD dst, DWORD unet, DWORD drop) {
+    if (g_ubx_n >= UBX_MAX || !x || x > 0xffff || !look || look > 0xffff || !g_base[x]) return;
+    g_ubx[g_ubx_n].x = (WORD)x; g_ubx[g_ubx_n].look = (WORD)look; g_ubx[g_ubx_n].dst = (BYTE)dst;
+    g_ubx[g_ubx_n].unet = (BYTE)unet; g_ubx[g_ubx_n].drop = (BYTE)drop;
+    g_ubx_n++;
+}
+static void fbx_read_ubx(void) {      /* the ubx lines of every table (table_read skips them) */
+    char pat[MAX_PATH], path[MAX_PATH], line[256];
+    WIN32_FIND_DATAA fd;
+    HANDLE h;
+    if (!g_rootlen) return;
+    _snprintf(pat, sizeof(pat), "%smods\\netmod\\tables\\*.txt", g_root);
+    pat[sizeof(pat) - 1] = 0;
+    h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        FILE *f;
+        _snprintf(path, sizeof(path), "%smods\\netmod\\tables\\%s", g_root, fd.cFileName);
+        path[sizeof(path) - 1] = 0;
+        if (!(f = fopen(path, "r"))) continue;
+        while (fgets(line, sizeof(line), f)) {
+            unsigned long x, look, dst, unet, drop;
+            char *q = line;
+            while (*q == ' ' || *q == '\t') q++;
+            if (strncmp(q, "ubx ", 4)) continue;
+            if (sscanf(q + 4, "%lu %lu %lu %lu %lu", &x, &look, &dst, &unet, &drop) != 5 || dst > 3 ||
+                (unet != 1 && unet != 2) || drop > 7 || !x || x > 0xffff || !g_base[x])
+                logf("### forcebridge under: %s: bad ubx line '%s'", fd.cFileName, q);
+            else fbx_ubx_add(x, look, dst, unet, drop);
+        }
+        fclose(f);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+}
+/* build the deck table once every table and SPB line is read (first use, on the game thread) */
+static void fbx_build(void) {
+    int i, j, id, n0;
+    if (g_fbx_n >= 0) return;
+    g_fbx_n = 0;
+    if (!env_off("SC3NETMOD_FBUNDER2")) fbx_read_ubx();
+    n0 = g_ubx_n;
+    if (!g_ubx_n) {   /* bridge_underpass 0.3.0 (or FBUNDER2 off): the 44 fixed ids, stock decks only */
+        static const WORD lx[22][3] = {   /* crossing (drop 2), deck, under net */
+            {30100, 16002, 1}, {30101, 16003, 1}, {30102, 88, 2}, {30103, 11268, 2}, {30104, 11269, 2}, {30105, 82, 2},
+            {30106, 81, 2}, {30107, 11271, 2}, {30108, 11270, 2}, {30109, 11272, 2}, {30110, 11274, 2}, {30111, 11273, 2},
+            {30112, 88, 1}, {30113, 11268, 1}, {30114, 11269, 1}, {30115, 82, 1}, {30116, 81, 1}, {30117, 11271, 1},
+            {30118, 11270, 1}, {30119, 11272, 1}, {30120, 11274, 1}, {30121, 11273, 1}};
+        for (i = 0; i < 22; i++) {
+            fbx_ubx_add(lx[i][0], lx[i][1], 0, lx[i][2], FB_DROP);
+            if (g_base[lx[i][0] + FB_DROP3_OFF] == g_base[lx[i][0]])
+                fbx_ubx_add(lx[i][0] + FB_DROP3_OFF, lx[i][1], 0, lx[i][2], FB_DROP + 1);
+        }
+        g_ubx_legacy = 1;
+    }
+    for (i = 0; i < g_ubx_n; i++) g_fbx_isx[g_ubx[i].x] = 1;
+    for (id = 1; id < 65536; id++) if (g_spb_base[id] && g_fbx_isx[g_spb_base[id]]) g_fbx_isx[id] = 1;
+    for (id = 1; id < 65536 && g_fbx_n < FBX_MAX; id++) {
+        WORD root = g_base[id] ? g_base[id] : (WORD)id;
+        if (g_fbx_isx[id] || (!g_base[id] && id >= 20000)) continue;
+        if (g_ubx_legacy && g_base[id]) continue;          /* round 3 rules: the stock ids only */
+        for (j = 0; j < FB_NDECKS; j++) if (g_fb_decks[j][0] == root) break;
+        if (j == FB_NDECKS) continue;
+        g_fbx[g_fbx_n].span = (WORD)id; g_fbx[g_fbx_n].axis = g_fb_decks[j][1]; g_fbx[g_fbx_n].net = g_fb_decks[j][2];
+        g_fbx[g_fbx_n].look = g_spb_base[id] ? g_spb_base[id] : (WORD)id;
+        g_fbx_k[id] = (WORD)++g_fbx_n;
+    }
+    for (i = 0; i < g_ubx_n; i++) {   /* SPB: a crossing counts as its deck look (twins, axis, one-piece forms) */
+        int k = (int)g_fbx_k[g_ubx[i].look] - 1;
+        if (k < 0) continue;
+        g_spb_xdeck[g_ubx[i].x] = g_ubx[i].look;
+        g_spb_xst[g_ubx[i].x] = (BYTE)(g_ubx[i].unet != g_fbx[k].net ? g_ubx[i].dst + 1 : 0);
+    }
+    logf("forcebridge under: %d deck piece(s) (stock decks and their variants), %d crossing(s) from %s", g_fbx_n, g_ubx_n,
+         n0 ? "the ubx lines (bridge_underpass 0.4.0)" : "the fixed 0.3.0 ids (no ubx lines: stock decks only)");
+}
+/* the crossing to write on deck k laid at state dst, crossed by unet (1 road, 2 rail), ground - deck surface = drop;
+   0 = none. A road under a road deck is written at the deck's state with the state-0 art (straight road, both halves) */
+static DWORD fbx_cross_id(int k, int dst, int unet, int drop) {
+    int i, same;
+    WORD look;
+    if (k < 0 || k >= g_fbx_n || drop < 0 || drop > 7) return 0;
+    look = g_fbx[k].look;
+    same = unet == g_fbx[k].net;
+    for (i = 0; i < g_ubx_n; i++)
+        if (g_ubx[i].look == look && g_ubx[i].unet == unet && g_ubx[i].drop == drop &&
+            (same ? g_ubx[i].dst == 0 : g_ubx[i].dst == (BYTE)dst)) return g_ubx[i].x;
+    return 0;
+}
+static int fbx_has_art(int k, int dst, int unet) {
+    int d;
+    for (d = 0; d < 8; d++) if (fbx_cross_id(k, dst, unet, d)) return 1;
+    return 0;
+}
+/* the nearest drop within SC3NETMOD_UBADJ of drop that the look has a crossing for (smaller changes first, a cut
+   before a fill), -99 = none */
+static int fbx_drop_fit(int k, int dst, int unet, int drop) {
+    int a;
+    for (a = 0; a <= g_fb_adj; a++) {
+        if (fbx_cross_id(k, dst, unet, drop - a)) return drop - a;
+        if (a && fbx_cross_id(k, dst, unet, drop + a)) return drop + a;
+    }
+    return -99;
+}
+static int fbx_drop_ok(int drop, DWORD vid) {   /* compatibility (round 3 callers): vid's look has art at drop */
+    int i, j;
+    for (i = 0; i < g_ubx_n; i++) if (g_ubx[i].x == vid)
+        for (j = 0; j < g_ubx_n; j++)
+            if (g_ubx[j].look == g_ubx[i].look && g_ubx[j].unet == g_ubx[i].unet && g_ubx[j].dst == g_ubx[i].dst &&
+                g_ubx[j].drop == drop) return 1;
+    return 0;
 }
 #define FB_UNDERMAX 32
 typedef char (__fastcall *PFN_FbMk)(void *mgr, void *edx, void **out, DWORD cls, DWORD id, DWORD st);
@@ -215,20 +362,19 @@ typedef char (__fastcall *PFN_FtDrag)(void *mgr, void *edx, DWORD a1, DWORD a2, 
                                       DWORD *pts, DWORD cnt, DWORD a8);
 static DWORD g_fbx_id, g_fbx_orig_drag;
 static int g_fbx_on, g_fbx_stock;
-static struct { int x, z, k, same; } g_fb_under[FB_UNDERMAX];
+static struct { int x, z, k, same, unet; } g_fb_under[FB_UNDERMAX];   /* unet (round 4): the network under */
 static int g_fb_nunder;
 static volatile LONG g_fbx_n_made, g_fbx_n_fail, g_fbx_n_pier;
 
 static int fbx_find(DWORD id) {
-    int i;
-    for (i = 0; i < FBX_N; i++) if (g_fbx[i].span == id) return i;
-    return -1;
+    fbx_build();
+    return id < 65536 ? (int)g_fbx_k[id] - 1 : -1;
 }
 /* deck k can be crossed by a drag of net: 1 = the other network (variant var), 2 = a road under a road deck (same) */
 static int fbx_cross(int k, DWORD net) {
     if (k < 0) return 0;
     if (g_fbx[k].net != net) return 1;
-    return (net == 1 && g_fbx[k].same && g_fbx_same_on) ? 2 : 0;
+    return (net == 1 && g_fbx_same_on) ? 2 : 0;
 }
 /* the step from cell (px, pz) to deck cell (x, z) of deck k runs across the deck (not along it) */
 static int fbx_across(int k, int px, int pz, int x, int z) {
@@ -238,6 +384,13 @@ static int fbx_across(int k, int px, int pz, int x, int z) {
    the viaduct's concrete piers 31800 / 31801 (package bridge_viaduct, bases 87 / 11265) and bridgemat's material
    towers refuse a drag across them (FB_R_PIER) and a forced span over a network (FB_R_COLUMN) like the stock piece */
 static int g_fb_varcol = -1;
+static const BYTE g_fb_col_axis[] = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1 };   /* round 4: the bridge's axis at the column */
+static int fb_col_axis(DWORD id) {            /* 0 = a bridge along x, 1 = along z, -1 = not a column */
+    int i;
+    if (id < 65536 && g_base[id]) id = g_base[id];
+    for (i = 0; i < (int)(sizeof(g_fb_cols) / sizeof(g_fb_cols[0])); i++) if (g_fb_cols[i] == id) return g_fb_col_axis[i];
+    return -1;
+}
 static int fb_col_net(DWORD id) {             /* the network of a column piece, 0 = not a column */
     int i;
     if (g_fb_varcol < 0) g_fb_varcol = !env_off("SC3NETMOD_FBVARCOL");
@@ -269,22 +422,30 @@ static int fbx_is_net(BYTE *mgr, int x, int z, int net) {
     return r != 0;
 }
 
-/* write the crossing for deck k at (x, z); deck = the deck surface (-1: the occupant's own height) */
+/* write the crossing on deck cell (x, z); deck = the deck surface (-1: the occupant's own height). Round 4: the crossing
+   follows the piece the cell holds NOW (its look and state, so a family switched after the order-b check, a one-piece
+   form or any decorated look is handled), the network under (same = a road under a road deck) and the drop */
 static int fbx_make(BYTE *mgr, int x, int z, int k, int deck, int same) {
     void *layer = *(void **)(mgr + 0x3c), *old = NULL, *nw = NULL, *note = *(void **)(mgr + 0x34);
-    const FbDeck *d = &g_fbx[k];
-    DWORD vid = same ? d->same : g_fbx_stock ? 69 : d->var, st = same ? 0 : (DWORD)(d->axis ^ (d->net == 2));
+    DWORD vid = 0, st = 0, ost = 0;
     BYTE alt = 0, f = 0;
-    int pos[3], ok = 0, drop_ok;
+    int pos[3], ok = 0, kk, unet = 1;
     long id = fbx_cell(mgr, x, z, &old);
     if (id < 0 || !old) return 0;
+    kk = fbx_find((DWORD)id);
+    if (kk < 0) kk = k;
     __try {
-        if (deck < 0) deck = (int)(((PFN_FbV)VT(old, 0xc0))(old, 0) & 0xff);
-        ((PFN_FbAlt)g_fb_alt)(mgr, 0, x, z, &alt);
-        drop_ok = fbx_drop_ok((int)alt - deck, vid);
-        if (drop_ok && (int)alt - deck == FB_DROP + 1) vid += FB_DROP3_OFF;   /* the drop-3 art set */
-        if (!drop_ok) {
-            logf("forcebridge under: (%d,%d) ground %u, deck %d: not 2 or 3 above, no crossing", x, z, alt, deck);
+        if (kk >= 0) {
+            const FbDeck *d = &g_fbx[kk];
+            ost = *(DWORD *)((BYTE *)old + 0x10) >> 30;
+            if (deck < 0) deck = (int)(((PFN_FbV)VT(old, 0xc0))(old, 0) & 0xff);
+            ((PFN_FbAlt)g_fb_alt)(mgr, 0, x, z, &alt);
+            unet = same ? 1 : (d->net == 1 ? 2 : 1);
+            vid = g_fbx_stock ? 69 : fbx_cross_id(kk, (int)ost, unet, (int)alt - deck);
+            st = same ? ost : (DWORD)(d->axis ^ (d->net == 2));
+        }
+        if (!vid) {
+            logf("forcebridge under: (%d,%d) piece %ld, ground %u, deck %d: no crossing for that look / drop", x, z, id, alt, deck);
         } else if (!((PFN_FbMk)VT(mgr, 0x48))(mgr, 0, &nw, 0xc14f8955, vid, st) || !nw) {
             logf("### forcebridge under: (%d,%d) piece %lu.%lu not made", x, z, vid, st);
         } else if (!((PFN_Fb0)VT(old, 0x74))(old, 0)) {
@@ -300,8 +461,14 @@ static int fbx_make(BYTE *mgr, int x, int z, int k, int deck, int same) {
         ((PFN_FbRel)VT(old, 8))(old, 0);
     } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 0; logf("### forcebridge under: (%d,%d) write faulted", x, z); }
     InterlockedIncrement(ok ? &g_fbx_n_made : &g_fbx_n_fail);
-    logf("forcebridge under: (%d,%d) %ld -> crossing %lu.%lu %s", x, z, id, vid, st, ok ? "written" : "NOT written");
+    logf("forcebridge under: (%d,%d) %ld.%lu -> crossing %lu.%lu (ground %u, deck %d) %s", x, z, id, ost, vid, st, alt, deck,
+         ok ? "written" : "NOT written");
     return ok;
+}
+/* SPB pass over the crossings just written (one-piece forms of the crossings, the twin rows) */
+static void fbx_spb(BYTE *mgr, int net, int x0, int z0, int x1, int z1) {
+    __try { spb_run_net(mgr, net, x0, z0, x1, z1, "under"); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge under: SPB pass faulted"); }
 }
 
 /* FUN_10014a23 keeps only the path cells marked in SIMSPR's drag-highlight grid (FUN_10021b37() -> vt+0x8c, rows at
@@ -365,24 +532,60 @@ static int fbx_col_across(BYTE *mgr, DWORD net, DWORD *pts, DWORD cnt, DWORD i) 
     dx = x - ((int)pts[3 * j] >> 8); dz = z - ((int)pts[3 * j + 1] >> 8);
     if (i == 0) { dx = -dx; dz = -dz; }
     if (dx * dx + dz * dz != 1) return 0;
+    if (g_fbx_n >= 0 && !g_ubx_legacy) {   /* round 4: the column's own axis (the twin pier of a one-piece avenue bridge
+                                              is a bridge piece beside it, so the neighbour test read "along") */
+        long id = fbx_cell(mgr, x, z, NULL);
+        int a = fb_col_axis((DWORD)id);
+        if (a >= 0) return dx ? a == 1 : a == 0;
+    }
     return !fbx_bridgeish(mgr, x + dx, z + dz) && !fbx_bridgeish(mgr, x - dx, z - dz);
 }
 
+/* round 4: may vertex (vx, vz) move for a crossing cut / fill: its 4 cells hold nothing but bridge pieces, crossings,
+   trees (major type 5) or the dragged network, and no pipe or subway */
+static int fb_layer_hit(BYTE *mgr, int off, int x, int z);
+typedef void (__fastcall *PFN_FbSetAltU)(void *mgr, void *edx, int x, int z, DWORD h);   /* FUN_1001a581 ret 0xc */
+static DWORD g_fb_setalt;                 /* (defined with FBWATER below) */
+static int fbx_vtx_ok(BYTE *mgr, DWORD net, int vx, int vz) {
+    int cx, cz;
+    for (cx = vx - 1; cx <= vx; cx++) for (cz = vz - 1; cz <= vz; cz++) {
+        void *o = NULL;
+        long id;
+        int ok = 1;
+        if (fb_layer_hit(mgr, 0x40, cx, cz) || fb_layer_hit(mgr, 0x44, cx, cz)) return 0;
+        id = fbx_cell(mgr, cx, cz, &o);
+        if (id < 0 || !o) continue;
+        __try {
+            ok = fbx_find((DWORD)id) >= 0 || fb_col_net((DWORD)id) || (id < 65536 && g_fbx_isx[id]) ||
+                 ((PFN_FbMajor)VT(o, 0x54))(o, 0) == 5 || ((PFN_Fb2)VT(mgr, 0x14c))(mgr, 0, net, o);
+        } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 0; }
+        ((PFN_FbRel)VT(o, 8))(o, 0);
+        if (!ok) return 0;
+    }
+    return 1;
+}
+
 /* order a: slot +0xf0, the drag commit. Columns of the other network on the path refuse the drag; deck cells crossed
-   with the dragged network on both sides become crossings after the stock drag. */
+   with the dragged network on both sides become crossings after the stock drag. Round 4: a run of consecutive deck cells
+   (the rows of an avenue / boulevard bridge) is one crossing; before the stock drag every crossing is checked (the look
+   has a crossing for this network, the ground fits a drop it has art for, after a cut / fill of at most
+   SC3NETMOD_UBADJ units of the crossing cells' vertices) and the drag is refused with the reason when one fails. */
 static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5, DWORD *pts,
                                 DWORD cnt, DWORD a8) {
-    struct { int x, z, k, h, same; } deck[FB_UNDERMAX];
-    int nd = 0;
+    struct { int i, x, z, k, h, same, st, run; } deck[FB_UNDERMAX];
+    struct { int x, z; BYTE old; } moved[4 * FB_UNDERMAX + 8];
+    int nd = 0, nm = 0, j;
     DWORD i;
     char r;
     (void)edx;
     if (!g_fbx_on || (net != 1 && net != 2) || !pts || !cnt || cnt > 4096 || sc3mp_running())
         return ((PFN_FtDrag)g_fbx_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
+    fbx_build();
     if (g_fb_trace) logf("forcebridge trace: drag net %lu, %lu cells (%d,%d) .. (%d,%d)", net, cnt, (int)pts[0] >> 8,
                          (int)pts[1] >> 8, (int)pts[3 * (cnt - 1)] >> 8, (int)pts[3 * (cnt - 1) + 1] >> 8);
     for (i = 0; i < cnt; i++) {
         int x = (int)pts[3 * i] >> 8, z = (int)pts[3 * i + 1] >> 8, k, cn;
+        void *o = NULL;
         long id = fbx_cell(mgr, x, z, NULL);
         if (id < 0) continue;
         if ((cn = fb_col_net((DWORD)id)) != 0 && (cn != (int)net || fbx_col_across(mgr, net, pts, cnt, i))) {
@@ -393,23 +596,103 @@ static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD 
         if ((k = fbx_find((DWORD)id)) >= 0 && fbx_cross(k, net) && nd < FB_UNDERMAX
             && (fbx_cross(k, net) == 1 || (i > 0 && fbx_across(k, (int)pts[3 * (i - 1)] >> 8, (int)pts[3 * (i - 1) + 1] >> 8, x, z))
                 || (i + 1 < cnt && fbx_across(k, (int)pts[3 * (i + 1)] >> 8, (int)pts[3 * (i + 1) + 1] >> 8, x, z)))) {
-            void *o = NULL;
-            deck[nd].x = x; deck[nd].z = z; deck[nd].k = k; deck[nd].h = -1; deck[nd].same = fbx_cross(k, net) == 2;
+            deck[nd].i = (int)i; deck[nd].x = x; deck[nd].z = z; deck[nd].k = k; deck[nd].h = -1; deck[nd].st = 0;
+            deck[nd].same = fbx_cross(k, net) == 2;
+            deck[nd].run = nd && deck[nd - 1].i == (int)i - 1 ? deck[nd - 1].run : nd;
             if (fbx_cell(mgr, x, z, &o) >= 0 && o) {
-                __try { deck[nd].h = (int)(((PFN_FbV)VT(o, 0xc0))(o, 0) & 0xff); } __except (EXCEPTION_EXECUTE_HANDLER) {}
+                __try {
+                    deck[nd].h = (int)(((PFN_FbV)VT(o, 0xc0))(o, 0) & 0xff);
+                    deck[nd].st = (int)(*(DWORD *)((BYTE *)o + 0x10) >> 30);
+                } __except (EXCEPTION_EXECUTE_HANDLER) {}
                 ((PFN_FbRel)VT(o, 8))(o, 0);
             }
             nd++;
         }
     }
+    /* round 4: the checks, per run, before anything is built */
+    for (j = 0; j < nd;) {
+        int j1 = j, q, lo = 255, hi = -1, t, best = -99, bcost = 99, h = deck[j].h, unet = (int)net, v, c;
+        while (j1 + 1 < nd && deck[j1 + 1].run == deck[j].run) j1++;
+        if (deck[j].i == 0 || deck[j1].i == (int)cnt - 1 || h < 0) {   /* the drag stops on the bridge: stock */
+            for (q = j; q <= j1; q++) deck[q].run = -1;
+            j = j1 + 1;
+            continue;
+        }
+        for (q = j; q <= j1; q++) {
+            int c0;
+            if (!fbx_has_art(deck[q].k, deck[q].st, unet)) {
+                logf("forcebridge under: (%d,%d) deck piece %u (look %u, state %d) has no crossing for net %d",
+                     deck[q].x, deck[q].z, g_fbx[deck[q].k].span, g_fbx[deck[q].k].look, deck[q].st, unet);
+                fb_refuse(mgr, FB_R_ULOOK, "no crossing art for the bridge look at (%d,%d)", deck[q].x, deck[q].z);
+                return 0;
+            }
+            if (deck[q].h != h) {
+                fb_refuse(mgr, FB_R_UNDER, "decks of different heights in one crossing at (%d,%d)", deck[q].x, deck[q].z);
+                return 0;
+            }
+            for (c0 = 0; c0 < 4; c0++) {
+                BYTE b = 0;
+                if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, deck[q].x + (c0 & 1), deck[q].z + (c0 >> 1), &b)) continue;
+                if (b < lo) lo = b;
+                if (b > hi) hi = b;
+            }
+        }
+        if (hi < 0) { j = j1 + 1; continue; }
+        for (t = 0; t < 8; t++) {   /* the drop every cell of the run has art for, moving the vertices least */
+            int ok = 1, c1 = lo - h - t, c2 = hi - h - t, cst;
+            c1 = c1 < 0 ? -c1 : c1; c2 = c2 < 0 ? -c2 : c2;
+            cst = c1 > c2 ? c1 : c2;
+            for (q = j; q <= j1 && ok; q++) if (!fbx_cross_id(deck[q].k, deck[q].st, unet, t)) ok = 0;
+            if (ok && cst < bcost) { bcost = cst; best = t; }
+        }
+        if (best < 0 || bcost > g_fb_adj) {
+            int maxd = -1;
+            for (t = 0; t < 8; t++) if (fbx_cross_id(deck[j].k, deck[j].st, unet, t)) maxd = t;
+            logf("forcebridge under: (%d,%d) ground %d..%d, deck %d: no crossing drop within %d (art drops up to %d)",
+                 deck[j].x, deck[j].z, lo, hi, h, g_fb_adj, maxd);
+            fb_refuse(mgr, hi - h > maxd ? FB_R_UHIGH : FB_R_ULOW, "ground %d above the deck at a crossing (x %d)",
+                      hi - h, deck[j].x);
+            return 0;
+        }
+        if (bcost) {   /* cut / fill: every vertex of the run's cells to deck + best */
+            for (q = j; q <= j1; q++) for (c = 0; c < 4; c++) {
+                int vx = deck[q].x + (c & 1), vz = deck[q].z + (c >> 1);
+                BYTE b = 0;
+                if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, vx, vz, &b) || (int)b == h + best) continue;
+                if (!fbx_vtx_ok(mgr, net, vx, vz)) {
+                    for (v = nm - 1; v >= 0; v--) ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, moved[v].x, moved[v].z, moved[v].old);
+                    fb_refuse(mgr, FB_R_UDIG, "crossing vertex (%d,%d) must move and something on its 4 cells stops it", vx, vz);
+                    return 0;
+                }
+                if (nm >= (int)(sizeof(moved) / sizeof(moved[0]))) continue;
+                moved[nm].x = vx; moved[nm].z = vz; moved[nm].old = b; nm++;
+                ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, vx, vz, (DWORD)(h + best));
+            }
+            logf("forcebridge under: (%d,%d) ground %d..%d -> %d (deck %d + %d): crossing cell%s levelled", deck[j].x,
+                 deck[j].z, lo, hi, h + best, h, best, j1 > j ? "s" : "");
+        }
+        j = j1 + 1;
+    }
     if (nd) fbx_mark(mgr, net, pts, cnt, 1);       /* the path counts as dragged past the bridge we cross under */
     r = ((PFN_FtDrag)g_fbx_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
     if (nd) fbx_mark(mgr, net, pts, cnt, 0);
-    for (i = 0; i < (DWORD)nd; i++) {
-        int x = deck[i].x, z = deck[i].z, ax = g_fbx[deck[i].k].axis;
-        int x0 = ax ? x - 1 : x, z0 = ax ? z : z - 1, x1 = ax ? x + 1 : x, z1 = ax ? z : z + 1;
-        if (fbx_is_net(mgr, x0, z0, (int)net) && fbx_is_net(mgr, x1, z1, (int)net)) fbx_make(mgr, x, z, deck[i].k, deck[i].h, deck[i].same);
-        else logf("forcebridge under: (%d,%d) deck crossed but the drag does not run across it: no crossing", x, z);
+    if (!r && nm) {                                 /* nothing built: the ground goes back */
+        for (j = nm - 1; j >= 0; j--) ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, moved[j].x, moved[j].z, moved[j].old);
+        logf("forcebridge under: the drag built nothing, %d crossing vertex(es) put back", nm);
+    }
+    for (j = 0; j < nd;) {
+        int j1 = j, q, ip, in, x0, z0, x1, z1;
+        while (j1 + 1 < nd && deck[j1 + 1].run == deck[j].run) j1++;
+        if (deck[j].run < 0) { j = j1 + 1; continue; }
+        ip = deck[j].i - 1; in = deck[j1].i + 1;
+        x0 = (int)pts[3 * ip] >> 8; z0 = (int)pts[3 * ip + 1] >> 8; x1 = (int)pts[3 * in] >> 8; z1 = (int)pts[3 * in + 1] >> 8;
+        if (fbx_is_net(mgr, x0, z0, (int)net) && fbx_is_net(mgr, x1, z1, (int)net)) {
+            int dnet = g_fbx[deck[j].k].net;
+            for (q = j; q <= j1; q++) fbx_make(mgr, deck[q].x, deck[q].z, deck[q].k, deck[q].h, deck[q].same);
+            fbx_spb(mgr, dnet, x0 < x1 ? x0 : x1, z0 < z1 ? z0 : z1, x0 > x1 ? x0 : x1, z0 > z1 ? z0 : z1);
+        } else logf("forcebridge under: (%d,%d) deck crossed but the network is not on both sides after the drag: no "
+                    "crossing", deck[j].x, deck[j].z);
+        j = j1 + 1;
     }
     return r;
 }
@@ -439,6 +722,30 @@ static char __fastcall fbx_blocked(BYTE *mgr, void *edx, DWORD net, int x, int z
     return 0;
 }
 
+/* round 4 (underbridge2): the Rail tool's path. Its cell test FUN_10010731 asks the drag predicate (path +0x40 vt+0xc)
+   for the cell's occupant; the rail path's predicate is FUN_1001ade7 (vtable 0x1002c57c, "flags 0x20800 or id 0xe /
+   0xf", wrapped by CROSS), which refuses every road bridge piece, so a real Rail tool drag stopped one cell before a road
+   deck and never reached slot +0x158 or the commit (measured: Frida on FUN_10010731, cell (13,11) = deck 88 -> 0). Only
+   inside FUN_10010731 (return address 0x10010731..0x100107d1), a road deck or road column answers 1, so the path reaches
+   the deck: the commit then writes the crossing or refuses with the reason (column, look, height), as for the Road tool.
+   Off: SC3NETMOD_UBRAIL=0. */
+typedef char (__fastcall *PFN_FbPredT)(void *pred, void *edx, void *occ);
+static DWORD g_ub_rpred_orig, g_ub_cell0, g_ub_cell1;
+static volatile LONG g_ub_n_rpass;
+static char __fastcall ub_rail_pred(void *pred, void *edx, void *occ) {
+    char r = ((PFN_FbPredT)g_ub_rpred_orig)(pred, edx, occ);
+    DWORD ret = (DWORD)_ReturnAddress(), id;
+    int k;
+    if (r || !occ || ret < g_ub_cell0 || ret >= g_ub_cell1 || !g_fbx_on || sc3mp_running()) return r;
+    __try { id = ((PFN_FbId)g_fbx_id)(occ) & 0xffff; } __except (EXCEPTION_EXECUTE_HANDLER) { return r; }
+    k = fbx_find(id);
+    if ((k >= 0 && g_fbx[k].net == 1) || fb_col_net(id) == 1) {
+        InterlockedIncrement(&g_ub_n_rpass);
+        return 1;
+    }
+    return r;
+}
+
 /* order b, in fb_prepare: a span cell holding a straight of the other network that runs across the span is kept for
    a crossing (1), anything else blocks (0) */
 static int fbx_keep(BYTE *mgr, int x, int z, int net) {
@@ -460,6 +767,7 @@ static int fbx_keep(BYTE *mgr, int x, int z, int net) {
     if (!ok) return 0;
     g_fb_under[g_fb_nunder].x = x; g_fb_under[g_fb_nunder].z = z; g_fb_under[g_fb_nunder].k = -1;
     g_fb_under[g_fb_nunder].same = same;
+    g_fb_under[g_fb_nunder].unet = same ? 1 : other;
     g_fb_nunder++;
     return 1;
 }
@@ -488,6 +796,25 @@ static long fbx_layout(DWORD *vec, int axis, int L, int i) {
         if (i < ac) return (long)(lst[1][0] >> 8);
         if (i < ac + k * (int)n[2]) return (long)(lst[2][(i - ac) % n[2]] >> 8);
         return (long)(lst[3][0] >> 8);
+    }
+    return -1;
+}
+
+/* round 4: as fbx_layout, the list value itself (id << 8 | state) */
+static long fbx_layout2(DWORD *vec, int axis, int L, int i) {
+    DWORD *p, *end;
+    if (!vec || !vec[0] || vec[0] == vec[1]) return -1;
+    for (p = (DWORD *)vec[0], end = (DWORD *)vec[1]; p + 3 < end && p[0] >= 3; p += p[0]) {
+        DWORD *q = p + 3, *lst[5], n[5];
+        int j, k, ac;
+        if ((int)p[1] != axis || (int)p[2] > L) continue;
+        for (j = 0; j < 5; j++) { n[j] = q[0]; lst[j] = q + 1; q += 1 + q[0]; if (q > end) return -1; }
+        if (!n[1] || !n[2] || !n[3]) return -1;
+        k = L / (int)n[2];
+        ac = (L - k * (int)n[2]) >> 1;
+        if (i < ac) return (long)lst[1][0];
+        if (i < ac + k * (int)n[2]) return (long)lst[2][(i - ac) % n[2]];
+        return (long)lst[3][0];
     }
     return -1;
 }
@@ -937,18 +1264,29 @@ static char __stdcall fb_forced(BYTE *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a
             return (char)fb_refuse(mgr, FB_R_COLUMN, "the column %d would stand on the network at cell %d of the span",
                                    (int)piece, c);
         }
-        if (piece < 0 || (kk = fbx_find((DWORD)piece)) < 0
-            || !fbx_drop_ok((int)alt - g_fb_surf, g_fb_under[k].same ? g_fbx[kk].same : g_fbx[kk].var)
-            || (g_fb_under[k].same && !g_fbx[kk].same)) {
-            InterlockedExchange(&g_fb_on, 0);
-            return (char)fb_refuse(mgr, FB_R_UNDER, "span cell %d: piece %d has no crossing here (or ground not 2 or 3 above)",
-                                   c, (int)piece);
+        {   /* round 4: the look the record lays there (id and state) must have a crossing at this drop */
+            long lv = fbx_layout2((DWORD *)a4, g_fb_axis, L, c);
+            int pst = lv < 0 ? 0 : (int)(lv & 3), unet = g_fb_under[k].unet, drop = (int)alt - g_fb_surf, maxd = -1, t;
+            kk = piece < 0 ? -1 : fbx_find((DWORD)piece);
+            if (kk < 0 || !fbx_has_art(kk, pst, unet)) {
+                InterlockedExchange(&g_fb_on, 0);
+                return (char)fb_refuse(mgr, FB_R_ULOOK, "span cell %d: piece %d has no crossing for the network under it",
+                                       c, (int)piece);
+            }
+            if (!fbx_cross_id(kk, pst, unet, drop)) {
+                for (t = 0; t < 8; t++) if (fbx_cross_id(kk, pst, unet, t)) maxd = t;
+                InterlockedExchange(&g_fb_on, 0);
+                return (char)fb_refuse(mgr, drop > maxd ? FB_R_UHIGH : FB_R_ULOW, "span cell %d: the ground under it "
+                                       "stands %d above the deck surface (no crossing art there)", c, drop);
+            }
         }
         g_fb_under[k].k = kk;
     }
     r = ((PFN_FbBuild)g_fb_orig144)(mgr, 0, a1, a2, a3, a4, a5, a6);
-    if (!r)
+    if (!r && g_fb_nunder) {
         for (k = 0; k < g_fb_nunder; k++) fbx_make(mgr, g_fb_under[k].x, g_fb_under[k].z, g_fb_under[k].k, g_fb_surf, g_fb_under[k].same);
+        fbx_spb(mgr, (int)g_fbx[g_fb_under[0].k].net, x0, z0, x1, z1);
+    }
     if (r && snap) {
         for (z = z0; z <= z1; z++) for (x = x0; x <= x1; x++) {
             BYTE v = 0, old = g_fb_snap[(z - z0) * w + (x - x0)];
@@ -1251,6 +1589,17 @@ static void forcebridge_xinstall(BYTE *m) {
         if (!write_code((BYTE *)s158, &w, 4)) logf("### forcebridge under: slot +0x158 not written");
     }
     g_fbx_on = 1;
+    if (!env_off("SC3NETMOD_UBRAIL")) {   /* round 4: the Rail tool's path reaches a road deck */
+        DWORD *sp = (DWORD *)(m + 0x2c57c + 0xc), w = (DWORD)ub_rail_pred;
+        g_ub_cell0 = (DWORD)m + 0x10731; g_ub_cell1 = (DWORD)m + 0x107d1;
+        g_ub_rpred_orig = *sp;
+        if (!g_ub_rpred_orig || !write_code((BYTE *)sp, &w, 4)) { g_ub_rpred_orig = 0; logf("### forcebridge under: rail path predicate not wrapped"); }
+        else logf("forcebridge under: rail path predicate (vtable 0x1002c57c +0xc, was 0x%08lX) wrapped", g_ub_rpred_orig);
+    }
+    {
+        char v[16];
+        if (GetEnvironmentVariableA("SC3NETMOD_UBADJ", v, sizeof(v))) g_fb_adj = atoi(v) < 0 ? 0 : atoi(v) > 6 ? 6 : atoi(v);
+    }
     g_fbx_same_on = !env_off("SC3NETMOD_FBSAME") && g_base[30112] == 88 && g_base[30121] == 11273;
     logf("forcebridge under: road under a road deck %s", g_fbx_same_on ? "on (30112..30121)" :
          "off (SC3NETMOD_FBSAME=0 or bridge_underpass 0.2.0 not installed)");
