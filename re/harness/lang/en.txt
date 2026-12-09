@@ -1316,6 +1316,8 @@ resize.mt_terrpanel=Larger terrain panel
 # sc3resize.c
 resize.mt_title=Turn mods and features on or off
 # sc3resize.c
+resize.mt_toolpanel=Building panel in the bar
+# sc3resize.c
 resize.mt_uitoggle=Hide-UI button
 # sc3resize.c
 resize.mt_undo=Undo
@@ -1565,6 +1567,26 @@ resize.ssw_src_pack=Package
 resize.ssw_title=Building styles
 # sc3resize_stylesets.c
 resize.ssw_view=View...
+# sc3resize_toolpanel.c
+resize.tbp_as=Asia
+# sc3resize_toolpanel.c
+resize.tbp_details=Details
+# sc3resize_toolpanel.c
+resize.tbp_eu=Europe
+# sc3resize_toolpanel.c
+resize.tbp_lookof=%d of %d: %s
+# sc3resize_toolpanel.c
+resize.tbp_looks=Looks
+# sc3resize_toolpanel.c
+resize.tbp_na=America
+# sc3resize_toolpanel.c
+resize.tbp_orig=Original
+# sc3resize_toolpanel.c
+resize.tbp_rotate=Rotate %d°
+# sc3resize_roadmenu.c
+resize.tbp_title_bld=Building
+# sc3resize_roadmenu.c
+resize.tbp_title_zone=Zone
 # sc3resize_terrpanel.c
 resize.tp_forest=Dense forest
 # sc3resize_terrpanel.c

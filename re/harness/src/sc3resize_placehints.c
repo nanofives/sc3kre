@@ -76,7 +76,8 @@ static int  g_ph_shiftmode;         /* 0 = the Shift key, 1 = force (always show
 static volatile LONG g_ph_shiftdown;/* Shift held, from the game window's key messages */
 static void *g_ph_lview;            /* last cost label call: view, show, cost, nofunds (for the re-post on Shift) */
 static DWORD g_ph_lshow, g_ph_lcost, g_ph_lnf;
-static int ph_shift(void) { return g_ph_shiftmode == 1 ? 1 : g_ph_shiftmode == 2 ? 0 : g_ph_shiftdown != 0; }
+static volatile LONG g_tbp_det;      /* TOOLPANEL (round 2026-12-09): the panel's "Detalles" box, as if Shift were held */
+static int ph_shift(void) { return g_ph_shiftmode == 1 ? 1 : g_ph_shiftmode == 2 ? 0 : (g_ph_shiftdown != 0 || g_tbp_det != 0); }
 static BYTE *g_ph_rci, *g_ph_geom, *g_ph_spr;
 static DWORD g_ph_zprev_orig, g_ph_bprev_orig[4], g_ph_lbl_orig;
 static int   g_ph_shiftplace = 1;   /* SHIFTPLACE: Shift + button release places like a plain release, hint tools only */
@@ -357,6 +358,23 @@ static void ph_shiftmsg(UINT m, WPARAM wp) {
     __try {
         ph_halo_redo();
         g_ph_inrepost = 1; g_ph_reptool = g_ph_hinttool;   /* placehints5: CAPHINT keeps its group on a Shift re-post */
+        ho_v(g_ph_lview, 0x50, 3, 1, g_ph_lcost, g_ph_lnf, 0, 0);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    g_ph_inrepost = 0; g_ph_reptool = NULL;
+}
+
+/* TOOLPANEL (round 2026-12-09): the panel's "Detalles" box sets the hint on without Shift (stock Shift cancels a placement
+   at button release, so the box is the way to read the hint and still place). The same re-post as a Shift change.
+   Game window thread (tp_msg in rz_wndproc). */
+static void ph_details(int on) {
+    LONG was = ph_shift();
+    InterlockedExchange(&g_tbp_det, on ? 1 : 0);
+    if (!g_ph || ph_shift() == was) return;
+    if (g_ph_log) logf("PLACEHINTS> Detalles %s%s", on ? "on" : "off", g_ph_hint[0] && g_ph_lshow ? ": label re-posted" : "");
+    if (!g_ph_hint[0] || !g_ph_lshow || !g_ph_lview) return;
+    __try {
+        ph_halo_redo();
+        g_ph_inrepost = 1; g_ph_reptool = g_ph_hinttool;
         ho_v(g_ph_lview, 0x50, 3, 1, g_ph_lcost, g_ph_lnf, 0, 0);
     } __except (EXCEPTION_EXECUTE_HANDLER) { }
     g_ph_inrepost = 0; g_ph_reptool = NULL;

@@ -275,16 +275,55 @@ static void __fastcall gp_update(BYTE *cm, void *edx, DWORD a1, DWORD a2) {
     if (a2 & 0xff) ho_v(cm, 0x154, 0, 0, 0, 0, 0, 0);
 }
 
+/* arm look nxt of base's look list L[0..n-1] in place of the current building tool t, keeping its rotation, one-shot and
+   free flags and its previewed cell (the style key, and since round 2026-12-09 toolpanel the panel's look picks and the
+   look window opened from the panel: one code path, so the key and the panel stay one state). Game window thread. */
+static void gp_arm_look(BYTE *t, DWORD base, const CV_LOOK *L, int n, int nxt, const char *why) {
+    BYTE *nt;
+    DWORD key[3];
+    CS_STATE *st;
+    CV_BASE *b;
+    int rot;
+    BYTE oneshot, freef;
+    LONG pos[3], out[6];
+    if (!t || nxt < 0 || nxt >= n) return;
+    rot = rp_rot_of(t, NULL);
+    oneshot = t[0x115]; freef = t[0x114];
+    memcpy(pos, t + 0x40, sizeof(pos));
+    key[0] = 0x207EDC0E; key[1] = L[nxt].grp; key[2] = L[nxt].inst;
+    __try {
+        BYTE *city = rl_city();
+        void *layer = city ? (void *)ho_v(city, 0x138, 0, 0, 0, 0, 0, 0) : NULL;
+        if (!layer) { logf("GHOSTPLACE> %s: no building layer", why); return; }
+        ho_v(layer, 0x54, 3, (DWORD)key, oneshot, freef, 0, 0);   /* DoPlaceBuildingTool */
+        nt = gp_cur_tool();
+        if (!gp_btool(nt) || memcmp(nt + 0x108, key, 12)) { logf("GHOSTPLACE> %s: the layer did not arm key 0x%08lX 0x%08lX", why, key[1], key[2]); return; }
+        if (g_rp && rot && nt[0x116] == nt[0x117]) { g_rp_tool = nt; memcpy(g_rp_key, nt + 0x108, 12); g_rp_rot = rot; }
+        if ((st = cs_state(base))) { st->lgrp = key[1]; st->linst = key[2]; st->cyc = nxt + 1; }
+        if ((b = cv_find(base))) b->look = nxt;
+        {   const char *nm = cv_lname(base, &L[nxt]);
+            logf("GHOSTPLACE> %s: base 0x%lX look %d of %d (%s), key 0x%08lX 0x%08lX, tool 0x%08lX -> 0x%08lX, rotation %d, one-shot %u free %u",
+                 why, base, nxt + 1, n, nxt ? (nm ? nm : "?") : (L[0].style ? cs_word(L[0].style) : "original"),
+                 key[1], key[2], (DWORD)t, (DWORD)nt, rot, oneshot, freef); }
+        /* preview the old tool's cell at once, as the move handler 0x10021764 does once it has the cell: +0x40..+0x48 =
+           the cell, clear the refusal flags (0x1002145f), site check vt+0x50 (0x10009888: +0x38 refused, +0x34 cost),
+           footprint vt+0x54 (0x1000968b), then the cost label */
+        if (pos[0] != 0x7fffffff && pos[1] != 0x7fffffff && !nt[0x30]) {
+            memcpy(nt + 0x40, pos, sizeof(pos));
+            nt[0x38] = nt[0x39] = nt[0x3a] = 0;
+            ho_v(nt, 0x50, 1, (DWORD)(nt + 0x40), 0, 0, 0, 0);
+            ho_v(nt, 0x54, 2, (DWORD)(nt + 0x40), (DWORD)out, 0, 0, 0);
+        }
+        ph_repost(nt);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("GHOSTPLACE> fault 0x%08lX re-arming (%s)", GetExceptionCode(), why); }
+}
+
 /* rz_wndproc, game window thread. 1 = ours (swallow). */
 static int gp_key(UINT m, WPARAM wp, LPARAM lp) {
     CV_LOOK L[CV_MAXL];
-    BYTE *t, *nt;
-    DWORD *k, base, key[3];
-    CS_STATE *st;
-    CV_BASE *b;
-    int n, i, cur = 0, nxt, back, rot, mine = 0;
-    BYTE oneshot, freef;
-    LONG pos[3], out[6];
+    BYTE *t;
+    DWORD *k, base;
+    int n, i, cur = 0, nxt, back, mine = 0;
     if (m == WM_MOUSEMOVE) { g_gp_lastmv = lp; g_gp_hasmv = 1; return 0; }
     if (!g_stylekey) return 0;
     /* GHOSTFIX STYLEKEY (owner 2026-12-05: Q is the residential zone hotkey): the key left of 1, matched by its scan
@@ -309,35 +348,7 @@ static int gp_key(UINT m, WPARAM wp, LPARAM lp) {
     for (i = 0; i < n; i++) if (k[1] == L[i].grp && k[2] == L[i].inst) { cur = i; break; }
     back = cd_shift();
     nxt = (cur + (back ? n - 1 : 1)) % n;
-    rot = rp_rot_of(t, NULL);
-    oneshot = t[0x115]; freef = t[0x114];
-    memcpy(pos, t + 0x40, sizeof(pos));
-    key[0] = 0x207EDC0E; key[1] = L[nxt].grp; key[2] = L[nxt].inst;
-    __try {
-        BYTE *city = rl_city();
-        void *layer = city ? (void *)ho_v(city, 0x138, 0, 0, 0, 0, 0, 0) : NULL;
-        if (!layer) { logf("GHOSTPLACE> style key: no building layer"); return 1; }
-        ho_v(layer, 0x54, 3, (DWORD)key, oneshot, freef, 0, 0);   /* DoPlaceBuildingTool */
-        nt = gp_cur_tool();
-        if (!gp_btool(nt) || memcmp(nt + 0x108, key, 12)) { logf("GHOSTPLACE> style key: the layer did not arm key 0x%08lX 0x%08lX", key[1], key[2]); return 1; }
-        if (g_rp && rot && nt[0x116] == nt[0x117]) { g_rp_tool = nt; memcpy(g_rp_key, nt + 0x108, 12); g_rp_rot = rot; }
-        if ((st = cs_state(base))) { st->lgrp = key[1]; st->linst = key[2]; st->cyc = nxt + 1; }
-        if ((b = cv_find(base))) b->look = nxt;
-        {   const char *nm = cv_lname(base, &L[nxt]);
-            logf("GHOSTPLACE> style key%s: base 0x%lX look %d of %d (%s), key 0x%08lX 0x%08lX, tool 0x%08lX -> 0x%08lX, rotation %d, one-shot %u free %u",
-                 back ? " (Shift, back)" : "", base, nxt + 1, n, nxt ? (nm ? nm : "?") : (L[0].style ? cs_word(L[0].style) : "original"),
-                 key[1], key[2], (DWORD)t, (DWORD)nt, rot, oneshot, freef); }
-        /* preview the old tool's cell at once, as the move handler 0x10021764 does once it has the cell: +0x40..+0x48 =
-           the cell, clear the refusal flags (0x1002145f), site check vt+0x50 (0x10009888: +0x38 refused, +0x34 cost),
-           footprint vt+0x54 (0x1000968b), then the cost label */
-        if (pos[0] != 0x7fffffff && pos[1] != 0x7fffffff && !nt[0x30]) {
-            memcpy(nt + 0x40, pos, sizeof(pos));
-            nt[0x38] = nt[0x39] = nt[0x3a] = 0;
-            ho_v(nt, 0x50, 1, (DWORD)(nt + 0x40), 0, 0, 0, 0);
-            ho_v(nt, 0x54, 2, (DWORD)(nt + 0x40), (DWORD)out, 0, 0, 0);
-        }
-        ph_repost(nt);
-    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("GHOSTPLACE> fault 0x%08lX re-arming on the style key", GetExceptionCode()); }
+    gp_arm_look(t, base, L, n, nxt, back ? "style key (Shift, back)" : "style key");
     return 1;
 }
 

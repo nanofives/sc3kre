@@ -9251,7 +9251,8 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_lotrect"),   "Edificios no cuadrados",  "Non-square buildings" },   NULL, "SC3PERF_LOT_RECT;SC3PERF_LOT_BIG" },   /* lotdraw: sc3perf LOTRECT; lmbig: also LOTBIG (lots above 5x5) */
     { { SC3KEY("resize.mt_hwyspeed"),  "Autos rápidos en autopista", "Faster highway cars" }, NULL, "SC3SIMRUN_HWYSPEED" },
     { { SC3KEY("resize.mt_modtrain"),  "Trenes modernos (1960+)", "Modern trains (1960+)" }, NULL, "SC3SIMRUN_MODTRAIN" },   /* moderntrain 2026-12-02: sc3simrun MODTRAIN */
-    { { SC3KEY("resize.mt_roadmenu"),  "Calles: avenida de un trazo", "Roads: avenue in one drag" }, NULL, "SC3RESIZE_ROADMENU" },   /* roadmenu 2026-12-06: sc3resize ROADMENU, 20th feature row: 84 + 20 x 14 = 364, inside 366 */
+    { { SC3KEY("resize.mt_roadmenu"),  "Calles: avenida de un trazo", "Roads: avenue in one drag" }, NULL, "SC3RESIZE_ROADMENU" },
+    { { SC3KEY("resize.mt_toolpanel"), "Panel de edificio en la barra", "Building panel in the bar" }, NULL, "SC3RESIZE_TOOLPANEL" },   /* toolpanel 2026-12-09: sc3resize TOOLPANEL */   /* roadmenu 2026-12-06: sc3resize ROADMENU, 20th feature row: 84 + 20 x 14 = 364, inside 366 */
     { { SC3KEY("resize.mt_spbridge"),  "Puentes paralelos en uno", "Parallel bridges as one" }, NULL, "SC3NETMOD_SPB" },   /* spbridge 2026-12-07: sc3netmod SPB (one-piece parallel road bridges) */
     { { SC3KEY("resize.mt_bridgepick"), "Puentes: elegir el tipo", "Bridges: choose the type" }, NULL, "SC3NETMOD_BRIDGEPICK" },   /* bridgepick 2026-12-09: sc3netmod BRIDGEPICK + this file's chooser window */
     { { SC3KEY("resize.mt_bridgeprice"), "Puentes: precio por estructura", "Bridges: price by structure" }, NULL, "SC3NETMOD_BRIDGEPRICE" },   /* bridgeprice 2026-12-09: sc3netmod BRIDGEPRICE (mods/netmod/bridgeprice.ini factors) */
@@ -11577,6 +11578,7 @@ static int rz_text_focus(void);
 #include "sc3resize_mpcmd.c"       /* MPMODCMD: Mover, build-over, TAB rotation, rebuild, salt as multiplayer session commands */
 #include "sc3resize_ghostplace.c"  /* GHOSTPLACE: building ghost while placing, Q style key, no look window (SC3RESIZE_GHOST=0) */
 #include "sc3resize_roadmenu.c"    /* ROADMENU: Road / Avenue / Boulevard width pick, one drag lays 2 or 3 rows (SC3RESIZE_ROADMENU=0) */
+#include "sc3resize_toolpanel.c"   /* TOOLPANEL: the panel's building / zone contexts (Girar, looks, Aspectos, Detalles) (SC3RESIZE_TOOLPANEL=0); after ROADMENU */
 #include "sc3resize_bridgepick.c"  /* BRIDGEPICK: the bridge type chooser window, export sc3resize_bridgepick_ask (sc3netmod SC3NETMOD_BRIDGEPICK=0) */
 
 /* FRAMEDUMP (diag, task hudclick 2026-10-15). SC3RESIZE_FRAMEDUMP=<abs prefix>: when the file <prefix>req exists, the
@@ -16389,6 +16391,7 @@ static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR) && rdm_key(m, wp, lp)) return 0;   /* ROADMENU round 4: TAB steps the road width */
     if ((m == WM_MOUSEMOVE || m == WM_LBUTTONDOWN || m == WM_LBUTTONUP) && rdm_mouse(m, wp, lp)) return 0;   /* ROADPANEL (roadpanel2): the floating Roads panel drags by its title bar */
     if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR || m == WM_DEADCHAR || m == WM_MOUSEMOVE) && gp_key(m, wp, lp)) return 0;   /* GHOSTPLACE: style key (scan 0x29, GHOSTFIX) */
+    if (m == WM_RZ_TOOLPANEL) { tbp_msg(wp, lp); return 0; }   /* TOOLPANEL: a panel action, done here like the keys */
     if (m == WM_RZ_RESTORE) { rs_test(wp, lp); return 0; }   /* RESTORE (test only) */
     if (m == WM_RZ_DIAGARROW && g_diag_arrows) { g_diag_arrow = (LONG)wp; return 0; }   /* DIAGARROWS (test only) */
     if (m == WM_RZ_DIAGARROW + 1 && g_diag_arrows) {   /* DIAGARROWS (test only): in-game A/B of the VDSCROLL block */
