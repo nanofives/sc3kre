@@ -27,8 +27,9 @@ import sc3io  # noqa: E402
 MAIN = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))   # dev\<name>\wt\re\tools -> MAIN
 OUT = os.environ.get("RP2_OUT", os.path.join(MAIN, "verify", "roadpanel2", "owner_shots"))
 LOG = os.environ.get("RP2_LOG", os.path.join(MAIN, "dev", "roadpanel2", "inst", "sc3resize.log"))
-PLACE = re.compile(r"ROADPANEL> (docked|floating) at native \[(-?\d+) (-?\d+) (-?\d+) (-?\d+)\], drawn \[(-?\d+) (-?\d+) (-?\d+) (-?\d+)\] "
-                   r"\(client (\d+)x(\d+), dialog factor ([\d.]+)\)")
+# roadpanel3: also the embedded line ("embedded in the bar at native [...], drawn [...] (client WxH, HUD factor F, ...")
+PLACE = re.compile(r"ROADPANEL> (docked|floating|embedded in the bar) at native \[(-?\d+) (-?\d+) (-?\d+) (-?\d+)\], drawn \[(-?\d+) (-?\d+) (-?\d+) (-?\d+)\] "
+                   r"\(client (\d+)x(\d+), (?:dialog|HUD) factor ([\d.]+)")
 
 
 def hwnd():

@@ -68,6 +68,7 @@ static int   g_rdm_ask_rows_left;
 /* round 2026-12-09 (roadpanel2), defined with the panel below */
 static DWORD g_rdm_f0_orig;
 static int   g_rdm_dockon = 1, g_rdm_untick = 1;   /* SC3RESIZE_ROADPANEL_DOCK / _UNTICK */
+static int   g_rdm_embed = 1;                      /* SC3RESIZE_ROADPANEL_EMBED=0: round 2026-12-09 docked window (roadpanel3) */
 static DWORD __fastcall rdm_drag_f0(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5, DWORD pts, DWORD cnt, DWORD a8);
 static int   rdm_tab_reopen(BYTE *t);
 static BYTE *g_rdm_path;                     /* path of the last multi-row layout (NULL = none) */
@@ -488,6 +489,7 @@ static void rdm_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_MODE", v, sizeof(v))) { int x = atoi(v); g_rdm_mode = x >= 0 && x <= 2 ? x : 0; }
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_DOCK", v, sizeof(v))) g_rdm_dockon = atoi(v);     /* roadpanel2 */
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_UNTICK", v, sizeof(v))) g_rdm_untick = atoi(v);   /* roadpanel2 */
+    if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_EMBED", v, sizeof(v))) g_rdm_embed = atoi(v);     /* roadpanel3 */
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
     while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
     if (!n) { logf("ROADMENU> SIMNTWRK.DLL not loaded: off"); g_rdm = 0; return; }
@@ -575,7 +577,26 @@ static DWORD WINAPI rdm_thread(LPVOID p) { (void)p; rdm_install(); return 0; }
  *    build is running (all rows of an avenue are built with the mode on). A build that returns 0 (refused, declined,
  *    no funds) keeps the mode. F9 sets the same mode, so it follows the same rule. Not armed while the stream says
  *    the mode is blocked (a multiplayer session: forced spans are ignored there, the boxes are greyed).
- * Switches: SC3RESIZE_ROADPANEL_DOCK=0 always floating, SC3RESIZE_ROADPANEL_UNTICK=0 boxes stay ticked (round 2). */
+ * Switches: SC3RESIZE_ROADPANEL_DOCK=0 always floating, SC3RESIZE_ROADPANEL_UNTICK=0 boxes stay ticked (round 2).
+ *
+ * Round 2026-12-09 follow-up (stream roadpanel3, owner: "cuando el panel esta en la barra tiene que entrar en la altura
+ * de la barra sin el boton de X y que no se pueda mover (incrustado en la barra justo a la izquierda del teleprompter"):
+ *  - EMBEDDED (the docked case): the panel is as tall as the bar's console art (+0x120 rect, 56 native px), its top and
+ *    bottom on the art's, its right edge RDM_EGAP (4) native px left of the art's left edge (the ticker is the art's top
+ *    row). No title, no X, no drag. Background = the bar's own filler strip (bar +0xac, source rect +0xd0, the tile
+ *    FUN_10026841 repeats across the bar), so it reads as part of the bar, plus a well outline like the info fields.
+ *    Two rows: a second radio group laid out as ONE row (height 18: sc3_gzwin_flow_layout 0x1000337d starts a new
+ *    column per option, x advancing by the widest option so far) "Calle  Avenida  Bulevar (3 filas)", and the two
+ *    force boxes under it (Rail: the boxes alone, one row, centred). The width is measured from the group's option
+ *    windows (each option is as wide as its text) and the boxes get a width from the same px-per-letter fit.
+ *  - SCALE: 56 < 80 native px, so it is not a DLGSCALE dialog (DLGCLASS test) and its bottom is on the client's bottom
+ *    edge, so HUDSCALE enlarges it as an edge-anchored HUD window with the bar's own map (about the client's
+ *    bottom-right corner) and maps its clicks back the same way. Native left x = A - RDM_EGAP - W (A = art left), drawn
+ *    left = cw - (cw - x) x s (s = HUD factor). EMBEDDED when x >= the bar's left and the drawn left >= 0, i.e.
+ *    the drawn console art starts at least (W + RDM_EGAP) x s from the client's left edge. Else FLOATING, as round
+ *    2026-12-09 left it (title 32, X, drag, ini spot).
+ *  - Hidden with the Road / Rail tool off: the ticker keeps its stock place, the bar filler shows where the panel was.
+ *  SC3RESIZE_ROADPANEL_EMBED=0: the round 2026-12-09 docked window (title 22, bottom-left corner) instead. */
 #define RDM_W        236
 #define RDM_FRAME    8
 #define RDM_TITLE    22                  /* docked title band */
@@ -585,7 +606,17 @@ static DWORD WINAPI rdm_thread(LPVOID p) { (void)p; rdm_install(); return 0; }
 #define RDM_MINH     82                  /* DLGSCALE takes a dialog from 80 px tall */
 #define RDM_ID       0x52444D00   /* "RDM" */
 enum { RDM_ID_GRP = RDM_ID + 1, RDM_ID_ROAD, RDM_ID_AVE, RDM_ID_BLV, RDM_ID_TUN, RDM_ID_BRI, RDM_ID_TITLE, RDM_ID_HDR,
-       RDM_ID_CLOSE };
+       RDM_ID_CLOSE, RDM_ID_GRP2, RDM_ID_ROAD2, RDM_ID_AVE2, RDM_ID_BLV2 };
+/* EMBEDDED (roadpanel3) metrics, native px relative to the panel */
+#define RDM_EH       56                  /* the console art's height when the bar is not found */
+#define RDM_EX       6                   /* left margin inside the well */
+#define RDM_ESP      10                  /* space between two controls of a row */
+#define RDM_EGAP     4                   /* native px between the embedded panel and the console art */
+static int    g_rdm_eh = RDM_EH;         /* embedded height = the console art's height (measured at layout) */
+static int    g_rdm_ew[2][2];            /* embedded width per [kind - 1][why], 0 = not measured yet */
+static int    g_rdm_gw1;                 /* the row group's measured width (right end of its last option) */
+static int    g_rdm_cbw[2];              /* box widths (tunnel, bridge) from the px-per-letter fit */
+static double g_rdm_ppc = 6.5, g_rdm_pc0 = 18;   /* option width = pc0 + ppc x letters (fit from the row group) */
 #define RDM_XL       14                  /* left column (radios; rail: the boxes) */
 #define RDM_XR       128                 /* right column (road: the boxes) */
 #define RDM_WR       (RDM_W - RDM_FRAME - 2 - RDM_XR)
@@ -722,6 +753,52 @@ static void *rdm_raster(BYTE *p, int w, int h, int th) {
     return R;
 }
 
+/* the bottom bar (SIMUI +0xa40ec) under the root, NULL when not found */
+static BYTE *rdm_bar(void *rt) {
+    BYTE *sui = rdm_sui();
+    int budget = 400;
+    BYTE *bar = (sui && rt) ? (BYTE *)rz_find_by_vt(rt, (DWORD)sui + 0xa40ec, 0, &budget) : NULL;
+    return (bar && !IsBadReadPtr(bar, 0x180)) ? bar : NULL;
+}
+
+/* EMBEDDED background, w x h: the bar's filler strip (bar +0xac, source rect +0xd0: what FUN_10026841 tiles across the
+   bar, row 0 = the art's top row) repeated across, then a recessed well like the console's info fields (dark line top /
+   left, white bottom / right). Falls back to the body tile when the bar's filler cannot be read. NULL on failure. */
+static void *rdm_raster_bar(BYTE *p, int w, int h, BYTE *bar) {
+    void *gfx, *R = NULL, *src = NULL;
+    DWORD a[7], fmt[2], *fp;
+    LONG sr[4], r[4], d[4], x, sw, sh;
+    gfx = ((void *(__cdecl *)(void))(rdm_sui() + 0x85039))();
+    if (!gfx) return NULL;
+    if (bar) {
+        src = *(void **)(bar + 0xac);
+        memcpy(sr, bar + 0xd0, sizeof(sr));
+        if (!src || IsBadReadPtr(src, 0x40) || sr[2] - sr[0] <= 0 || sr[3] - sr[1] <= 0) src = NULL;
+    }
+    if (!src) { logf("ROADPANEL> embedded: the bar filler is not readable, the panel tile is used"); return rdm_raster(p, w, h, 0); }
+    ho_v(gfx, 0x14, 1, (DWORD)&R, 0, 0, 0, 0);
+    if (!R) return NULL;
+    fp = (DWORD *)ho_v(gfx, 0x28, 2, (DWORD)fmt, 0, 0, 0, 0);
+    a[0] = (DWORD)w; a[1] = (DWORD)h; a[2] = fp ? fp[0] : 0; a[3] = fp ? fp[1] : 0; a[4] = 0;
+    a[5] = (ho_v(p, 0xf0, 1, 0x100000, 0, 0, 0, 0) & 0xff) ? 1 : 0; a[6] = 0;
+    if (!fp || !(rz_thiscall_ret(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) { ho_v(R, 0x08, 0, 0, 0, 0, 0, 0); return NULL; }
+    sw = sr[2] - sr[0]; if (sw > 16) sw = 16;   /* the strip is 16 px wide natively (HUDFIT may have widened the rect) */
+    sh = sr[3] - sr[1]; if (sh > h) sh = h;
+    for (x = 0; x < w; x += sw) {
+        r[0] = sr[0]; r[1] = sr[1]; r[2] = sr[0] + sw; r[3] = sr[1] + sh; d[0] = x; d[1] = 0; d[2] = x + sw; d[3] = sh;
+        ho_v(R, 0x118, 4, (DWORD)src, (DWORD)r, (DWORD)d, 0, 0);
+    }
+    {   DWORD dk = rdm_col(0x31, 0x34, 0x7b), lt = rdm_col(0xff, 0xff, 0xff);
+        LONG y0 = 4, y1 = h - 3, x0 = 3, x1 = w - 3;
+#define RDM_FILL(a0, b0, a1, b1, c) (r[0] = (a0), r[1] = (b0), r[2] = (a1), r[3] = (b1), ho_v(R, 0x7c, 3, (c), (DWORD)r, 0, 0, 0))
+        RDM_FILL(x0, y0, x1, y0 + 1, dk); RDM_FILL(x0, y0, x0 + 1, y1, dk);
+        RDM_FILL(x0, y1 - 1, x1, y1, lt); RDM_FILL(x1 - 1, y0, x1, y1, lt);
+#undef RDM_FILL
+    }
+    logf("ROADPANEL> embedded background %d x %d from the bar filler (source [%ld %ld %ld %ld])", w, h, sr[0], sr[1], sr[2], sr[3]);
+    return R;
+}
+
 static void *rdm_label_win(void *fac, BYTE *win, DWORD id, const char *text, int x, int y, int w, int h, DWORD colour, DWORD font) {
     BYTE s[0x20];
     void *lbl, *lw = NULL;
@@ -794,9 +871,86 @@ static void __cdecl rdm_cmd(DWORD cmd, DWORD win, void *ctx) {
 /* layout metrics */
 static int rdm_th(int flt) { return flt ? RDM_TITLEF : RDM_TITLE; }
 static int rdm_body_y(int flt) { return RDM_FRAME + rdm_th(flt) + 1 + 6; }
+static int rdm_emb(int flt) { return !flt && g_rdm_embed; }   /* the docked case is the embedded one */
 static int rdm_height(int kind, int why, int flt) {
     int h = rdm_body_y(flt) + (kind == 1 ? 54 : 36) + (why ? 4 + 16 : 0) + RDM_FRAME + 2;
+    if (rdm_emb(flt)) return g_rdm_eh;
     return h < RDM_MINH ? RDM_MINH : h;
+}
+
+/* EMBEDDED widths (native px). A box is as wide as the fit says its text needs, plus 3 % and 8 px. */
+static int rdm_text_w(const char *t) { int n = t ? lstrlenA(t) : 0; return (int)(g_rdm_pc0 + g_rdm_ppc * n * 1.03 + 8.5); }
+static int rdm_why_w(void) { return g_rdm_why_t[0] ? rdm_text_w(g_rdm_why_t) - (int)g_rdm_pc0 : 0; }
+static int rdm_emb_width(int kind, int why) {
+    int r2 = RDM_EX + g_rdm_cbw[0] + RDM_ESP + g_rdm_cbw[1], r1 = kind == 1 ? RDM_EX + g_rdm_gw1 : 0;
+    if (why) r2 += RDM_ESP + rdm_why_w();
+    return (r1 > r2 ? r1 : r2) + RDM_EX;
+}
+static int rdm_width(int kind, int why, int flt) { return rdm_emb(flt) ? rdm_emb_width(kind, why) : RDM_W; }
+
+/* EMBEDDED: the flow layout steps each new column by the WIDEST option so far (sc3_gzwin_flow_layout keeps local_10
+   across columns), so a short option after a long one leaves a gap ("Allee" after "Strasse": 11 px). Put the options
+   side by side in x order, each at the previous one's right end (the trailing spaces are the gap). Returns the right end. */
+static LONG rdm_repack_row(BYTE *gw) {
+    void *head, *nd;
+    BYTE *ch[3];
+    LONG xs[3], x = 0;
+    int n = 0, g = 0, i, j;
+    if (!gw || IsBadReadPtr(gw, 0xa4)) return 0;
+    head = *(void **)(gw + 0x34);
+    if (!head || IsBadReadPtr(head, 4)) return 0;
+    for (nd = *(void **)head; nd && nd != head && g++ < 16 && n < 3; nd = *(void **)nd) {
+        BYTE *c;
+        if (IsBadReadPtr(nd, 0x0c)) break;
+        c = *(BYTE **)((BYTE *)nd + 8);
+        if (!c || IsBadReadPtr(c, 0xa4)) continue;
+        ch[n] = c; xs[n] = ((LONG *)(c + 0x80))[0]; n++;
+    }
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++)
+        if (xs[j] < xs[i]) { LONG t = xs[i]; BYTE *tc = ch[i]; xs[i] = xs[j]; ch[i] = ch[j]; xs[j] = t; ch[j] = tc; }
+    for (i = 0; i < n; i++) {
+        LONG *l = (LONG *)(ch[i] + 0x80), w = l[2] - l[0];
+        if (l[0] != x) ho_v(ch[i], 0xc8, 4, (DWORD)x, (DWORD)l[1], (DWORD)(x + w), (DWORD)l[3], 0);
+        x += w;
+    }
+    return x;
+}
+
+/* EMBEDDED: measure the row group's option windows (each as wide as its text) and fit width = pc0 + ppc x letters */
+static void rdm_measure_row(BYTE *gw, const char **names) {
+    void *head, *nd;
+    LONG right = 0, ws[3], xs[3];
+    int n = 0, g = 0, i;
+    if (!gw || IsBadReadPtr(gw, 0xa4)) return;
+    head = *(void **)(gw + 0x34);
+    if (head && !IsBadReadPtr(head, 4))
+        for (nd = *(void **)head; nd && nd != head && g++ < 16; nd = *(void **)nd) {
+            BYTE *c;
+            LONG *l;
+            if (IsBadReadPtr(nd, 0x0c)) break;
+            c = *(BYTE **)((BYTE *)nd + 8);
+            if (!c || IsBadReadPtr(c, 0xa4)) continue;
+            l = (LONG *)(c + 0x80);
+            if (l[2] > right) right = l[2];
+            if (n < 3) { ws[n] = l[2] - l[0]; xs[n] = l[0]; }
+            n++;
+            logf("ROADPANEL> row option %d local [%ld %ld %ld %ld]", n, l[0], l[1], l[2], l[3]);
+        }
+    if (right > 0) g_rdm_gw1 = (int)right;
+    {   LONG r2 = rdm_repack_row(gw);
+        if (r2 > 0) { logf("ROADPANEL> row options packed side by side: %ld px (flow layout gave %d)", r2, g_rdm_gw1); g_rdm_gw1 = (int)r2; } }
+    if (n == 3) {   /* least squares over the three options (the child list is front first: sort them by x) */
+        double sx = 0, sy = 0, sxx = 0, sxy = 0, L[3];
+        int j;
+        for (i = 0; i < 3; i++) for (j = i + 1; j < 3; j++)
+            if (xs[j] < xs[i]) { LONG t = xs[i]; xs[i] = xs[j]; xs[j] = t; t = ws[i]; ws[i] = ws[j]; ws[j] = t; }
+        for (i = 0; i < 3; i++) { L[i] = lstrlenA(names[i]); sx += L[i]; sy += ws[i]; sxx += L[i] * L[i]; sxy += L[i] * ws[i]; }
+        if (3 * sxx - sx * sx > 1) {
+            double b = (3 * sxy - sx * sy) / (3 * sxx - sx * sx), a0 = (sy - b * sx) / 3;
+            if (b > 3 && b < 12 && a0 > 0 && a0 < 40) { g_rdm_ppc = b; g_rdm_pc0 = a0; }
+        }
+    }
+    logf("ROADPANEL> embedded row: group %d px wide, option width = %.1f + %.2f x letters", g_rdm_gw1, g_rdm_pc0, g_rdm_ppc);
 }
 
 static int rdm_build(void *rt) {
@@ -833,6 +987,31 @@ static int rdm_build(void *rt) {
     n += rdm_group(fac, p, RDM_ID_GRP, ids, names, 3, ids[g_rdm_mode], RDM_XL, y, RDM_XR - RDM_XL - 4, 54, txt);
     n += mp_checkbox(fac, p, RDM_ID_TUN, SC3TR(es, "resize.roadmenu_tunnel", "Forzar t\xfanel", "Force tunnel"), 0, RDM_XR, y, RDM_WR, txt);
     n += mp_checkbox(fac, p, RDM_ID_BRI, SC3TR(es, "resize.roadmenu_bridge", "Forzar puente", "Force bridge"), 0, RDM_XR, y + 18, RDM_WR, txt);
+    if (g_rdm_embed) {   /* EMBEDDED (roadpanel3): the same three widths as one row, shown only when embedded */
+        DWORD ids2[3];
+        char pad[3][64];
+        const char *pn[3];
+        int k;
+        ids2[0] = RDM_ID_ROAD2; ids2[1] = RDM_ID_AVE2; ids2[2] = RDM_ID_BLV2;
+        for (k = 0; k < 3; k++) {   /* the HUDOPT way to space a one-row group: trailing spaces (not after the last) */
+            lstrcpynA(pad[k], names[k], 56);
+            if (k < 2) lstrcatA(pad[k], "  ");
+            pn[k] = pad[k];
+        }
+        if (mp_group(fac, p, RDM_ID_GRP2, ids2, pn, 3, ids2[g_rdm_mode], RDM_EX, 8, 420, txt)) {
+            BYTE *gw2 = (BYTE *)mp_child(p, RDM_ID_GRP2);
+            n++;
+            rdm_measure_row(gw2, pn);
+            if (gw2) {   /* the group's own rect ends at its last option (no hit area past it) */
+                LONG *l = (LONG *)(gw2 + 0x80);
+                ho_v(gw2, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + g_rdm_gw1), (DWORD)l[3], 0);
+                ho_v(gw2, 0xf4, 2, 1, 0, 0, 0, 0);
+            }
+        } else g_rdm_embed = 0;
+        g_rdm_cbw[0] = rdm_text_w(SC3TR(es, "resize.roadmenu_tunnel", "Forzar t\xfanel", "Force tunnel"));
+        g_rdm_cbw[1] = rdm_text_w(SC3TR(es, "resize.roadmenu_bridge", "Forzar puente", "Force bridge"));
+        if (!g_rdm_embed) logf("ROADPANEL> embedded row group could not be made: the docked panel stays a window");
+    }
     g_rdm_why_w = rdm_label_win(fac, p, RDM_ID_HDR, "", RDM_XL, y + 58, RDM_W - RDM_XL - RDM_FRAME - 4, 16, rdm_col(0x79, 0x7d, 0xb5), 0xf);
     g_rdm_why_t[0] = 0;
     rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + (RDM_TITLEF - 22) / 2,
@@ -875,19 +1054,48 @@ static double rdm_factor(LONG cw, LONG ch, LONG w, LONG h) {
 
 /* DOCK rule (header): 1 = the panel fits left of the console art. *lart = the art's drawn left (-1 = no bar found) */
 static int rdm_dock_fits(void *rt, LONG cw, LONG ch, double f, double *lart) {
-    BYTE *sui = rdm_sui();
-    int budget = 400;
-    BYTE *bar = sui ? (BYTE *)rz_find_by_vt(rt, (DWORD)sui + 0xa40ec, 0, &budget) : NULL;
+    BYTE *bar = rdm_bar(rt);
     double hf = g_hs_ui > 1.0 ? g_hs_ui : 1.0, l;
     LONG *art;
     *lart = -1;
-    if (!g_rdm_dockon || !bar || IsBadReadPtr(bar, 0x130) || !(*(DWORD *)(bar + 0xa0) & 1)) return 0;
+    if (!g_rdm_dockon || !bar || !(*(DWORD *)(bar + 0xa0) & 1)) return 0;
     art = (LONG *)(bar + 0x120);
     if (art[2] - art[0] <= 0) return 0;
     l = cw - (cw - art[0]) * hf;   /* HUDSCALE enlarges the bar about the client's bottom-right corner */
     *lart = l;
     (void)ch;
     return RDM_W * f + RDM_GAP * f <= l;
+}
+
+/* EMBEDDED rule (header): 1 = the panel fits in the bar left of the console art at the HUD factor. *lart as above. */
+static int rdm_embed_fits(void *rt, LONG cw, LONG ch, int kind, int why, double *lart) {
+    BYTE *bar = rdm_bar(rt);
+    double hf = g_hs_ui > 1.0 ? g_hs_ui : 1.0;
+    LONG *art, x, w = rdm_emb_width(kind, why);
+    *lart = -1;
+    if (!g_rdm_dockon || !bar || !(*(DWORD *)(bar + 0xa0) & 1)) return 0;
+    art = (LONG *)(bar + 0x120);
+    if (art[2] - art[0] <= 0 || art[3] - art[1] < 30) return 0;
+    *lart = cw - (cw - art[0]) * hf;
+    x = art[0] - RDM_EGAP - w;
+    /* the bar re-docks a few frames after a resize (measured: 80 to 115 ms on the old rect; its right end is not the client's yet):
+       -1 = not settled, decide later */
+    if (art[3] < ch - 2 || art[3] > ch + 2 || art[2] > cw + 2) return -1;
+    {   LONG *bb = (LONG *)(bar + 0x14);   /* BARSPAN: the bar spans the client once it has re-docked */
+        static int logs;
+        if (bb[2] < cw - 2 || bb[2] > cw + 2) {
+            if (logs < 40) { logs++; logf("ROADPANEL> bar not re-docked yet: bar [%ld %ld %ld %ld], art [%ld %ld %ld %ld], client %ldx%ld",
+                                          bb[0], bb[1], bb[2], bb[3], art[0], art[1], art[2], art[3], cw, ch); }
+            return -1;
+        } }
+    if (x < ((LONG *)(bar + 0x14))[0]) return 0;            /* past the bar's left end (BARSPAN off) */
+    return cw - (cw - x) * hf >= 0;
+}
+
+/* docked or embedded, whichever the switch says */
+static int rdm_fits(void *rt, LONG cw, LONG ch, int kind, int why, double *lart) {
+    if (g_rdm_embed) return rdm_embed_fits(rt, cw, ch, kind, why, lart);
+    return rdm_dock_fits(rt, cw, ch, rdm_factor(cw, ch, RDM_W, rdm_height(kind, why, 0)), lart);
 }
 
 static void rdm_ini_pos(int save) {
@@ -909,6 +1117,22 @@ static void rdm_place(void *rt) {
     double f, hf = g_hs_ui > 1.0 ? g_hs_ui : 1.0, dw, dh;
     rdm_client(rt, &cw, &ch);
     h = g_rdm_lay >= 0 ? rdm_height((g_rdm_lay >> 2) + 1, (g_rdm_lay >> 1) & 1, g_rdm_lay & 1) : rdm_height(1, 0, 1);
+    if (rdm_emb(g_rdm_flt) && g_rdm_lay >= 0) {   /* EMBEDDED: native spot in the bar, HUDSCALE draws it with the bar */
+        BYTE *bar = rdm_bar(rt);
+        LONG *art = bar ? (LONG *)(bar + 0x120) : NULL;
+        w = rdm_emb_width((g_rdm_lay >> 2) + 1, (g_rdm_lay >> 1) & 1);
+        if (art && art[2] - art[0] > 0) { x = art[0] - RDM_EGAP - w; y = art[1]; }
+        else { x = 0; y = ch - h; }
+        ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)x, (DWORD)y, (DWORD)(x + w), (DWORD)(y + h), 0);
+        g_rdm_plx = x; g_rdm_ply = y;
+        g_rdm_dl = (LONG)(cw - (cw - x) * hf + 0.5); g_rdm_dt = (LONG)(ch - (ch - y) * hf + 0.5);
+        g_rdm_dw = (LONG)(w * hf + 0.5); g_rdm_dh = (LONG)(h * hf + 0.5); g_rdm_df = hf;
+        g_rdm_pcw = cw; g_rdm_pch = ch; g_rdm_pf = g_hs_ui;
+        logf("ROADPANEL> embedded in the bar at native [%ld %ld %ld %ld], drawn [%ld %ld %ld %ld] (client %ldx%ld, HUD factor %.2f, "
+             "console art native left %ld)", x, y, x + w, y + h, g_rdm_dl, g_rdm_dt, g_rdm_dl + g_rdm_dw, g_rdm_dt + g_rdm_dh, cw, ch, hf,
+             art ? art[0] : -1);
+        return;
+    }
     f = rdm_factor(cw, ch, w, h);
     dw = w * f; dh = h * f;
     if (!g_rdm_flt) { dl = 0; dt = (LONG)(ch - dh + 0.5); }
@@ -946,28 +1170,94 @@ static void rdm_place(void *rt) {
 static int rdm_is_panel(void *c) { return c && c == (void *)g_rdm_dlg; }
 
 /* controls, title, close box, drag flag, raster and height for the tool kind, the reason line and docked / floating */
+static int g_rdm_bgw[8], g_rdm_bgh[8];   /* size of each cached background */
 static void rdm_layout(void *rt, int kind, int why, int flt) {
-    int lay = (kind - 1) * 4 + (why ? 2 : 0) + (flt ? 1 : 0), th = rdm_th(flt), y = rdm_body_y(flt), h = rdm_height(kind, why, flt);
+    int lay = (kind - 1) * 4 + (why ? 2 : 0) + (flt ? 1 : 0), th = rdm_th(flt), y = rdm_body_y(flt), h, w, emb = rdm_emb(flt);
     void *c;
     if (lay == g_rdm_lay || !g_rdm_dlg) return;
     g_rdm_lay = lay;
-    if (!g_rdm_bgk[lay]) g_rdm_bgk[lay] = rdm_raster(g_rdm_dlg, RDM_W, h, th);
+    if (emb) {   /* EMBEDDED: as tall as the console art */
+        BYTE *bar = rdm_bar(rt);
+        LONG *art = bar ? (LONG *)(bar + 0x120) : NULL;
+        if (art && art[3] - art[1] >= 30 && art[3] - art[1] < 80) g_rdm_eh = (int)(art[3] - art[1]);
+    }
+    h = rdm_height(kind, why, flt); w = rdm_width(kind, why, flt);
+    if (g_rdm_bgk[lay] && (g_rdm_bgw[lay] != w || g_rdm_bgh[lay] != h)) {   /* a different size (reason text, bar height) */
+        void *old = g_rdm_bgk[lay];
+        g_rdm_bgk[lay] = NULL;
+        if (*(void **)(g_rdm_dlg + 0xb4) != old) ho_v(old, 0x08, 0, 0, 0, 0, 0, 0);
+    }
+    if (!g_rdm_bgk[lay]) {
+        g_rdm_bgk[lay] = emb ? rdm_raster_bar(g_rdm_dlg, w, h, rdm_bar(rt)) : rdm_raster(g_rdm_dlg, RDM_W, h, th);
+        g_rdm_bgw[lay] = w; g_rdm_bgh[lay] = h;
+    }
     if (g_rdm_bgk[lay]) { *(void **)(g_rdm_dlg + 0xb4) = g_rdm_bgk[lay]; *(DWORD *)(g_rdm_dlg + 0xd4) = 1; }
-    if ((c = mp_child(g_rdm_dlg, RDM_ID_GRP)) != NULL) ho_v(c, 0xf4, 2, 1, kind == 1 ? 1 : 0, 0, 0, 0);   /* widths: road only */
-    mp_move(g_rdm_dlg, RDM_ID_GRP, RDM_XL, y);
-    if (kind == 1) { mp_move(g_rdm_dlg, RDM_ID_TUN, RDM_XR, y); mp_move(g_rdm_dlg, RDM_ID_BRI, RDM_XR, y + 18); }
-    else           { mp_move(g_rdm_dlg, RDM_ID_TUN, RDM_XL, y); mp_move(g_rdm_dlg, RDM_ID_BRI, RDM_XL, y + 18); }
-    mp_move(g_rdm_dlg, RDM_ID_HDR, RDM_XL, y + (kind == 1 ? 54 : 36) + 4);
+    if ((c = mp_child(g_rdm_dlg, RDM_ID_GRP)) != NULL) ho_v(c, 0xf4, 2, 1, kind == 1 && !emb ? 1 : 0, 0, 0, 0);   /* widths: road only */
+    if ((c = mp_child(g_rdm_dlg, RDM_ID_GRP2)) != NULL) ho_v(c, 0xf4, 2, 1, kind == 1 && emb ? 1 : 0, 0, 0, 0);
     if (g_rdm_why_w) ho_v(g_rdm_why_w, 0xf4, 2, 1, why ? 1 : 0, 0, 0, 0);
-    mp_move(g_rdm_dlg, RDM_ID_TITLE, RDM_FRAME + 8, RDM_FRAME + (th - 22) / 2);
+    if ((c = mp_child(g_rdm_dlg, RDM_ID_TITLE)) != NULL) ho_v(c, 0xf4, 2, 1, emb ? 0 : 1, 0, 0, 0);
+    if (emb) {
+        /* rows: 18 px controls, two rows split the well evenly; rail: one row in the middle */
+        int y1 = (h - 36 - 4) / 3 + 3, y2 = h - 3 - (h - 36 - 4) / 3 - 18, yr = (h - 18) / 2 + 1, xb, yb;
+        LONG *l;
+        mp_move(g_rdm_dlg, RDM_ID_GRP2, RDM_EX, y1);
+        rdm_repack_row((BYTE *)mp_child(g_rdm_dlg, RDM_ID_GRP2));   /* in case the group laid itself out again */
+        yb = kind == 1 ? y2 : yr;
+        xb = RDM_EX;
+        {   static const DWORD k_box[2] = { RDM_ID_TUN, RDM_ID_BRI };
+            int k;
+            for (k = 0; k < 2; k++) {
+                BYTE *cb = (BYTE *)mp_child(g_rdm_dlg, k_box[k]);
+                if (cb && !IsBadReadPtr(cb, 0xa4)) {
+                    l = (LONG *)(cb + 0x80);
+                    ho_v(cb, 0xc8, 4, (DWORD)xb, (DWORD)yb, (DWORD)(xb + g_rdm_cbw[k]), (DWORD)(yb + (l[3] - l[1])), 0);
+                }
+                xb += g_rdm_cbw[k] + RDM_ESP;
+            }
+        }
+        if (g_rdm_why_w) {
+            BYTE *hw = (BYTE *)g_rdm_why_w;
+            ho_v(hw, 0xc8, 4, (DWORD)xb, (DWORD)(yb + 1), (DWORD)(xb + rdm_why_w()), (DWORD)(yb + 17), 0);
+        }
+    } else {
+        mp_move(g_rdm_dlg, RDM_ID_GRP, RDM_XL, y);
+        {   static const DWORD k_box[2] = { RDM_ID_TUN, RDM_ID_BRI };
+            int k;
+            for (k = 0; k < 2; k++) {   /* the floating / docked window width (the embedded one may have changed it) */
+                BYTE *cb = (BYTE *)mp_child(g_rdm_dlg, k_box[k]);
+                int bx = kind == 1 ? RDM_XR : RDM_XL, by = y + 18 * k;
+                if (cb && !IsBadReadPtr(cb, 0xa4)) {
+                    LONG *l = (LONG *)(cb + 0x80);
+                    ho_v(cb, 0xc8, 4, (DWORD)bx, (DWORD)by, (DWORD)(bx + RDM_WR), (DWORD)(by + (l[3] - l[1])), 0);
+                }
+            }
+        }
+        if (g_rdm_why_w) {
+            BYTE *hw = (BYTE *)g_rdm_why_w;
+            LONG yh = y + (kind == 1 ? 54 : 36) + 4;
+            ho_v(hw, 0xc8, 4, (DWORD)RDM_XL, (DWORD)yh, (DWORD)(RDM_W - RDM_FRAME - 4), (DWORD)(yh + 16), 0);
+        }
+        mp_move(g_rdm_dlg, RDM_ID_TITLE, RDM_FRAME + 8, RDM_FRAME + (th - 22) / 2);
+    }
     mp_move(g_rdm_dlg, RDM_ID_CLOSE, RDM_W - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (th - 24) / 2);
     if ((c = mp_child(g_rdm_dlg, RDM_ID_CLOSE)) != NULL) ho_v(c, 0xf4, 2, 1, flt ? 1 : 0, 0, 0, 0);
     ho_v(g_rdm_dlg, 0xf4, 2, 0x100, 0, 0, 0, 0);   /* not the game's drag (a press on the title lands on its label): rdm_mouse drags */
-    {   LONG *l = (LONG *)(g_rdm_dlg + 0x80); ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + RDM_W), (DWORD)(l[1] + h), 0); }
+    {   LONG *l = (LONG *)(g_rdm_dlg + 0x80); ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + w), (DWORD)(l[1] + h), 0); }
+    /* the visible width group shows the current width (no stale pick read as a click) */
+    {   void *o = NULL;
+        DWORD gid = emb ? RDM_ID_GRP2 : RDM_ID_GRP;
+        DWORD want = emb ? (g_rdm_mode == 1 ? RDM_ID_AVE2 : g_rdm_mode == 2 ? RDM_ID_BLV2 : RDM_ID_ROAD2)
+                         : (g_rdm_mode == 1 ? RDM_ID_AVE : g_rdm_mode == 2 ? RDM_ID_BLV : RDM_ID_ROAD);
+        if (kind == 1 && (ho_v(g_rdm_dlg, 0x80, 3, gid, 0xa1336cc0, (DWORD)&o, 0, 0) & 0xff) && o) {
+            ho_v(o, 0x34, 1, want, 0, 0, 0, 0);
+            ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
+        }
+        g_rdm_selid = want;
+    }
     rdm_place(rt);
     ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
     logf("ROADPANEL> layout %s, %s, %s: %d x %d", kind == 1 ? "road" : "rail", why ? "reason line" : "no reason line",
-         flt ? "floating (title 32, X, drag)" : "docked (title 22)", RDM_W, h);
+         emb ? "embedded in the bar (no title, no X, no drag)" : flt ? "floating (title 32, X, drag)" : "docked (title 22)", w, h);
 }
 
 /* rz_wndproc, game thread, before the game (and DLGSCALE's mouse map) sees the message: the floating panel drags by its
@@ -1069,7 +1359,7 @@ static void rdm_tick(void) {
             g_rdm_lay = -1;
             {   LONG cw, ch; double la;
                 rdm_client(rt, &cw, &ch);
-                g_rdm_flt = !rdm_dock_fits(rt, cw, ch, rdm_factor(cw, ch, RDM_W, rdm_height(kind, 0, 0)), &la);
+                g_rdm_flt = rdm_fits(rt, cw, ch, kind, g_rdm_why_t[0] != 0, &la) == 1 ? 0 : 1;   /* not settled: float first */
                 g_rdm_lart = la; }
             rdm_layout(rt, kind, g_rdm_why_t[0] != 0, g_rdm_flt);
             rdm_show(1);
@@ -1077,25 +1367,28 @@ static void rdm_tick(void) {
             ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
             logf("ROADMENU> panel shown for the %s tool", kind == 1 ? "road" : "rail");
         }
-        /* width */
+        /* width (the embedded layout reads its one-row group, ids RDM_ID_ROAD2.., the same order) */
         o = NULL;
-        if (kind == 1 && (ho_v(g_rdm_dlg, 0x80, 3, RDM_ID_GRP, 0xa1336cc0, (DWORD)&o, 0, 0) & 0xff) && o) {
-            DWORD id = ho_v(o, 0x30, 0, 0, 0, 0, 0, 0);
-            DWORD want = g_rdm_mode == 1 ? RDM_ID_AVE : g_rdm_mode == 2 ? RDM_ID_BLV : RDM_ID_ROAD;
-            if (id != g_rdm_selid && (id == RDM_ID_ROAD || id == RDM_ID_AVE || id == RDM_ID_BLV)) {   /* a click on the row */
-                g_rdm_selid = id;
-                InterlockedExchange(&g_rdm_mode, id == RDM_ID_AVE ? 1 : id == RDM_ID_BLV ? 2 : 0);
-                logf("ROADMENU> width picked: %s", rdm_mode_name(0, g_rdm_mode));
-                g_rdm_path = NULL;
-                __try { ph_repost(t); } __except (EXCEPTION_EXECUTE_HANDLER) { }
-            } else if (want != g_rdm_selid) {   /* round 4: TAB changed it, the row follows */
-                void *gw = mp_child(g_rdm_dlg, RDM_ID_GRP);
-                ho_v(o, 0x34, 1, want, 0, 0, 0, 0);
-                g_rdm_selid = want;
-                if (gw) ho_v(gw, 0x154, 0, 0, 0, 0, 0, 0);
-            }
-            ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
-        }
+        {   int emb = rdm_emb(g_rdm_flt);
+            DWORD gid = emb ? RDM_ID_GRP2 : RDM_ID_GRP, d = emb ? RDM_ID_ROAD2 - RDM_ID_ROAD : 0;
+            if (kind == 1 && (ho_v(g_rdm_dlg, 0x80, 3, gid, 0xa1336cc0, (DWORD)&o, 0, 0) & 0xff) && o) {
+                DWORD id = ho_v(o, 0x30, 0, 0, 0, 0, 0, 0);
+                DWORD want = (g_rdm_mode == 1 ? RDM_ID_AVE : g_rdm_mode == 2 ? RDM_ID_BLV : RDM_ID_ROAD) + d;
+                if (id != g_rdm_selid && (id == RDM_ID_ROAD + d || id == RDM_ID_AVE + d || id == RDM_ID_BLV + d)) {   /* a click on the row */
+                    g_rdm_selid = id;
+                    id -= d;
+                    InterlockedExchange(&g_rdm_mode, id == RDM_ID_AVE ? 1 : id == RDM_ID_BLV ? 2 : 0);
+                    logf("ROADMENU> width picked: %s%s", rdm_mode_name(0, g_rdm_mode), emb ? " (embedded row)" : "");
+                    g_rdm_path = NULL;
+                    __try { ph_repost(t); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+                } else if (want != g_rdm_selid) {   /* round 4: TAB changed it, the row follows */
+                    void *gw = mp_child(g_rdm_dlg, gid);
+                    ho_v(o, 0x34, 1, want, 0, 0, 0, 0);
+                    g_rdm_selid = want;
+                    if (gw) ho_v(gw, 0x154, 0, 0, 0, 0, 0, 0);
+                }
+                ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
+            } }
         /* force tunnel / bridge */
         rdm_spfn(&sset, &sget);
         {   int cur = sget ? sget() : 0, k;
@@ -1108,6 +1401,7 @@ static void rdm_tick(void) {
                 if (g_rdm_why_w && lstrcmpA(w, g_rdm_why_t)) {
                     BYTE s2[0x20];
                     lstrcpynA(g_rdm_why_t, w, sizeof(g_rdm_why_t));
+                    if (rdm_emb(g_rdm_flt)) g_rdm_lay = -1;   /* EMBEDDED: the width follows the reason's length */
                     ho_str(s2, g_rdm_why_t); ho_v(g_rdm_why_w, 0x10c, 1, (DWORD)s2, 0, 0, 0, 0); ho_str_free(s2);
                     ho_v(g_rdm_why_w, 0x154, 0, 0, 0, 0, 0, 0);
                     if (w[0]) logf("ROADMENU> force boxes: %s", w);
@@ -1118,18 +1412,31 @@ static void rdm_tick(void) {
                 {   LONG cw, ch;
                     static int every;
                     rdm_client(rt, &cw, &ch);
+                    if (g_rdm_embed) {   /* EMBEDDED: decide once the client, the HUD factor, the bar and its art have held still
+                                            200 ms (after a resize the bar rect, then the art, then the factor follow one by one,
+                                            measured 60 to 115 ms apart: each step alone gave a wrong spot or a 0.1 s float) */
+                        static DWORD sig0, t0;
+                        BYTE *bar = rdm_bar(rt);
+                        DWORD sig = (DWORD)cw * 2654435761u ^ (DWORD)ch * 40503u ^ (DWORD)(g_hs_ui * 1000.0) * 97u;
+                        int q;
+                        if (bar) for (q = 0; q < 4; q++)
+                            sig = (sig ^ (DWORD)((LONG *)(bar + 0x14))[q] ^ ((DWORD)((LONG *)(bar + 0x120))[q] << 11)) * 16777619u;
+                        if (sig != sig0) { sig0 = sig; t0 = GetTickCount(); goto rdm_wait; }
+                        if (GetTickCount() - t0 < 200) goto rdm_wait;
+                    }
                     if (cw != g_rdm_pcw || ch != g_rdm_pch || g_hs_ui != g_rdm_pf || ++every >= 15) {
                         double la;
-                        int nf = !rdm_dock_fits(rt, cw, ch, rdm_factor(cw, ch, RDM_W, rdm_height(kind, w[0] != 0, 0)), &la);
+                        int fit = rdm_fits(rt, cw, ch, kind, w[0] != 0, &la), nf = fit == 1 ? 0 : 1;
                         every = 0;
                         if (nf != g_rdm_flt || cw != g_rdm_pcw || ch != g_rdm_pch || g_hs_ui != g_rdm_pf || (LONG)la != (LONG)g_rdm_lart) {
                             logf("ROADPANEL> client %ldx%ld, HUD factor %.2f, console art drawn from x %.0f: %s", cw, ch, g_hs_ui, la,
-                                 nf ? "floating" : "docked");
+                                 nf ? "floating" : g_rdm_embed ? "embedded" : "docked");
                             g_rdm_lart = la;
                             if (nf != g_rdm_flt) { g_rdm_flt = nf; g_rdm_lay = -1; }
                             else if (g_rdm_lay >= 0) rdm_place(rt);
                         }
                     } }
+            rdm_wait:
                 rdm_layout(rt, kind, w[0] != 0, g_rdm_flt); }
             idk[0] = RDM_ID_TUN; idk[1] = RDM_ID_BRI; last[0] = &g_rdm_tun_on; last[1] = &g_rdm_bri_on;
             for (k = 0; k < 2; k++) {
