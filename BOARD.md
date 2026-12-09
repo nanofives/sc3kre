@@ -15,6 +15,15 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Released 2026-12-09: `sc3mods-2026-12-08b` (GitHub + LAN)
+
+Point release on target `6e70b4ab`: only `Apps\sc3resize.dll` changed (menulbl2: the sharp main menu labels were drawn
+over New City Options and other windows the main menu opens, reported by Blitzprog on Simtropolis 2026-12-08, who also
+confirmed the uptime fix with an 89-day uptime). Zip 688,396,348 bytes, SHA-256 3ee8ed36...64406bc9, checked against the
+asset digest. LAN serves label 2026-12-08b. 12-08 marked superseded. Records: `verify/mods_release_1208b/RESULTS.md`,
+`verify/forumread/FEEDBACK_2026-12-09.md`, `verify/menubtn/RESULTS.md` round 5. Forum post drafted in the usual format
+(owner posts it).
+
 ## Released 2026-12-08: `sc3mods-2026-12-08` (GitHub + LAN)
 
 GitHub release on target `dbb361b9`, one zip (688,394,970 bytes, SHA-256 e1e44857...b672df6e, checked against the
