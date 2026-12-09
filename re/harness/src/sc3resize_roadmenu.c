@@ -381,6 +381,46 @@ static RDM_BATCH rdm_batch_fn(void) {
     return n ? (RDM_BATCH)GetProcAddress(n, "sc3_force_span_batch") : NULL;
 }
 
+/* TUNHL (child tunhl 2026-12-09, owner: the Road highlight colour stays on the tunnel cells of a forced Avenue /
+ * Boulevard until reload). SIMSPR's drag highlighter keeps one byte per cell: low nibble = the live state, high nibble =
+ * the state last drawn. Set vt+0x2c (0x1004b534) writes the low nibble only; push vt+0x58 (0x1004b779) redraws the cells
+ * where the two differ and copies low into high; the tools' clear 0x1004b653 zeroes the low nibble inside +0x50 and
+ * redraws nothing [CONFIRMED @ SIMSPR 0x1004b534 / 0x1004b779 / 0x1004b653]. Any other redraw of a cell (the tunnel's
+ * moved vertices) asks the live state (vt+0x30, 0x1004adcd) and draws the highlight colour when the low nibble is set.
+ * The forced-rows question (sc3_force_span_rows) is modal and the highlighter is cleared and pushed while it is open
+ * (sc3netmod logs "the question changed the drag highlighter" and puts back only the 4 end cells of each row). The loop
+ * below then paints each row back with vt+0x2c: measured in Berlin 2026-12-09, 6 of 10 cells per row live but drawn
+ * plain (byte 0x01). The row's tunnel build redraws its cells highlighted, the tool's clear after the Apply turns 0x01
+ * into 0x00 with nothing left to redraw, and the colour stays until a reload (grid reads 0). One row never shows it:
+ * the single-drag path paints nothing back (the interior stays 0x00, so its redraw is plain).
+ * Fix: push the row's cells right after the paint (GHOSTFIX hl_push keep = 0: union with +0x50, so the clear after the
+ * Apply covers every row). SC3RESIZE_TUNHL=0: no push (the log line still counts the stale cells). */
+static int g_rdm_tunhl = -1;
+static void rdm_row_push(BYTE *hl, const rdm_pt *pt, int b, int e, int row) {
+    void *g;
+    LONG r[6];
+    int i, stale = 0, live = 0;
+    if (g_rdm_tunhl < 0) { char v[8]; g_rdm_tunhl = GetEnvironmentVariableA("SC3RESIZE_TUNHL", v, sizeof(v)) ? atoi(v) : 1; }
+    if (!hl || b >= e || IsBadReadPtr(hl + 0x6c, 4)) return;
+    g = *(void **)(hl + 0x6c);
+    r[0] = r[1] = 0x7fffffff; r[2] = r[5] = 0; r[3] = r[4] = (LONG)0x80000000;
+    for (i = b; i < e; i++) {
+        LONG x = pt[i].p[0] >> 8, z = pt[i].p[1] >> 8;
+        BYTE c = 0;
+        if (g) {
+            ho_v(g, 0x34, 3, (DWORD)x, (DWORD)z, (DWORD)&c, 0, 0);
+            if (c & 0x0f) live++;
+            if ((c >> 4) != (c & 0x0f)) stale++;
+        }
+        if ((x << 8) < r[0]) r[0] = x << 8; if ((z << 8) < r[1]) r[1] = z << 8;
+        if ((x << 8) > r[3]) r[3] = x << 8; if ((z << 8) > r[4]) r[4] = z << 8;
+    }
+    if (stale || g_rdm_log)
+        logf("TUNHL> row %d: %d cells, %d live, %d not drawn as painted%s", row, e - b, live, stale,
+             !stale ? "" : g_rdm_tunhl ? ": pushed" : ": left (SC3RESIZE_TUNHL=0)");
+    if (stale && g_rdm_tunhl) hl_push(hl, r, 0);
+}
+
 /* network manager vt+0x94: road build (path iface, &cost, bounds, a4) */
 static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost, LONG *bounds, DWORD a4) {
     DWORD a[4], r = 0;
@@ -429,6 +469,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
             for (j = k; j < g_rdm_nrows; j++) if (g_rdm_re[j] > g_rdm_rb[j]) g_rdm_ask_rows_left++; }
         __try {
             for (i = g_rdm_rb[k]; i < g_rdm_re[k]; i++) ho_v(hl, 0x2c, 2, (DWORD)save[i].p, save[i].code, 0, 0, 0);
+            rdm_row_push(hl, save, g_rdm_rb[k], g_rdm_re[k], k + 1);   /* TUNHL */
             *(BYTE **)(path + 8) = b0 + 12 * g_rdm_rb[k];
             *(BYTE **)(path + 0xc) = b0 + 12 * g_rdm_re[k];
             a[1] = (DWORD)&c;
