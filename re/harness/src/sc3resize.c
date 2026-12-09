@@ -16384,6 +16384,7 @@ static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR || m == WM_MOUSEMOVE || m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN) &&
         rp_key(m, wp, lp)) return 0;   /* ROTPLACE: TAB (mouse messages only end a stale rotation, never swallowed) */
     if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR) && rdm_key(m, wp, lp)) return 0;   /* ROADMENU round 4: TAB steps the road width */
+    if ((m == WM_MOUSEMOVE || m == WM_LBUTTONDOWN || m == WM_LBUTTONUP) && rdm_mouse(m, wp, lp)) return 0;   /* ROADPANEL (roadpanel2): the floating Roads panel drags by its title bar */
     if ((m == WM_KEYDOWN || m == WM_KEYUP || m == WM_CHAR || m == WM_DEADCHAR || m == WM_MOUSEMOVE) && gp_key(m, wp, lp)) return 0;   /* GHOSTPLACE: style key (scan 0x29, GHOSTFIX) */
     if (m == WM_RZ_RESTORE) { rs_test(wp, lp); return 0; }   /* RESTORE (test only) */
     if (m == WM_RZ_DIAGARROW && g_diag_arrows) { g_diag_arrow = (LONG)wp; return 0; }   /* DIAGARROWS (test only) */
