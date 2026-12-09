@@ -1,0 +1,5 @@
+stock: W->E NO, W->N yes, E->W yes, E->N NO, N->W NO, N->E yes
+package, both crossings: W->E yes, W->N yes, E->W yes, E->N yes, N->W yes, N->E yes
+package, E->stem only: W->E yes, W->N yes, E->W yes, E->N yes, N->W NO, N->E yes
+package, stem->W only: W->E yes, W->N yes, E->W yes, E->N NO, N->W yes, N->E yes
+package, through only: W->E yes, W->N yes, E->W yes, E->N NO, N->W NO, N->E yes

@@ -1,0 +1,14 @@
+[ 8686.294 ms][tid 5838] hwfork: load: fork T at (153,149) turn 0 (stem->W yes, E->stem yes): 8 cells written, 0 kept
+[ 8687.309 ms][tid 5838] hwfork: load: fork T at (177,151) turn 2 (stem->W no, E->stem no): 4 cells written, 0 kept
+[ 8687.409 ms][tid 5838] hwfork: load: fork T at (189,246) turn 2 (stem->W no, E->stem no): 4 cells written, 0 kept
+[10305.227 ms][tid 5b84] stats: hwfork fork T built full=1, basic=2, kept=0, refused=0
+[14498.803 ms][tid 57fc] hwfork: load: fork T at (144,51) turn 3 (stem->W no, E->stem no): 4 cells written, 0 kept
+[14506.822 ms][tid 57fc] hwfork: load: fork T at (171,69) turn 0 (stem->W yes, E->stem yes): 8 cells written, 0 kept
+[14510.284 ms][tid 57fc] hwfork: load: fork T at (216,89) turn 1 (stem->W no, E->stem yes): 6 cells written, 0 kept
+[14512.968 ms][tid 57fc] hwfork: load: fork T at (216,143) turn 1 (stem->W yes, E->stem yes): 8 cells written, 0 kept
+[14513.097 ms][tid 57fc] hwfork: load: fork T at (230,143) turn 0 (stem->W yes, E->stem yes): 8 cells written, 0 kept
+[24049.843 ms][tid 3d10] stats: hwfork fork T built full=3, basic=2, kept=0, refused=0
+[Frankfurt run] hwfork: load: fork T at (88,67) turn 1 (stem->W yes, E->stem yes): 8 cells written, 0 kept
+[Frankfurt run] hwfork: load: fork T at (215,180) turn 2 (stem->W yes, E->stem yes): 8 cells written, 0 kept
+[Frankfurt run] stats: hwfork fork T built full=2, basic=0, kept=0, refused=0
+[Berlin reload of the mod save] stats: hwfork fork T built full=0, basic=0, kept=5, refused=0
