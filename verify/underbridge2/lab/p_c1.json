@@ -1,0 +1,1205 @@
+{
+ "base_L": 86,
+ "cases": [
+  {
+   "id": "obelisks-level-x-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "level",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    6,
+    6
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-level-x-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "level",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    38,
+    6
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up1-x-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up1",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    70,
+    6
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up1-x-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up1",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    102,
+    6
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up2-x-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up2",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    134,
+    6
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up2-x-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up2",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    6,
+    17
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up3-x-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up3",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    38,
+    17
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up3-x-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up3",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    70,
+    17
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-valley-x-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "valley",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    102,
+    17
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-valley-x-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "valley",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    134,
+    17
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "statues-level-x-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    6,
+    28
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-level-x-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    38,
+    28
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up1-x-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up1",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    70,
+    28
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up1-x-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up1",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    102,
+    28
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up2-x-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up2",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    134,
+    28
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up2-x-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up2",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    6,
+    39
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up3-x-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up3",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    38,
+    39
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up3-x-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up3",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    70,
+    39
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-valley-x-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "valley",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    102,
+    39
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-valley-x-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "valley",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    134,
+    39
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "towers-level-x-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "level",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    6,
+    50
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-level-x-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "level",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    38,
+    50
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up1-x-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up1",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    70,
+    50
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up1-x-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up1",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    102,
+    50
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up2-x-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up2",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    134,
+    50
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up2-x-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up2",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    6,
+    61
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up3-x-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up3",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    38,
+    61
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up3-x-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up3",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    70,
+    61
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-valley-x-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "valley",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    102,
+    61
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-valley-x-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "valley",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    134,
+    61
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "lamps-level-x-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    6,
+    72
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-level-x-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    38,
+    72
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up1-x-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up1",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    70,
+    72
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up1-x-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up1",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    102,
+    72
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up2-x-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up2",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    134,
+    72
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up2-x-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up2",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    6,
+    83
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up3-x-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up3",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    38,
+    83
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up3-x-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up3",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    70,
+    83
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-valley-x-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "valley",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    102,
+    83
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-valley-x-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "valley",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    134,
+    83
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-level-z-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "level",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    6,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-level-z-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "level",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    17,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up1-z-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up1",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    28,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up1-z-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up1",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    39,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up2-z-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up2",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    50,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up2-z-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up2",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    61,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up3-z-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up3",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    72,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-up3-z-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "up3",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    83,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-valley-z-road",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "valley",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    94,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "obelisks-valley-z-rail",
+   "look": "obelisks",
+   "band": "band1",
+   "span": 5,
+   "profile": "valley",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    105,
+    96
+   ],
+   "len": 13,
+   "rows": 1
+  },
+  {
+   "id": "statues-level-z-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    116,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-level-z-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    127,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up1-z-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up1",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    138,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up1-z-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up1",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    149,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up2-z-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up2",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    160,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up2-z-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up2",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    171,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up3-z-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up3",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    6,
+    128
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-up3-z-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "up3",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    17,
+    128
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-valley-z-road",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "valley",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    28,
+    128
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "statues-valley-z-rail",
+   "look": "statues",
+   "band": "band6",
+   "span": 7,
+   "profile": "valley",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    39,
+    128
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "towers-level-z-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "level",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    50,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-level-z-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "level",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    61,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up1-z-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up1",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    72,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up1-z-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up1",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    83,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up2-z-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up2",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    94,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up2-z-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up2",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    105,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up3-z-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up3",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    116,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-up3-z-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "up3",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    127,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-valley-z-road",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "valley",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    138,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "towers-valley-z-rail",
+   "look": "towers",
+   "band": "band10",
+   "span": 11,
+   "profile": "valley",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    149,
+    128
+   ],
+   "len": 19,
+   "rows": 1
+  },
+  {
+   "id": "lamps-level-z-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    160,
+    128
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-level-z-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    171,
+    128
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up1-z-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up1",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    6,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up1-z-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up1",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    17,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up2-z-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up2",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    28,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up2-z-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up2",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    39,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up3-z-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up3",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    50,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-up3-z-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "up3",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    61,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-valley-z-road",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "valley",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    72,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "lamps-valley-z-rail",
+   "look": "lamps",
+   "band": "band18",
+   "span": 19,
+   "profile": "valley",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    83,
+    160
+   ],
+   "len": 27,
+   "rows": 1
+  }
+ ]
+}

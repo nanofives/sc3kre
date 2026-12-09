@@ -1,0 +1,125 @@
+{
+ "base_L": 86,
+ "cases": [
+  {
+   "id": "arch-level-x-road",
+   "look": "arch",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    6,
+    6
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "arch-level-x-rail",
+   "look": "arch",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    38,
+    6
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "long-level-x-road",
+   "look": "long",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "x",
+   "net": "road",
+   "block": [
+    70,
+    6
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "long-level-x-rail",
+   "look": "long",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "x",
+   "net": "rail",
+   "block": [
+    102,
+    6
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "arch-level-z-road",
+   "look": "arch",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    6,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "arch-level-z-rail",
+   "look": "arch",
+   "band": "band6",
+   "span": 7,
+   "profile": "level",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    17,
+    96
+   ],
+   "len": 15,
+   "rows": 1
+  },
+  {
+   "id": "long-level-z-road",
+   "look": "long",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "z",
+   "net": "road",
+   "block": [
+    28,
+    96
+   ],
+   "len": 27,
+   "rows": 1
+  },
+  {
+   "id": "long-level-z-rail",
+   "look": "long",
+   "band": "band18",
+   "span": 19,
+   "profile": "level",
+   "axis": "z",
+   "net": "rail",
+   "block": [
+    39,
+    96
+   ],
+   "len": 27,
+   "rows": 1
+  }
+ ]
+}

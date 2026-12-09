@@ -1,0 +1,18058 @@
+[
+{
+"case": {
+"id": "obelisks-level-x-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "level",
+"axis": "x",
+"net": "road",
+"block": [
+6,
+6
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[37412.027 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[37412.058 ms][tid 2204] forcebridge: net 1 drag (6..18) z = 11, span 10..14 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+11,
+11
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+86
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+32600,
+0,
+84
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+11225,
+2,
+86
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-level-x-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "level",
+"axis": "x",
+"net": "rail",
+"block": [
+38,
+6
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[39440.675 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[39440.702 ms][tid 2204] forcebridge: net 1 drag (38..50) z = 11, span 42..46 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+43,
+11
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+86
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+32600,
+0,
+84
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+18000,
+2,
+86
+]
+],
+"log": [
+"[40580.730 ms][tid 22a0] stats(forcebridge): forced=2 refused=0 stock=0 water-answers=20 alt-answers=12 ground-kept=16 restored=0 under-crossings=0 under-failed=0 pier-refusals=0 approach-refusals=0 water-drags-lifted=0"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up1-x-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up1",
+"axis": "x",
+"net": "road",
+"block": [
+70,
+6
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[41487.811 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[41487.905 ms][tid 2204] forcebridge: net 1 drag (70..82) z = 11, span 74..78 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+75,
+11
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+87
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+32600,
+0,
+84
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+11225,
+2,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up1-x-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up1",
+"axis": "x",
+"net": "rail",
+"block": [
+102,
+6
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[43555.741 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[43555.773 ms][tid 2204] forcebridge: net 1 drag (102..114) z = 11, span 106..110 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+107,
+11
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+87
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+32600,
+0,
+84
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+18000,
+2,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up2-x-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up2",
+"axis": "x",
+"net": "road",
+"block": [
+134,
+6
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[45589.257 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[45589.285 ms][tid 2204] forcebridge: net 1 drag (134..146) z = 11, span 138..142 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+139,
+11
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+88
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+32600,
+0,
+84
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+11225,
+2,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up2-x-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up2",
+"axis": "x",
+"net": "rail",
+"block": [
+6,
+17
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[47619.466 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[47619.507 ms][tid 2204] forcebridge: net 1 drag (6..18) z = 22, span 10..14 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+11,
+22
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+88
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+32600,
+0,
+84
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+18000,
+2,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up3-x-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up3",
+"axis": "x",
+"net": "road",
+"block": [
+38,
+17
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[49644.727 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[49644.768 ms][tid 2204] forcebridge: net 1 drag (38..50) z = 22, span 42..46 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+43,
+22
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+89
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+32600,
+0,
+84
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+11225,
+2,
+89
+]
+],
+"log": [
+"[50594.376 ms][tid 22a0] stats(forcebridge): forced=7 refused=0 stock=0 water-answers=70 alt-answers=42 ground-kept=56 restored=0 under-crossings=0 under-failed=0 pier-refusals=0 approach-refusals=0 water-drags-lifted=0"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up3-x-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up3",
+"axis": "x",
+"net": "rail",
+"block": [
+70,
+17
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[51685.151 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[51685.183 ms][tid 2204] forcebridge: net 1 drag (70..82) z = 22, span 74..78 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+75,
+22
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+89
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+32600,
+0,
+84
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+18000,
+2,
+89
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-valley-x-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "valley",
+"axis": "x",
+"net": "road",
+"block": [
+102,
+17
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[53749.637 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[53749.670 ms][tid 2204] forcebridge: net 1 drag (102..114) z = 22, span 106..110 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+107,
+22
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+11225,
+2,
+84
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-valley-x-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "valley",
+"axis": "x",
+"net": "rail",
+"block": [
+134,
+17
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[55801.627 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[55801.665 ms][tid 2204] forcebridge: net 1 drag (134..146) z = 22, span 138..142 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32602,
+0,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+32600,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+139,
+22
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32600,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+32600,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+18000,
+2,
+84
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-level-x-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "level",
+"axis": "x",
+"net": "road",
+"block": [
+6,
+28
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[57842.363 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[57842.392 ms][tid 2204] forcebridge: net 1 drag (6..20) z = 33, span 10..16 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+13,
+33
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+86
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+32400,
+0,
+84
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+11225,
+2,
+86
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-level-x-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "level",
+"axis": "x",
+"net": "rail",
+"block": [
+38,
+28
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[59872.326 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[59872.357 ms][tid 2204] forcebridge: net 1 drag (38..52) z = 33, span 42..48 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+45,
+33
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+86
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+32400,
+0,
+84
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+18000,
+2,
+86
+]
+],
+"log": [
+"[60609.364 ms][tid 22a0] stats(forcebridge): forced=12 refused=0 stock=0 water-answers=124 alt-answers=76 ground-kept=88 restored=0 under-crossings=0 under-failed=0 pier-refusals=0 approach-refusals=0 water-drags-lifted=0"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up1-x-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up1",
+"axis": "x",
+"net": "road",
+"block": [
+70,
+28
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[61912.309 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[61912.337 ms][tid 2204] forcebridge: net 1 drag (70..84) z = 33, span 74..80 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+77,
+33
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+87
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+32400,
+0,
+84
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+11225,
+2,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up1-x-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up1",
+"axis": "x",
+"net": "rail",
+"block": [
+102,
+28
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[63935.684 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[63935.725 ms][tid 2204] forcebridge: net 1 drag (102..116) z = 33, span 106..112 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+109,
+33
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+87
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+32400,
+0,
+84
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+18000,
+2,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up2-x-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up2",
+"axis": "x",
+"net": "road",
+"block": [
+134,
+28
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[65983.391 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[65983.418 ms][tid 2204] forcebridge: net 1 drag (134..148) z = 33, span 138..144 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+141,
+33
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+88
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+32400,
+0,
+84
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+11225,
+2,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up2-x-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up2",
+"axis": "x",
+"net": "rail",
+"block": [
+6,
+39
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[68018.182 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[68018.218 ms][tid 2204] forcebridge: net 1 drag (6..20) z = 44, span 10..16 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+13,
+44
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+88
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+32400,
+0,
+84
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+18000,
+2,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up3-x-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up3",
+"axis": "x",
+"net": "road",
+"block": [
+38,
+39
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[70059.194 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[70059.231 ms][tid 2204] forcebridge: net 1 drag (38..52) z = 44, span 42..48 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+45,
+44
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+89
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+32400,
+0,
+84
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+11225,
+2,
+89
+]
+],
+"log": [
+"[70619.277 ms][tid 22a0] stats(forcebridge): forced=17 refused=0 stock=0 water-answers=184 alt-answers=116 ground-kept=148 restored=0 under-crossings=0 under-failed=0 pier-refusals=0 approach-refusals=0 water-drags-lifted=0"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up3-x-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up3",
+"axis": "x",
+"net": "rail",
+"block": [
+70,
+39
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[72112.960 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[72113.000 ms][tid 2204] forcebridge: net 1 drag (70..84) z = 44, span 74..80 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+77,
+44
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+89
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+32400,
+0,
+84
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+18000,
+2,
+89
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-valley-x-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "valley",
+"axis": "x",
+"net": "road",
+"block": [
+102,
+39
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[76409.211 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[76409.246 ms][tid 2204] forcebridge: net 1 drag (102..116) z = 44, span 106..112 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+109,
+44
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+11225,
+2,
+84
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-valley-x-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "valley",
+"axis": "x",
+"net": "rail",
+"block": [
+134,
+39
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[78468.354 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[78468.382 ms][tid 2204] forcebridge: net 1 drag (134..148) z = 44, span 138..144 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32402,
+0,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+32400,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+141,
+44
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32400,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+32400,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+18000,
+2,
+84
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-level-x-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "level",
+"axis": "x",
+"net": "road",
+"block": [
+6,
+50
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[80498.407 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[80498.442 ms][tid 2204] forcebridge: net 1 drag (6..24) z = 55, span 10..20 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+15,
+55
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+86
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+32200,
+0,
+84
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+11225,
+2,
+86
+]
+],
+"log": [
+"[80963.634 ms][tid 22a0] stats(forcebridge): forced=21 refused=0 stock=0 water-answers=236 alt-answers=152 ground-kept=180 restored=0 under-crossings=0 under-failed=0 pier-refusals=0 approach-refusals=0 water-drags-lifted=0"
+]
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+12,
+55
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[82534.997 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (12,55)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-level-x-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "level",
+"axis": "x",
+"net": "rail",
+"block": [
+38,
+50
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[83350.927 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[83350.955 ms][tid 2204] forcebridge: net 1 drag (38..56) z = 55, span 42..52 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+47,
+55
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+86
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+32200,
+0,
+84
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+18000,
+2,
+86
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+44,
+55
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[85375.783 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (44,55)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up1-x-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up1",
+"axis": "x",
+"net": "road",
+"block": [
+70,
+50
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[86197.654 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[86197.685 ms][tid 2204] forcebridge: net 1 drag (70..88) z = 55, span 74..84 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+79,
+55
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+87
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+32200,
+0,
+84
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+11225,
+2,
+87
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+76,
+55
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[88214.504 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (76,55)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up1-x-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up1",
+"axis": "x",
+"net": "rail",
+"block": [
+102,
+50
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[89037.950 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[89037.975 ms][tid 2204] forcebridge: net 1 drag (102..120) z = 55, span 106..116 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+111,
+55
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+87
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+32200,
+0,
+84
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+18000,
+2,
+87
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+108,
+55
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[90973.015 ms][tid 22a0] stats(forcebridge): forced=24 refused=3 stock=0 water-answers=284 alt-answers=188 ground-kept=240 restored=0 under-crossings=0 under-failed=0 pier-refusals=3 approach-refusals=0 water-drags-lifted=0",
+"[91077.662 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (108,55)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up2-x-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up2",
+"axis": "x",
+"net": "road",
+"block": [
+134,
+50
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[91981.026 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[91981.064 ms][tid 2204] forcebridge: net 1 drag (134..152) z = 55, span 138..148 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+143,
+55
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+88
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+32200,
+0,
+84
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+11225,
+2,
+88
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+140,
+55
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[94015.348 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (140,55)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up2-x-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up2",
+"axis": "x",
+"net": "rail",
+"block": [
+6,
+61
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[94866.231 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[94866.264 ms][tid 2204] forcebridge: net 1 drag (6..24) z = 66, span 10..20 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+15,
+66
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+88
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+32200,
+0,
+84
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+18000,
+2,
+88
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+12,
+66
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[96889.132 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (12,66)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up3-x-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up3",
+"axis": "x",
+"net": "road",
+"block": [
+38,
+61
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[97714.904 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[97714.939 ms][tid 2204] forcebridge: net 1 drag (38..56) z = 66, span 42..52 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+47,
+66
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+89
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+32200,
+0,
+84
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+11225,
+2,
+89
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+44,
+66
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[99790.251 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (44,66)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up3-x-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up3",
+"axis": "x",
+"net": "rail",
+"block": [
+70,
+61
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[100615.569 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[100615.597 ms][tid 2204] forcebridge: net 1 drag (70..88) z = 66, span 74..84 (11 cells), deck surface 84: stock builder runs",
+"[100986.822 ms][tid 22a0] stats(forcebridge): forced=28 refused=7 stock=0 water-answers=348 alt-answers=236 ground-kept=320 restored=0 under-crossings=0 under-failed=0 pier-refusals=7 approach-refusals=0 water-drags-lifted=0"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+79,
+66
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+89
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+32200,
+0,
+84
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+18000,
+2,
+89
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+76,
+66
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[102639.583 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (76,66)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-valley-x-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "valley",
+"axis": "x",
+"net": "road",
+"block": [
+102,
+61
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[103472.214 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[103472.246 ms][tid 2204] forcebridge: net 1 drag (102..120) z = 66, span 106..116 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+111,
+66
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+11225,
+2,
+84
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+108,
+66
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[105550.674 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (108,66)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-valley-x-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "valley",
+"axis": "x",
+"net": "rail",
+"block": [
+134,
+61
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[106381.093 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[106381.133 ms][tid 2204] forcebridge: net 1 drag (134..152) z = 66, span 138..148 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32202,
+0,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+32200,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+143,
+66
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32200,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+32200,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+18000,
+2,
+84
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+140,
+66
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32202,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[108455.332 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (140,66)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-level-x-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "level",
+"axis": "x",
+"net": "road",
+"block": [
+6,
+72
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[109277.611 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[109277.650 ms][tid 2204] forcebridge: net 1 drag (6..32) z = 77, span 10..28 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+19,
+77
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+86
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+30112,
+0,
+86
+],
+[
+29,
+1,
+86
+],
+[
+29,
+1,
+86
+],
+[
+11225,
+2,
+86
+]
+],
+"log": [
+"[110508.515 ms][tid 2204] forcebridge under: (19,77) 88 -> crossing 30112.0 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+23,
+77
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[111003.589 ms][tid 22a0] stats(forcebridge): forced=31 refused=10 stock=0 water-answers=404 alt-answers=280 ground-kept=356 restored=0 under-crossings=1 under-failed=0 pier-refusals=10 approach-refusals=0 water-drags-lifted=0",
+"[111361.360 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (23,77)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-level-x-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "level",
+"axis": "x",
+"net": "rail",
+"block": [
+38,
+72
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[112190.201 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[112190.250 ms][tid 2204] forcebridge: net 1 drag (38..64) z = 77, span 42..60 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+51,
+77
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+86
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+30102,
+0,
+86
+],
+[
+44,
+1,
+86
+],
+[
+44,
+1,
+86
+],
+[
+18000,
+2,
+86
+]
+],
+"log": [
+"[113412.579 ms][tid 2204] forcebridge under: (51,77) 88 -> crossing 30102.0 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+55,
+77
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[114226.153 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (55,77)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up1-x-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up1",
+"axis": "x",
+"net": "road",
+"block": [
+70,
+72
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[115082.631 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[115082.679 ms][tid 2204] forcebridge: net 1 drag (70..96) z = 77, span 74..92 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+83,
+77
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+87
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+30134,
+0,
+87
+],
+[
+29,
+1,
+87
+],
+[
+29,
+1,
+87
+],
+[
+11225,
+2,
+87
+]
+],
+"log": [
+"[116326.523 ms][tid 2204] forcebridge under: (83,77) 88 -> crossing 30134.0 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+87,
+77
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[117160.184 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (87,77)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up1-x-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up1",
+"axis": "x",
+"net": "rail",
+"block": [
+102,
+72
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[117985.708 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[117985.739 ms][tid 2204] forcebridge: net 1 drag (102..128) z = 77, span 106..124 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+115,
+77
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+87
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+30124,
+0,
+87
+],
+[
+44,
+1,
+87
+],
+[
+44,
+1,
+87
+],
+[
+18000,
+2,
+87
+]
+],
+"log": [
+"[119229.365 ms][tid 2204] forcebridge under: (115,77) 88 -> crossing 30124.0 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+119,
+77
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"log": [
+"[120091.666 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (119,77)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up2-x-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up2",
+"axis": "x",
+"net": "road",
+"block": [
+134,
+72
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[121016.338 ms][tid 22a0] stats(forcebridge): forced=34 refused=14 stock=0 water-answers=476 alt-answers=340 ground-kept=464 restored=0 under-crossings=4 under-failed=0 pier-refusals=14 approach-refusals=0 water-drags-lifted=0",
+"[121043.265 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[121043.328 ms][tid 2204] forcebridge: net 1 drag (134..160) z = 77, span 138..156 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+147,
+77
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+88
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+88,
+0,
+84
+],
+[
+29,
+1,
+88
+],
+[
+29,
+1,
+88
+],
+[
+11225,
+2,
+88
+]
+],
+"log": [
+"[122278.343 ms][tid 2204] forcebridge under: (147,77) ground 88, deck 84: not 2 or 3 above, no crossing",
+"[122278.379 ms][tid 2204] forcebridge under: (147,77) 88 -> crossing 30112.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+151,
+77
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[123086.373 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (151,77)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up2-x-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up2",
+"axis": "x",
+"net": "rail",
+"block": [
+6,
+83
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[123923.096 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[123923.138 ms][tid 2204] forcebridge: net 1 drag (6..32) z = 88, span 10..28 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+19,
+88
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+88
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+88,
+0,
+84
+],
+[
+44,
+1,
+88
+],
+[
+44,
+1,
+88
+],
+[
+18000,
+2,
+88
+]
+],
+"log": [
+"[125178.097 ms][tid 2204] forcebridge under: (19,88) ground 88, deck 84: not 2 or 3 above, no crossing",
+"[125178.182 ms][tid 2204] forcebridge under: (19,88) 88 -> crossing 30102.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+23,
+88
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[125992.939 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (23,88)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up3-x-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up3",
+"axis": "x",
+"net": "road",
+"block": [
+38,
+83
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[126827.583 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[126827.622 ms][tid 2204] forcebridge: net 1 drag (38..64) z = 88, span 42..60 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+51,
+88
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+89
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+88,
+0,
+84
+],
+[
+29,
+1,
+89
+],
+[
+29,
+1,
+89
+],
+[
+11225,
+2,
+89
+]
+],
+"log": [
+"[128105.463 ms][tid 2204] forcebridge under: (51,88) ground 89, deck 84: not 2 or 3 above, no crossing",
+"[128105.493 ms][tid 2204] forcebridge under: (51,88) 88 -> crossing 30112.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+55,
+88
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[128935.807 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (55,88)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up3-x-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up3",
+"axis": "x",
+"net": "rail",
+"block": [
+70,
+83
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[129871.288 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[129871.333 ms][tid 2204] forcebridge: net 1 drag (70..96) z = 88, span 74..92 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+83,
+88
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+89
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+88,
+0,
+84
+],
+[
+44,
+1,
+89
+],
+[
+44,
+1,
+89
+],
+[
+18000,
+2,
+89
+]
+],
+"log": [
+"[131041.186 ms][tid 22a0] stats(forcebridge): forced=38 refused=17 stock=0 water-answers=572 alt-answers=420 ground-kept=608 restored=0 under-crossings=4 under-failed=3 pier-refusals=17 approach-refusals=0 water-drags-lifted=0",
+"[131110.313 ms][tid 2204] forcebridge under: (83,88) ground 89, deck 84: not 2 or 3 above, no crossing",
+"[131110.367 ms][tid 2204] forcebridge under: (83,88) 88 -> crossing 30102.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+87,
+88
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[131967.442 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (87,88)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-valley-x-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "valley",
+"axis": "x",
+"net": "road",
+"block": [
+102,
+83
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[134462.548 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[134462.630 ms][tid 2204] forcebridge: net 1 drag (102..128) z = 88, span 106..124 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+115,
+88
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+88,
+0,
+84
+],
+[
+29,
+1,
+84
+],
+[
+29,
+1,
+84
+],
+[
+11225,
+2,
+84
+]
+],
+"log": [
+"[135697.815 ms][tid 2204] forcebridge under: (115,88) ground 84, deck 84: not 2 or 3 above, no crossing",
+"[135697.839 ms][tid 2204] forcebridge under: (115,88) 88 -> crossing 30112.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+119,
+88
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[136516.181 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (119,88)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-valley-x-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "valley",
+"axis": "x",
+"net": "rail",
+"block": [
+134,
+83
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[137353.970 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[137354.003 ms][tid 2204] forcebridge: net 1 drag (134..160) z = 88, span 138..156 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+32000,
+0,
+84
+],
+[
+88,
+0,
+84
+],
+[
+88,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+147,
+88
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+88,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18000,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+88,
+0,
+84
+],
+[
+44,
+1,
+84
+],
+[
+44,
+1,
+84
+],
+[
+18000,
+2,
+84
+]
+],
+"log": [
+"[138582.723 ms][tid 2204] forcebridge under: (147,88) ground 84, deck 84: not 2 or 3 above, no crossing",
+"[138582.742 ms][tid 2204] forcebridge under: (147,88) 88 -> crossing 30102.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+151,
+88
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32000,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[139404.854 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (151,88)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-level-z-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "level",
+"axis": "z",
+"net": "road",
+"block": [
+6,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[140232.834 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[140232.869 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 11, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+11,
+101
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+86
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+32601,
+0,
+84
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+11225,
+1,
+86
+]
+],
+"log": [
+"[141124.784 ms][tid 22a0] stats(forcebridge): forced=41 refused=20 stock=0 water-answers=630 alt-answers=466 ground-kept=616 restored=0 under-crossings=4 under-failed=6 pier-refusals=20 approach-refusals=0 water-drags-lifted=0"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-level-z-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "level",
+"axis": "z",
+"net": "rail",
+"block": [
+17,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[142322.600 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[142322.627 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 22, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+22,
+101
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+86
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+32601,
+0,
+84
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+18002,
+0,
+86
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up1-z-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up1",
+"axis": "z",
+"net": "road",
+"block": [
+28,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[144518.754 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[144518.801 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 33, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+33,
+101
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+87
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+32601,
+0,
+84
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+11225,
+1,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up1-z-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up1",
+"axis": "z",
+"net": "rail",
+"block": [
+39,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[146599.751 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[146599.799 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 44, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+44,
+101
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+87
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+32601,
+0,
+84
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+18002,
+0,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up2-z-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up2",
+"axis": "z",
+"net": "road",
+"block": [
+50,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[148655.342 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[148655.378 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 55, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+55,
+101
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+88
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+32601,
+0,
+84
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+11225,
+1,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up2-z-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up2",
+"axis": "z",
+"net": "rail",
+"block": [
+61,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[150774.251 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[150774.286 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 66, span 100..104 (5 cells), deck surface 84: stock builder runs",
+"[151135.804 ms][tid 22a0] stats(forcebridge): forced=46 refused=20 stock=0 water-answers=680 alt-answers=496 ground-kept=656 restored=0 under-crossings=4 under-failed=6 pier-refusals=20 approach-refusals=0 water-drags-lifted=0"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+66,
+101
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+88
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+32601,
+0,
+84
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+18002,
+0,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up3-z-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up3",
+"axis": "z",
+"net": "road",
+"block": [
+72,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[152819.513 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[152819.592 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 77, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+77,
+101
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+89
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+32601,
+0,
+84
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+11225,
+1,
+89
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-up3-z-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "up3",
+"axis": "z",
+"net": "rail",
+"block": [
+83,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[154865.340 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[154865.369 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 88, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+88,
+101
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+89
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+32601,
+0,
+84
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+18002,
+0,
+89
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-valley-z-road",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "valley",
+"axis": "z",
+"net": "road",
+"block": [
+94,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[156921.461 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[156921.515 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 99, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+99,
+101
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+84
+],
+[
+29,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+11225,
+1,
+84
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "obelisks-valley-z-rail",
+"look": "obelisks",
+"band": "band1",
+"span": 5,
+"profile": "valley",
+"axis": "z",
+"net": "rail",
+"block": [
+105,
+96
+],
+"len": 13,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[159009.420 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[159009.492 ms][tid 2204] forcebridge: net 1 drag (96..108) x = 110, span 100..104 (5 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32603,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+32601,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 1,
+"kind": "deck",
+"pos": [
+110,
+101
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32601,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+84
+],
+[
+44,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+32601,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+18002,
+0,
+84
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-level-z-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "level",
+"axis": "z",
+"net": "road",
+"block": [
+116,
+96
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[161132.964 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[161133.021 ms][tid 2204] forcebridge: net 1 drag (96..110) x = 121, span 100..106 (7 cells), deck surface 84: stock builder runs",
+"[161169.601 ms][tid 22a0] stats(forcebridge): forced=51 refused=20 stock=0 water-answers=732 alt-answers=528 ground-kept=684 restored=0 under-crossings=4 under-failed=6 pier-refusals=20 approach-refusals=0 water-drags-lifted=0"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+121,
+103
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+86
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+32401,
+0,
+84
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+11225,
+1,
+86
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-level-z-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "level",
+"axis": "z",
+"net": "rail",
+"block": [
+127,
+96
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[163274.948 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[163274.975 ms][tid 2204] forcebridge: net 1 drag (96..110) x = 132, span 100..106 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+132,
+103
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+86
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+32401,
+0,
+84
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+18002,
+0,
+86
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up1-z-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up1",
+"axis": "z",
+"net": "road",
+"block": [
+138,
+96
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[165321.609 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[165321.634 ms][tid 2204] forcebridge: net 1 drag (96..110) x = 143, span 100..106 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+143,
+103
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+87
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+32401,
+0,
+84
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+11225,
+1,
+87
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up1-z-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up1",
+"axis": "z",
+"net": "rail",
+"block": [
+149,
+96
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[167369.625 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[167369.656 ms][tid 2204] forcebridge: net 1 drag (96..110) x = 154, span 100..106 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+154,
+103
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+87
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+32401,
+0,
+84
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+18002,
+0,
+87
+]
+],
+"log": [
+"[171277.642 ms][tid 22a0] stats(forcebridge): forced=54 refused=20 stock=0 water-answers=768 alt-answers=552 ground-kept=720 restored=0 under-crossings=4 under-failed=6 pier-refusals=20 approach-refusals=0 water-drags-lifted=0"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up2-z-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up2",
+"axis": "z",
+"net": "road",
+"block": [
+160,
+96
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[172387.023 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[172387.060 ms][tid 2204] forcebridge: net 1 drag (96..110) x = 165, span 100..106 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+165,
+103
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+88
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+32401,
+0,
+84
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+11225,
+1,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up2-z-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up2",
+"axis": "z",
+"net": "rail",
+"block": [
+171,
+96
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[174429.753 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[174429.783 ms][tid 2204] forcebridge: net 1 drag (96..110) x = 176, span 100..106 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+176,
+103
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+88
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+32401,
+0,
+84
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+18002,
+0,
+88
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up3-z-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up3",
+"axis": "z",
+"net": "road",
+"block": [
+6,
+128
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[176514.195 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[176514.233 ms][tid 2204] forcebridge: net 1 drag (128..142) x = 11, span 132..138 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+11,
+135
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+89
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+32401,
+0,
+84
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+11225,
+1,
+89
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-up3-z-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "up3",
+"axis": "z",
+"net": "rail",
+"block": [
+17,
+128
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[178565.787 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[178565.826 ms][tid 2204] forcebridge: net 1 drag (128..142) x = 22, span 132..138 (7 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32403,
+0,
+84
+],
+[
+32401,
+0,
+84
+],
+[
+32401,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 3,
+"kind": "deck",
+"pos": [
+22,
+135
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32401,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+89
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+32401,
+0,
+84
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+18002,
+0,
+89
+]
+],
+"log": []
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "statues-valley-z-road",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "valley",
+"axis": "z",
+"net": "road",
+"block": [
+28,
+128
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+0
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[180627.903 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[180627.949 ms][tid 2204] forcebridge: REFUSED, approach vertex (33,130) must move and an occupant on one of its 4 cells stops it (validate 0x1000986f)"
+],
+"span": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"cross": [],
+"bridge_ok": false
+},
+{
+"case": {
+"id": "statues-valley-z-rail",
+"look": "statues",
+"band": "band6",
+"span": 7,
+"profile": "valley",
+"axis": "z",
+"net": "rail",
+"block": [
+39,
+128
+],
+"len": 15,
+"rows": 1
+},
+"bridge_ret": [
+0
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[181287.715 ms][tid 22a0] stats(forcebridge): forced=58 refused=21 stock=0 water-answers=816 alt-answers=584 ground-kept=768 restored=0 under-crossings=4 under-failed=6 pier-refusals=20 approach-refusals=1 water-drags-lifted=0",
+"[181659.782 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[181659.810 ms][tid 2204] forcebridge: REFUSED, approach vertex (44,130) must move and an occupant on one of its 4 cells stops it (validate 0x1000986f)"
+],
+"span": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+44,
+0,
+82
+],
+[
+-1,
+null,
+null
+]
+],
+"cross": [],
+"bridge_ok": false
+},
+{
+"case": {
+"id": "towers-level-z-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "level",
+"axis": "z",
+"net": "road",
+"block": [
+50,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [],
+"bridge_log": [
+"[182703.984 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[182704.034 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 55, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+55,
+137
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+86
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+32201,
+0,
+84
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+11225,
+1,
+86
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+55,
+134
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[184802.411 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (55,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-level-z-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "level",
+"axis": "z",
+"net": "rail",
+"block": [
+61,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[185635.863 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[185635.889 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 66, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+66,
+137
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+86
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+32201,
+0,
+84
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+18002,
+0,
+86
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+66,
+134
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[187655.140 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (66,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up1-z-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up1",
+"axis": "z",
+"net": "road",
+"block": [
+72,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[188565.861 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[188565.893 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 77, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+77,
+137
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+87
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+32201,
+0,
+84
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+11225,
+1,
+87
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+77,
+134
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[190625.382 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (77,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up1-z-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up1",
+"axis": "z",
+"net": "rail",
+"block": [
+83,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[191303.941 ms][tid 22a0] stats(forcebridge): forced=61 refused=25 stock=0 water-answers=864 alt-answers=620 ground-kept=828 restored=0 under-crossings=4 under-failed=6 pier-refusals=23 approach-refusals=2 water-drags-lifted=0",
+"[191479.893 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[191479.926 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 88, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+88,
+137
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+87
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+32201,
+0,
+84
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+18002,
+0,
+87
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+88,
+134
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[193519.493 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (88,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up2-z-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up2",
+"axis": "z",
+"net": "road",
+"block": [
+94,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[194366.813 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[194366.842 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 99, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+99,
+137
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+88
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+32201,
+0,
+84
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+11225,
+1,
+88
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+99,
+134
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[196411.214 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (99,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up2-z-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up2",
+"axis": "z",
+"net": "rail",
+"block": [
+105,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[197253.929 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[197253.965 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 110, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+110,
+137
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+88
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+32201,
+0,
+84
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+18002,
+0,
+88
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+110,
+134
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[199898.016 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (110,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up3-z-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up3",
+"axis": "z",
+"net": "road",
+"block": [
+116,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[200759.153 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[200759.178 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 121, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+121,
+137
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+89
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+32201,
+0,
+84
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+11225,
+1,
+89
+]
+],
+"log": [
+"[201338.322 ms][tid 22a0] stats(forcebridge): forced=65 refused=28 stock=0 water-answers=928 alt-answers=668 ground-kept=908 restored=0 under-crossings=4 under-failed=6 pier-refusals=26 approach-refusals=2 water-drags-lifted=0"
+]
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+121,
+134
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[202799.499 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (121,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-up3-z-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "up3",
+"axis": "z",
+"net": "rail",
+"block": [
+127,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[203704.487 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[203704.520 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 132, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+132,
+137
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+89
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+32201,
+0,
+84
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+18002,
+0,
+89
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+132,
+134
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[205738.460 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (132,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-valley-z-road",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "valley",
+"axis": "z",
+"net": "road",
+"block": [
+138,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[206569.839 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[206569.878 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 143, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+143,
+137
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+84
+],
+[
+29,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+11225,
+1,
+84
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+143,
+134
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[208613.519 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (143,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "towers-valley-z-rail",
+"look": "towers",
+"band": "band10",
+"span": 11,
+"profile": "valley",
+"axis": "z",
+"net": "rail",
+"block": [
+149,
+128
+],
+"len": 19,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[209474.866 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[209474.908 ms][tid 2204] forcebridge: net 1 drag (128..146) x = 154, span 132..142 (11 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32203,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+32201,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 5,
+"kind": "deck",
+"pos": [
+154,
+137
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32201,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+84
+],
+[
+44,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+32201,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+18002,
+0,
+84
+]
+],
+"log": []
+},
+{
+"i": 2,
+"kind": "column",
+"pos": [
+154,
+134
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32203,
+0,
+84
+],
+[
+0,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[211361.167 ms][tid 22a0] stats(forcebridge): forced=68 refused=31 stock=0 water-answers=976 alt-answers=704 ground-kept=928 restored=0 under-crossings=4 under-failed=6 pier-refusals=29 approach-refusals=2 water-drags-lifted=0",
+"[211583.341 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (154,134)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-level-z-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "level",
+"axis": "z",
+"net": "road",
+"block": [
+160,
+128
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[212519.263 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[212519.304 ms][tid 2204] forcebridge: net 1 drag (128..154) x = 165, span 132..150 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+165,
+141
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+86
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+30117,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+29,
+0,
+86
+],
+[
+11225,
+1,
+86
+]
+],
+"log": [
+"[213883.133 ms][tid 2204] forcebridge under: (165,141) 11271 -> crossing 30117.0 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+165,
+145
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+0,
+null,
+null
+]
+],
+"log": [
+"[215012.430 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (165,145)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-level-z-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "level",
+"axis": "z",
+"net": "rail",
+"block": [
+171,
+128
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[215921.597 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[215921.635 ms][tid 2204] forcebridge: net 1 drag (128..154) x = 176, span 132..150 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+176,
+141
+],
+"ret": 1,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+86
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+30107,
+1,
+86
+],
+[
+44,
+0,
+86
+],
+[
+44,
+0,
+86
+],
+[
+18002,
+0,
+86
+]
+],
+"log": [
+"[217144.846 ms][tid 2204] forcebridge under: (176,141) 11271 -> crossing 30107.1 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+176,
+145
+],
+"ret": 0,
+"ground": [
+[
+86,
+86
+],
+[
+86,
+86
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[217964.089 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (176,145)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up1-z-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up1",
+"axis": "z",
+"net": "road",
+"block": [
+6,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[218861.266 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[218861.312 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 11, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+11,
+173
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+87
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+30139,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+29,
+0,
+87
+],
+[
+11225,
+1,
+87
+]
+],
+"log": [
+"[220087.703 ms][tid 2204] forcebridge under: (11,173) 11271 -> crossing 30139.0 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+11,
+177
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[220892.886 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (11,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up1-z-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up1",
+"axis": "z",
+"net": "rail",
+"block": [
+17,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[221386.146 ms][tid 22a0] stats(forcebridge): forced=71 refused=35 stock=0 water-answers=1048 alt-answers=764 ground-kept=1036 restored=0 under-crossings=7 under-failed=6 pier-refusals=33 approach-refusals=2 water-drags-lifted=0",
+"[221766.395 ms][tid 2204] forcebridge: ends 86 / 87, span ground max 87 -> deck surface 84 (lower end -2)",
+"[221766.427 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 22, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+22,
+173
+],
+"ret": 1,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+87
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+30129,
+1,
+87
+],
+[
+44,
+0,
+87
+],
+[
+44,
+0,
+87
+],
+[
+18002,
+0,
+87
+]
+],
+"log": [
+"[223023.697 ms][tid 2204] forcebridge under: (22,173) 11271 -> crossing 30129.1 written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+22,
+177
+],
+"ret": 0,
+"ground": [
+[
+87,
+87
+],
+[
+87,
+87
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[223855.955 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (22,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up2-z-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up2",
+"axis": "z",
+"net": "road",
+"block": [
+28,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[224704.824 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[224704.853 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 33, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+33,
+173
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+88
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+11271,
+0,
+84
+],
+[
+29,
+0,
+88
+],
+[
+29,
+0,
+88
+],
+[
+11225,
+1,
+88
+]
+],
+"log": [
+"[225962.639 ms][tid 2204] forcebridge under: (33,173) ground 88, deck 84: not 2 or 3 above, no crossing",
+"[225962.705 ms][tid 2204] forcebridge under: (33,173) 11271 -> crossing 30117.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+33,
+177
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[226772.810 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (33,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up2-z-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up2",
+"axis": "z",
+"net": "rail",
+"block": [
+39,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[227621.644 ms][tid 2204] forcebridge: ends 86 / 88, span ground max 88 -> deck surface 84 (lower end -2)",
+"[227621.685 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 44, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+44,
+173
+],
+"ret": 1,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+88
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+11271,
+0,
+84
+],
+[
+44,
+0,
+88
+],
+[
+44,
+0,
+88
+],
+[
+18002,
+0,
+88
+]
+],
+"log": [
+"[228858.112 ms][tid 2204] forcebridge under: (44,173) ground 88, deck 84: not 2 or 3 above, no crossing",
+"[228858.136 ms][tid 2204] forcebridge under: (44,173) 11271 -> crossing 30107.1 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+44,
+177
+],
+"ret": 0,
+"ground": [
+[
+88,
+88
+],
+[
+88,
+88
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[229735.323 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (44,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up3-z-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up3",
+"axis": "z",
+"net": "road",
+"block": [
+50,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[230583.322 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[230583.365 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 55, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+55,
+173
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+89
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+11271,
+0,
+84
+],
+[
+29,
+0,
+89
+],
+[
+29,
+0,
+89
+],
+[
+11225,
+1,
+89
+]
+],
+"log": [
+"[231430.507 ms][tid 22a0] stats(forcebridge): forced=75 refused=38 stock=0 water-answers=1144 alt-answers=844 ground-kept=1180 restored=0 under-crossings=8 under-failed=8 pier-refusals=36 approach-refusals=2 water-drags-lifted=0",
+"[231810.955 ms][tid 2204] forcebridge under: (55,173) ground 89, deck 84: not 2 or 3 above, no crossing",
+"[231810.981 ms][tid 2204] forcebridge under: (55,173) 11271 -> crossing 30117.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+55,
+177
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[232629.297 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (55,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-up3-z-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "up3",
+"axis": "z",
+"net": "rail",
+"block": [
+61,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[233480.893 ms][tid 2204] forcebridge: ends 86 / 89, span ground max 89 -> deck surface 84 (lower end -2)",
+"[233480.920 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 66, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+66,
+173
+],
+"ret": 1,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+89
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+11271,
+0,
+84
+],
+[
+44,
+0,
+89
+],
+[
+44,
+0,
+89
+],
+[
+18002,
+0,
+89
+]
+],
+"log": [
+"[234755.313 ms][tid 2204] forcebridge under: (66,173) ground 89, deck 84: not 2 or 3 above, no crossing",
+"[234755.358 ms][tid 2204] forcebridge under: (66,173) 11271 -> crossing 30107.1 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+66,
+177
+],
+"ret": 0,
+"ground": [
+[
+89,
+89
+],
+[
+89,
+89
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[235589.762 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (66,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-valley-z-road",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "valley",
+"axis": "z",
+"net": "road",
+"block": [
+72,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[236479.488 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[236479.547 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 77, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+77,
+173
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+11225,
+3,
+84
+],
+[
+29,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+29,
+0,
+84
+],
+[
+11225,
+1,
+84
+]
+],
+"log": [
+"[237724.149 ms][tid 2204] forcebridge under: (77,173) ground 84, deck 84: not 2 or 3 above, no crossing",
+"[237724.171 ms][tid 2204] forcebridge under: (77,173) 11271 -> crossing 30117.0 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+77,
+177
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[238538.421 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (77,177)"
+]
+}
+],
+"bridge_ok": true
+},
+{
+"case": {
+"id": "lamps-valley-z-rail",
+"look": "lamps",
+"band": "band18",
+"span": 19,
+"profile": "valley",
+"axis": "z",
+"net": "rail",
+"block": [
+83,
+160
+],
+"len": 27,
+"rows": 1
+},
+"bridge_ret": [
+1
+],
+"asked": [
+[
+645,
+0
+]
+],
+"bridge_log": [
+"[239395.002 ms][tid 2204] forcebridge: ends 86 / 86, span ground max 86 -> deck surface 84 (lower end -2)",
+"[239395.039 ms][tid 2204] forcebridge: net 1 drag (160..186) x = 88, span 164..182 (19 cells), deck surface 84: stock builder runs"
+],
+"span": [
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+32001,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+11271,
+0,
+84
+]
+],
+"cross": [
+{
+"i": 9,
+"kind": "deck",
+"pos": [
+88,
+173
+],
+"ret": 1,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+11271,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+18002,
+2,
+84
+],
+[
+44,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+11271,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+44,
+0,
+84
+],
+[
+18002,
+0,
+84
+]
+],
+"log": [
+"[240637.333 ms][tid 2204] forcebridge under: (88,173) ground 84, deck 84: not 2 or 3 above, no crossing",
+"[240637.363 ms][tid 2204] forcebridge under: (88,173) 11271 -> crossing 30107.1 NOT written"
+]
+},
+{
+"i": 13,
+"kind": "column",
+"pos": [
+88,
+177
+],
+"ret": 0,
+"ground": [
+[
+84,
+84
+],
+[
+84,
+84
+]
+],
+"before": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"after": [
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+32001,
+0,
+84
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+],
+[
+-1,
+null,
+null
+]
+],
+"log": [
+"[241455.276 ms][tid 22a0] stats(forcebridge): forced=78 refused=41 stock=0 water-answers=1216 alt-answers=904 ground-kept=1216 restored=0 under-crossings=8 under-failed=12 pier-refusals=39 approach-refusals=2 water-drags-lifted=0",
+"[241464.252 ms][tid 2204] forcebridge: REFUSED, drag across a bridge column at (88,177)"
+]
+}
+],
+"bridge_ok": true
+}
+]
