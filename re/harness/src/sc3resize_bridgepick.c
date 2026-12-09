@@ -21,7 +21,18 @@
  * and Yes / No. The stock pick is selected when the window opens, so Yes with no change builds what the game builds.
  * BRIDGEPRICE (stream bridgeprice 12-09): every row carries its own price (the stock price x the type's factor, sc3netmod
  * sc3netmod_bridgeprice.c), the question line follows the selected row, the note says so when the prices differ.
- * Off: SC3NETMOD_BRIDGEPICK=0 (sc3netmod never calls it). */
+ * Off: SC3NETMOD_BRIDGEPICK=0 (sc3netmod never calls it).
+ *
+ * BPFPS (stream bpfps 12-09 part 2: the city redrew at 2-6 fps behind this window, the stock question about 10). Measured
+ * with sysmem=0 (SC3PERF_LOCKLOG=1, verify/bpfps/RESULTS.md): 99.6% of the frame's surface Locks came from GZGraphicD
+ * 0x100148f8 <- GZServiceD 0x10006ea2, the glyph copy of sc3_gzsvc_draw_font_glyph 0x10006e54 (one converting Blt + Lock
+ * per glyph), about 800 a frame: every label and check box caption repaints its text on every frame the city under the
+ * window redraws. So the text is drawn ONCE into the window's background raster with the game's own font call
+ * (cIGZFont::DrawTextA vt+0x8c, GZServiceD 0x1000736f, font from the factory vt+0x14 as the labels use), and per frame the
+ * window blits one raster. A selection change copies the caption and question boxes back from a clean copy (g_bpw_R0) and
+ * draws their new text. The check boxes have no caption (their box and click rect stay), Si / No stay buttons (3 glyphs).
+ * NATIVETEXT keeps it sharp at the dialog scale: its glyph records follow 1:1 Blts from the raster (as the RCI letters).
+ * SC3RESIZE_BPFPS=0: the labels and captions as before. */
 typedef struct { const char *name; const char *thumb; LONG price; int minlen; int dflt; } SC3BP_ITEM;
 
 #define BPW_W      540
@@ -31,6 +42,8 @@ typedef struct { const char *name; const char *thumb; LONG price; int minlen; in
 #define BPW_PICW   176
 #define BPW_PICH   112
 #define BPW_MAXN   24
+#define BPW_CBX    16             /* BPFPS: a row's text right of its check box (the check box caption's offset, measured) */
+#define BPW_LPAD   2              /* BPFPS: a label's text starts 2 px into its box (measured against the label build) */
 #define BPW_ID     0x42505700     /* "BPW" */
 enum { BPW_ID_TITLE = BPW_ID + 1, BPW_ID_HEAD, BPW_ID_ASK, BPW_ID_NOTE, BPW_ID_YES, BPW_ID_NO, BPW_ID_CAP, BPW_ID_CAP2, BPW_ID_ROW0 = BPW_ID + 0x40 };
 #define WM_BPW_ENDMODAL 0x700
@@ -42,6 +55,8 @@ static const SC3BP_ITEM *g_bpw_it;
 static int    g_bpw_lastchk[BPW_MAXN];
 static int    g_bpw_drawn = -1;
 static volatile LONG g_bpw_ending;   /* Yes / No posted: the modal loop removes the window, the tick leaves it alone */
+static int    g_bpw_bake = 1;        /* BPFPS: text in the raster (SC3RESIZE_BPFPS=0: labels) */
+static void  *g_bpw_R0;              /* BPFPS: the raster with the fixed text only, the source of the redrawn boxes */
 
 static BYTE *bpw_sui(void) { return (BYTE *)GetModuleHandleA("SIMUI.DLL"); }
 static void *bpw_fac(void) { BYTE *s = bpw_sui(); return s ? ((void *(__cdecl *)(void))(s + 0x85065))() : NULL; }
@@ -61,12 +76,26 @@ static int bpw_exe_ok(void) {   /* the exe functions used, as shipped (ROADMENU'
 }
 static void *bpw_wm(void) { BYTE *s = bpw_sui(); return s ? ((void *(__cdecl *)(void))(s + 0x85091))() : NULL; }
 
+/* a raster of w x h in the screen format (sc3mp_ui.c compose_bg recipe); NULL on failure */
+static void *bpw_raster(BYTE *p, int w, int h) {
+    void *gfx = ((void *(__cdecl *)(void))(bpw_sui() + 0x85039))(), *R = NULL;
+    DWORD a[7], fmt[2], *fp;
+    if (!gfx) return NULL;
+    ho_v(gfx, 0x14, 1, (DWORD)&R, 0, 0, 0, 0);
+    if (!R) return NULL;
+    fp = (DWORD *)ho_v(gfx, 0x28, 2, (DWORD)fmt, 0, 0, 0, 0);
+    a[0] = (DWORD)w; a[1] = (DWORD)h; a[2] = fp ? fp[0] : 0; a[3] = fp ? fp[1] : 0; a[4] = 0;
+    a[5] = (ho_v(p, 0xf0, 1, 0x100000, 0, 0, 0, 0) & 0xff) ? 1 : 0; a[6] = 0;
+    if (!fp || !(rz_thiscall_ret(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) { ho_v(R, 0x08, 0, 0, 0, 0, 0, 0); return NULL; }
+    return R;
+}
+
 /* the body tile, then a raster of the window's size with the frame bands, the title plate and the picture well
    (ROADMENU rdm_bg / sc3mp_ui.c compose_bg, kept here so the panel's own layout can change freely) */
 static void bpw_bg(BYTE *p, int w, int h, int px, int py) {
-    void *wcm = ((void *(__cdecl *)(void))0x0047037b)(), *gfx, *R = NULL, *tile;
+    void *wcm = ((void *(__cdecl *)(void))0x0047037b)(), *R = NULL, *tile;
     static const DWORD k_ids[2][2] = { { 0x82b9b75b, 0xe2b14588 }, { 0xe2b14588, 0x82b9b75b } };
-    DWORD buf[2], ct[2], a[7], fmt[2], *fp;
+    DWORD buf[2], ct[2], a[7];
     LONG tw, th, x, y, r[4], d[4];
     int k, j;
     if (wcm && ho_v(wcm, 0x24, 1, 8, 0, 0, 0, 0)) return;   /* the framework has its own background */
@@ -79,14 +108,7 @@ static void bpw_bg(BYTE *p, int w, int h, int px, int py) {
         rz_thiscall_ret(buf, (void *)0x004875d1, NULL, 0);
     }
     tile = *(void **)(p + 0xb4);
-    gfx = ((void *(__cdecl *)(void))(bpw_sui() + 0x85039))();
-    if (!tile || !gfx) return;
-    ho_v(gfx, 0x14, 1, (DWORD)&R, 0, 0, 0, 0);
-    if (!R) return;
-    fp = (DWORD *)ho_v(gfx, 0x28, 2, (DWORD)fmt, 0, 0, 0, 0);
-    a[0] = (DWORD)w; a[1] = (DWORD)h; a[2] = fp ? fp[0] : 0; a[3] = fp ? fp[1] : 0; a[4] = 0;
-    a[5] = (ho_v(p, 0xf0, 1, 0x100000, 0, 0, 0, 0) & 0xff) ? 1 : 0; a[6] = 0;
-    if (!fp || !(rz_thiscall_ret(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) { ho_v(R, 0x08, 0, 0, 0, 0, 0, 0); return; }
+    if (!tile || !(R = bpw_raster(p, w, h))) return;
     tw = (LONG)ho_v(tile, 0x38, 0, 0, 0, 0, 0, 0); th = (LONG)ho_v(tile, 0x3c, 0, 0, 0, 0, 0, 0);
     for (y = 0; tw > 0 && th > 0 && y < h; y += th)
         for (x = 0; x < w; x += tw) {
@@ -131,6 +153,41 @@ static void *bpw_label(void *fac, BYTE *win, DWORD id, const char *text, int x, 
     }
     ho_str_free(s);
     return lw;
+}
+
+/* BPFPS: one line of text into raster R with the factory's font `font` (the labels' fonts: 0xd title, 0xf body) in the
+   box (x, y, w, h): the font's line (+0x1c) centred in h, glyphs past x + w left out (DrawTextA vt+0x8c clips per glyph).
+   Colours as cGZWinText::GZPaint (GZWIND 0x1000ef09) passes them to DrawTextPara (GZServiceD 0x10007c20): the text
+   colour and an antialias end colour, set with SetFontColorAndAntialiasColor vt+0x38 (GZServiceD 0x100071b2). A label's
+   end colour is GetFontAntialiasColor vt+0x30 at its SetFont (cGZWinText::SetFont GZWIND 0x1000ed8c), and that getter
+   reads palette entry 16 of the shared font (GZServiceD 0x10006e2d), so it is whatever the font's last user left:
+   aa = 0 takes that too (the body font, 0 pixels different from the label build at x1 and 150 %), the title passes its
+   plate colour (its anti-aliased edge, 77 px, differed from the label build). Both colours are put back. */
+static void bpw_text(void *R, DWORD font, DWORD colour, DWORD aa, const char *t, int x, int y, int w, int h) {
+    void *fac = bpw_fac(), *f;
+    LONG fh = 0, rc[4];
+    DWORD oc, oa;
+    if (!R || !fac || !t || !t[0] || !(f = (void *)ho_v(fac, 0x14, 1, font, 0, 0, 0, 0))) return;
+    if (!IsBadReadPtr((BYTE *)f + 0x1c, 4)) fh = *(LONG *)((BYTE *)f + 0x1c);
+    if (fh > 0 && fh < h) y += (h - fh) / 2;
+    x += BPW_LPAD; w -= BPW_LPAD;
+    rc[0] = x; rc[1] = 0; rc[2] = x + w; rc[3] = g_bpw_h;
+    oc = ho_v(f, 0x2c, 0, 0, 0, 0, 0, 0);                                   /* GetFontColor */
+    oa = ho_v(f, 0x30, 0, 0, 0, 0, 0, 0);                                   /* GetFontAntialiasColor */
+    if (!(ho_v(f, 0x38, 2, colour, aa ? aa : oa, 0, 0, 0) & 0xff)) return;  /* SetFontColorAndAntialiasColor */
+    {   DWORD a[6];
+        a[0] = (DWORD)R; a[1] = (DWORD)x; a[2] = (DWORD)y; a[3] = (DWORD)t; a[4] = (DWORD)lstrlenA(t); a[5] = (DWORD)rc;
+        rz_thiscall_ret(f, (void *)(*(DWORD **)f)[0x8c / 4], a, 6);         /* DrawTextA(buffer, x, y, s, n, clip) */
+    }
+    ho_v(f, 0x38, 2, oc, oa, 0, 0, 0);
+}
+
+/* BPFPS: box (x, y, w, h) of the raster back to the clean copy (fixed text only) */
+static void bpw_restore(int x, int y, int w, int h) {
+    LONG r[4];
+    if (!g_bpw_R || !g_bpw_R0) return;
+    r[0] = x; r[1] = y; r[2] = x + w; r[3] = y + h;
+    ho_v(g_bpw_R, 0x118, 4, (DWORD)g_bpw_R0, (DWORD)r, (DWORD)r, 0, 0);
 }
 
 /* a 24-bit BI_RGB .bmp (bottom-up or top-down) into *px (RGB, top-down); 0 = no file / not that format */
@@ -247,12 +304,22 @@ static void bpw_select(int i) {
             lstrcpynA(a, t, cut + 1 < (int)sizeof(a) ? cut + 1 : (int)sizeof(a));
             lstrcpynA(b, t + cut + (t[cut] == ' '), sizeof(b));
         }
+        if (g_bpw_bake && g_bpw_R0) {                      /* BPFPS: redraw the two caption boxes and the question box */
+            int px0 = BPW_W - BPW_FRAME - 10 - BPW_PICW;
+            DWORD txt = bpw_col(0x31, 0x34, 0x7b);
+            bpw_restore(px0, g_bpw_ylist + BPW_PICH + 4, BPW_PICW, 32);
+            bpw_text(g_bpw_R, 0xf, txt, 0, a, px0, g_bpw_ylist + BPW_PICH + 4, BPW_PICW, 16);
+            bpw_text(g_bpw_R, 0xf, txt, 0, b, px0, g_bpw_ylist + BPW_PICH + 20, BPW_PICW, 16);
+            bpw_ask_text(t, sizeof(t), i);
+            bpw_restore(16, g_bpw_ybot + 26, BPW_W - 32 - 2 * 96, 16);
+            bpw_text(g_bpw_R, 0xf, txt, 0, t, 16, g_bpw_ybot + 26, BPW_W - 32 - 2 * 96, 16);
+        } else {
         bpw_set_caption(BPW_ID_CAP, a);
         bpw_set_caption(BPW_ID_CAP2, b);
         if (g_bpw_built) {                                 /* BRIDGEPRICE: the question follows the selected type's price */
             bpw_ask_text(t, sizeof(t), i);
             bpw_set_caption(BPW_ID_ASK, t);
-        } }
+        } } }
     ho_v(g_bpw_dlg, 0x154, 0, 0, 0, 0, 0, 0);
 }
 
@@ -277,6 +344,36 @@ static void __cdecl bpw_cmd(DWORD cmd, DWORD win, void *ctx) {
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("BRIDGEPICK> fault 0x%08lX in a click", GetExceptionCode()); }
 }
 
+/* BPFPS: the fixed text into the raster (title, head line, row names and prices, note), then the clean copy g_bpw_R0 */
+static int bpw_bake_static(BYTE *p) {
+    DWORD txt = bpw_col(0x31, 0x34, 0x7b), grey = bpw_col(0x79, 0x7d, 0xb5);
+    char t[200], m[24];
+    int es = ho_spanish(), i, y, px0 = BPW_W - BPW_FRAME - 10 - BPW_PICW, listw = px0 - 16 - 12, same = 1;
+    LONG r[4];
+    if (!g_bpw_R || !(g_bpw_R0 = bpw_raster(p, BPW_W, g_bpw_h))) return 0;   /* no copy: the labels, nothing drawn */
+    bpw_text(g_bpw_R, 0xd, bpw_col(0xde, 0xdf, 0xff), bpw_col(0x7b, 0x92, 0xff), SC3TR(es, "bridgepick.title", "Puente", "Bridge"), BPW_FRAME + 8,
+             BPW_FRAME + 2, BPW_W - 2 * BPW_FRAME - 16, 22);
+    _snprintf(t, sizeof(t), SC3TR(es, "bridgepick.head", "Este tramo cruza %d celdas. Tipos de puente que caben:",
+                                  "This span crosses %d cells. Bridge types that fit:"), g_bpw_cells);
+    t[sizeof(t) - 1] = 0;
+    bpw_text(g_bpw_R, 0xf, txt, 0, t, 16, BPW_FRAME + BPW_TITLE + 8, BPW_W - 32, 16);
+    for (i = 0, y = g_bpw_ylist; i < g_bpw_n; i++, y += BPW_ROWDY) {
+        cd_money(m, g_bpw_it[i].price * (g_bpw_rows > 0 ? g_bpw_rows : 1));
+        _snprintf(t, sizeof(t), "%s  $%s", g_bpw_it[i].name, m);
+        t[sizeof(t) - 1] = 0;
+        bpw_text(g_bpw_R, 0xf, txt, 0, t, 16 + BPW_CBX - BPW_LPAD, y, listw - BPW_CBX + BPW_LPAD, 16);
+    }
+    for (i = 1; i < g_bpw_n; i++) if (g_bpw_it[i].price != g_bpw_it[0].price) same = 0;
+    bpw_text(g_bpw_R, 0xf, grey, 0, same ? SC3TR(es, "bridgepick.note", "Marcado al abrir: el que el juego elige solo. Mismo precio para todos.",
+                                              "Ticked when it opens: the one the game picks by itself. Same price for all.")
+                                      : SC3TR(es, "bridgepick.note_price", "Marcado: el que el juego elige solo. Más estructura, más caro.",
+                                              "Ticked: the one the game picks by itself. More structure costs more."),
+             16, g_bpw_ybot, BPW_W - 32, 16);
+    r[0] = 0; r[1] = 0; r[2] = BPW_W; r[3] = g_bpw_h;
+    ho_v(g_bpw_R0, 0x118, 4, (DWORD)g_bpw_R, (DWORD)r, (DWORD)r, 0, 0);
+    return 1;
+}
+
 /* the controls, on the first frame of the modal loop (the window is initialized by then) */
 static void bpw_build_controls(void) {
     void *fac = bpw_fac();
@@ -285,6 +382,29 @@ static void bpw_build_controls(void) {
     char t[200], m[24];
     int es = ho_spanish(), i, y, n = 0, px0 = BPW_W - BPW_FRAME - 10 - BPW_PICW, listw = px0 - 16 - 12, same = 1;
     if (!fac || !p) return;
+    if (g_bpw_bake && g_bpw_R0) {   /* BPFPS: the text is in the raster already: caption-less check boxes and Si / No only */
+        for (i = 0, y = g_bpw_ylist; i < g_bpw_n; i++, y += BPW_ROWDY) {
+            BYTE *c;
+            n += mp_checkbox(fac, p, BPW_ID_ROW0 + i, "", i == g_bpw_sel, 16, y, listw, txt);
+            g_bpw_lastchk[i] = i == g_bpw_sel;
+            /* no caption = the box's own size: widen it to the row, so a click on the row's text (drawn in the raster
+               under it) still picks the row, as the captioned box did */
+            if ((c = (BYTE *)mp_child(p, BPW_ID_ROW0 + i)) && !IsBadReadPtr(c + 0x80, 16)) {
+                LONG *l = (LONG *)(c + 0x80), b0 = l[0], b1 = l[1], b2 = l[2], b3 = l[3];
+                ho_v(c, 0xc8, 4, (DWORD)b0, (DWORD)b1, (DWORD)(16 + listw), (DWORD)(b3 > b1 ? b3 : b1 + 16), 0);
+                if (!i) logf("BRIDGEPICK> row box [%ld %ld %ld %ld] -> [%ld %ld %ld %ld]", b0, b1, b2, b3, l[0], l[1], l[2], l[3]);
+            }
+        }
+        y = g_bpw_ybot + 22;
+        n += mp_button(fac, p, BPW_ID_YES, SC3TR(es, "bridgepick.yes", "Sí", "Yes"), BPW_W - 16 - 2 * 90 - 8, y, 90, 24);
+        n += mp_button(fac, p, BPW_ID_NO, SC3TR(es, "bridgepick.no", "No", "No"), BPW_W - 16 - 90, y, 90, 24);
+        g_bpw_built = 1;
+        g_bpw_drawn = -1;
+        bpw_select(g_bpw_sel);
+        logf("BRIDGEPICK> window controls built: %d of %d (text in the window raster)", n, g_bpw_n + 2);
+        return;
+    }
+    (void)same;
     bpw_label(fac, p, BPW_ID_TITLE, SC3TR(es, "bridgepick.title", "Puente", "Bridge"), BPW_FRAME + 8, BPW_FRAME + 2,
               BPW_W - 2 * BPW_FRAME - 16, 22, bpw_col(0xde, 0xdf, 0xff), 0xd);
     _snprintf(t, sizeof(t), SC3TR(es, "bridgepick.head", "Este tramo cruza %d celdas. Tipos de puente que caben:",
@@ -377,6 +497,10 @@ __declspec(dllexport) int __cdecl sc3resize_bridgepick_ask(int net, int cells, c
         ho_v(p + 0xa4, 0x54, 2, (DWORD)bpw_cmd, 0, 0, 0, 0);                    /* SetCommandCallback */
         bpw_bg(p, BPW_W, (int)h, BPW_W - BPW_FRAME - 10 - BPW_PICW, g_bpw_ylist);
         g_bpw_R = *(DWORD *)(p + 0xd4) == 1 ? *(void **)(p + 0xb4) : NULL;
+        {   char v[8];   /* BPFPS: SC3RESIZE_BPFPS=0 = the labels (the text repainted every frame) */
+            g_bpw_bake = !(GetEnvironmentVariableA("SC3RESIZE_BPFPS", v, sizeof(v)) && v[0] == '0');
+        }
+        if (g_bpw_bake && !bpw_bake_static(p)) logf("BRIDGEPICK> no raster for the text: labels");
         mr = (LONG *)((BYTE *)mw + 0x80);
         x = ((mr[2] - mr[0]) - BPW_W) / 2; y = ((mr[3] - mr[1]) - h) / 2;
         if (x < 0) x = 0;
@@ -392,11 +516,12 @@ __declspec(dllexport) int __cdecl sc3resize_bridgepick_ask(int net, int cells, c
         } else res = r ? 1 : 0;
         if (pick) *pick = g_bpw_sel;
         g_bpw_dlg = NULL; g_bpw_built = 0; g_bpw_R = NULL;
+        if (g_bpw_R0) { ho_v(g_bpw_R0, 0x08, 0, 0, 0, 0, 0, 0); g_bpw_R0 = NULL; }   /* BPFPS: the clean copy */
         ho_v(wm, 0x28, 1, (DWORD)p, 0, 0, 0, 0);                                 /* DestroyWindow */
         ho_v(p, 0x08, 0, 0, 0, 0, 0, 0);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         logf("BRIDGEPICK> fault 0x%08lX in the window: stock question", GetExceptionCode());
-        g_bpw_dlg = NULL; g_bpw_built = 0; g_bpw_R = NULL;
+        g_bpw_dlg = NULL; g_bpw_built = 0; g_bpw_R = NULL; g_bpw_R0 = NULL;
         res = -1;
     }
     logf("BRIDGEPICK> answer %d, row %d", res, pick ? *pick + 1 : 0);
