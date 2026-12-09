@@ -31,3 +31,17 @@ Owner, 2026-12-09, verbatim (Spanish):
 | underbridge2 | 5 | road / rail under a bridge deck: every case that stops at the deck today (stone decorated decks, ends 2+ levels apart, others found) |
 | bridgepick | 6 | bridge type choice when the span fits several families |
 | berlint | 7 | the incomplete small T junction in Berlin |
+
+## Part 2 (owner, 2026-12-09 evening): fix all open items, no release yet
+
+Merged before part 2: roadpanel2, ftberlin, berlint, bridgepick, underbridge2, bridgeprice, roadpanel3 (panel embedded in
+the bar), toolpanel (building context: Girar, looks, Aspectos, Detalles). Owner: "Todavía no" for the release.
+
+| stream | what |
+|---|---|
+| tunhl | Road highlight colour left on the tunnel cells after a forced avenue / boulevard (multi-row only) until reload |
+| bpfps | The "Puente" chooser window: city redraws at 2-6 fps while it is open (stock question about 10) |
+| mpforce | Multiplayer: Force tunnel / Force bridge (incl. across water, FBWATER) replay in a session; Ctrl+Z on an avenue / boulevard undoes the whole drag, not one row |
+| eu1024 | Europolis 1024: most forced bridges refused because of the water pipes under the approaches |
+| garbgraph | Garbage graph: the "Recycled" line shows garbage burnt for power, not recycled garbage |
+| pendtests | Tests never run: boulevard with the chooser and the price, undo of a picked bridge, optional looks from extras installed, crossings under bridges on a 1024 map, the Mover and non-square plops with the tool panel |
