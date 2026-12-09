@@ -222,11 +222,13 @@ Art drops from the deck undersides (zoom-3 frames, units above the deck surface)
 
 ## 5. Multiplayer
 
-A session replays a network drag from its Apply arguments (manager vt+0xf0, MP_COMMANDS.md `net`) on every PC, each
-with its own local mode, and the mode is not in the record. So in a session the block does nothing (stock drags, logged
-once; UNDER and FBWATER are off in a session too) and `sc3_force_bridge_blocked` gives the reason, as forcetunnel does. **Forced bridges are not replayed.** What a
-replay would take: record the mode with the `net` command and set it around the apply on every PC (the band, heights
-and refusals are computed from the cells and the terrain, which a session keeps identical).
+Since stream mpforce (2026-12-09, MP_COMMANDS.md section 8): the `net` record carries the recording PC's mode, the bridge
+type it picked and its bridgeprice factor; sc3mp sets them around the apply on every PC (`sc3_force_span_mp_begin` /
+`_end`, sc3netmod_forcespan.c). fb_prepare, forcerows, FBWATER and UNDER run there as in single player (the band,
+heights and refusals come from the cells and the terrain). The drag-shaping hooks (slot +0x158, the Rail predicate, the
+FBWATER compute) stay on in a session: on the recording PC they shape the cells and codes the record carries.
+`sc3_force_bridge_blocked` gives the `.mp` reason only when the session cannot replay (`SC3NETMOD_MPFORCE=0` or an
+sc3mp.dll without `sc3mp_net_group`).
 
 ## 6. Panel export
 

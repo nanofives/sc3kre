@@ -26,8 +26,13 @@
  * Multi-row drags (roadmenu, sc3_force_bridge_batch(1) .. (0), forcebridge.c calls bp_batch): one window for the drag; later
  * rows take the same look (the same family or package, on their own axis record) if it fits their span, else their stock
  * pick, and the same Yes / No. When the first row's question went through the vtable, every row does.
- * Multiplayer: in a session the chooser is never shown (sc3mp_running): a session records the drag and answers its
- * questions Yes at apply on every PC (sc3mp_cmd.c ask_answer), so a pick could not replay; the session builds the stock pick.
+ * Multiplayer (stream mpforce 2026-12-09, was "never shown in a session"): sc3mp swallows the drag at the Apply and
+ * applies it at a boundary on every PC, where no window may open. So the recording PC asks BEFORE the drag is sent:
+ * sc3mp_cmd.c h_net calls sc3_bridgepick_mp_ask (below) with the drag's cells; it predicts the span the builder will
+ * find (forced: the drag minus 4 cells each end; stock: the first run of water cells followed by a dry one), lists the
+ * same candidates as bp_question, opens the window when 2+ fit, and returns the look key + this PC's price factor, which
+ * the record carries. At apply bp_question lays that look on every PC when it is among the span's candidates, else the
+ * game's own pick at the stock price (a wrong prediction costs the pick, never the lockstep). No = nothing recorded.
  * Saves: the pieces are the game's own or a package's variants, saved as their base as before. A picked stock family whose
  * record a package deleted builds stock pieces, which every game loads.
  * Off: SC3NETMOD_BRIDGEPICK=0 (sc3mods.ini [env], the "Activar mods" row): no window, the stock pick (the call stays
@@ -78,6 +83,7 @@ static DWORD g_bp_site_ret;
 static BYTE *g_bp_m;
 static int g_bp_on, g_bp_all, g_bp_auto;
 static volatile LONG g_bp_n_asked, g_bp_n_stock, g_bp_n_picked, g_bp_n_other, g_bp_n_no, g_bp_n_batch;
+static volatile LONG g_bp_n_mp, g_bp_n_mpask;   /* MPFORCE: session applies with a recorded type, record-time windows */
 static int g_bp_bstate;      /* batch: 0 nothing asked yet, 1 the stock question was asked, 2 our window answered */
 static int g_bp_bans;
 static DWORD g_bp_bkey;
@@ -270,6 +276,36 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
             bp_describe(&one, net, fb_es(), 0);
             ask = bpr_price(price, bpr_f100(one.look, one.minlen, net));
         }
+        if (mp && g_fs_mp_on) {
+            /* MPFORCE (stream mpforce 2026-12-09): sc3mp's apply of a recorded drag. The recording PC asked the player
+               (sc3_bridgepick_mp_ask, before the drag was sent) and the record carries the look key and its price factor:
+               every PC lays that look when it is among this span's candidates (the same list on every PC: same packages,
+               same ground), else the game's own pick at the stock price. No window here; the question is answered yes
+               through the vtable (sc3mp_cmd.c ask_answer), as every session question. */
+            int j = -1;
+            LONG rp;
+            if (g_fs_mp_key && !(g_fb_on && g_fb_nunder > 0))
+                for (i = 0; i < n; i++) if (c[i].key == g_fs_mp_key) { j = i; break; }
+            if (j < 0) {
+                logf("bridgepick: session apply, %d water cells, axis %d: %s: the game's pick at the stock price", L, ax,
+                     !g_fs_mp_key ? "no type recorded" : (g_fb_on && g_fb_nunder > 0) ? "forced bridge over another network"
+                     : "the recorded type does not fit this span");
+                goto stock;
+            }
+            rp = bpr_price(price, g_fs_mp_f100);
+            if (!bpr_can_pay(mgr, rp)) {
+                InterlockedIncrement(&g_bpr_n_short);
+                logf("bridgepick: session apply: %s costs $%ld, not enough funds: nothing built", c[j].name, rp);
+                ((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, 0x2e0, 0);
+                return 0;
+            }
+            *esi_io = (DWORD)(c[j].rec + 3);
+            *(LONG *)(ebp - 0x94) = rp;
+            InterlockedIncrement(&g_bp_n_mp);
+            logf("bridgepick: session apply, %d water cells, axis %d: %s (key 0x%lX), $%ld (stock $%ld x %d.%02d)", L, ax,
+                 c[j].name, g_fs_mp_key, rp, price, g_fs_mp_f100 / 100, g_fs_mp_f100 % 100);
+            return (DWORD)(BYTE)((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, msg, rp);
+        }
         if (g_bpr_on && !mp) InterlockedIncrement(&g_bpr_n_priced);
         chooser = g_bp_on;
         if (chooser && mp) {
@@ -362,6 +398,91 @@ stock:
     return (DWORD)(BYTE)((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, msg, price);
 }
 
+/* MPFORCE: the chooser for a session drag, on the recording PC before its record is sent (see the top of the file).
+   mgr = network manager, net 1 road / 2 rail, cells = the drag's cells {x, z} (cell units), hl = their highlight nibbles
+   (1 = lit with the tool code 0x23: the cells FUN_10014a23 builds; -1 unknown), n cells, mode = the force span mode the record carries.
+   Returns 1 = record it (*key = the look, 0 = the game's own pick; *f100 = this PC's factor for it), 0 = the player said
+   No or cannot pay: record nothing (as the stock No builds nothing). */
+typedef LONG (__fastcall *PFN_BpCost)(void *bud, void *edx, DWORD what);   /* budget vt+0x54 GetCost */
+typedef char (__fastcall *PFN_BpW)(void *t, void *edx, int x, int z);      /* terrain vt+0x54 IsWater, vt+0xd0 InCellBounds */
+__declspec(dllexport) int __cdecl sc3_bridgepick_mp_ask(void *mgr_, int net, const LONG *cells, const signed char *hl, int n,
+                                                        int mode, DWORD *key, int *f100) {
+    static BP_CAND c[BP_MAXC];
+    SC3BP_ITEM it[BP_MAXC];
+    BYTE *mgr = (BYTE *)mgr_, *terr, *bud;
+    const DWORD *vec, *p, *picked = NULL;
+    int i, k, ax = -1, L = 0, nc, def, pick, r, sx = 1, sz = 1, m = 0, first = -1;
+    LONG price = 0;
+    static int xs[4096], zs[4096];
+    *key = 0; *f100 = 100;
+    if ((!g_bp_on && !g_bpr_on) || !g_bp_m || !mgr || (net != 1 && net != 2) || n < 4 || !cells) return 1;
+    __try {
+        terr = *(BYTE **)(mgr + 0x30); bud = *(BYTE **)(mgr + 0x38);
+        if (!terr || !bud) return 1;
+        /* the cells FUN_10014a23 builds: highlight grid low nibble 1 (the tool colour, code 0x23 at grid +0x2c,
+           sc3mp_fb.c [CONFIRMED @ SIMSPR 0x1004adcd]); a red cell holds another nibble */
+        for (i = 0; i < n && m < 4096; i++) if (!hl || hl[i] < 0 || hl[i] == 1) { xs[m] = cells[2 * i]; zs[m] = cells[2 * i + 1]; m++; }
+        if (m < 4) { logf("bridgepick: session drag, %d of %d cells lit: no bridge predicted", m, n); return 1; }
+        for (i = 1; i < m; i++) { if (xs[i] != xs[0]) sx = 0; if (zs[i] != zs[0]) sz = 0; }
+        if (mode == 2 && (sx ^ sz) && m >= FB_MINCELLS) {   /* forced: fb_prepare's band, the drag minus FB_APPROACH each end */
+            L = m - 2 * FB_APPROACH; ax = sz ? 0 : 1;
+        } else {                                            /* stock: the builder's walk (FUN_1000122a 0x100012eb) */
+            for (i = 0; i < m; i++) {
+                int w = ((PFN_BpW)VT(terr, 0xd0))(terr, 0, xs[i], zs[i]) && ((PFN_BpW)VT(terr, 0x54))(terr, 0, xs[i], zs[i]);
+                if (w && first < 0) first = i;
+                if (!w && first >= 0) { L = i - first; break; }
+            }
+            if (first <= 0 || L <= 0) return 1;             /* no water run, or it runs to the drag's end: no bridge */
+            ax = xs[first + 1 < m ? first + 1 : first] != xs[first] || (first > 0 && xs[first - 1] != xs[first]) ? 0 : 1;
+        }
+        if (L <= 0 || ax < 0) return 1;
+        vec = *(const DWORD **)(g_bp_m + (net == 2 ? BP_VEC_RAIL : BP_VEC_ROAD));
+        if (!vec || IsBadReadPtr(vec, 8) || !vec[0] || vec[1] <= vec[0]) return 1;
+        for (p = (const DWORD *)vec[0]; p + 3 <= (const DWORD *)vec[1] && p[0] >= 3; p += p[0])
+            if ((int)p[1] == ax && (int)p[2] <= L) { picked = p; break; }   /* the game's pick: first record that fits */
+        if (!picked) return 1;
+        nc = bp_candidates((const DWORD *)vec[0], (const DWORD *)vec[1], picked, net, ax, L, c, &def);
+        price = ((PFN_BpCost)VT(bud, 0x54))(bud, 0, 0x3e82) * L;
+        for (i = 0; i < nc; i++) c[i].price = bpr_price(price, bpr_f100_local(c[i].look, c[i].minlen, net));
+        if (def < 0) { logf("bridgepick: session drag, %d cells, axis %d: the game's pick is not a candidate: stock", L, ax); return 1; }
+        if (!g_bp_on || nc < 2) {                           /* no window: the game's pick, this PC's factor for it */
+            *key = c[def].key; *f100 = bpr_f100_local(c[def].look, c[def].minlen, net);
+            logf("bridgepick: session drag, %d cells, axis %d: %s recorded (no window: %s), factor %d.%02d", L, ax, c[def].name,
+                 g_bp_on ? "one type fits" : "chooser off", *f100 / 100, *f100 % 100);
+            return 1;
+        }
+        InterlockedIncrement(&g_bp_n_mpask);
+        pick = def;
+        if (g_bp_auto) {
+            pick = g_bp_auto > 0 && g_bp_auto <= nc ? g_bp_auto - 1 : -1;
+            r = pick >= 0;
+            logf("bridgepick: session drag, TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=%d): %s", g_bp_auto, r ? c[pick].name : "No");
+        } else {
+            HMODULE rz = GetModuleHandleA("sc3resize.dll");
+            SC3BP_ASK ask_fn = rz ? (SC3BP_ASK)GetProcAddress(rz, "sc3resize_bridgepick_ask") : NULL;
+            if (!ask_fn) { *key = c[def].key; *f100 = bpr_f100_local(c[def].look, c[def].minlen, net); return 1; }
+            for (k = 0; k < nc; k++) { it[k].name = c[k].name; it[k].thumb = c[k].thumb[0] ? c[k].thumb : NULL; it[k].price = c[k].price;
+                                       it[k].minlen = c[k].minlen; it[k].dflt = c[k].dflt; }
+            r = ask_fn(net, L, it, nc, &pick);
+            if (r < 0) { *key = c[def].key; *f100 = bpr_f100_local(c[def].look, c[def].minlen, net); return 1; }
+            if (r && (pick < 0 || pick >= nc)) pick = def;
+        }
+        if (!r) { InterlockedIncrement(&g_bp_n_no); logf("bridgepick: session drag: No, nothing recorded"); return 0; }
+        if (!bpr_can_pay(mgr, c[pick].price)) {
+            InterlockedIncrement(&g_bpr_n_short);
+            logf("bridgepick: session drag: %s costs $%ld, not enough funds: nothing recorded", c[pick].name, c[pick].price);
+            ((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, 0x2e0, 0);
+            return 0;
+        }
+        *key = c[pick].key; *f100 = bpr_f100_local(c[pick].look, c[pick].minlen, net);
+        logf("bridgepick: session drag, %d cells, axis %d: %s (%s, key 0x%lX) recorded, factor %d.%02d", L, ax, c[pick].name,
+             pick == def ? "the stock pick" : "picked", *key, *f100 / 100, *f100 % 100);
+        return 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### bridgepick: fault 0x%08lX predicting a session drag: stock", GetExceptionCode()); }
+    *key = 0; *f100 = 100;
+    return 1;
+}
+
 /* entry: [esp] ret (0x10001502), [esp+4] msg, [esp+8] price; ecx = ebx = manager, esi = record cursor, ebp = the frame */
 static __declspec(naked) void bp_q_thunk(void) {
     __asm {
@@ -403,9 +524,21 @@ static void bridgepick_install(BYTE *m) {
          g_bp_all ? ", TEST: every record listed" : "", g_bp_auto ? ", TEST: auto answer" : "");
 }
 
+/* MPFORCE: the forced-span blocks armed on this PC, for sc3mp's mod-set check (HELLO manifest). Bits: 1 FORCETUNNEL,
+   2 FORCEBRIDGE, 4 UNDER, 8 FBWATER, 0x10 BRIDGEPICK chooser, 0x40 question site patched, 0x80 MPFORCE on. Read at
+   HELLO (the watcher has installed them by the time a city runs). BRIDGEPRICE itself is left out: each record carries
+   its PC's factor, so the bridgeprice.ini files may differ (with the chooser off on both PCs, the site is patched only
+   where an ini has factors, and bit 0x40 then refuses the mix). */
+__declspec(dllexport) int __cdecl sc3_force_span_caps(void) {
+    return (g_ft_on == 1 ? 1 : 0) | (g_fb_armed ? 2 : 0) | (g_fbx_on ? 4 : 0) | (g_fbw_on ? 8 : 0) | (g_bp_on ? 0x10 : 0) |
+           (g_bp_m ? 0x40 : 0) | (force_span_mp_enabled() ? 0x80 : 0);
+}
+
 static void bridgepick_stats(void) {
     bridgeprice_stats();
     if (g_bp_n_asked || g_bp_n_stock)
         logf("stats(bridgepick): windows=%ld single-type=%ld yes=%ld other-than-stock=%ld no=%ld later-rows=%ld",
              g_bp_n_asked, g_bp_n_stock, g_bp_n_picked, g_bp_n_other, g_bp_n_no, g_bp_n_batch);
+    if (g_bp_n_mp || g_bp_n_mpask)
+        logf("stats(bridgepick): session windows=%ld session applies with a recorded type=%ld", g_bp_n_mpask, g_bp_n_mp);
 }

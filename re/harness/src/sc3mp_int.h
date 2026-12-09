@@ -19,7 +19,10 @@
 /* ------------------------------------------------------------------ protocol v1 (MP_DESIGN.md "Topology and protocol")
  * Frame on the wire: u32 length | u16 type | u16 flags | payload. length = payload bytes (the 8-byte header is not
  * counted). Everything little-endian. */
-#define MP_PROTO_VERSION   1
+/* v2 (stream mpforce, 2026-12-09): `net` records always carry the build-over byte and the force tail (mode, bridge type,
+ * price factor), and Avenue / Boulevard drags are one netrows record (class 32, sc3mp_cmd.c). A v1 peer would apply those
+ * records stock or not at all, so a v1 / v2 mix is refused at HELLO ("protocol version 1, the host runs version 2"). */
+#define MP_PROTO_VERSION   2
 #define MP_FRAME_HDR       8
 #define MP_FRAME_MAX       (4u << 20)        /* a frame longer than this closes the connection */
 #define MP_CHUNK           (64u << 10)        /* CITY_CHUNK payload bytes after the offset */

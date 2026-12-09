@@ -223,8 +223,9 @@ static void rb_end(void) {
 
 static const char *const k_cls[] = { "?", "zone", "demolish", "net", "building", "demolish_t", "raise", "lower", "water",
     "level", "zonecell", "trees", "withdraw", "deposit", "ordinance", "funding", "bond", "tax", "petition", "autobudget",
-    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo", "stroke", "scheme", "cityname", "multi", "ramp" };
-const char *cmd_class_name(int cls) { return cls > 0 && cls <= 31 ? k_cls[cls] : "?"; }
+    "disasters_on", "msg", "landfill", "restore", "salt", "tmpl", "undo", "stroke", "scheme", "cityname", "multi", "ramp",
+    "netrows" };
+const char *cmd_class_name(int cls) { return cls > 0 && cls <= 32 ? k_cls[cls] : "?"; }
 /* mpactions (2026-12-05) */
 #define SC3MP_C_SCHEME   28   /* u32 landscape, u32 flora, u32 building set, u8 progress, i8 STYLEPICK mix (-1 none) */
 #define SC3MP_C_CITYNAME 29   /* u8 field (0 city name vt+0x7c, 1 description vt+0x84, 2 mayor vt+0x8c), u16 n, n chars */
@@ -660,21 +661,102 @@ static DWORD __fastcall h_demolish_t(BYTE *dl, void *e, DWORD idx, LONG *rect, D
     return r;
 }
 #define NET_MAXN 5000
+/* ------------------------------------------------------------------ MPFORCE (stream mpforce, round 2026-12-09 part 2)
+ * 1. Force tunnel / Force bridge in a session. sc3netmod's forced blocks plan from the drag's cells and the terrain
+ *    (sc3netmod_forcespan.c "MPFORCE"), which a session keeps identical, so a `net` record carries the recording PC's mode
+ *    and its bridge type pick, as a tail after the build-over byte (protocol v2, sc3mp_int.h):
+ *        u8 0x46 'F', u8 mode (0 none, 1 tunnel, 2 bridge), u32 bridge look key (0 = the game's own pick), u16 price
+ *        factor in hundredths (BRIDGEPRICE, the recording PC's bridgeprice.ini)
+ *    net_apply calls sc3_force_span_mp_begin(mode, mine, key, f100) / _end around the vt+0xf0 call on every PC. The
+ *    bridge type window (bridgepick) opens on the recording PC before the record is sent (sc3_bridgepick_mp_ask), never
+ *    at apply. Questions at apply are answered yes (owner decision), refusals are shown on the recording PC only.
+ * 2. One drag = one record. The road panel's Avenue / Boulevard rows (sc3resize roadmenu rdm_build94) are one vt+0xf0
+ *    call per row; in a session each was its own `net` record, so session undo (one journal entry per record) undid one
+ *    row. roadmenu now brackets its row loop with sc3mp_net_group(nrows, cell_cost) / sc3mp_net_group(0, 0): the rows'
+ *    bodies are kept and sent as ONE record, class netrows 32:
+ *        u8 nrows, u32 cell cost (the path's +0x94, what sc3_force_span_rows takes), nrows x {u16 len, `net` body}
+ *    applied like rdm_build94 builds them: sc3_force_span_batch(1) + sc3_force_bridge_batch(1), the forced rows planned
+ *    before row 1 (sc3_force_span_rows: 0 = build nothing), each row through net_apply, then the batches closed. One
+ *    record = one sc3undo journal entry on every PC (sc3undo_mp_begin / _end around cmd_apply), so Ctrl+Z undoes the
+ *    whole drag under the existing session-undo rules. A group of one row is sent as a plain `net` record.
+ * Off: SC3MP_NETGROUP=0 (one record per row, as before); SC3NETMOD_MPFORCE=0 in sc3netmod (forced modes stock). */
+#define SC3MP_C_NETROWS 32
+#define NETROWS_MAX 8
+typedef int  (__cdecl *PFN_fsget)(void);
+typedef const char *(__cdecl *PFN_fsblk)(int);
+typedef int  (__cdecl *PFN_bpask)(void *, int, const LONG *, const signed char *, int, int, DWORD *, int *);
+static int force_mode_now(DWORD net) {   /* the mode this PC's own drag would be built with, 0 when its block would refuse */
+    PFN_fsget g = (PFN_fsget)modfn("sc3netmod.dll", "sc3_force_span_get");
+    PFN_fsblk b;
+    int m;
+    if (!g || (net != 1 && net != 2) || !modfn("sc3netmod.dll", "sc3_force_span_mp_begin")) return 0;
+    m = g();
+    if (m != 1 && m != 2) return 0;
+    b = (PFN_fsblk)modfn("sc3netmod.dll", m == 1 ? "sc3_force_tunnel_blocked" : "sc3_force_bridge_blocked");
+    if (b && b((int)net)) return 0;
+    return m;
+}
+static struct {
+    int on, rows, asked, declined, mode;
+    LONG cost, cell_cost;
+    DWORD key; int f100;
+    DWORD len;
+    BYTE b[65000];
+} g_grp;
+static int g_grp_enabled = -1;
+static int g_in_ask;       /* the bridge type window is open from h_net: the turn engine waits (turn_pump) */
+int cmd_busy(void) { return g_in_ask; }
+
 static DWORD __fastcall h_net(BYTE *mgr, void *e, DWORD layer, DWORD a1, DWORD net, DWORD cost, LONG *box, LONG *cells, DWORD n, DWORD a7) {
     int g = cmd_gate();
     DWORD r, k;
     if (g == G_REC && n <= NET_MAXN) {
         BYTE **rows = NULL, *hg = NULL;
+        static LONG xz[2 * NET_MAXN];
+        static signed char hls[NET_MAXN];
+        int mode = force_mode_now(net), f100 = 100;
+        DWORD key = 0;
+        if (g_grp.on && g_grp.declined) return 0;   /* the player said No to this drag's bridge window */
         __try { hg = hl_g(&rows); } __except (EXCEPTION_EXECUTE_HANDLER) { hg = NULL; }
-        rb_begin(3); rb_u32(net); rb_u32(cost); rb_u32(a1); rb_u32(a7); rb_u32(hg ? *(DWORD *)(hg + 0x2c) : 35); rb_u16((WORD)n);
         for (k = 0; k < n; k++) {
             LONG x = cells[3 * k] >> 8, z = cells[3 * k + 1] >> 8;
             signed char hl = -1;
             __try { if (rows) hl = (signed char)(rows[x][z] & 0x0f); } __except (EXCEPTION_EXECUTE_HANDLER) { hl = -1; }
-            rb_u32((DWORD)x); rb_u32((DWORD)z); rb_u32((DWORD)cells[3 * k + 2]); rb_u8((BYTE)hl);
+            xz[2 * k] = x; xz[2 * k + 1] = z; hls[k] = hl;
         }
+        if (g_grp.on && g_grp.asked) { key = g_grp.key; f100 = g_grp.f100; }
+        else {   /* the bridge type window, before anything is sent (bridgepick; no window opens at apply) */
+            PFN_bpask ask = (PFN_bpask)modfn("sc3netmod.dll", "sc3_bridgepick_mp_ask");
+            int ok = 1;
+            if (ask && (net == 1 || net == 2)) {
+                g_in_ask = 1;
+                __try { ok = ask(mgr, (int)net, xz, hls, (int)n, mode, &key, &f100); } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 1; key = 0; f100 = 100; }
+                g_in_ask = 0;
+            }
+            if (!ok) {
+                if (g_grp.on) g_grp.declined = 1;
+                mp_log("CMD> net %lu (%lu cells): bridge window answered No, nothing sent", net, n);
+                return 0;
+            }
+            if (g_grp.on && key) { g_grp.asked = 1; g_grp.key = key; g_grp.f100 = f100; }
+        }
+        rb_begin(3); rb_u32(net); rb_u32(cost); rb_u32(a1); rb_u32(a7); rb_u32(hg ? *(DWORD *)(hg + 0x2c) : 35); rb_u16((WORD)n);
+        for (k = 0; k < n; k++) { rb_u32((DWORD)xz[2 * k]); rb_u32((DWORD)xz[2 * k + 1]); rb_u32((DWORD)cells[3 * k + 2]); rb_u8((BYTE)hls[k]); }
         rb_u16(0);   /* asks: the swallowed commit never asked (bridge questions are answered at apply, see cmd_apply) */
-        {   int rf = resize_flags(); if (rf >= 0) rb_u8((BYTE)(0x80 | ((rf & 1) ? 2 : 0))); }
+        {   int rf = resize_flags(); rb_u8((BYTE)(0x80 | (rf >= 0 && (rf & 1) ? 2 : 0))); }   /* v2: always written */
+        rb_u8(0x46); rb_u8((BYTE)mode); rb_u32(key); rb_u16((WORD)f100);   /* MPFORCE tail */
+        if (g_grp.on) {   /* a row of an Avenue / Boulevard drag: kept, sent with the others as one netrows record */
+            DWORD bl = g_rb.n - 12;
+            if (g_grp.rows < NETROWS_MAX && g_grp.len + 2 + bl <= sizeof(g_grp.b) - 64) {
+                *(WORD *)(g_grp.b + g_grp.len) = (WORD)bl;
+                memcpy(g_grp.b + g_grp.len + 2, g_rb.b + 12, bl);
+                g_grp.len += 2 + bl; g_grp.rows++; g_grp.cost += (LONG)cost;
+                if (mode) g_grp.mode = mode;
+                return 1;
+            }
+            mp_log("CMD> net group full (%d rows, %lu bytes): row sent on its own", g_grp.rows, g_grp.len);
+        }
+        if (mode || key) mp_log("CMD> net %lu (%lu cells) recorded with force mode %d, bridge type 0x%lX, factor %d", net, n, mode, key, f100);
         g_rb_cost = (LONG)cost;   /* mpfeedback: the drag's own cost argument */
         rb_end();
         return 1;
@@ -682,6 +764,30 @@ static DWORD __fastcall h_net(BYTE *mgr, void *e, DWORD layer, DWORD a1, DWORD n
     if (g == G_REC || g == G_REF) { g_refused++; return 0; }
     { PASS_BEGIN(); r = ((TC8)orig_of(mgr, 0xf0))(mgr, e, layer, a1, net, cost, (DWORD)box, (DWORD)cells, n, a7); PASS_END(); }
     return r;
+}
+/* roadmenu's row loop (sc3resize_roadmenu.c rdm_build94): nrows >= 2 opens a group, 0 closes it and sends it.
+   Returns 1 when the group is open (a session recording on the game thread), else 0 (nothing to do). */
+__declspec(dllexport) int __cdecl sc3mp_net_group(int nrows, LONG cell_cost) {
+    if (g_grp_enabled < 0) { char v[8]; g_grp_enabled = !(GetEnvironmentVariableA("SC3MP_NETGROUP", v, sizeof(v)) && v[0] == '0'); }
+    if (nrows >= 2) {
+        if (!g_grp_enabled || cmd_gate() != G_REC) { g_grp.on = 0; return 0; }
+        g_grp.on = 1; g_grp.rows = 0; g_grp.asked = 0; g_grp.declined = 0; g_grp.mode = 0; g_grp.len = 0;
+        g_grp.cost = 0; g_grp.cell_cost = cell_cost; g_grp.key = 0; g_grp.f100 = 100;
+        return 1;
+    }
+    if (!g_grp.on) return 0;
+    g_grp.on = 0;
+    if (g_grp.declined || !g_grp.rows) return 1;
+    if (g_grp.rows == 1) {   /* one row reached the commit: a plain net record */
+        rb_begin(3); rb_put(g_grp.b + 2, *(WORD *)g_grp.b);
+    } else {
+        rb_begin(SC3MP_C_NETROWS); rb_u8((BYTE)g_grp.rows); rb_u32((DWORD)g_grp.cell_cost); rb_put(g_grp.b, g_grp.len);
+    }
+    mp_log("CMD> %s recorded: %d row(s), force mode %d, bridge type 0x%lX, %lu bytes", g_grp.rows == 1 ? "net" : "netrows",
+           g_grp.rows, g_grp.mode, g_grp.key, g_rb.n);
+    g_rb_cost = g_grp.cost;
+    rb_end();
+    return 1;
 }
 static DWORD place_common(BYTE *bl, void *e, unsigned slot, int kind, LONG *coord, DWORD *key, LONG *bounds, LONG *cost, DWORD fr) {
     int g = cmd_gate();
@@ -1133,6 +1239,9 @@ __declspec(dllexport) int __cdecl sc3mp_session_running(void) { return g_mode !=
 /* MPUNDO (sc3undo's buttons): this PC's player id (-1 none) and whether the session is paused */
 __declspec(dllexport) int __cdecl sc3mp_my_id(void) { return g_mode != CMD_PASS ? mp_my_id() : -1; }
 __declspec(dllexport) int __cdecl sc3mp_session_paused(void) { return g_mode != CMD_PASS && turn_paused(); }
+/* MPFORCE (sc3resize roadmenu's untick): 0 = not inside sc3mp's apply, 1 = applying another mayor's record, 2 = this PC's */
+static int g_apply_player = -1;
+__declspec(dllexport) int __cdecl sc3mp_applying(void) { return !g_applying ? 0 : g_apply_player == mp_my_id() ? 2 : 1; }
 
 /* ------------------------------------------------------------------ install (game thread, a city loaded) */
 void cmd_set_game_tid(DWORD tid) { g_game_tid = tid; }
@@ -1210,16 +1319,58 @@ static DWORD __fastcall ask_answer(void *mgr, void *e, DWORD msg, LONG cost) {
     mp_log("CMD> network question 0x%lX (cost %ld) answered 1 (yes) at apply", msg, cost);
     return 1;
 }
-static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap) {
+/* MPFORCE: sc3netmod's apply context (sc3netmod_forcespan.c) around a record's vt+0xf0 call(s) */
+typedef int  (__cdecl *PFN_fsbeg)(int, int, DWORD, int);
+typedef void (__cdecl *PFN_fsend)(void);
+static int fs_begin(int mode, DWORD key, int f100) {
+    PFN_fsbeg f = (PFN_fsbeg)modfn("sc3netmod.dll", "sc3_force_span_mp_begin");
+    return f ? f(mode, g_apply_player == mp_my_id(), key, f100) : 0;
+}
+static void fs_end(void) { PFN_fsend f = (PFN_fsend)modfn("sc3netmod.dll", "sc3_force_span_mp_end"); if (f) f(); }
+/* the force tail of a net body (after the asks and the build-over byte): 1 = found */
+static int net_tail(const BYTE *b, DWORD len, int *mode, DWORD *key, int *f100) {
+    DWORD at, n, nask;
+    *mode = 0; *key = 0; *f100 = 100;
+    if (len < 22) return 0;
+    n = *(const WORD *)(b + 20);
+    at = 22 + n * 13;
+    if (at + 2 > len) return 0;
+    nask = *(const WORD *)(b + at);
+    at += 2 + nask * 9;
+    if (at < len && (b[at] & 0x80)) at++;
+    if (at + 8 > len || b[at] != 0x46) return 0;
+    *mode = b[at + 1]; *key = *(const DWORD *)(b + at + 2); *f100 = *(const WORD *)(b + at + 6);
+    return 1;
+}
+/* the question slot vt+0x140 answered by ask_answer, nestable (a netrows record swaps it around its planner and rows) */
+static int g_ask_depth;
+static DWORD g_ask_orig, g_ask_old;
+static void ask_swap(BYTE *mgr, int on) {
+    DWORD *slot = (DWORD *)(*(DWORD **)mgr) + 0x140 / 4;
+    if (on) {
+        if (g_ask_depth++) return;
+        g_ask_orig = *slot;
+        VirtualProtect(slot, 4, PAGE_EXECUTE_READWRITE, &g_ask_old);
+        *slot = (DWORD)ask_answer;
+    } else {
+        if (g_ask_depth <= 0 || --g_ask_depth) return;
+        *slot = g_ask_orig;
+        VirtualProtect(slot, 4, g_ask_old, &g_ask_old);
+    }
+}
+static DWORD net_apply_row(BYTE *city, const BYTE *b, DWORD len, char *out, int cap, int ingroup);
+static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap) { return net_apply_row(city, b, len, out, cap, 0); }
+static DWORD net_apply_row(BYTE *city, const BYTE *b, DWORD len, char *out, int cap, int ingroup) {
     BYTE *mgr = net_manager(city), *hg, **rows = NULL;
     DWORD net = *(DWORD *)b, cost = *(DWORD *)(b + 4), a1 = *(DWORD *)(b + 8), a7 = *(DWORD *)(b + 12), hcode = *(DWORD *)(b + 16);
     WORD n = *(WORD *)(b + 20), k;
     const BYTE *c = b + 22;
     LONG *cells, box[6];
     BYTE *saved;
-    DWORD code, r = 0, *slot, old, orig;
+    DWORD code, r = 0;
     SC3MP_CTX nc;
-    int hasctx = 0;
+    int hasctx = 0, fmode = 0, ff100 = 100, fs = 0, ftail;
+    DWORD fkey = 0;
     LONG hb[6] = { 0x7fffffff, 0x7fffffff, 0x7fffffff, (LONG)0x80000000, (LONG)0x80000000, 0x7fffffff };
     if (!mgr) { _snprintf(out, cap, "no network manager"); return 0; }
     if (22 + (DWORD)n * 13 + 2 > len) { _snprintf(out, cap, "short record"); return 0; }
@@ -1243,19 +1394,18 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
         if ((z << 8) > hb[4]) hb[4] = z << 8;
     }
     for (k = 0; k < 6; k++) box[k] = 0x7fffffff;
-    slot = (DWORD *)(*(DWORD **)mgr) + 0x140 / 4;   /* bridge / tunnel questions: answered here, no modal dialog */
-    orig = *slot;
-    VirtualProtect(slot, 4, PAGE_EXECUTE_READWRITE, &old);
-    *slot = (DWORD)ask_answer;
-    g_asks = 0;
+    ask_swap(mgr, 1);   /* bridge / tunnel questions: answered here, no modal dialog */
+    if (!ingroup) g_asks = 0;
     if (hasctx) hasctx = ctx_begin(&nc);   /* ROADOVER: the recording PC's build-over switch */
+    ftail = net_tail(b, len, &fmode, &fkey, &ff100);
+    if (ftail && !ingroup) fs = fs_begin(fmode, fkey, ff100);   /* MPFORCE: the recording PC's mode and bridge type */
     __try {
         /* through the slot (sc3mp passes through while applying): ROADOVER and sc3netmod's wrappers run as for the tool */
         r = ((TC8)vslot(mgr, 0xf0))(mgr, NULL, *(DWORD *)(mgr + 0x3c), a1, net, cost, (DWORD)box, (DWORD)cells, n, a7) & 0xff;
     } __finally {
+        if (fs) fs_end();
         if (hasctx) ctx_end((int)r);
-        *slot = orig;
-        VirtualProtect(slot, 4, old, &old);
+        ask_swap(mgr, 0);
         for (k = n; k-- > 0;) {
             LONG x = cells[3 * k] >> 8, z = cells[3 * k + 1] >> 8;
             rows[x][z] = (BYTE)((saved[k] & 0x0f) | 0x10);
@@ -1264,15 +1414,85 @@ static DWORD net_apply(BYTE *city, const BYTE *b, DWORD len, char *out, int cap)
         if (n) ((TC1)vslot(hg, 0x58))(hg, NULL, (DWORD)hb);
         free(cells); free(saved);
     }
-    _snprintf(out, cap, "net %lu, %u cells, ret %lu, %d question(s)%s", net, n, r, g_asks, hasctx ? (nc.plopover ? ", build over zones" : ", ctx") : "");
+    {   char fx[64] = "";
+        if (fmode || fkey) _snprintf(fx, sizeof(fx), ", force %s%s", fmode == 1 ? "tunnel" : fmode == 2 ? "bridge" : "none",
+                                     fkey ? ", bridge type recorded" : "");
+        fx[sizeof(fx) - 1] = 0;
+        _snprintf(out, cap, "net %lu, %u cells, ret %lu, %d question(s)%s%s", net, n, r, g_asks,
+                  hasctx ? (nc.plopover ? ", build over zones" : ", ctx") : "", fx); }
     return r;
+}
+
+/* MPFORCE: one Avenue / Boulevard drag (class netrows 32), applied as roadmenu's rdm_build94 builds its rows */
+typedef void (__cdecl *PFN_batch)(int);
+typedef int  (__cdecl *PFN_rows)(void *, int, int, const DWORD *, const int *, const int *, LONG);
+static DWORD netrows_apply(BYTE *city, const BYTE *b, DWORD blen, char *out, int cap) {
+    BYTE *mgr = net_manager(city);
+    int nrows = blen >= 5 ? b[0] : 0, k, built = 0, mode = 0, f100 = 100, fs = 0, plan = 1, any = 0, o = 0;
+    LONG cell_cost = blen >= 5 ? *(const LONG *)(b + 1) : 0;
+    const BYTE *rb_[NETROWS_MAX];
+    DWORD rl[NETROWS_MAX], at = 5, key = 0, net = 0, npts = 0;
+    int rbeg[NETROWS_MAX], rend[NETROWS_MAX];
+    DWORD *pts;
+    PFN_batch bf = (PFN_batch)modfn("sc3netmod.dll", "sc3_force_span_batch");
+    PFN_batch bb = (PFN_batch)modfn("sc3netmod.dll", "sc3_force_bridge_batch");
+    PFN_rows rf = (PFN_rows)modfn("sc3netmod.dll", "sc3_force_span_rows");
+    if (!mgr) { _snprintf(out, cap, "no network manager"); return 0; }
+    if (nrows < 1 || nrows > NETROWS_MAX) { _snprintf(out, cap, "netrows: bad row count %d", nrows); return 0; }
+    for (k = 0; k < nrows; k++) {
+        int m; DWORD kk; int ff;
+        if (at + 2 > blen) { _snprintf(out, cap, "netrows: short record"); return 0; }
+        rl[k] = *(const WORD *)(b + at); rb_[k] = b + at + 2; at += 2 + rl[k];
+        if (at > blen || rl[k] < 22) { _snprintf(out, cap, "netrows: short row %d", k + 1); return 0; }
+        if (net_tail(rb_[k], rl[k], &m, &kk, &ff) && !any) { mode = m; key = kk; f100 = ff; any = 1; }
+        if (!net) net = *(const DWORD *)rb_[k];
+        npts += *(const WORD *)(rb_[k] + 20);
+    }
+    pts = (DWORD *)malloc(12 * (npts ? npts : 1));
+    if (!pts) { _snprintf(out, cap, "netrows: out of memory"); return 0; }
+    npts = 0;
+    for (k = 0; k < nrows; k++) {   /* the rows' points in build order, as rdm_build94 hands them to sc3_force_span_rows */
+        WORD n = *(const WORD *)(rb_[k] + 20), i;
+        rbeg[k] = (int)npts;
+        for (i = 0; i < n; i++) {
+            const BYTE *c = rb_[k] + 22 + 13 * i;
+            pts[3 * npts] = (DWORD)(*(const LONG *)c << 8); pts[3 * npts + 1] = (DWORD)(*(const LONG *)(c + 4) << 8);
+            pts[3 * npts + 2] = *(const DWORD *)(c + 8); npts++;
+        }
+        rend[k] = (int)npts;
+    }
+    ask_swap(mgr, 1);
+    g_asks = 0;
+    if (any) fs = fs_begin(mode, key, f100);
+    __try {
+        if (bf) bf(1);
+        if (bb) bb(1);
+        if (rf && nrows >= 2) plan = rf(mgr, (int)net, nrows, pts, rbeg, rend, cell_cost);
+        if (plan) {
+            for (k = 0; k < nrows; k++) {
+                char d[200];
+                if (net_apply_row(city, rb_[k], rl[k], d, sizeof(d), 1) & 0xff) built++;
+                if (o < cap - 40) o += _snprintf(out + o, cap - o, "%s[row %d: %s]", k ? " " : "", k + 1, d);
+            }
+        }
+    } __finally {
+        if (bb) bb(0);
+        if (bf) bf(0);
+        if (fs) fs_end();
+        ask_swap(mgr, 0);
+        free(pts);
+    }
+    if (!plan) _snprintf(out, cap, "netrows %d rows, net %lu, force %d: the forced rows were refused before row 1, nothing built", nrows, net, mode);
+    else if (o < cap - 80) _snprintf(out + o, cap - o, " netrows: %d of %d rows built, force %d%s", built, nrows, mode, key ? ", bridge type recorded" : "");
+    out[cap - 1] = 0;
+    return built ? 1 : 0;
 }
 
 /* MPUNDO: sc3undo's session journal around each applied record, and the undo record itself */
 typedef int  (__cdecl *PFN_ubegin)(int player, int cls, DWORD press, int paused);
 typedef void (__cdecl *PFN_uend)(void);
 typedef int  (__cdecl *PFN_uundo)(int player, int redo, int paused, int *other, char *msg, int cap);
-static int journal_cls(int cls) { return (cls >= 1 && cls <= 11) || cls == SC3MP_C_TMPL || cls == SC3MP_C_STROKE; }   /* city edits sc3undo can replay */
+static int journal_cls(int cls) { return (cls >= 1 && cls <= 11) || cls == SC3MP_C_TMPL || cls == SC3MP_C_STROKE || cls == SC3MP_C_NETROWS; }   /* city edits sc3undo can replay */
 static const char *player_name(int id, char *buf, int cap) {
     mp_player_t pl[MP_MAX_PLAYERS];
     int n = mp_players(pl, MP_MAX_PLAYERS), i;
@@ -1318,6 +1538,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
     fb_applied(player, mp_my_id(), cls);
     fb_update(0);
     g_applying = 1;
+    g_apply_player = player;   /* mpforce: sc3mp_applying(), fs_begin's "mine" */
     /* every record goes through begin (it also closes the previous entry and clears the journal while the session runs);
        only city edits open a journal scope */
     if (ub && ue && cls != SC3MP_C_UNDO) ub(player, journal_cls(cls) ? cls : 0, rec_press(cls, b, blen), turn_paused());
@@ -1344,6 +1565,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
             _snprintf(out, cap, "demolish om %ld [%ld,%ld..%ld,%ld] ret %lu cost %ld", om_i, rb[0] >> 8, rb[1] >> 8, rb[3] >> 8, rb[4] >> 8, r, cost);
             break; }
         case 3: r = net_apply(city, b, blen, out, cap); break;
+        case SC3MP_C_NETROWS: r = netrows_apply(city, b, blen, out, cap); break;   /* mpforce: one Avenue / Boulevard drag */
         case 4: {   /* building: SIMGEOM 0x10006ba6(this = building layer, coord, key, bounds, &cost, free, kind, 1) */
             BYTE *bl = cget(city, 0x138);
             LONG co[3], bo[6];
@@ -1569,6 +1791,7 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
     if (ub && ue && cls != SC3MP_C_UNDO) ue();
     out[cap - 1] = 0;
     g_applying = 0;
+    g_apply_player = -1;
     return r;
 }
 

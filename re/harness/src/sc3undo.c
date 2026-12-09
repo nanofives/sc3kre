@@ -1403,7 +1403,7 @@ static const char *mp_cls_name(int cls) {
     static const char *const n[] = { "?", "zone", "demolish", "network", "building", "terrain clear", "raise terrain",
         "lower terrain", "water", "level terrain", "water margin", "trees" };
     if (cls >= 1 && cls <= 11) return n[cls];
-    return cls == 25 ? "template" : "action";
+    return cls == 25 ? "template" : cls == 32 ? "network rows" : "action";   /* 32: mpforce, one Avenue / Boulevard drag */
 }
 static void mp_mode(int on) {
     if (on == g_jmp) return;
