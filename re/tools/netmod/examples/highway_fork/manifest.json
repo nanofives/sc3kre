@@ -1,0 +1,437 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "highway_fork",
+ "version": "1.0.0",
+ "author": "sc3kre",
+ "description": "Task berlint: a highway stem that forks into two diagonal legs landing side by side on a straight highway (Berlin, Frankfurt, Moscow ship 10 of them as Highway Construction tiles) becomes a complete T: drawn, through traffic both ways, stem to either side and either side to the stem. Saved as the stock tiles, so a game without the mod loads the city as shipped.",
+ "game": {
+  "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
+ },
+ "variants": [
+  {
+   "id": 33800,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P0 0,0)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33800",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33850,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P0 0,0) (lit twin of 33800)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33850",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33801,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P1 1,0)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33801",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33851,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P1 1,0) (lit twin of 33801)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33851",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33802,
+   "base": 15106,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Lm -1,0)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33802",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33852,
+   "base": 15106,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Lm -1,0) (lit twin of 33802)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33852",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33803,
+   "base": 11224,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Rm 2,0)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33803",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33853,
+   "base": 11224,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Rm 2,0) (lit twin of 33803)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33853",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33804,
+   "base": 15106,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Cl 0,-1)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33804",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33854,
+   "base": 15106,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Cl 0,-1) (lit twin of 33804)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33854",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33805,
+   "base": 11224,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Cr 1,-1)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33805",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33855,
+   "base": 11224,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T Cr 1,-1) (lit twin of 33805)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33855",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33806,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T F0 0,1)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33806",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33856,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T F0 0,1) (lit twin of 33806)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33856",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33807,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T F1 1,1)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33807",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33857,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T F1 1,1) (lit twin of 33807)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33857",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33808,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P0b 0,0)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33800",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33858,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P0b 0,0) (lit twin of 33808)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33850",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33809,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P1b 1,0)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33801",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 33859,
+   "base": 15051,
+   "network": "HWAY",
+   "name": {
+    "*": "Highway interchange (fork T P1b 1,0) (lit twin of 33809)",
+    "ENGLISH": "Nudo de autopista"
+   },
+   "art": {
+    "from": 15127,
+    "png_dir": "art/33851",
+    "ground_under": true
+   },
+   "trblkatt": "copy_base"
+  }
+ ],
+ "lanes": [
+  {
+   "piece": 33800,
+   "spec": "hwfk_33800.lanes.json"
+  },
+  {
+   "piece": 33850,
+   "spec": "hwfk_33800.lanes.json"
+  },
+  {
+   "piece": 33801,
+   "spec": "hwfk_33801.lanes.json"
+  },
+  {
+   "piece": 33851,
+   "spec": "hwfk_33801.lanes.json"
+  },
+  {
+   "piece": 33802,
+   "spec": "hwfk_33802.lanes.json"
+  },
+  {
+   "piece": 33852,
+   "spec": "hwfk_33802.lanes.json"
+  },
+  {
+   "piece": 33803,
+   "spec": "hwfk_33803.lanes.json"
+  },
+  {
+   "piece": 33853,
+   "spec": "hwfk_33803.lanes.json"
+  },
+  {
+   "piece": 33804,
+   "spec": "hwfk_33804.lanes.json"
+  },
+  {
+   "piece": 33854,
+   "spec": "hwfk_33804.lanes.json"
+  },
+  {
+   "piece": 33805,
+   "spec": "hwfk_33805.lanes.json"
+  },
+  {
+   "piece": 33855,
+   "spec": "hwfk_33805.lanes.json"
+  },
+  {
+   "piece": 33806,
+   "spec": "hwfk_33806.lanes.json"
+  },
+  {
+   "piece": 33856,
+   "spec": "hwfk_33806.lanes.json"
+  },
+  {
+   "piece": 33807,
+   "spec": "hwfk_33807.lanes.json"
+  },
+  {
+   "piece": 33857,
+   "spec": "hwfk_33807.lanes.json"
+  },
+  {
+   "piece": 33808,
+   "spec": "hwfk_33808.lanes.json"
+  },
+  {
+   "piece": 33858,
+   "spec": "hwfk_33808.lanes.json"
+  },
+  {
+   "piece": 33809,
+   "spec": "hwfk_33809.lanes.json"
+  },
+  {
+   "piece": 33859,
+   "spec": "hwfk_33809.lanes.json"
+  }
+ ],
+ "highway_lines": [
+  "hwyp 33800 0",
+  "hwyp 33801 0",
+  "hwyp 33802 0",
+  "hwyp 33803 0",
+  "hwyp 33804 0",
+  "hwyp 33805 0",
+  "hwyp 33806 0",
+  "hwyp 33807 0",
+  "hwyp 33808 0",
+  "hwyp 33809 0",
+  "hwys 33800 15149 0 15149 0 15149 0 15149 0",
+  "hwys 33801 15149 0 15149 0 15149 0 15149 0",
+  "hwys 33802 15106 0 11224 0 15106 0 11224 0",
+  "hwys 33803 11224 0 15106 0 11224 0 15106 0",
+  "hwys 33804 15106 0 11224 0 15106 0 11224 0",
+  "hwys 33805 11224 0 15106 0 11224 0 15106 0",
+  "hwys 33806 15051 0 73 2 15051 2 73 0",
+  "hwys 33807 15051 0 73 2 15051 2 73 0",
+  "hwys 33808 15149 0 15149 0 15149 0 15149 0",
+  "hwys 33809 15149 0 15149 0 15149 0 15149 0",
+  "hwyl 33800 33850",
+  "hwyl 33801 33851",
+  "hwyl 33802 33852",
+  "hwyl 33803 33853",
+  "hwyl 33804 33854",
+  "hwyl 33805 33855",
+  "hwyl 33806 33856",
+  "hwyl 33807 33857",
+  "hwyl 33808 33858",
+  "hwyl 33809 33859",
+  "hwfk 0 33800",
+  "hwfk 1 33801",
+  "hwfk 2 33802",
+  "hwfk 3 33803",
+  "hwfk 4 33804",
+  "hwfk 5 33805",
+  "hwfk 6 33806",
+  "hwfk 7 33807",
+  "hwfk 8 33808",
+  "hwfk 9 33809"
+ ]
+}
