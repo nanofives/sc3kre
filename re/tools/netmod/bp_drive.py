@@ -14,6 +14,7 @@ SC3_PID picks the instance. Calls run on the game thread from a DispatchMessageA
                                            # NOT answered: the game (or the bridgepick window) asks. Returns when the
                                            # commit returns (a modal window keeps it open: answer it with posted clicks).
   py bp_drive.py cells X0,Z0 X1,Z1         # piece id.state per surface cell (nb_drive.py cells)
+  py bp_drive.py funds                     # the city's funds (city vt+0x15c budget, vt+0x10 GetTotalFunds)
   (build ... --answer: answer the questions Yes without a window, as nb_drive.py build --slot)
 """
 import json
@@ -66,6 +67,12 @@ function bp_isofind(j) {
   walkp(views[0], 0);
   return {view: '' + views[0], iso: found ? '' + found : null};
 }
+function bp_funds(j) {
+  /* stream bridgeprice: cISC3City vt+0x15c BudgetLayer -> cISC3BudgetLayer vt+0x10 GetTotalFunds (getters) */
+  var c = city(), b = vfn(c, 0x15c, 'pointer', [])(c);
+  if (b.isNull()) return {err: 'no budget'};
+  return {funds: '' + vfn(b, 0x10, 'int64', [])(b)};
+}
 function bp_water(j) {
   var m = bp_mgr(); if (!m) return {err: 'no network manager'};
   var f = new NativeFunction(ntw.add(0x16d69), 'uint8', ['pointer', 'pointer'], 'thiscall');
@@ -87,7 +94,8 @@ def _js():
     js = NB.JS
     a = "  if (j.kind === 'build') return build(j);"
     assert a in js
-    js = js.replace(a, a + "\n  if (j.kind === 'water') return bp_water(j);\n  if (j.kind === 'isofind') return bp_isofind(j);")
+    js = js.replace(a, a + "\n  if (j.kind === 'water') return bp_water(j);\n  if (j.kind === 'isofind') return bp_isofind(j);"
+                    "\n  if (j.kind === 'funds') return bp_funds(j);")
     b = "  slot.writePointer(cb);"
     assert b in js
     js = js.replace(b, "  if (!j.realask) slot.writePointer(cb);")
@@ -162,6 +170,12 @@ def main(argv):
         print(r)
         if r.get("iso"):
             NB.iso_cache(r["iso"])
+        return 0
+    if cmd == "funds":                       # stream bridgeprice: the city's funds (budget vt+0x10)
+        s = Session()
+        r = s.job({"kind": "funds"}, timeout=120)
+        s.close()
+        print(r)
         return 0
     if cmd == "cells":
         return NB.main(["nb_drive.py", "cells"] + argv[2:])

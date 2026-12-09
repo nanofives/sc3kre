@@ -29,6 +29,8 @@ bridgepick.no=No
 bridgepick.nopic=no picture
 # sc3resize_bridgepick.c
 bridgepick.note=Ticked when it opens: the one the game picks by itself. Same price for all.
+# sc3resize_bridgepick.c
+bridgepick.note_price=Ticked: the one the game picks by itself. More structure costs more.
 # sc3netmod_bridgepick.c
 bridgepick.other=Bridge (type %d)
 # sc3netmod_bridgepick.c
@@ -306,11 +308,15 @@ forcebridge.r_pipes=Cannot force the bridge: water pipes or subway under an appr
 # sc3netmod_forcebridge.c
 forcebridge.r_ridge=Cannot force the bridge: the ground is higher than both ends (Force tunnel)
 # sc3netmod_forcebridge.c
-forcebridge.r_under=Cannot pass this network under the bridge here (bridge type or ground level)
-forcebridge.r_ulook=Cannot pass under this bridge: its type has no crossing underneath
-forcebridge.r_uhigh=Cannot pass under the bridge here: the ground is too high and the line would touch the deck
-forcebridge.r_ulow=Cannot pass under the bridge here: the ground is too far below the deck
 forcebridge.r_udig=Cannot pass under the bridge here: something beside the crossing blocks the earthworks
+# sc3netmod_forcebridge.c
+forcebridge.r_uhigh=Cannot pass under the bridge here: the ground is too high and the line would touch the deck
+# sc3netmod_forcebridge.c
+forcebridge.r_ulook=Cannot pass under this bridge: its type has no crossing underneath
+# sc3netmod_forcebridge.c
+forcebridge.r_ulow=Cannot pass under the bridge here: the ground is too far below the deck
+# sc3netmod_forcebridge.c
+forcebridge.r_under=Cannot pass this network under the bridge here (bridge type or ground level)
 
 # ---- forcetunnel
 # sc3netmod_forcetunnel.c
@@ -1209,6 +1215,8 @@ resize.mt_autosave=Autosave
 resize.mt_bigcity=Big cities
 # sc3resize.c
 resize.mt_bridgepick=Bridges: choose the type
+# sc3resize.c
+resize.mt_bridgeprice=Bridges: price by structure
 # sc3resize.c
 resize.mt_button=Turn mods on/off...
 # sc3resize.c

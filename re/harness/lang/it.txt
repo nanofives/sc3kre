@@ -1820,3 +1820,9 @@ bridgepick.title=Ponte
 bridgepick.yes=Sì
 # en: Bridges: choose the type
 resize.mt_bridgepick=Ponti: scegliere il tipo
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Ticked: the one the game picks by itself. More structure costs more.
+bridgepick.note_price=Selezionato: quello che il gioco sceglie da solo. Più struttura costa di più.
+# en: Bridges: price by structure
+resize.mt_bridgeprice=Ponti: prezzo per struttura

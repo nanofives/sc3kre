@@ -306,3 +306,59 @@ short span gets B / D = 88 (a plain deck), the arch family B / D = 18069 (the ap
 - Multiplayer: never in a session (`sc3mp_running`). A session records the drag and answers its questions Yes at apply on
   every PC (`sc3mp_cmd.c` ask_answer), so a pick made on one PC could not replay: the session builds the stock pick.
   Replaying a pick would need a byte in the `net` record (the drag's record) and the apply to set it before the commit.
+
+## 8. Price by structure (stream bridgeprice, round 2026-12-09, BRIDGEPRICE)
+
+Owner 2026-12-09: "los puentes con mayor cantidad de estructura deberían ser más caros". Results and pictures:
+`verify/bridgeprice/RESULTS.md`.
+
+### 8.1 Where the price is made, shown and charged (SIMNTWRK 2.0.949, disassembly)
+
+| what | where |
+|---|---|
+| price | FUN_1000122a 0x100014b8..0x100014d0: `budget(manager +0x38) vt+0x54 GetCost(0x3e82)` x L (`[ebp-0x24]`) -> EDI -> `[ebp-0x94]` (local_98). The same for every record |
+| funds test | 0x100014d6 `vt+0x10 GetTotalFunds` (int64) against EDI; short: `vt+0x140(0x2e0, 0)`, declined |
+| question | 0x100014fc `vt+0x140(0x28b, price)` (0x2d2 for power): the Engineer's Report shows the price it is passed |
+| price out | LAB_10002656 0x1000266a: `*param_6 = [ebp-0x94]` when the span was laid |
+| charge | caller FUN_10014a23 (manager vt+0xf0): 0x10014dce..0x10014dda `[ebp-0x5c] = [ebp+0x20]` (the bridge price, param_6 of vt+0x144) `+ [ebp+0x14]` (the drag's own cost); 0x100151b4..0x100151bc `budget vt+0x14 WithdrawFunds([ebp-0x5c])`. When vt+0x144 returns non-zero, 0x10014ddd jumps past the withdraw (measured: two stock refusals 0x285 after Yes left the funds unchanged) |
+| maintenance | none per bridge. SimTransit 0x10008e63 (Linux demo `cSTTrafficLayer::RecalculateBudgetRoad`): `mgr vt+0xc4` (NumRoadOccs = manager +0x10, +1 per occupant with type bit 0x8000 in SIMNTWRK FUN_10013a2a) x `OptimalMonthlyFundingCostPerRoad` (DAT_1001f0fc, tunable read in 0x100015b1) + `vt+0xc8` x the highway rate. A bridge cell is one road occupant, whatever its family |
+
+`[ebp-0x94]` is also the walk's vector end before 0x100014d0 (0x10001462, 0x1000147b); after 0x100014d0 only 0x1000266a reads
+it. So a value written there while the question runs is exactly what is charged.
+
+### 8.2 The measure and the factors (`re/tools/netmod/bridgeprice_measure.py`)
+
+Per look (every record along x: the stock families, rail, every `bridges` insert under examples/), the span laid with the
+layout rule of section 2 for the band's picture length; for every span cell the frame (layer 0, view 0, zoom 3) is counted:
+opaque pixels above the top outline of the cell's diamond at the deck height (S.DECK_E = 55 zoom-3 px; frame pixel
+(px, py) with anchor (L, T) is at (px - L, py - T) from the cell's registration point). Plus, for each ramp that is a
+variant, what it adds over its stock base (the decorated looks put towers, obelisks, statues on the ramps): pixels above
+the ground line, variant minus base. measure = (span pixels + ramp pixels) / span cells. The deck, its girders and piers
+under the deck are left out (every look has a deck).
+
+`factor = 1 + (TOP - 1) x (measure - floor) / (measure_long - floor)`, floor = the smallest road measure (122, the plain
+girder and the viaduct), measure_long = the stock long suspension (956), TOP = 2.75, clamped 1..3, rounded to 0.05. Rail
+has one family: 1. Linear, so equal art gives an equal price and the ordering is the art's.
+
+| look | band | px / span cell | factor |
+|---|---:|---:|---:|
+| long suspension (stock, grey, green) | 18 | 956 | 2.75 |
+| suspension (stock, concrete, red brick) | 10 | 954 | 2.75 |
+| obelisks (decorated) | 1 | 762 (2,435 on the ramps over 4 cells) | 2.35 |
+| arch (stock, steel, green) | 6 | 687 | 2.20 |
+| gate towers (decorated) | 10 | 267 (1,372 on the ramps over 12 cells) | 1.30 |
+| statues (decorated) | 6 | 219 | 1.20 |
+| lamp viaduct (decorated) | 18 | 141 | 1.05 |
+| plain girder (stock), low viaduct | 1 | 122 | 1.00 |
+| rail bridge (stock) | 1 | 91 | 1.00 |
+
+Shipped as data: `re/harness/data/bridgeprice.ini` -> `<game>\mods\netmod\bridgeprice.ini` (stage_lan_release.py),
+`[factors] <look>=<factor>`, look = the chooser's picture name. A look not listed takes its band's stock family factor.
+
+### 8.3 The block (`sc3netmod_bridgeprice.c`, applied in `bp_question`)
+
+The question thunk of section 7.1 stays patched while BRIDGEPRICE or BRIDGEPICK is on. Every candidate gets
+`stock price x factor` (integer hundredths); the laid record's price goes into `[ebp-0x94]` and into the question; the
+stock funds test is run again for that price (short: the stock 0x2e0 message, nothing built). Rows of an avenue /
+boulevard: each row its own record's price. Forced spans reach the same question. Multiplayer session: factor 1 (the
+stock price on every PC). Off: `SC3NETMOD_BRIDGEPRICE=0`.

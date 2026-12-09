@@ -30,7 +30,10 @@
  * questions Yes at apply on every PC (sc3mp_cmd.c ask_answer), so a pick could not replay; the session builds the stock pick.
  * Saves: the pieces are the game's own or a package's variants, saved as their base as before. A picked stock family whose
  * record a package deleted builds stock pieces, which every game loads.
- * Off: SC3NETMOD_BRIDGEPICK=0 (sc3mods.ini [env], the "Activar mods" row): the call is not patched.
+ * Off: SC3NETMOD_BRIDGEPICK=0 (sc3mods.ini [env], the "Activar mods" row): no window, the stock pick (the call stays
+ * patched while BRIDGEPRICE is on, for the price only; both off: not patched).
+ * BRIDGEPRICE (stream bridgeprice 12-09, sc3netmod_bridgeprice.c): each candidate's own price, the laid record's price into
+ * [ebp-0x94] (the amount the caller FUN_10014a23 withdraws at 0x100151bc) and into the question.
  * Tests: SC3NETMOD_BRIDGEPICK_AUTO=<n>: no window, Yes with candidate n (1 = the first row of the list); _AUTO=-1: No.
  *        SC3NETMOD_BRIDGEPICK_ALL=1: also list records whose minLen is above L (to measure what the builder lays). */
 
@@ -65,7 +68,9 @@ typedef struct {
     const DWORD *rec;
     DWORD key;               /* look identity across the two axes: 0x100 + stock family, 0x200 + package, 0x400 + index */
     int minlen, dflt;
+    LONG price;              /* BRIDGEPRICE: this type's price (the stock price x its factor) */
     char name[80];
+    char look[64];           /* the picture / price name: stock_long .. stock_rail or the netpack name ("" unknown) */
     char thumb[MAX_PATH];
 } BP_CAND;
 
@@ -177,6 +182,7 @@ static void bp_describe(BP_CAND *c, int net, int es, int unknown_n) {
             int fam = net == 2 ? 4 : i / 2;
             c->key = 0x100 + fam;
             lstrcpynA(c->name, sc3lang_txt(es, &k_bp_stock[fam]), sizeof(c->name));
+            lstrcpynA(c->look, k_bp_stock_thumb[fam], sizeof(c->look));
             bp_thumb(c->thumb, sizeof(c->thumb), k_bp_stock_thumb[fam]);
             return;
         }
@@ -189,6 +195,7 @@ static void bp_describe(BP_CAND *c, int net, int es, int unknown_n) {
         c->key = 0x200 + (i < BP_NPKG ? i : 0x80 + (int)(v & 0x7f));
         if (i < BP_NPKG) lstrcpynA(c->name, sc3lang_txt(es, &k_bp_pkgs[i].t), sizeof(c->name));
         else lstrcpynA(c->name, pkg, sizeof(c->name));
+        lstrcpynA(c->look, pkg, sizeof(c->look));
         bp_thumb(c->thumb, sizeof(c->thumb), pkg);
         return;
     }
@@ -228,27 +235,22 @@ static int bp_candidates(const DWORD *vb, const DWORD *ve, const DWORD *picked, 
 
 typedef char (__fastcall *PFN_BpAsk)(void *mgr, void *edx, DWORD msg, LONG price);
 
-/* the question call 0x100014fc. ebp = FUN_1000122a's frame, *esi_io = its record cursor (record + 3). al = the answer. */
+/* the question call 0x100014fc. ebp = FUN_1000122a's frame, *esi_io = its record cursor (record + 3). al = the answer.
+   BRIDGEPRICE (sc3netmod_bridgeprice.c): every candidate gets its own price (the stock price x its factor); the price of
+   the record that is laid goes into [ebp-0x94] (local_98, what the caller charges) and into the question, with the
+   stock funds test again for that price (no funds: the stock message 0x2e0, nothing built). */
 static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, DWORD *esi_io) {
     static BP_CAND c[BP_MAXC];
     SC3BP_ITEM it[BP_MAXC];
     const DWORD *vec, *picked;
-    int L, ax, net, n, def, i, pick = -1, r, in_batch;
+    int L, ax, net, n, def, i, pick = -1, r, in_batch = 0, mp, chooser;
+    LONG ask = price;                                                    /* the price the stock question shows */
     HMODULE rz;
-    SC3BP_ASK ask;
+    SC3BP_ASK ask_fn;
     __try {
-        if (msg != 0x28b || !g_bp_on) goto stock;
+        if (msg != 0x28b || (!g_bp_on && !g_bpr_on)) goto stock;
         net = *(int *)(ebp + 0x10);
         if ((net != 1 && net != 2) || !*(BYTE *)(ebp - 0xe)) goto stock;
-        if (sc3mp_running()) {
-            static int said;
-            if (!said) { logf("bridgepick: multiplayer session: no bridge type window, the stock pick is built"); said = 1; }
-            goto stock;
-        }
-        if (g_fb_on && g_fb_nunder > 0) {
-            logf("bridgepick: forced bridge over %d network cell(s): its crossing was planned for the stock pick, no window", g_fb_nunder);
-            goto stock;
-        }
         L = *(int *)(ebp - 0x24);
         ax = *(BYTE *)(ebp + 0xf);
         vec = *(const DWORD **)(g_bp_m + (net == 2 ? BP_VEC_RAIL : BP_VEC_ROAD));
@@ -257,54 +259,104 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
             logf("### bridgepick: the record cursor 0x%08lX is not inside the Bridges vector: stock question", *esi_io);
             goto stock;
         }
-        in_batch = g_fb_batch != 0;
-        if (in_batch && g_bp_bstate == 1) goto stock;                        /* the first row asked the stock question */
+        mp = sc3mp_running();
         n = bp_candidates((const DWORD *)vec[0], (const DWORD *)vec[1], picked, net, ax, L, c, &def);
+        for (i = 0; i < n; i++) c[i].price = bpr_price(price, bpr_f100(c[i].look, c[i].minlen, net));
+        if (def >= 0) ask = c[def].price;
+        else {   /* the game's pick is not among the candidates (minLen test off): price it on its own */
+            BP_CAND one;
+            memset(&one, 0, sizeof(one));
+            one.rec = picked; one.minlen = (int)picked[2];
+            bp_describe(&one, net, fb_es(), 0);
+            ask = bpr_price(price, bpr_f100(one.look, one.minlen, net));
+        }
+        if (g_bpr_on && !mp) InterlockedIncrement(&g_bpr_n_priced);
+        chooser = g_bp_on;
+        if (chooser && mp) {
+            static int said;
+            if (!said) { logf("bridgepick: multiplayer session: no bridge type window, the stock pick and the stock price"); said = 1; }
+            chooser = 0;
+        }
+        if (chooser && g_fb_on && g_fb_nunder > 0) {
+            logf("bridgepick: forced bridge over %d network cell(s): its crossing was planned for the stock pick, no window", g_fb_nunder);
+            chooser = 0;
+        }
+        if (!chooser) goto priced;
+        in_batch = g_fb_batch != 0;
+        if (in_batch && g_bp_bstate == 1) goto priced;                       /* the first row asked the stock question */
         if (in_batch && g_bp_bstate == 2) {                                  /* a later row of a drag we answered */
+            LONG rp;
             InterlockedIncrement(&g_bp_n_batch);
             if (!g_bp_bans) { logf("bridgepick: later row (%d cells): No, as the first row", L); return 0; }
             for (i = 0; i < n; i++) if (c[i].key == g_bp_bkey) break;
             if (i < n) *esi_io = (DWORD)(c[i].rec + 3);
-            logf("bridgepick: later row (%d cells, axis %d): %s", L, ax, i < n ? c[i].name : "the picked look does not fit: stock pick");
+            rp = i < n ? c[i].price : ask;
+            if (!bpr_can_pay(mgr, rp)) {
+                InterlockedIncrement(&g_bpr_n_short);
+                logf("bridgepick: later row (%d cells): $%ld, not enough funds: nothing built on this row", L, rp);
+                ((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, 0x2e0, 0);
+                return 0;
+            }
+            *(LONG *)(ebp - 0x94) = rp;
+            logf("bridgepick: later row (%d cells, axis %d): %s, $%ld", L, ax, i < n ? c[i].name : "the picked look does not fit: stock pick", rp);
             return 1;
         }
         if (n < 2 || def < 0) {
             if (n >= 2) logf("### bridgepick: the game's pick is not among the %d candidates: stock question", n);
             InterlockedIncrement(&g_bp_n_stock);
             if (in_batch) g_bp_bstate = 1;
-            goto stock;
+            goto priced;
         }
         InterlockedIncrement(&g_bp_n_asked);
-        {   char line[600]; int k = 0;
-            for (i = 0; i < n && k < (int)sizeof(line) - 90; i++)
-                k += _snprintf(line + k, sizeof(line) - k, "%s%s [%d%s]", i ? ", " : "", c[i].name, c[i].minlen, c[i].dflt ? " stock pick" : "");
+        {   char line[700]; int k = 0;
+            for (i = 0; i < n && k < (int)sizeof(line) - 100; i++)
+                k += _snprintf(line + k, sizeof(line) - k, "%s%s [%d $%ld%s]", i ? ", " : "", c[i].name, c[i].minlen, c[i].price, c[i].dflt ? " stock pick" : "");
             line[sizeof(line) - 1] = 0;
-            logf("bridgepick: net %d, %d water cells, axis %d, price %ld: %d types fit: %s", net, L, ax, price, n, line); }
+            logf("bridgepick: net %d, %d water cells, axis %d, stock price %ld: %d types fit: %s", net, L, ax, price, n, line); }
         if (g_bp_auto) {
             pick = g_bp_auto > 0 && g_bp_auto <= n ? g_bp_auto - 1 : -1;
             r = pick >= 0;
             logf("bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=%d): %s", g_bp_auto, r ? c[pick].name : "No");
         } else {
             rz = GetModuleHandleA("sc3resize.dll");
-            ask = rz ? (SC3BP_ASK)GetProcAddress(rz, "sc3resize_bridgepick_ask") : NULL;
-            if (!ask) { logf("bridgepick: sc3resize.dll has no chooser (sc3resize_bridgepick_ask): stock question"); goto stock_b; }
-            for (i = 0; i < n; i++) { it[i].name = c[i].name; it[i].thumb = c[i].thumb[0] ? c[i].thumb : NULL; it[i].price = price;
+            ask_fn = rz ? (SC3BP_ASK)GetProcAddress(rz, "sc3resize_bridgepick_ask") : NULL;
+            if (!ask_fn) { logf("bridgepick: sc3resize.dll has no chooser (sc3resize_bridgepick_ask): stock question"); goto stock_b; }
+            for (i = 0; i < n; i++) { it[i].name = c[i].name; it[i].thumb = c[i].thumb[0] ? c[i].thumb : NULL; it[i].price = c[i].price;
                                       it[i].minlen = c[i].minlen; it[i].dflt = c[i].dflt; }
             pick = def;
-            r = ask(net, L, it, n, &pick);
+            r = ask_fn(net, L, it, n, &pick);
             if (r < 0) { logf("bridgepick: the chooser window could not open: stock question"); goto stock_b; }
             if (r && (pick < 0 || pick >= n)) pick = def;
+        }
+        if (r && !bpr_can_pay(mgr, c[pick].price)) {
+            InterlockedIncrement(&g_bpr_n_short);
+            logf("bridgepick: %s costs $%ld, not enough funds: the stock no-funds message, nothing built", c[pick].name, c[pick].price);
+            ((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, 0x2e0, 0);
+            r = 0;
         }
         if (in_batch) { g_bp_bstate = 2; g_bp_bans = r ? 1 : 0; g_bp_bkey = r ? c[pick].key : 0; }
         if (!r) { InterlockedIncrement(&g_bp_n_no); logf("bridgepick: No: nothing built"); return 0; }
         InterlockedIncrement(&g_bp_n_picked);
         if (pick != def) InterlockedIncrement(&g_bp_n_other);
         *esi_io = (DWORD)(c[pick].rec + 3);
-        logf("bridgepick: Yes, %s (%s, record minLen %d)%s", c[pick].name, pick == def ? "the stock pick" : "picked",
-             c[pick].minlen, in_batch ? ", for every row of the drag" : "");
+        *(LONG *)(ebp - 0x94) = c[pick].price;
+        logf("bridgepick: Yes, %s (%s, record minLen %d), $%ld%s", c[pick].name, pick == def ? "the stock pick" : "picked",
+             c[pick].minlen, c[pick].price, in_batch ? ", for every row of the drag" : "");
         return 1;
     stock_b:
         if (in_batch) g_bp_bstate = 1;
+    priced:
+        if (ask != price) {
+            if (!bpr_can_pay(mgr, ask)) {
+                InterlockedIncrement(&g_bpr_n_short);
+                logf("bridgeprice: %d water cells, $%ld (stock $%ld): not enough funds, the stock no-funds message", L, ask, price);
+                ((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, 0x2e0, 0);
+                return 0;
+            }
+            *(LONG *)(ebp - 0x94) = ask;
+            logf("bridgeprice: %d water cells, stock question at $%ld (stock $%ld)", L, ask, price);
+        }
+        return (DWORD)(BYTE)((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, msg, ask);
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### bridgepick: fault 0x%08lX: stock question", GetExceptionCode()); }
 stock:
     return (DWORD)(BYTE)((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, msg, price);
@@ -329,23 +381,30 @@ static __declspec(naked) void bp_q_thunk(void) {
 static void bridgepick_install(BYTE *m) {
     static const BYTE site[] = { 0x8b, 0xcb, 0xff, 0x90, 0x40, 0x01, 0x00, 0x00, 0x84, 0xc0, 0x0f, 0x94, 0x45, 0xa3 };
     static const BYTE loop[] = { 0x8b, 0x06, 0x8b, 0x0c, 0x3e, 0x03, 0xf7, 0x83, 0xe8, 0x03 };   /* 0x10001468 */
+    static const BYTE price[] = { 0x89, 0xbd, 0x6c, 0xff, 0xff, 0xff };                          /* 0x100014d0 mov [ebp-0x94], edi */
     char v[16];
-    if (env_off("SC3NETMOD_BRIDGEPICK")) { logf("bridgepick: off (SC3NETMOD_BRIDGEPICK=0): the stock bridge question"); return; }
+    int pick = !env_off("SC3NETMOD_BRIDGEPICK");
+    if (!pick) logf("bridgepick: off (SC3NETMOD_BRIDGEPICK=0): the stock bridge question and pick");
+    bridgeprice_load();                                    /* BRIDGEPRICE: the factors, same site */
+    if (!pick && !g_bpr_on) return;
     if (!bytes_are(m + BP_SITE - 2, site, sizeof(site)) || !bytes_are(m + 0x1468, loop, sizeof(loop))
-        || *(DWORD *)(m + 0x2c7bc + 0x144) == 0) {
-        logf("### bridgepick: FUN_1000122a question site 0x100014fc differs from the shipped bytes: off");
+        || !bytes_are(m + 0x14d0, price, sizeof(price)) || *(DWORD *)(m + 0x2c7bc + 0x144) == 0) {
+        logf("### bridgepick: FUN_1000122a question site 0x100014fc differs from the shipped bytes: off (bridgeprice too)");
+        g_bpr_on = 0;
         return;
     }
     g_bp_m = m;
     g_bp_all = env_on("SC3NETMOD_BRIDGEPICK_ALL");
     if (GetEnvironmentVariableA("SC3NETMOD_BRIDGEPICK_AUTO", v, sizeof(v))) g_bp_auto = atoi(v);
-    if (!write_rel(m + BP_SITE, 0xE8, (void *)bp_q_thunk, 6)) { logf("### bridgepick: site patch failed: off"); return; }
-    g_bp_on = 1;
-    logf("bridgepick: on (question call 0x100014fc -> chooser when a span fits 2+ bridge types)%s%s",
+    if (!write_rel(m + BP_SITE, 0xE8, (void *)bp_q_thunk, 6)) { logf("### bridgepick: site patch failed: off"); g_bpr_on = 0; return; }
+    g_bp_on = pick;
+    logf("bridgepick: %s (question call 0x100014fc%s)%s%s", pick ? "on" : "chooser off",
+         pick ? " -> chooser when a span fits 2+ bridge types" : ", BRIDGEPRICE only",
          g_bp_all ? ", TEST: every record listed" : "", g_bp_auto ? ", TEST: auto answer" : "");
 }
 
 static void bridgepick_stats(void) {
+    bridgeprice_stats();
     if (g_bp_n_asked || g_bp_n_stock)
         logf("stats(bridgepick): windows=%ld single-type=%ld yes=%ld other-than-stock=%ld no=%ld later-rows=%ld",
              g_bp_n_asked, g_bp_n_stock, g_bp_n_picked, g_bp_n_other, g_bp_n_no, g_bp_n_batch);
