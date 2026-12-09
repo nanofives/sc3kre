@@ -522,3 +522,66 @@ stock Terreno and Preferencias. `r4_04` labels at x1.5 switch off vs on, 2x. `r4
 - `re/harness/src/sc3resize_ntext.c` (capture hook in `nt_glyph`, install condition)
 - `re/harness/lang/{es,en,fr,de,it,nl,sv}.txt` (1 key: `menulbl.page_box`)
 - MAIN `re/sessions/STATUS_menubtn4.md`, MAIN `verify/menubtn/RESULTS.md` (this section), MAIN `verify/menubtn4/owner_shots/` (never committed)
+
+# Round 5 (2026-12-09, child menulbl2): sharp labels drawn over New City Options
+
+Player report (Blitzprog, 12-08 release, `verify/forumread/FEEDBACK_2026-12-09.md`): with the New City Options dialog open
+over the main menu (window 1829 x 1141), all nine main menu labels are painted on top of the dialog.
+
+Verdict: fixed and checked in game. The labels now follow the game's own window stacking, per label, with no list of
+known windows.
+
+## Cause (measured in dev\menulbl2 at x1.5, then the 12-08 DLL at the player's size)
+
+- While New City Options is open the game UNLINKS the menu from the root window: `cGZWin::ChildRemove` 0x00440848 ->
+  `child_remove_absolute` 0x0044096a erases it from the root's list and calls its vt+0x30 with 0, so its parent pointer
+  (+0x3c) reads 0. The menu still reports visible. The dialog is root child 0 (vtable SIMUI+0xAA8E8, [80 104 719 493]).
+  Load City, Starter Town, Play Scenario, Real City Terrain and the Exit box do the same; Preferences and Credits hide the
+  menu (vt+0x100 = 0); Styles and Multiplayer are children of the menu.
+- Round 4's test read the menu's parent list, which was now empty, so it reported "no window over the menu" and kept
+  drawing the captured glyphs. In stock nothing draws the labels at that moment (the menu is out of the tree).
+- Round 4 also had the stacking order reversed. A child list is front first: `child_add_absolute` 0x00440892 pushes at
+  the head, ChildToFront 0x00440a86 moves to the head, ChildToBack 0x00440b24 to the tail, the hit test walks from the
+  head (0x00440d55), and `cGZWin::Plot` 0x004413ef (GZWIND copy 0x1001ed43) paints a window, then its children from the
+  tail to the head. Round 4 looked for windows after the menu, which are under it.
+
+## Fix (`sc3resize_menulbl.c`, MENULBL block only)
+
+Per label, at every present, paint and compose (`mlb_state`):
+- the path root -> ... -> menu -> label must exist in the live tree, found top-down from the root (no freed window is
+  read), and every window on it must be visible. Otherwise the label is "not shown" and is not drawn;
+- no visible window earlier in any list along that path, nor any visible window inside one, may overlap the label's box.
+  At the menu's own level its buttons and labels do not count. Otherwise the label is "covered" and the game paints it,
+  so the window hides it exactly as it hides the stock ink;
+- a label whose wanted paint (sharp or the game's) differs from its last paint is invalidated alone. A window covering
+  part of the menu (Multiplayer) leaves the labels outside it sharp.
+- `SC3RESIZE_MENULBL_LOG=2` logs the root's children (front first) every 2 s. Each state change logs one line with
+  the counts and the deciding window.
+- Switches unchanged (`SC3RESIZE_MENULBL=0`, `[interface] menu_sharp_labels=0`, mods page row). No new text.
+
+## Checks (dev\menulbl2 tree, posted input, MENUSCALE_DUMP / FRAMEDUMP)
+
+| case | result (log) |
+|---|---|
+| 12-08 DLL, English, 1829x1141 (Auto x1.90), New City Options | the player's picture: 9 labels over the dialog (`menulbl2_01`, left) |
+| fix, same | no label over the dialog (`menulbl2_01`, right). `9 not shown`, `menu unlinked` |
+| fix, x1.5, es and en: New City, Load City, Starter Town, Play Scenario, Real City Terrain, Exit box | `9 not shown` (menu unlinked) |
+| fix, x1.5: Preferences, Credits | `9 not shown` (menu hidden) |
+| fix, x1.5: Styles | `9 under a window` (menu child [100 65 700 535]) |
+| fix, x1.5: Multiplayer | es `8 under a window`, Salir sharp; en `7 under`, Exit and Styles sharp (window [190 60 610 523]) |
+| back to the menu after each | `9 on top (sharp)`; hover highlight sharp (es and en) |
+| x1 (800x600) | labels drawn by the game (no capture), New City and Preferences clean |
+| build | sc3mods + sc3resize, no warning |
+
+Not run: the off switches (code path untouched), de / fr / it / nl / sv (drawing does not depend on the language), a
+separate `-Stock` control (at x1 the labels are the game's own paint).
+
+## Pictures (`verify/menulbl2/owner_shots/`, JPEG about 1400 px, never committed)
+
+`menulbl2_01_newcity_before_after.jpg` New City Options at 1829x1141, 12-08 build vs fix. `menulbl2_02_windows_en.jpg`
+every window in English. `menulbl2_03_windows_es.jpg` every window in Spanish, plus 1829x1141 and x1.
+
+## Files (dev\menulbl2\wt, uncommitted)
+
+- `re/harness/src/sc3resize_menulbl.c` (ignored: `git add -f`)
+- MAIN `re/sessions/STATUS_menulbl2.md` (NEW), MAIN `verify/menubtn/RESULTS.md` (this section)
