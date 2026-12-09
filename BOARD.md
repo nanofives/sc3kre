@@ -15,7 +15,7 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
-## Released 2026-12-08: `sc3mods-2026-12-08` (GitHub only so far)
+## Released 2026-12-08: `sc3mods-2026-12-08` (GitHub + LAN)
 
 GitHub release on target `dbb361b9`, one zip (688,394,970 bytes, SHA-256 e1e44857...b672df6e, checked against the
 asset digest), 12-06 marked superseded. Record: `verify/mods_release_1208/RESULTS.md`. Contains the whole round
@@ -23,9 +23,7 @@ asset digest), 12-06 marked superseded. Record: `verify/mods_release_1208/RESULT
 the four decorated packages; six material variants and the viaduct ship in `extrasridge_looks` (applied by copy,
 undone by any update).
 
-**LAN NOT updated.** `stageelease` is the 12-08 build (12-06 kept as `stageelease_1206_old`), but the file server
-moved to mariano-server2 and port 8088 on mariano-server is a relay: the deploy wrote to the old host's disk and the
-LAN still serves 12-06. Needs a deploy to server2 from a PC with SSH access, then `nginx_check.py`.
+**LAN updated 2026-12-08** to the 12-08 build on mariano-server2 (label 2026-12-08, 163 of 163 changed files verified over the players' URL). `deploy_lan_release.sh` now targets server2 and checks what players fetch.
 
 Open after the release: forum post by the owner (`verify/mods_release_1208/FORUM_POST.md`); in-game switch for bridge
 looks; an update undoes an applied look; forced bridges are not replayed in multiplayer; Europolis 1024 forced span.
