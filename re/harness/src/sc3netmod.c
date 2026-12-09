@@ -1532,6 +1532,7 @@ static int netramp_install(BYTE *m) {
 #include "sc3netmod_stylepick.c"    /* task stylepick: the building style picks new buildings (SC3NETMOD_STYLEPICK=0) */
 #include "sc3netmod_forcebridge.c"  /* task forcebridge: FORCEBRIDGE, bridges forced over land (SC3NETMOD_FORCEBRIDGE=0) */
 #include "sc3netmod_forcerows.c"    /* round 3 forcetunnel: FORCEROWS, all forced rows planned before row 1 (SC3NETMOD_FORCEROWS=0) */
+#include "sc3netmod_bridgeprice.c"  /* stream bridgeprice 12-09: BRIDGEPRICE, bridge price by structure (SC3NETMOD_BRIDGEPRICE=0) */
 #include "sc3netmod_bridgepick.c"   /* stream bridgepick 12-09: BRIDGEPICK, bridge type chooser (SC3NETMOD_BRIDGEPICK=0) */
 
 /* ============================================================ arming */

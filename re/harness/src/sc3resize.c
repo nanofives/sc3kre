@@ -9254,6 +9254,7 @@ static const MT_ROW k_mt_rows[] = {
     { { SC3KEY("resize.mt_roadmenu"),  "Calles: avenida de un trazo", "Roads: avenue in one drag" }, NULL, "SC3RESIZE_ROADMENU" },   /* roadmenu 2026-12-06: sc3resize ROADMENU, 20th feature row: 84 + 20 x 14 = 364, inside 366 */
     { { SC3KEY("resize.mt_spbridge"),  "Puentes paralelos en uno", "Parallel bridges as one" }, NULL, "SC3NETMOD_SPB" },   /* spbridge 2026-12-07: sc3netmod SPB (one-piece parallel road bridges) */
     { { SC3KEY("resize.mt_bridgepick"), "Puentes: elegir el tipo", "Bridges: choose the type" }, NULL, "SC3NETMOD_BRIDGEPICK" },   /* bridgepick 2026-12-09: sc3netmod BRIDGEPICK + this file's chooser window */
+    { { SC3KEY("resize.mt_bridgeprice"), "Puentes: precio por estructura", "Bridges: price by structure" }, NULL, "SC3NETMOD_BRIDGEPRICE" },   /* bridgeprice 2026-12-09: sc3netmod BRIDGEPRICE (mods/netmod/bridgeprice.ini factors) */
     { { SC3KEY("resize.mt_sandbox"),   "Sandbox: sin abandono",   "Sandbox: no abandonment" }, NULL, "+SC3SIMRUN_SANDBOX" },
     { { SC3KEY("resize.mt_gentle"),    "Abandono más suave",   "Gentler abandonment" },    NULL, "+SC3SIMRUN_GENTLE" },
     { { SC3KEY("resize.mt_nopause"),   "Sin pausa en ventanas",   "No pause in pop-ups" },    NULL, "+SC3SIMRUN_NOPAUSE" },   /* nopause 2026-11-21: sc3simrun NOPAUSE */

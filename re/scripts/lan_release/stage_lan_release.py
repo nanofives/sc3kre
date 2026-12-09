@@ -165,6 +165,12 @@ def main():
         if f.lower().startswith("menubtn_") and f.lower().endswith(".bmp"):
             place(os.path.join(art, f), os.path.join(out, "Apps", f), copy=True)
             mark_own(os.path.join(out, "Apps", f))
+    # bridgeprice 2026-12-09: the bridge price factors sc3netmod BRIDGEPRICE reads (re/tools/netmod/bridgeprice_measure.py),
+    # mods\netmod\bridgeprice.ini. Our own data, from the repo (no game art)
+    bpr = os.path.normpath(os.path.join(HERE, "..", "..", "harness", "data", "bridgeprice.ini"))
+    if os.path.isfile(bpr):
+        place(bpr, os.path.join(out, "mods", "netmod", "bridgeprice.ini"), copy=True)
+        mark_own(os.path.join(out, "mods", "netmod", "bridgeprice.ini"))
     place(a.menu_bg, os.path.join(out, "Apps", "menu_bg.bmp"))
     place(a.perf_ini, os.path.join(out, "Apps", "perf.ini"))
     mark_own(os.path.join(out, "Apps", "menu_bg.bmp"))

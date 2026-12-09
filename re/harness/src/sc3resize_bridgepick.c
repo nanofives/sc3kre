@@ -19,6 +19,8 @@
  * (mods\netmod\bridgepick\<look>.bmp, 24-bit, drawn into the background raster; "No picture" when the file is missing),
  * the question with the price (times the rows of an avenue / boulevard drag: ROADMENU's g_rdm_inb / g_rdm_ask_rows_left)
  * and Yes / No. The stock pick is selected when the window opens, so Yes with no change builds what the game builds.
+ * BRIDGEPRICE (stream bridgeprice 12-09): every row carries its own price (the stock price x the type's factor, sc3netmod
+ * sc3netmod_bridgeprice.c), the question line follows the selected row, the note says so when the prices differ.
  * Off: SC3NETMOD_BRIDGEPICK=0 (sc3netmod never calls it). */
 typedef struct { const char *name; const char *thumb; LONG price; int minlen; int dflt; } SC3BP_ITEM;
 
@@ -206,6 +208,18 @@ static void bpw_set_caption(DWORD id, const char *t) {
     ho_v(c, 0x154, 0, 0, 0, 0, 0, 0);
 }
 
+/* the question line for row i: its price times the rows (BRIDGEPRICE: each type has its own price) */
+static void bpw_ask_text(char *t, int cap, int i) {
+    char m[24];
+    int es = ho_spanish();
+    cd_money(m, g_bpw_it[i].price * (g_bpw_rows > 0 ? g_bpw_rows : 1));
+    if (g_bpw_rows > 1)
+        _snprintf(t, cap, SC3TR(es, "bridgepick.ask_rows", "\xbf" "Construir el puente por $%s (%d filas)?",
+                                "Build the bridge for $%s (%d rows)?"), m, g_bpw_rows);
+    else _snprintf(t, cap, SC3TR(es, "bridgepick.ask", "\xbf" "Construir el puente por $%s?", "Build the bridge for $%s?"), m);
+    t[cap - 1] = 0;
+}
+
 static void bpw_select(int i) {
     int k, es = ho_spanish();
     if (i < 0 || i >= g_bpw_n) return;
@@ -234,7 +248,11 @@ static void bpw_select(int i) {
             lstrcpynA(b, t + cut + (t[cut] == ' '), sizeof(b));
         }
         bpw_set_caption(BPW_ID_CAP, a);
-        bpw_set_caption(BPW_ID_CAP2, b); }
+        bpw_set_caption(BPW_ID_CAP2, b);
+        if (g_bpw_built) {                                 /* BRIDGEPRICE: the question follows the selected type's price */
+            bpw_ask_text(t, sizeof(t), i);
+            bpw_set_caption(BPW_ID_ASK, t);
+        } }
     ho_v(g_bpw_dlg, 0x154, 0, 0, 0, 0, 0, 0);
 }
 
@@ -265,8 +283,7 @@ static void bpw_build_controls(void) {
     BYTE *p = g_bpw_dlg;
     DWORD txt = bpw_col(0x31, 0x34, 0x7b), grey = bpw_col(0x79, 0x7d, 0xb5);
     char t[200], m[24];
-    int es = ho_spanish(), i, y, n = 0, px0 = BPW_W - BPW_FRAME - 10 - BPW_PICW, listw = px0 - 16 - 12;
-    LONG total;
+    int es = ho_spanish(), i, y, n = 0, px0 = BPW_W - BPW_FRAME - 10 - BPW_PICW, listw = px0 - 16 - 12, same = 1;
     if (!fac || !p) return;
     bpw_label(fac, p, BPW_ID_TITLE, SC3TR(es, "bridgepick.title", "Puente", "Bridge"), BPW_FRAME + 8, BPW_FRAME + 2,
               BPW_W - 2 * BPW_FRAME - 16, 22, bpw_col(0xde, 0xdf, 0xff), 0xd);
@@ -285,17 +302,17 @@ static void bpw_build_controls(void) {
     bpw_label(fac, p, BPW_ID_CAP, "", px0, g_bpw_ylist + BPW_PICH + 4, BPW_PICW, 16, txt, 0xf);    /* two lines */
     bpw_label(fac, p, BPW_ID_CAP2, "", px0, g_bpw_ylist + BPW_PICH + 20, BPW_PICW, 16, txt, 0xf);
     y = g_bpw_ybot;
-    bpw_label(fac, p, BPW_ID_NOTE, SC3TR(es, "bridgepick.note", "Marcado al abrir: el que el juego elige solo. Mismo precio para todos.",
-                                         "Ticked when it opens: the one the game picks by itself. Same price for all."),
-              16, y, BPW_W - 32, 16, grey, 0xf);
+    for (i = 1; i < g_bpw_n; i++) if (g_bpw_it[i].price != g_bpw_it[0].price) same = 0;
+    if (same)   /* BRIDGEPRICE off (or every factor equal): the stock price for every type */
+        bpw_label(fac, p, BPW_ID_NOTE, SC3TR(es, "bridgepick.note", "Marcado al abrir: el que el juego elige solo. Mismo precio para todos.",
+                                             "Ticked when it opens: the one the game picks by itself. Same price for all."),
+                  16, y, BPW_W - 32, 16, grey, 0xf);
+    else
+        bpw_label(fac, p, BPW_ID_NOTE, SC3TR(es, "bridgepick.note_price", "Marcado: el que el juego elige solo. M\xe1s estructura, m\xe1s caro.",
+                                             "Ticked: the one the game picks by itself. More structure costs more."),
+                  16, y, BPW_W - 32, 16, grey, 0xf);
     y += 22;
-    total = g_bpw_it[0].price * (g_bpw_rows > 0 ? g_bpw_rows : 1);
-    cd_money(m, total);
-    if (g_bpw_rows > 1)
-        _snprintf(t, sizeof(t), SC3TR(es, "bridgepick.ask_rows", "\xbf" "Construir el puente por $%s (%d filas)?",
-                                      "Build the bridge for $%s (%d rows)?"), m, g_bpw_rows);
-    else _snprintf(t, sizeof(t), SC3TR(es, "bridgepick.ask", "\xbf" "Construir el puente por $%s?", "Build the bridge for $%s?"), m);
-    t[sizeof(t) - 1] = 0;
+    bpw_ask_text(t, sizeof(t), g_bpw_sel);
     bpw_label(fac, p, BPW_ID_ASK, t, 16, y + 4, BPW_W - 32 - 2 * 96, 16, txt, 0xf);
     n += mp_button(fac, p, BPW_ID_YES, SC3TR(es, "bridgepick.yes", "S\xed", "Yes"), BPW_W - 16 - 2 * 90 - 8, y, 90, 24);
     n += mp_button(fac, p, BPW_ID_NO, SC3TR(es, "bridgepick.no", "No", "No"), BPW_W - 16 - 90, y, 90, 24);

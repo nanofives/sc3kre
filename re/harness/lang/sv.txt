@@ -1820,3 +1820,9 @@ bridgepick.title=Bro
 bridgepick.yes=Ja
 # en: Bridges: choose the type
 resize.mt_bridgepick=Broar: välj typ
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Ticked: the one the game picks by itself. More structure costs more.
+bridgepick.note_price=Markerad: den spelet väljer själv. Mer konstruktion kostar mer.
+# en: Bridges: price by structure
+resize.mt_bridgeprice=Broar: pris efter konstruktion
