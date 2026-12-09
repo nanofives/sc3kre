@@ -953,11 +953,34 @@ static DWORD WINAPI ft_key_thread(LPVOID p) {
 }
 
 /* ---------------------------------------------------------------- install */
+/* FTSLOTWRAP (round 12-09, stream ftberlin): a manager vtable slot we only call through (+0x138 highway tunnel, +0x140
+   question) counts as shipped when it holds the stock SIMNTWRK function OR a wrapper in another module. Until 12-08b only
+   the stock address passed: sc3resize's roadmenu wraps +0x140 (rdm_ask, one question per avenue) from its own thread,
+   and when that thread got there before this install (measured 2026-12-09, Berlin, dev tree = sc3mods-2026-12-08b:
+   +0x140 = sc3resize.dll+0x82e0) FORCETUNNEL switched itself off for the whole session: the Road panel greyed the box
+   ("SC3NETMOD_FORCETUNNEL=0") and F9 did nothing. Our calls go through the vtable, so the wrapper runs as for the stock
+   builders. A slot pointing elsewhere inside SIMNTWRK is another build: still refused. Off (old strict test):
+   SC3NETMOD_FTSLOTWRAP=0. */
+static int ft_slot_ok(BYTE *m, DWORD slot, DWORD rva) {
+    DWORD v = *(DWORD *)(m + 0x2c7bc + slot);
+    HMODULE own = NULL;
+    char mn[MAX_PATH];
+    if (v == (DWORD)m + rva) return 1;
+    if (env_off("SC3NETMOD_FTSLOTWRAP")) return 0;
+    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)v, &own) ||
+        !own || (BYTE *)own == m)
+        return 0;
+    mn[0] = 0;
+    GetModuleFileNameA(own, mn, sizeof(mn));
+    logf("forcetunnel: slot +0x%lX already wrapped (0x%08lX in %s), calling through it", slot, v, mn);
+    return 1;
+}
+
 static int forcetunnel_install(BYTE *m) {
     DWORD *s_drag = (DWORD *)(m + 0x2c7bc + 0xf0), *s_tun = (DWORD *)(m + 0x2c7bc + 0x13c), v;
     int ok = 0;
     if (env_off("SC3NETMOD_FORCETUNNEL")) { logf("forcetunnel: off (SC3NETMOD_FORCETUNNEL=0)"); g_ft_on = 0; return 0; }
-    if (*(DWORD *)(m + 0x2c7bc + 0x140) != (DWORD)m + 0x6018 || *(DWORD *)(m + 0x2c7bc + 0x138) != (DWORD)m + 0x1ca1a) {
+    if (!ft_slot_ok(m, 0x140, 0x6018) || !ft_slot_ok(m, 0x138, 0x1ca1a)) {
         logf("### forcetunnel: manager vtable 0x1002c7bc does not hold the shipped +0x138 / +0x140 - FORCETUNNEL OFF");
         g_ft_on = 0;
         return 0;
