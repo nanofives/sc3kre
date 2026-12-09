@@ -65,6 +65,11 @@ static volatile LONG g_rdm_inb;           /* rows of the drag being built, 0 = n
 static int   g_rdm_ask_n;
 static DWORD g_rdm_ask_msg[4], g_rdm_ask_ans[4];
 static int   g_rdm_ask_rows_left;
+/* round 2026-12-09 (roadpanel2), defined with the panel below */
+static DWORD g_rdm_f0_orig;
+static int   g_rdm_dockon = 1, g_rdm_untick = 1;   /* SC3RESIZE_ROADPANEL_DOCK / _UNTICK */
+static DWORD __fastcall rdm_drag_f0(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5, DWORD pts, DWORD cnt, DWORD a8);
+static int   rdm_tab_reopen(BYTE *t);
 static BYTE *g_rdm_path;                     /* path of the last multi-row layout (NULL = none) */
 static int   g_rdm_nrows, g_rdm_total;
 static int   g_rdm_rb[4], g_rdm_re[4];       /* point ranges per row in the vector (row 0 = dragged) */
@@ -452,7 +457,13 @@ static int rdm_key(UINT m, WPARAM wp, LPARAM lp) {
     g_rdm_swallow = 0;
     if (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || rz_text_focus()) return 0;
     t = rp_cur_tool(&view);
-    __try { if (!t || IsBadReadPtr(t, 4) || *(DWORD *)t != (DWORD)g_rdm_nt + 0x2bef8) return 0; }
+    __try {
+        if (!t || IsBadReadPtr(t, 4)) return 0;
+        if (*(DWORD *)t == (DWORD)g_rdm_nt + 0x2c048 || *(DWORD *)t == (DWORD)g_rdm_nt + 0x2bef8) {   /* roadpanel2: TAB reopens a closed panel */
+            if (!(lp & 0x40000000) && rdm_tab_reopen(t)) { g_rdm_swallow = 1; return 1; }
+        }
+        if (*(DWORD *)t != (DWORD)g_rdm_nt + 0x2bef8) return 0;
+    }
     __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
     g_rdm_swallow = 1;
     if (lp & 0x40000000) return 1;   /* auto-repeat: one step per press */
@@ -475,6 +486,8 @@ static void rdm_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_TAB", v, sizeof(v))) g_rdm_tab = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_SIDE", v, sizeof(v))) g_rdm_centre = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_MODE", v, sizeof(v))) { int x = atoi(v); g_rdm_mode = x >= 0 && x <= 2 ? x : 0; }
+    if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_DOCK", v, sizeof(v))) g_rdm_dockon = atoi(v);     /* roadpanel2 */
+    if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_UNTICK", v, sizeof(v))) g_rdm_untick = atoi(v);   /* roadpanel2 */
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
     while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
     if (!n) { logf("ROADMENU> SIMNTWRK.DLL not loaded: off"); g_rdm = 0; return; }
@@ -501,6 +514,18 @@ static void rdm_install(void) {
         !rl_patch_slot((DWORD *)(m + 0x2c7bc + 0x140), (void *)rdm_ask, &g_rdm_ask_orig) ||
         (g_rdm_centre && !rl_patch_slot((DWORD *)(m + 0x2bef8 + 0x20), (void *)rdm_down, &g_rdm_down_orig))) {
         logf("ROADMENU> VirtualProtect failed: off"); g_rdm = 0; return; }
+    /* roadpanel2 UNTICK: the drag build slot +0xf0 (forcetunnel / forcebridge wrap it too: chained either way) */
+    if (g_rdm_untick) {
+        DWORD *fs = (DWORD *)(m + 0x2c7bc + 0xf0);
+        if (*fs != (DWORD)m + 0x14a23) {
+            HMODULE own = NULL; char mn[MAX_PATH]; mn[0] = 0;
+            GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)*fs, &own);
+            if (own) GetModuleFileNameA(own, mn, sizeof(mn));
+            logf("ROADPANEL> drag build slot (network manager vtable +0xf0) holds 0x%08lX (%s), not stock: chaining it", *fs, mn[0] ? mn : "no module");
+        }
+        if (!rl_patch_slot(fs, (void *)rdm_drag_f0, &g_rdm_f0_orig)) { logf("ROADPANEL> +0xf0 not wrapped: boxes stay ticked"); g_rdm_untick = 0; }
+        else logf("ROADPANEL> untick on: a build that returns 1 with force tunnel / bridge on unticks both boxes (SC3RESIZE_ROADPANEL_UNTICK=0 off)");
+    }
     logf("ROADMENU> on: road width pick (path compute +0xc, road build +0x94), start mode %s, TAB %s, avenue side %s",
          rdm_mode_name(0, g_rdm_mode), g_rdm_tab ? "on" : "off (SC3RESIZE_ROADMENU_TAB=0)",
          g_rdm_centre ? "nearest cell edge to the press point (road tool vtable 0x1002bef8 +0x20 wrapped)" : "screen-right (SC3RESIZE_ROADMENU_SIDE=0)");
@@ -510,36 +535,80 @@ static DWORD WINAPI rdm_thread(LPVOID p) { (void)p; rdm_install(); return 0; }
 /* ------------------------------------------------------------------------------------------------------- the panel
  * A small window of stock controls, shown while the city view's current tool (view +0x228, rp_cur_tool) is the Road
  * tool (SIMNTWRK vtable 0x1002bef8) or the Rail tool (0x1002c048), hidden for any other tool:
- *   - title bar "Calles" / "Roads" (TITLE12, as the Multiplayer window), the game's frame bands;
- *   - the width as a radio group (the HUDOPT recipe mp_group: SIMUI factory vt+0x48, one row): Calle / Avenida /
- *     Bulevar (3 filas). Road tool only;
+ *   - title bar "Calles (TAB)" / "Roads (TAB)" or "Vias" / "Rail", the game's frame bands;
+ *   - the width as a radio group (the HUDOPT recipe, SIMUI factory vt+0x48), Road tool only: Calle / Avenida /
+ *     Bulevar (3 filas) in ONE column (the group flows its options top to bottom and starts a new column when the
+ *     next one passes its height, GZWIND sc3_gzwin_flow_layout 0x1000337d, so a 54 px tall rect = 3 rows);
  *   - "Forzar tunel" / "Forzar puente" check boxes (mp_checkbox), exclusive: sc3_force_span_set(1 | 2 | 0) from
  *     sc3netmod.dll (streams forcetunnel / forcebridge), state read back with sc3_force_span_get() every frame so their
- *     F9 hotkey shows. Greyed (flag 2 off) when the export is missing.
+ *     F9 hotkey shows. Greyed (flag 2 off) when the export is missing or the stream gives a reason.
  * The window is the exe's plain cGZWinGenDlg (vtable 0x004d40b0, the sc3mp_ui.c recipe: operator new 0xdc, ctor
  * 0x00444c61 style 0, a background raster at +0xb4 with style 1), a child of the GZ root, so DLGSCALE scales it with
- * the HUD like the Multiplayer window (rz_is_dlg_vt). It sits left of the side panel's flyout column, at the height of
- * the Transporte button. Controls are polled on the game thread (rdm_tick from the HUD pass), no command callback.
- * SC3RESIZE_ROADMENU_PANEL=0: no panel (the pick stays at its start value). */
-#define RDM_W        300
+ * the HUD like the Multiplayer window (rz_is_dlg_vt). Controls are polled on the game thread (rdm_tick from the HUD
+ * pass). SC3RESIZE_ROADMENU_PANEL=0: no panel (the pick stays at its start value).
+ *
+ * Round 2026-12-09 (stream roadpanel2, owner items 2 / 3 / 4):
+ *  - SCALE (item 2): DLGSCALE only takes a dialog of at least 120 x 80 native px (rz_hs_pre "DLGCLASS" test, and
+ *    the HUD capture at the same test skips it). The Rail layout of round 2 was 300 x 70 without the reason line, so
+ *    it stayed native while the Road layout (96 / 112 tall) was enlarged: the rail panel looked smaller. Every layout
+ *    here is at least RDM_MINH (82) tall, so both tools get the same factor (HUD Auto / 125 / 150 / 200, DLGSCALE).
+ *  - DOCK (item 3): one compact layout RDM_W (236) wide: radio column left, force boxes stacked right. DOCKED when it
+ *    fits left of the bottom bar's console art (the bar object's art rect +0x120, the ticker / city name / population
+ *    / funds / date picture; with BARSPAN the bar's left part is only filler): drawn at the bottom-left corner of the
+ *    client, its bottom on the client's bottom edge, title 22 px, no close box, not draggable.
+ *    Width rule: with f the dialog factor (HUD factor when DLGSCALE is on, else 1), cw the client width and A the
+ *    console art's native left, the art is drawn from L = cw - (cw - A) x f (HUDSCALE enlarges the bar about the
+ *    client's bottom-right corner). Docked when RDM_W x f + RDM_GAP x f <= L (RDM_GAP 6 native px), else FLOATING.
+ *  - FLOATING: title bar 32 px with a close box "X" at its right end, dragged by the title bar only (rdm_mouse in
+ *    rz_wndproc: a left press inside the drawn title band, left of the X, moves the panel with the cursor; the game's
+ *    own dialog drag, flag 0x100 / cGZWinGenDlg::GZOnMouseDownL 0x004450d1, never started because the press lands on
+ *    the title label child, so the flag stays off and a press on the body never drags). First place:
+ *    left of the side panel's flyout column at the Transporte button's height (round 2). A dragged position is the
+ *    drawn top-left in client px, kept for the session and saved in sc3resize.ini [roads] panelx / panely (kept
+ *    across restarts, clamped into the client). The DOCK rule wins whenever it fits.
+ *  - CLOSE: the X hides the panel; the tool keeps its width and force mode. TAB (Road or Rail tool, no text field) or
+ *    picking any tool again (the city view's current tool object changes) shows it again. A TAB that reopens does not
+ *    step the width.
+ *  - UNTICK (item 4): network manager vtable 0x1002c7bc slot +0xf0 (the drag build FUN_10014a23, road / rail net 1 / 2,
+ *    the slot forcetunnel and forcebridge wrap, chained either way) is wrapped: a build that returns 1 while the force
+ *    mode was 1 or 2 when it started arms an untick; rdm_tick then calls sc3_force_span_set(0) once no multi-row
+ *    build is running (all rows of an avenue are built with the mode on). A build that returns 0 (refused, declined,
+ *    no funds) keeps the mode. F9 sets the same mode, so it follows the same rule. Not armed while the stream says
+ *    the mode is blocked (a multiplayer session: forced spans are ignored there, the boxes are greyed).
+ * Switches: SC3RESIZE_ROADPANEL_DOCK=0 always floating, SC3RESIZE_ROADPANEL_UNTICK=0 boxes stay ticked (round 2). */
+#define RDM_W        236
 #define RDM_FRAME    8
-#define RDM_TITLE    26
+#define RDM_TITLE    22                  /* docked title band */
+#define RDM_TITLEF   32                  /* floating title band (the drag grip) */
+#define RDM_GAP      6                   /* native px kept clear between the docked panel and the console art */
+#define RDM_XW       46                  /* close box width (the pill art is ~46 px whatever the rect, measured: 24 / 36 clipped) */
+#define RDM_MINH     82                  /* DLGSCALE takes a dialog from 80 px tall */
 #define RDM_ID       0x52444D00   /* "RDM" */
-enum { RDM_ID_GRP = RDM_ID + 1, RDM_ID_ROAD, RDM_ID_AVE, RDM_ID_BLV, RDM_ID_TUN, RDM_ID_BRI, RDM_ID_TITLE, RDM_ID_HDR };
+enum { RDM_ID_GRP = RDM_ID + 1, RDM_ID_ROAD, RDM_ID_AVE, RDM_ID_BLV, RDM_ID_TUN, RDM_ID_BRI, RDM_ID_TITLE, RDM_ID_HDR,
+       RDM_ID_CLOSE };
+#define RDM_XL       14                  /* left column (radios; rail: the boxes) */
+#define RDM_XR       128                 /* right column (road: the boxes) */
+#define RDM_WR       (RDM_W - RDM_FRAME - 2 - RDM_XR)
 static int    g_rdm_panel = 1;
 static BYTE  *g_rdm_dlg;
 static void  *g_rdm_root;
 static int    g_rdm_shown, g_rdm_kind;   /* kind shown: 1 road, 2 rail */
-static int    g_rdm_h;
 static DWORD  g_rdm_selid;               /* radio id last seen */
 static int    g_rdm_tun_on = -1, g_rdm_bri_on = -1, g_rdm_en[2] = { -1, -1 };
-static void  *g_rdm_why_w;               /* the reason line under the boxes */
-#define RDM_ROWDY 26                     /* the width row's height */
-static int    g_rdm_hk[4], g_rdm_yforce;  /* panel height per layout [kind - 1][reason line], y of the force row (road) */
-static void  *g_rdm_bgk[4];               /* background raster per layout (round 2: no empty reason row) */
-static int    g_rdm_lay = -1;             /* layout shown: (kind - 1) * 2 + reason line */
-static LONG   g_rdm_pcw, g_rdm_pch;       /* client size and HUD factor the panel was placed at */
-static double g_rdm_pf;
+static void  *g_rdm_why_w;               /* the reason line under the controls */
+static void  *g_rdm_bgk[8];              /* background raster per layout: (kind - 1) * 4 + why * 2 + floating */
+static void  *g_rdm_tile;                /* the body tile (cSC3Buffer), kept for the rasters made later */
+static int    g_rdm_lay = -1;            /* layout shown */
+static int    g_rdm_flt = -1;            /* 1 floating, 0 docked, -1 not decided */
+static LONG   g_rdm_pcw, g_rdm_pch;      /* client size and HUD factor the panel was placed at */
+static double g_rdm_pf, g_rdm_lart = -2;
+static LONG g_rdm_dl = -1, g_rdm_dt, g_rdm_dw, g_rdm_dh;   /* drawn rect of the last placement */
+static double g_rdm_df = 1.0;
+static LONG   g_rdm_plx = 0x7fffffff, g_rdm_ply;   /* native top-left last placed (a different one = the player dragged) */
+static LONG   g_rdm_fx = 0x7fffffff, g_rdm_fy;     /* floating: drawn top-left the player chose (client px) */
+static int    g_rdm_closed;              /* closed with the X for this tool */
+static void  *g_rdm_tool;                /* the tool object the panel was shown for */
+static volatile LONG g_rdm_untick_arm;   /* a forced build succeeded: untick once no multi-row build runs */
 static char   g_rdm_why_t[160];
 typedef const char *(__cdecl *RDM_BLOCKED)(int);
 typedef void (__cdecl *RDM_SPSET)(int);
@@ -557,6 +626,35 @@ static void rdm_spfn(RDM_SPSET *set, RDM_SPGET *get) {
     *set = n ? (RDM_SPSET)GetProcAddress(n, "sc3_force_span_set") : NULL;
     *get = n ? (RDM_SPGET)GetProcAddress(n, "sc3_force_span_get") : NULL;
 }
+static const char *rdm_blocked(int k, int net) {   /* k 0 tunnel, 1 bridge; NULL = usable */
+    HMODULE n = GetModuleHandleA("sc3netmod.dll");
+    RDM_BLOCKED b = n ? (RDM_BLOCKED)GetProcAddress(n, k ? "sc3_force_bridge_blocked" : "sc3_force_tunnel_blocked") : NULL;
+    return b ? b(net) : NULL;
+}
+
+/* ---- UNTICK: network manager vt+0xf0 (the drag build; mgr, a1, a2, net, cost, a5, pts, cnt, a8; ret 0x20) ---- */
+static DWORD __fastcall rdm_drag_f0(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5,
+                                    DWORD pts, DWORD cnt, DWORD a8) {
+    DWORD a[8], r;
+    RDM_SPSET sset; RDM_SPGET sget;
+    int mode = 0;
+    (void)edx;
+    a[0] = a1; a[1] = a2; a[2] = net; a[3] = cost; a[4] = a5; a[5] = pts; a[6] = cnt; a[7] = a8;
+    if (g_rdm && g_rdm_untick && (net == 1 || net == 2)) {
+        rdm_spfn(&sset, &sget);
+        mode = sget ? sget() : 0;
+        if (mode && rdm_blocked(mode - 1, (int)net)) mode = 0;   /* a session: forced spans ignored, nothing to untick */
+    }
+    r = rz_thiscall_ret(mgr, (void *)g_rdm_f0_orig, a, 8);
+    if (mode && (r & 0xff)) {
+        if (!g_rdm_untick_arm)
+            logf("ROADPANEL> %s build ok with force %s on (%lu cells): boxes untick after the build", net == 2 ? "rail" : "road",
+                 mode == 1 ? "tunnel" : "bridge", cnt);
+        InterlockedExchange(&g_rdm_untick_arm, mode);
+    } else if (mode)
+        logf("ROADPANEL> %s build returned 0 with force %s on: boxes stay ticked", net == 2 ? "rail" : "road", mode == 1 ? "tunnel" : "bridge");
+    return r;
+}
 
 static int rdm_exe_ok(void) {
     static const BYTE k_gendlg[] = { 0x56, 0x8b, 0xf1, 0xe8, 0x2d, 0xb6, 0xff, 0xff, 0x33, 0xc0 };
@@ -568,36 +666,42 @@ static int rdm_exe_ok(void) {
            !memcmp((void *)0x0047037b, k_rzwcm, sizeof(k_rzwcm)) && *(const BYTE *)0x004b4890 == 0xff;
 }
 
-/* background: the body tile, then a raster of the window's size with the frame bands and the title plate (compose_bg
-   of sc3mp_ui.c, UI_STYLE.md "Bevels and shapes") */
-static void rdm_bg(BYTE *p, int w, int h) {
-    void *wcm = ((void *(__cdecl *)(void))0x0047037b)(), *gfx, *R = NULL, *tile;
+/* the body tile (SYS.IXF 82b9b75b:e2b14588, cSC3Buffer ctor 0x00487553 / dtor 0x004875d1), our own reference */
+static void *rdm_load_tile(void) {
     static const DWORD k_ids[2][2] = { { 0x82b9b75b, 0xe2b14588 }, { 0xe2b14588, 0x82b9b75b } };
-    DWORD buf[2], ct[2], a[7], fmt[2], *fp;
-    LONG tw, th, x, y, r[4], d[4];
-    int k, j;
-    if (wcm && ho_v(wcm, 0x24, 1, 8, 0, 0, 0, 0)) return;   /* the framework has its own background */
-    for (k = 0; k < 2 && !*(DWORD *)(p + 0xb4); k++) {
+    DWORD buf[2], ct[2], a[4];
+    void *t = NULL;
+    int k;
+    for (k = 0; k < 2 && !t; k++) {
         ct[0] = 4; ct[1] = 0x10;
         a[0] = k_ids[k][0]; a[1] = k_ids[k][1]; a[2] = 0; a[3] = (DWORD)ct;
         buf[0] = buf[1] = 0;
         rz_thiscall_ret(buf, (void *)0x00487553, a, 4);
-        if (buf[1]) { ho_v((void *)buf[1], 0x04, 0, 0, 0, 0, 0, 0); *(DWORD *)(p + 0xb4) = buf[1]; }
+        if (buf[1]) { ho_v((void *)buf[1], 0x04, 0, 0, 0, 0, 0, 0); t = (void *)buf[1]; }
         rz_thiscall_ret(buf, (void *)0x004875d1, NULL, 0);
     }
-    tile = *(void **)(p + 0xb4);
+    return t;
+}
+
+/* a raster of w x h: the body tile, the frame bands and a title plate th tall (compose_bg of sc3mp_ui.c, UI_STYLE.md
+   "Bevels and shapes"). NULL on failure. */
+static void *rdm_raster(BYTE *p, int w, int h, int th) {
+    void *gfx, *R = NULL, *tile = g_rdm_tile;
+    DWORD a[7], fmt[2], *fp;
+    LONG tw, th0, x, y, r[4], d[4];
+    int j;
     gfx = ((void *(__cdecl *)(void))(rdm_sui() + 0x85039))();
-    if (!tile || !gfx) return;
+    if (!tile || !gfx) return NULL;
     ho_v(gfx, 0x14, 1, (DWORD)&R, 0, 0, 0, 0);
-    if (!R) return;
+    if (!R) return NULL;
     fp = (DWORD *)ho_v(gfx, 0x28, 2, (DWORD)fmt, 0, 0, 0, 0);
     a[0] = (DWORD)w; a[1] = (DWORD)h; a[2] = fp ? fp[0] : 0; a[3] = fp ? fp[1] : 0; a[4] = 0;
     a[5] = (ho_v(p, 0xf0, 1, 0x100000, 0, 0, 0, 0) & 0xff) ? 1 : 0; a[6] = 0;
-    if (!fp || !(rz_thiscall_ret(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) { ho_v(R, 0x08, 0, 0, 0, 0, 0, 0); return; }
-    tw = (LONG)ho_v(tile, 0x38, 0, 0, 0, 0, 0, 0); th = (LONG)ho_v(tile, 0x3c, 0, 0, 0, 0, 0, 0);
-    for (y = 0; tw > 0 && th > 0 && y < h; y += th)
+    if (!fp || !(rz_thiscall_ret(R, (void *)(*(DWORD **)R)[0x0c / 4], a, 7) & 0xff)) { ho_v(R, 0x08, 0, 0, 0, 0, 0, 0); return NULL; }
+    tw = (LONG)ho_v(tile, 0x38, 0, 0, 0, 0, 0, 0); th0 = (LONG)ho_v(tile, 0x3c, 0, 0, 0, 0, 0, 0);
+    for (y = 0; tw > 0 && th0 > 0 && y < h; y += th0)
         for (x = 0; x < w; x += tw) {
-            r[0] = 0; r[1] = 0; r[2] = tw; r[3] = th; d[0] = x; d[1] = y; d[2] = x + tw; d[3] = y + th;
+            r[0] = 0; r[1] = 0; r[2] = tw; r[3] = th0; d[0] = x; d[1] = y; d[2] = x + tw; d[3] = y + th0;
             ho_v(R, 0x118, 4, (DWORD)tile, (DWORD)r, (DWORD)d, 0, 0);
         }
     {   DWORD cl = rdm_col(0x7b, 0x8a, 0xff);
@@ -611,13 +715,11 @@ static void rdm_bg(BYTE *p, int w, int h) {
             RDM_FILL(t0[j], t1[j], t1[j], h - t1[j], cs[j]);
             RDM_FILL(w - t1[j], t1[j], w - t0[j], h - t1[j], cs[j]);
         }
-        RDM_FILL(RDM_FRAME, RDM_FRAME, w - RDM_FRAME, RDM_FRAME + RDM_TITLE, rdm_col(0x7b, 0x92, 0xff));
-        RDM_FILL(RDM_FRAME, RDM_FRAME + RDM_TITLE, w - RDM_FRAME, RDM_FRAME + RDM_TITLE + 1, cl);
+        RDM_FILL(RDM_FRAME, RDM_FRAME, w - RDM_FRAME, RDM_FRAME + th, rdm_col(0x7b, 0x92, 0xff));
+        RDM_FILL(RDM_FRAME, RDM_FRAME + th, w - RDM_FRAME, RDM_FRAME + th + 1, cl);
 #undef RDM_FILL
     }
-    *(void **)(p + 0xb4) = R;
-    *(DWORD *)(p + 0xd4) = 1;   /* style 1: blit the raster once (sc3mp_ui.c, measured) */
-    ho_v(tile, 0x08, 0, 0, 0, 0, 0, 0);
+    return R;
 }
 
 static void *rdm_label_win(void *fac, BYTE *win, DWORD id, const char *text, int x, int y, int w, int h, DWORD colour, DWORD font) {
@@ -639,10 +741,63 @@ static void *rdm_label_win(void *fac, BYTE *win, DWORD id, const char *text, int
     return lw;
 }
 
+/* the radio group of mp_group with a free height (the group flows its options down, then into the next column) */
+static int rdm_group(void *fac, void *win, DWORD gid, const DWORD *ids, const char **txt, int n, DWORD sel, int x, int y, int w, int h, DWORD col) {
+    BYTE s[0x20];
+    void *grp, *gw;
+    LONG r[4];
+    int ok = 0, i;
+    ho_str(s, NULL);
+    grp = (void *)ho_v(fac, 0x48, 3, gid, (DWORD)s, 0, 0, 0);
+    ho_str_free(s);
+    if (!grp) return 0;
+    ho_v(grp, 0x24, 1, ho_v(fac, 0x14, 1, 0xf, 0, 0, 0, 0), 0, 0, 0, 0);
+    ho_v(grp, 0x28, 2, 2, col, 0, 0, 0);
+    ho_v(grp, 0x28, 2, 3, col, 0, 0, 0);
+    ho_v(grp, 0x28, 2, 4, col, 0, 0, 0);
+    ho_v(grp, 0x14, 2, 1, 0, 0, 0, 0);
+    ho_v(grp, 0x14, 2, 8, 0, 0, 0, 0);
+    ho_v(grp, 0x18, 2, 0, 0, 0, 0, 0);
+    r[0] = x; r[1] = y; r[2] = x + w; r[3] = y + h;
+    gw = (void *)ho_v(grp, 0x0c, 0, 0, 0, 0, 0, 0);
+    ho_v(gw, 0xc4, 1, (DWORD)r, 0, 0, 0, 0);
+    for (i = 0; i < n; i++) { ho_str(s, txt[i]); ho_v(grp, 0x38, 5, ids[i], (DWORD)s, 0, 0, 0); ho_str_free(s); }
+    if (sel) ho_v(grp, 0x34, 1, sel, 0, 0, 0, 0);
+    gw = (void *)ho_v(grp, 0x0c, 0, 0, 0, 0, 0, 0);
+    ho_v(gw, 0xcc, 2, (DWORD)x, (DWORD)y, 0, 0, 0);
+    gw = (void *)ho_v(grp, 0x0c, 0, 0, 0, 0, 0, 0);
+    ok = (int)(ho_v(win, 0x34, 1, (DWORD)gw, 0, 0, 0, 0) & 0xff);
+    if (!ok) ho_v(gw, 0x28, 0, 0, 0, 0, 0, 0);
+    else {
+        LONG *lr = (LONG *)((BYTE *)gw + 0x80);
+        logf("ROADPANEL> width group rect [%ld %ld %ld %ld] (asked %d x %d)", lr[0], lr[1], lr[2], lr[3], w, h);
+        ho_v(gw, 0xc8, 4, (DWORD)x, (DWORD)y, (DWORD)(x + w), (DWORD)(lr[3] > y + h ? lr[3] : y + h), 0);
+    }
+    ho_v(grp, 0x08, 0, 0, 0, 0, 0, 0);
+    return ok;
+}
+
 /* cGZWinGenDlg::GZOnCommand 0x00445022 calls the command callback for every child notification with no NULL test
-   (measured 2026-12-06: a check box click jumped to 0 from 0x0044508e). The controls are polled in rdm_tick, so this
-   only has to exist. */
-static void __cdecl rdm_cmd(DWORD cmd, DWORD win, void *ctx) { (void)cmd; (void)win; (void)ctx; }
+   (measured 2026-12-06: a check box click jumped to 0 from 0x0044508e). Code 0x10 with a child of non-zero id is the
+   child's click (GZOnCommand: id 0 would close the dialog itself): the close box. The other controls are polled. */
+static void __cdecl rdm_cmd(DWORD cmd, DWORD win, void *ctx) {
+    (void)ctx;
+    __try {
+        if (cmd == 0x10 && win && ho_v((void *)win, 0xe8, 0, 0, 0, 0, 0, 0) == RDM_ID_CLOSE && g_rdm_shown) {
+            g_rdm_closed = 1;
+            logf("ROADPANEL> closed with the X (the tool keeps width %s, force mode as it is): TAB or picking a tool reopens it",
+                 rdm_mode_name(0, g_rdm_mode));
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { }
+}
+
+/* layout metrics */
+static int rdm_th(int flt) { return flt ? RDM_TITLEF : RDM_TITLE; }
+static int rdm_body_y(int flt) { return RDM_FRAME + rdm_th(flt) + 1 + 6; }
+static int rdm_height(int kind, int why, int flt) {
+    int h = rdm_body_y(flt) + (kind == 1 ? 54 : 36) + (why ? 4 + 16 : 0) + RDM_FRAME + 2;
+    return h < RDM_MINH ? RDM_MINH : h;
+}
 
 static int rdm_build(void *rt) {
     BYTE *p;
@@ -661,44 +816,32 @@ static int rdm_build(void *rt) {
     ho_v(p, 0x10c, 1, (DWORD)s, 0, 0, 0, 0);
     ho_str_free(s);
     ho_v(p + 0xa4, 0x54, 2, (DWORD)rdm_cmd, 0, 0, 0, 0);   /* cIGZWinGenDlg::SetCommandCallback(fn, ctx), as sc3mp_ui.c */
-    rdm_bg(p, RDM_W, 100);   /* tile first (Init needs a background), the raster is redone at the final height */
-    ho_v(p, 0xc8, 4, 0, 0, RDM_W, 100, 0);
+    if (!g_rdm_tile) g_rdm_tile = rdm_load_tile();
+    {   int k; for (k = 0; k < 8; k++) g_rdm_bgk[k] = NULL; }
+    /* Init needs a background before ChildAdd: the raster of the floating road layout */
+    g_rdm_bgk[1] = rdm_raster(p, RDM_W, rdm_height(1, 0, 1), RDM_TITLEF);
+    if (!g_rdm_bgk[1]) { logf("ROADMENU> panel background could not be made: no panel"); return 0; }
+    *(void **)(p + 0xb4) = g_rdm_bgk[1]; *(DWORD *)(p + 0xd4) = 1;   /* style 1: blit the raster once (sc3mp_ui.c) */
+    ho_v(p, 0xc8, 4, 0, 0, RDM_W, (DWORD)rdm_height(1, 0, 1), 0);
     if (!(ho_v(rt, 0x34, 1, (DWORD)p, 0, 0, 0, 0) & 0xff)) { logf("ROADMENU> root refused the panel"); return 0; }
     ho_v(p, 0x04, 0, 0, 0, 0, 0, 0);   /* our reference */
     g_rdm_dlg = p; g_rdm_root = rt;
     txt = rdm_col(0x31, 0x34, 0x7b);
-    y = RDM_FRAME + RDM_TITLE + 8;
+    y = rdm_body_y(1);
     ids[0] = RDM_ID_ROAD; ids[1] = RDM_ID_AVE; ids[2] = RDM_ID_BLV;
     names[0] = rdm_mode_name(es, 0); names[1] = rdm_mode_name(es, 1); names[2] = rdm_mode_name(es, 2);
-    n += mp_group(fac, p, RDM_ID_GRP, ids, names, 3, ids[g_rdm_mode], 16, y, RDM_W - 32, txt);
-    y += RDM_ROWDY;
-    g_rdm_yforce = y;
-    n += mp_checkbox(fac, p, RDM_ID_TUN, SC3TR(es, "resize.roadmenu_tunnel", "Forzar t\xfanel", "Force tunnel"), 0, 16, y, 116, txt);
-    n += mp_checkbox(fac, p, RDM_ID_BRI, SC3TR(es, "resize.roadmenu_bridge", "Forzar puente", "Force bridge"), 0, 140, y, 116, txt);
-    y += 20;
-    g_rdm_why_w = rdm_label_win(fac, p, RDM_ID_HDR, "", 16, y, RDM_W - 32, 16, rdm_col(0x79, 0x7d, 0xb5), 0xf);   /* why a box is greyed */
+    n += rdm_group(fac, p, RDM_ID_GRP, ids, names, 3, ids[g_rdm_mode], RDM_XL, y, RDM_XR - RDM_XL - 4, 54, txt);
+    n += mp_checkbox(fac, p, RDM_ID_TUN, SC3TR(es, "resize.roadmenu_tunnel", "Forzar t\xfanel", "Force tunnel"), 0, RDM_XR, y, RDM_WR, txt);
+    n += mp_checkbox(fac, p, RDM_ID_BRI, SC3TR(es, "resize.roadmenu_bridge", "Forzar puente", "Force bridge"), 0, RDM_XR, y + 18, RDM_WR, txt);
+    g_rdm_why_w = rdm_label_win(fac, p, RDM_ID_HDR, "", RDM_XL, y + 58, RDM_W - RDM_XL - RDM_FRAME - 4, 16, rdm_col(0x79, 0x7d, 0xb5), 0xf);
     g_rdm_why_t[0] = 0;
-    y += 16 + RDM_FRAME;
-    g_rdm_h = y;
-    g_rdm_hk[1] = y; g_rdm_hk[0] = y - 16;                       /* road: with / without the reason line */
-    g_rdm_hk[3] = y - RDM_ROWDY; g_rdm_hk[2] = y - RDM_ROWDY - 16; /* rail: no width row */
-    {   LONG *l = (LONG *)(p + 0x80); ho_v(p, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + RDM_W), (DWORD)(l[1] + y), 0); }
-    {   void *old = *(void **)(p + 0xb4);   /* raster at the final height over the same tile */
-        if (old && *(DWORD *)(p + 0xd4) == 1) { *(void **)(p + 0xb4) = NULL; ho_v(old, 0x08, 0, 0, 0, 0, 0, 0); *(DWORD *)(p + 0xd4) = 0; }
-        int k;
-        for (k = 3; k >= 0; k--) {   /* one raster per height, swapped at +0xb4 when the layout changes */
-            *(void **)(p + 0xb4) = NULL; *(DWORD *)(p + 0xd4) = 0;
-            rdm_bg(p, RDM_W, g_rdm_hk[k]);
-            g_rdm_bgk[k] = *(void **)(p + 0xb4);
-        }
-        for (k = 1; k < 4; k++) if (!g_rdm_bgk[k]) g_rdm_bgk[k] = g_rdm_bgk[0];
-        *(void **)(p + 0xb4) = g_rdm_bgk[1]; *(DWORD *)(p + 0xd4) = 1;
-        g_rdm_lay = -1; }
-    rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + 2, RDM_W - 2 * RDM_FRAME - 16,
-                  22, rdm_col(0xde, 0xdf, 0xff), 0xd);
+    rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + (RDM_TITLEF - 22) / 2,
+                  RDM_W - 2 * RDM_FRAME - 16 - RDM_XW - 4, 22, rdm_col(0xde, 0xdf, 0xff), 0xd);
+    n += mp_button(fac, p, RDM_ID_CLOSE, "X", RDM_W - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (RDM_TITLEF - 24) / 2, RDM_XW, 24);
     g_rdm_selid = ids[g_rdm_mode];
     g_rdm_tun_on = g_rdm_bri_on = -1; g_rdm_en[0] = g_rdm_en[1] = -1;
-    logf("ROADMENU> panel built: 0x%08lX, %d controls, %dx%d", (DWORD)p, n, RDM_W, y);
+    g_rdm_lay = -1; g_rdm_flt = -1;
+    logf("ROADMENU> panel built: 0x%08lX, %d controls, width %d (round 2026-12-09 layout)", (DWORD)p, n, RDM_W);
     return 1;
 }
 
@@ -710,54 +853,170 @@ static void rdm_show(int on) {
         int up;
         for (up = 0; w && up < 4 && !IsBadReadPtr(w, 0x40); up++, w = *(void **)((BYTE *)w + 0x3c))   /* parent +0x3c */
             if (w == (void *)g_rdm_dlg) { ho_v(mgr, 0x78, 0, 0, 0, 0, 0, 0); break; }
+        ho_v(g_rdm_dlg, 0xf4, 2, 0x400, 0, 0, 0, 0);   /* no drag left running */
     }
     g_rdm_shown = on;
 }
 
-/* left of the side panel's flyout column, at the Transporte button's height (side panel SIMUI vtable 0xa9834) */
-/* Round 2 (HUD scale): the HUD is drawn enlarged by the factor g_hs_ui (HUDSCALE, the side panel anchored to the right
-   edge: native [1488 0 1584 742] drawn [1440 0 1584 663] at 1584x900, measured), and DLGSCALE draws a dialog enlarged
-   about its OWN centre by min(factor, cw / w, ch / h). So the native rect is chosen for where the ENLARGED panel must
-   land: its right edge 44 x f left of the drawn side panel, its top at (side top + 60) x f. rz_dialogs_poll leaves the
-   panel alone (rdm_is_panel), it would centre it at any client size other than 800x600 (measured: [520 340] at
-   1584x900). Factor 1 gives the 800x600 spot of round 1. */
-static void rdm_place(void *rt) {
-    BYTE *sui = rdm_sui();
-    int budget = 400;
-    BYTE *side = sui ? (BYTE *)rz_find_by_vt(rt, (DWORD)sui + 0xa9834, 0, &budget) : NULL;
-    LONG *rr = (LONG *)((BYTE *)rt + 0x80), x, y, w, h, cw = rr[2] - rr[0], ch = rr[3] - rr[1];
-    double f = g_hs_ui > 1.0 ? g_hs_ui : 1.0, right, top;
-    w = RDM_W; h = g_rdm_lay >= 0 ? g_rdm_hk[g_rdm_lay] : g_rdm_h;
+/* the client size: the game window's (the root rect follows a resize a few frames late, measured 1800 -> 1200) */
+static void rdm_client(void *rt, LONG *cw, LONG *ch) {
+    RECT c;
+    if (g_hwnd && GetClientRect(g_hwnd, &c) && c.right > 0 && c.bottom > 0) { *cw = c.right; *ch = c.bottom; return; }
+    {   LONG *rr = (LONG *)((BYTE *)rt + 0x80); *cw = rr[2] - rr[0]; *ch = rr[3] - rr[1]; }
+}
+
+/* the dialog factor DLGSCALE draws the panel with: min(HUD factor, cw / w, ch / h), 1 when DLGSCALE is off */
+static double rdm_factor(LONG cw, LONG ch, LONG w, LONG h) {
+    double f = (g_dlgscale && g_hs_ui > 1.0) ? g_hs_ui : 1.0;
     if (cw > 0 && f > (double)cw / w) f = (double)cw / w;
     if (ch > 0 && f > (double)ch / h) f = (double)ch / h;
-    if (f < 1.0) f = 1.0;
-    if (side && !IsBadReadPtr(side, 0x24)) {
-        LONG *sr = (LONG *)(side + 0x14);
-        double sl = cw - (cw - sr[0]) * f;   /* the side panel's drawn left edge */
-        right = sl - 44.0 * f;               /* the flyout column is 36 px wide left of the panel (project-simui-window-model) */
-        top = (sr[1] + 60) * f;
-    } else { right = cw - 120.0 * f; top = 60.0 * f; }
-    x = (LONG)(right - w * (f + 1.0) / 2.0 + 0.5);
-    y = (LONG)(top + h * (f - 1.0) / 2.0 + 0.5);
+    return f < 1.0 ? 1.0 : f;
+}
+
+/* DOCK rule (header): 1 = the panel fits left of the console art. *lart = the art's drawn left (-1 = no bar found) */
+static int rdm_dock_fits(void *rt, LONG cw, LONG ch, double f, double *lart) {
+    BYTE *sui = rdm_sui();
+    int budget = 400;
+    BYTE *bar = sui ? (BYTE *)rz_find_by_vt(rt, (DWORD)sui + 0xa40ec, 0, &budget) : NULL;
+    double hf = g_hs_ui > 1.0 ? g_hs_ui : 1.0, l;
+    LONG *art;
+    *lart = -1;
+    if (!g_rdm_dockon || !bar || IsBadReadPtr(bar, 0x130) || !(*(DWORD *)(bar + 0xa0) & 1)) return 0;
+    art = (LONG *)(bar + 0x120);
+    if (art[2] - art[0] <= 0) return 0;
+    l = cw - (cw - art[0]) * hf;   /* HUDSCALE enlarges the bar about the client's bottom-right corner */
+    *lart = l;
+    (void)ch;
+    return RDM_W * f + RDM_GAP * f <= l;
+}
+
+static void rdm_ini_pos(int save) {
+    char p[MAX_PATH], v[16];
+    ho_ini_path(p, sizeof(p));
+    if (save) {
+        wsprintfA(v, "%ld", g_rdm_fx); WritePrivateProfileStringA("roads", "panelx", v, p);
+        wsprintfA(v, "%ld", g_rdm_fy); WritePrivateProfileStringA("roads", "panely", v, p);
+        return;
+    }
+    {   LONG x = (LONG)GetPrivateProfileIntA("roads", "panelx", -99999, p), y = (LONG)GetPrivateProfileIntA("roads", "panely", -99999, p);
+        if (x != -99999 && y != -99999) { g_rdm_fx = x; g_rdm_fy = y; logf("ROADPANEL> floating position from sc3resize.ini: drawn top-left (%ld,%ld)", x, y); } }
+}
+
+/* where the panel goes for the current layout: docked bottom-left, or floating at the player's spot / the round 2 spot */
+static void rdm_place(void *rt) {
+    BYTE *sui = rdm_sui();
+    LONG x, y, w = RDM_W, h, cw, ch, dl, dt;
+    double f, hf = g_hs_ui > 1.0 ? g_hs_ui : 1.0, dw, dh;
+    rdm_client(rt, &cw, &ch);
+    h = g_rdm_lay >= 0 ? rdm_height((g_rdm_lay >> 2) + 1, (g_rdm_lay >> 1) & 1, g_rdm_lay & 1) : rdm_height(1, 0, 1);
+    f = rdm_factor(cw, ch, w, h);
+    dw = w * f; dh = h * f;
+    if (!g_rdm_flt) { dl = 0; dt = (LONG)(ch - dh + 0.5); }
+    else if (g_rdm_fx != 0x7fffffff) { dl = g_rdm_fx; dt = g_rdm_fy; }
+    else {   /* round 2 spot: left of the side panel's flyout column, at the Transporte button's height */
+        int budget = 400;
+        BYTE *side = sui ? (BYTE *)rz_find_by_vt(rt, (DWORD)sui + 0xa9834, 0, &budget) : NULL;
+        double right, top;
+        if (side && !IsBadReadPtr(side, 0x24)) {
+            LONG *sr = (LONG *)(side + 0x14);
+            right = cw - (cw - sr[0]) * hf - 44.0 * hf;   /* the flyout column is 36 px wide left of the panel */
+            top = (sr[1] + 60) * hf;
+        } else { right = cw - 120.0 * hf; top = 60.0 * hf; }
+        dl = (LONG)(right - dw + 0.5); dt = (LONG)(top + 0.5);
+    }
+    if (dl + dw > cw) dl = (LONG)(cw - dw);
+    if (dt + dh > ch) dt = (LONG)(ch - dh);
+    if (dl < 0) dl = 0;
+    if (dt < 0) dt = 0;
+    /* DLGSCALE enlarges about the native rect's centre: native = drawn centre -/+ w / 2 */
+    x = (LONG)(dl + dw / 2.0 - w / 2.0 + 0.5);
+    y = (LONG)(dt + dh / 2.0 - h / 2.0 + 0.5);
     if (x < 0) x = 0;
     if (y < 0) y = 0;
+    if (x + w > cw) x = cw - w;
+    if (y + h > ch) y = ch - h;
     ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)x, (DWORD)y, (DWORD)(x + w), (DWORD)(y + h), 0);
+    g_rdm_plx = x; g_rdm_ply = y;
+    g_rdm_dl = dl; g_rdm_dt = dt; g_rdm_dw = (LONG)(dw + 0.5); g_rdm_dh = (LONG)(dh + 0.5); g_rdm_df = f;
     g_rdm_pcw = cw; g_rdm_pch = ch; g_rdm_pf = g_hs_ui;
-    logf("ROADMENU> panel placed at [%ld %ld %ld %ld] (client %ldx%ld, HUD factor %.2f, drawn x %.0f..%.0f)", x, y, x + w, y + h,
-         cw, ch, f, right - w * f, right);
+    logf("ROADPANEL> %s at native [%ld %ld %ld %ld], drawn [%ld %ld %.0f %.0f] (client %ldx%ld, dialog factor %.2f)",
+         g_rdm_flt ? "floating" : "docked", x, y, x + w, y + h, dl, dt, dl + dw, dt + dh, cw, ch, f);
 }
 /* rz_dialogs_poll: the panel places itself */
 static int rdm_is_panel(void *c) { return c && c == (void *)g_rdm_dlg; }
 
-/* height, raster and reason line for the tool kind and whether a reason is shown */
-static void rdm_layout(void *rt, int kind, int why) {
-    int lay = (kind - 1) * 2 + (why ? 1 : 0);
+/* controls, title, close box, drag flag, raster and height for the tool kind, the reason line and docked / floating */
+static void rdm_layout(void *rt, int kind, int why, int flt) {
+    int lay = (kind - 1) * 4 + (why ? 2 : 0) + (flt ? 1 : 0), th = rdm_th(flt), y = rdm_body_y(flt), h = rdm_height(kind, why, flt);
+    void *c;
     if (lay == g_rdm_lay || !g_rdm_dlg) return;
     g_rdm_lay = lay;
+    if (!g_rdm_bgk[lay]) g_rdm_bgk[lay] = rdm_raster(g_rdm_dlg, RDM_W, h, th);
     if (g_rdm_bgk[lay]) { *(void **)(g_rdm_dlg + 0xb4) = g_rdm_bgk[lay]; *(DWORD *)(g_rdm_dlg + 0xd4) = 1; }
+    if ((c = mp_child(g_rdm_dlg, RDM_ID_GRP)) != NULL) ho_v(c, 0xf4, 2, 1, kind == 1 ? 1 : 0, 0, 0, 0);   /* widths: road only */
+    mp_move(g_rdm_dlg, RDM_ID_GRP, RDM_XL, y);
+    if (kind == 1) { mp_move(g_rdm_dlg, RDM_ID_TUN, RDM_XR, y); mp_move(g_rdm_dlg, RDM_ID_BRI, RDM_XR, y + 18); }
+    else           { mp_move(g_rdm_dlg, RDM_ID_TUN, RDM_XL, y); mp_move(g_rdm_dlg, RDM_ID_BRI, RDM_XL, y + 18); }
+    mp_move(g_rdm_dlg, RDM_ID_HDR, RDM_XL, y + (kind == 1 ? 54 : 36) + 4);
     if (g_rdm_why_w) ho_v(g_rdm_why_w, 0xf4, 2, 1, why ? 1 : 0, 0, 0, 0);
+    mp_move(g_rdm_dlg, RDM_ID_TITLE, RDM_FRAME + 8, RDM_FRAME + (th - 22) / 2);
+    mp_move(g_rdm_dlg, RDM_ID_CLOSE, RDM_W - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (th - 24) / 2);
+    if ((c = mp_child(g_rdm_dlg, RDM_ID_CLOSE)) != NULL) ho_v(c, 0xf4, 2, 1, flt ? 1 : 0, 0, 0, 0);
+    ho_v(g_rdm_dlg, 0xf4, 2, 0x100, 0, 0, 0, 0);   /* not the game's drag (a press on the title lands on its label): rdm_mouse drags */
+    {   LONG *l = (LONG *)(g_rdm_dlg + 0x80); ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + RDM_W), (DWORD)(l[1] + h), 0); }
     rdm_place(rt);
     ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
+    logf("ROADPANEL> layout %s, %s, %s: %d x %d", kind == 1 ? "road" : "rail", why ? "reason line" : "no reason line",
+         flt ? "floating (title 32, X, drag)" : "docked (title 22)", RDM_W, h);
+}
+
+/* rz_wndproc, game thread, before the game (and DLGSCALE's mouse map) sees the message: the floating panel drags by its
+   title bar. The game's own dialog drag (flag 0x100, cGZWinGenDlg::GZOnMouseDownL 0x004450d1) is not used: a press on
+   the title lands on the title label child, not on the dialog, so it never started (measured: two posted drags, the
+   panel did not move). Here a left press inside the DRAWN title band (client px, left of the close box) starts the drag,
+   moves re-place the panel by the cursor's distance, the release keeps the spot (session + sc3resize.ini). The three
+   messages of a drag are swallowed (the city under the panel gets no press). 1 = taken. */
+static int  g_rdm_drag;                  /* 1 while the title is held */
+static LONG g_rdm_dq[2], g_rdm_d0[2];    /* press point, drawn top-left at the press */
+static void rdm_place(void *rt);
+static int rdm_mouse(UINT m, WPARAM wp, LPARAM lp) {
+    LONG qx = (LONG)(short)LOWORD(lp), qy = (LONG)(short)HIWORD(lp);
+    (void)wp;
+    if (g_rdm_drag) {
+        if (m == WM_MOUSEMOVE || m == WM_LBUTTONUP) {
+            __try {
+                g_rdm_fx = g_rdm_d0[0] + (qx - g_rdm_dq[0]);
+                g_rdm_fy = g_rdm_d0[1] + (qy - g_rdm_dq[1]);
+                if (g_rdm_dlg && g_rdm_root) rdm_place(g_rdm_root);
+                if (m == WM_LBUTTONUP) {
+                    g_rdm_drag = 0;
+                    if (GetCapture() == g_hwnd) ReleaseCapture();
+                    g_rdm_fx = g_rdm_dl; g_rdm_fy = g_rdm_dt;   /* as clamped */
+                    rdm_ini_pos(1);
+                    logf("ROADPANEL> dragged by the title bar to drawn top-left (%ld,%ld): kept (session, sc3resize.ini [roads] panelx / panely)",
+                         g_rdm_fx, g_rdm_fy);
+                }
+            } __except (EXCEPTION_EXECUTE_HANDLER) { g_rdm_drag = 0; }
+            return 1;
+        }
+        return 0;
+    }
+    if (m != WM_LBUTTONDOWN || !g_rdm_dlg || !g_rdm_shown || g_rdm_flt != 1 || g_rdm_dl < 0) return 0;
+    if (qx < g_rdm_dl || qx >= g_rdm_dl + g_rdm_dw || qy < g_rdm_dt || qy >= g_rdm_dt + (LONG)((RDM_FRAME + RDM_TITLEF) * g_rdm_df)) return 0;
+    if (qx >= g_rdm_dl + (LONG)((RDM_W - RDM_FRAME - 4 - RDM_XW) * g_rdm_df)) return 0;   /* the close box */
+    g_rdm_drag = 1;
+    g_rdm_dq[0] = qx; g_rdm_dq[1] = qy; g_rdm_d0[0] = g_rdm_dl; g_rdm_d0[1] = g_rdm_dt;
+    if (g_hwnd) SetCapture(g_hwnd);
+    logf("ROADPANEL> title bar pressed at (%ld,%ld): dragging", qx, qy);
+    return 1;
+}
+
+/* TAB on a closed panel (Road or Rail tool) reopens it; called by rdm_key. 1 = taken. */
+static int rdm_tab_reopen(BYTE *t) {
+    if (!g_rdm_closed || !g_rdm_panel || !t || t != (BYTE *)g_rdm_tool) return 0;
+    g_rdm_closed = 0;
+    logf("ROADPANEL> TAB: panel reopened (width unchanged)");
+    return 1;
 }
 
 /* the HUD pass, game thread, every frame */
@@ -766,28 +1025,39 @@ static void rdm_tick(void) {
     int kind = 0, es;
     RDM_SPSET sset; RDM_SPGET sget;
     void *rt, *o;
-    static int busy;
-    if (!g_rdm || !g_rdm_panel || !g_rdm_nt || busy) return;   /* ChildAdd / Show paint, and the paint runs this pass */
+    static int busy, posread;
+    if (!g_rdm || !g_rdm_nt || busy) return;   /* ChildAdd / Show paint, and the paint runs this pass */
     busy = 1;
     __try {
+        /* UNTICK: after the build that armed it, once no multi-row build is running */
+        if (g_rdm_untick_arm && !g_rdm_inb) {
+            LONG m = InterlockedExchange(&g_rdm_untick_arm, 0);
+            rdm_spfn(&sset, &sget);
+            if (sset && sget && sget() == m) {
+                sset(0);
+                logf("ROADPANEL> force %s unticked after the build (sc3_force_span_set(0))", m == 1 ? "tunnel" : "bridge");
+            }
+        }
+        if (!g_rdm_panel) __leave;
         t = rp_cur_tool(&view);
         if (t && !IsBadReadPtr(t, 4)) {
             if (*(DWORD *)t == (DWORD)g_rdm_nt + 0x2bef8) kind = 1;
             else if (*(DWORD *)t == (DWORD)g_rdm_nt + 0x2c048) kind = 2;
         }
-        if (!kind) { if (g_rdm_shown) rdm_show(0); __leave; }
+        if (!kind || (void *)t != g_rdm_tool) {   /* another tool, or the tool picked again: a closed panel comes back */
+            if (g_rdm_closed) logf("ROADPANEL> tool changed: the closed panel will show again");
+            g_rdm_closed = 0;
+            g_rdm_tool = kind ? (void *)t : NULL;
+        }
+        if (!kind || g_rdm_closed) { if (g_rdm_shown) rdm_show(0); __leave; }
         rt = rz_ui_root();
         if (g_rdm_dlg && (rt != g_rdm_root || !rz_win_alive(g_rdm_dlg))) { g_rdm_dlg = NULL; g_rdm_shown = 0; }   /* a new root */
         if (!g_rdm_dlg && !rdm_build(rt)) { g_rdm_panel = 0; logf("ROADMENU> panel could not be built: off"); __leave; }
-        es = ho_spanish(); (void)es;
+        if (!posread) { posread = 1; rdm_ini_pos(0); }
+        es = ho_spanish();
         if (!g_rdm_shown || kind != g_rdm_kind) {
-            void *g = mp_child(g_rdm_dlg, RDM_ID_GRP), *tl = mp_child(g_rdm_dlg, RDM_ID_TITLE);
-            int yf = kind == 1 ? g_rdm_yforce : g_rdm_yforce - RDM_ROWDY;
+            void *tl = mp_child(g_rdm_dlg, RDM_ID_TITLE);
             BYTE s2[0x20];
-            if (g) ho_v(g, 0xf4, 2, 1, kind == 1 ? 1 : 0, 0, 0, 0);   /* the widths are for the road tool */
-            mp_move(g_rdm_dlg, RDM_ID_TUN, 16, yf);                  /* rail: the force row moves up into the width row */
-            mp_move(g_rdm_dlg, RDM_ID_BRI, 140, yf);
-            mp_move(g_rdm_dlg, RDM_ID_HDR, 16, yf + 20);
             {   char tt[96];   /* round 4: the road title names the key */
                 lstrcpynA(tt, kind == 1 ? SC3TR(es, "resize.roadmenu_title", "Calles", "Roads") : SC3TR(es, "resize.roadmenu_title_rail", "V\xed" "as", "Rail"), 80);
                 if (kind == 1 && g_rdm_tab) lstrcatA(tt, " (TAB)");
@@ -797,7 +1067,11 @@ static void rdm_tick(void) {
             ho_str_free(s2);
             g_rdm_kind = kind;
             g_rdm_lay = -1;
-            rdm_layout(rt, kind, g_rdm_why_t[0] != 0);
+            {   LONG cw, ch; double la;
+                rdm_client(rt, &cw, &ch);
+                g_rdm_flt = !rdm_dock_fits(rt, cw, ch, rdm_factor(cw, ch, RDM_W, rdm_height(kind, 0, 0)), &la);
+                g_rdm_lart = la; }
+            rdm_layout(rt, kind, g_rdm_why_t[0] != 0, g_rdm_flt);
             rdm_show(1);
             ho_v(g_rdm_dlg, 0x50, 0, 0, 0, 0, 0, 0);   /* PullToFront */
             ho_v(g_rdm_dlg, 0x154, 0, 0, 0, 0, 0, 0);
@@ -824,14 +1098,11 @@ static void rdm_tick(void) {
         }
         /* force tunnel / bridge */
         rdm_spfn(&sset, &sget);
-        {   int cur = sget ? sget() : 0, tun = 0, bri = 0, k;
+        {   int cur = sget ? sget() : 0, k;
             DWORD idk[2]; int *last[2];
             const char *why[2];
-            HMODULE nmod = GetModuleHandleA("sc3netmod.dll");
-            RDM_BLOCKED bt = nmod ? (RDM_BLOCKED)GetProcAddress(nmod, "sc3_force_tunnel_blocked") : NULL;
-            RDM_BLOCKED bb = nmod ? (RDM_BLOCKED)GetProcAddress(nmod, "sc3_force_bridge_blocked") : NULL;
             /* forcetunnel / forcebridge: NULL = usable, else a reason in the game's language. net 1 road, 2 rail */
-            why[0] = bt ? bt(kind) : NULL; why[1] = bb ? bb(kind) : NULL;
+            why[0] = rdm_blocked(0, kind); why[1] = rdm_blocked(1, kind);
             if (!sset || !sget) why[0] = why[1] = SC3TR(ho_spanish(), "resize.roadmenu_noforce", "T\xfanel y puente forzados: no instalados", "Forced tunnel and bridge: not installed");
             {   const char *w = why[0] ? why[0] : why[1] ? why[1] : "";
                 if (g_rdm_why_w && lstrcmpA(w, g_rdm_why_t)) {
@@ -841,9 +1112,25 @@ static void rdm_tick(void) {
                     ho_v(g_rdm_why_w, 0x154, 0, 0, 0, 0, 0, 0);
                     if (w[0]) logf("ROADMENU> force boxes: %s", w);
                 }
-                rdm_layout(rt, kind, w[0] != 0); }
-            {   LONG *rr = (LONG *)((BYTE *)rt + 0x80);
-                if (rr[2] - rr[0] != g_rdm_pcw || rr[3] - rr[1] != g_rdm_pch || g_hs_ui != g_rdm_pf) rdm_place(rt); }
+                /* the client size or the factor changed: dock again if it fits now, else float */
+                /* the client size or the factor changed, or every 15th frame (the bar re-docks a few frames after a
+                   resize): dock again if it fits now, else float */
+                {   LONG cw, ch;
+                    static int every;
+                    rdm_client(rt, &cw, &ch);
+                    if (cw != g_rdm_pcw || ch != g_rdm_pch || g_hs_ui != g_rdm_pf || ++every >= 15) {
+                        double la;
+                        int nf = !rdm_dock_fits(rt, cw, ch, rdm_factor(cw, ch, RDM_W, rdm_height(kind, w[0] != 0, 0)), &la);
+                        every = 0;
+                        if (nf != g_rdm_flt || cw != g_rdm_pcw || ch != g_rdm_pch || g_hs_ui != g_rdm_pf || (LONG)la != (LONG)g_rdm_lart) {
+                            logf("ROADPANEL> client %ldx%ld, HUD factor %.2f, console art drawn from x %.0f: %s", cw, ch, g_hs_ui, la,
+                                 nf ? "floating" : "docked");
+                            g_rdm_lart = la;
+                            if (nf != g_rdm_flt) { g_rdm_flt = nf; g_rdm_lay = -1; }
+                            else if (g_rdm_lay >= 0) rdm_place(rt);
+                        }
+                    } }
+                rdm_layout(rt, kind, w[0] != 0, g_rdm_flt); }
             idk[0] = RDM_ID_TUN; idk[1] = RDM_ID_BRI; last[0] = &g_rdm_tun_on; last[1] = &g_rdm_bri_on;
             for (k = 0; k < 2; k++) {
                 void *cb = NULL, *cw = mp_child(g_rdm_dlg, idk[k]);
@@ -860,16 +1147,15 @@ static void rdm_tick(void) {
                 on = (ho_v(cb, 0x38, 0, 0, 0, 0, 0, 0) & 0xff) ? 1 : 0;
                 if (*last[k] >= 0 && on != *last[k] && sset && !why[k]) {   /* the player clicked it */
                     sset(on ? k + 1 : 0);
+                    InterlockedExchange(&g_rdm_untick_arm, 0);   /* a new pick: nothing pending from an older build */
                     logf("ROADMENU> force %s %s: sc3_force_span_set(%d)", k ? "bridge" : "tunnel", on ? "on" : "off", on ? k + 1 : 0);
                     cur = sget ? sget() : 0;
                 }
-                if (k == 0) tun = cb ? 1 : 0; else bri = cb ? 1 : 0;
-                {   int want = cur == k + 1;   /* follow the shared state (the other box, F9, env) */
-                    if (want != on) ho_v(cb, 0x34, 1, (DWORD)want, 0, 0, 0, 0);
+                {   int want = cur == k + 1;   /* follow the shared state (the other box, F9, env, the untick) */
+                    if (want != on) { ho_v(cb, 0x34, 1, (DWORD)want, 0, 0, 0, 0); if (cw) ho_v(cw, 0x154, 0, 0, 0, 0, 0, 0); }
                     *last[k] = want; }
                 ho_v(cb, 0x08, 0, 0, 0, 0, 0, 0);
             }
-            (void)tun; (void)bri;
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("ROADMENU> fault 0x%08lX in the panel tick", GetExceptionCode()); g_rdm_panel = 0; }
     busy = 0;
