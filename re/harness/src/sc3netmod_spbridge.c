@@ -55,6 +55,13 @@ static BYTE g_spb_look[65536];                              /* 1 = this id (stoc
 static int g_spb_on = -1;                                    /* g_spb_n: declared in sc3netmod_rbt.c */
 static int g_spb_rail_on = -1;                               /* stream hwrail1: SC3NETMOD_SPB_RAIL */
 static volatile LONG g_spb_n_cells, g_spb_n_rev, g_spb_n_runs, g_spb_n_pairs;
+/* stream underbridge2 (round 2026-12-09): a crossing under a deck (bridge_underpass 0.4.0, written by sc3netmod
+   FORCEBRIDGE UNDER) counts as the deck look it was drawn from: the run walk, the axis test and the twin test read it as
+   that look, its form mask follows the deck state it stands for, and its own one-piece forms (`spb` lines of the
+   crossing look) are written like any look's. Filled by fbx_build (sc3netmod_forcebridge.c); empty = as before. */
+static WORD g_spb_xdeck[65536];                             /* crossing look -> its deck look */
+static BYTE g_spb_xst[65536];                               /* crossing look -> its deck state + 1 (0 = the cell's own) */
+static WORD spb_deckof(WORD look) { return g_spb_xdeck[look] ? g_spb_xdeck[look] : look; }
 
 /* the stock piece of a look: a stock id itself, a variant its base (0 = unknown variant) */
 static WORD spb_root(WORD id) {
@@ -142,7 +149,7 @@ static DWORD spb_read(SpbPass *p, int x, int z) {           /* 0x80000000 | stat
     vt = *(DWORD *)occ;
     /* only a rail bridge piece (stock or a variant of one) matters: the id test first, the network test after it */
     if (vt >= (DWORD)g_rb_m && vt < (DWORD)g_rb_m + g_rb_msize &&
-        spb_rail_axis(spb_root(spb_base_of((WORD)(*(DWORD *)((BYTE *)occ + 0x14) & 0xffff)))) &&
+        spb_rail_axis(spb_root(spb_deckof(spb_base_of((WORD)(*(DWORD *)((BYTE *)occ + 0x14) & 0xffff))))) &&
         ((PFN_Pred)VT(p->mgr, 0x14c))(p->mgr, 0, (DWORD)p->net, occ))
         r = 0x80000000UL | ((*(DWORD *)((BYTE *)occ + 0x10) >> 30) << 16) | (*(DWORD *)((BYTE *)occ + 0x14) & 0xffff);
     ((PFN_B0)VT(occ, 8))(occ);
@@ -154,8 +161,8 @@ static WORD spb_cell(SpbPass *p, int axis, int along, int cross, int *st) {
     WORD b;
     if (!v) return 0;
     b = spb_base_of((WORD)(v & 0xffff));
-    if (spb_axis_n(p->net, spb_root(b)) != axis) return 0;
-    if (st) *st = (int)((v >> 16) & 3);
+    if (spb_axis_n(p->net, spb_root(spb_deckof(b))) != axis) return 0;
+    if (st) *st = g_spb_xst[b] ? g_spb_xst[b] - 1 : (int)((v >> 16) & 3);
     return b;
 }
 /* the run through (along, cross): -> 1 and its ends when both ends are ramps */
@@ -191,7 +198,7 @@ static int spb_twin(SpbPass *p, int axis, int cross, int cross2, int k0, int k1)
     for (k = k0; k <= k1; k++) {
         int s1 = -1, s2 = -2;
         WORD a = spb_cell(p, axis, k, cross, &s1), b = spb_cell(p, axis, k, cross2, &s2);
-        if (!a || a != b || s1 != s2) return 0;
+        if (!a || spb_deckof(a) != spb_deckof(b) || s1 != s2) return 0;
     }
     if (p->net == 2) {                  /* stream hwrail1: rail twins also share the deck altitude (separate drags, a
                                            forced bridge's deck follows its approaches: FORCE_BRIDGE.md 2) */
@@ -249,7 +256,7 @@ static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, cons
             v = spb_read(&P, x, z);
             if (!v) continue;
             b = spb_base_of((WORD)(v & 0xffff));
-            axis = spb_axis_n(net, spb_root(b));
+            axis = spb_axis_n(net, spb_root(spb_deckof(b)));
             if (!axis) continue;
             along = axis == 1 ? x : z; cross = axis == 1 ? z : x;
             ok = spb_run_of(&P, axis, along, cross, &k0, &k1);
@@ -276,9 +283,9 @@ static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, cons
                 if (!cv) continue;
                 cur = (WORD)(cv & 0xffff); st = (int)((cv >> 16) & 3);
                 b = spb_base_of(cur);
-                if (spb_axis_n(net, spb_root(b)) != axis) continue;
+                if (spb_axis_n(net, spb_root(spb_deckof(b))) != axis) continue;
                 if (cur != b && !g_spb_base[cur]) continue;        /* another package's variant: never touched */
-                m = spb_local(axis, st, world);
+                m = spb_local(axis, g_spb_xst[b] ? g_spb_xst[b] - 1 : st, world);   /* underbridge2: a crossing's deck state */
                 want = m ? g_spb_var[b][m - 1] : 0;
                 if (!want) want = b;
                 if (want == cur) continue;

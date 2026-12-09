@@ -1737,6 +1737,10 @@ forcebridge.r_ridge=Brug forceren kan niet: grond hoger dan beide uiteinden (Tun
 forcebridge.r_pier=Kruisen kan hier niet: een brugpijler staat in de weg
 # en: Cannot pass this network under the bridge here (bridge type or ground level)
 forcebridge.r_under=Dit netwerk kan hier niet onder de brug door (brugtype of grondhoogte)
+forcebridge.r_ulook=Onder deze brug kan niets door: dit brugtype heeft geen onderdoorgang
+forcebridge.r_uhigh=Hier kan het niet onder de brug door: de grond ligt te hoog, de lijn zou het brugdek raken
+forcebridge.r_ulow=Hier kan het niet onder de brug door: de grond ligt te ver onder het brugdek
+forcebridge.r_udig=Hier kan het niet onder de brug door: iets naast de kruising houdt het grondwerk tegen
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the game did not accept the drag, nothing was built

@@ -163,6 +163,7 @@ static int table_read(const char *path) {
             !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4)) continue;   /* task boulevard, avslope, avends F3, orthfix (BVXART: bvq), roadmenu r4 (BVB: bvb) */
         if (!strncmp(p, "sle ", 4)) continue;            /* task slopeend: SLE lines, read by rbt_install */
         if (!strncmp(p, "spb ", 4)) continue;            /* stream spbridge: SPB lines, read by rbt_install */
+        if (!strncmp(p, "ubx ", 4)) continue;            /* stream underbridge2: UNDER lines, read by fbx_build */
         if (!strncmp(p, "rbt9 ", 5)) continue;           /* RBT9 lines, read by rbt_install (task bigrbt) */
         if (!strncmp(p, "bvxb ", 5) || !strncmp(p, "bvxa ", 5)) continue;   /* task bvx: read by rbt_install */
         if (!strncmp(p, "bvxc ", 5) || !strncmp(p, "bvj ", 4)) continue;   /* task bvlanes: read by rbt_install */

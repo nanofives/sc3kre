@@ -291,6 +291,11 @@
       "items": {"type": "string", "pattern": "^davxn (69|15098|11258) [0-3] [0-9]+ [0-3] [0-9]+$"},
       "description": "Task diagxnet: raw sc3netmod table lines of the DAVXN part of the DAV block (sc3netmod_davxn.c): `davxn <base> <base state> <band piece> <band state> <variant>` = on a rail / highway crossing cell (base 69 / 15098 / 11258 at that state) that a diagonal avenue or boulevard holds, where DAV / DBV would write <band piece> at <band state>, write <variant> (a ROAD variant of the base from this package) at the base's state."
     },
+    "underpass_lines": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^ubx [0-9]+ [0-9]+ [0-3] [12] [0-7]$"},
+      "description": "Task underbridge2: raw sc3netmod table lines of the FORCEBRIDGE UNDER block (sc3netmod_forcebridge.c): `ubx <crossing> <deck look> <deck state> <under net> <drop>` = <crossing> (a ROAD variant from this package: of the deck's stock piece for a road under a road deck, of 69 otherwise) is written on a cell of the bridge deck piece <deck look> (a stock deck or any package's variant of one) laid at <deck state>, crossed by <under net> (1 road, 2 rail) where the ground stands <drop> altitude units above the deck surface."
+    },
     "onepiece_lines": {
       "type": "array",
       "items": {"type": "string", "pattern": "^spb [0-9]+ [0-9]+ [123] [xz]$"},

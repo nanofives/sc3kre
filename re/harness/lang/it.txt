@@ -1737,6 +1737,10 @@ forcebridge.r_ridge=Impossibile forzare il ponte: il terreno supera entrambe le 
 forcebridge.r_pier=Impossibile attraversare qui: un pilone del ponte è d'intralcio
 # en: Cannot pass this network under the bridge here (bridge type or ground level)
 forcebridge.r_under=Impossibile far passare questa rete sotto il ponte qui (tipo di ponte o livello del terreno)
+forcebridge.r_ulook=Impossibile passare sotto questo ponte: questo tipo di ponte non ha un sottopassaggio
+forcebridge.r_uhigh=Impossibile passare sotto il ponte qui: il terreno è troppo alto, la linea toccherebbe l'impalcato
+forcebridge.r_ulow=Impossibile passare sotto il ponte qui: il terreno è troppo basso sotto l'impalcato
+forcebridge.r_udig=Impossibile passare sotto il ponte qui: qualcosa accanto all'incrocio impedisce i movimenti di terra
 
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: the game did not accept the drag, nothing was built
