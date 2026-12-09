@@ -1,0 +1,8 @@
+stage/sc3mods_2026-12-08b.zip vs stage/sc3mods_2026-12-08.zip: 1190 vs 1190 entries, 0 added, 2 changed, 0 removed
+  M Apps/sc3resize.dll 1020928 -> 1021440
+  M README.txt 109047 -> 110338
+same order: True
+extras entries: 916 all byte-equal (CRC+size): True
+Apps/sc3resize.dll == stage: True 913645ca83e689935a5a3d2ab51cc23a6bd11927c3a5f7e87b416561eba09fc3
+testzip: None
+ledger/packs/bldimport entries: 0
