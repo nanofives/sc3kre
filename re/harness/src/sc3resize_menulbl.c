@@ -29,8 +29,10 @@
  *    child at the final size: per glyph an opacity mask (the non-key pixels) and a coverage mask, both rebuilt at the
  *    factor with the sub-pixel phase of the glyph's mapped origin; colour = back..fore by coverage / opacity, laid over
  *    the composed pixel by opacity. Shadow first, then the caption, as the stock paint;
- *  - while any other window is over the menu (mlb_foreign: Preferencias, the Styles or Multiplayer window, a message
- *    box) the labels go back to the game's paint, so that window hides them exactly as it hides the stock ink;
+ *  - per label (mlb_state, child menulbl2 2026-12-09): only a label that is on top in the live window tree is drawn
+ *    here; under any window (New City Options, Preferencias, a list, a message box, any window yet to come) it goes back
+ *    to the game's paint, so that window hides it exactly as it hides the stock ink, and a label the game does not show
+ *    (menu hidden or unlinked) is not drawn at all;
  *  - a label whose glyphs or colours changed (hover highlight) widens the next present's box (g_ml_dirty), because its
  *    ink is no longer in the frame to show the change;
  *  - at every present (g_ml_present) the labels follow the scaled / 1:1 state: when it changes (first scaled present,
@@ -52,6 +54,8 @@ typedef struct {
     MLB_G g[MLB_GMAX];
     LONG  r[4];            /* the label's frame box (+ 1 px right and down for the shadow) */
     DWORD sig;
+    int   st;              /* mlb_state at the last present (-1 unknown) */
+    int   nocap;           /* the last paint wanted sharp but took no glyph (game drew it): do not ask again */
 } MLB_L;
 static MLB_L  g_mlb[MLB_NMAX];
 static int    g_mlb_on = 1, g_mlb_hooked, g_mlb_log;
@@ -123,6 +127,7 @@ static MLB_L *mlb_slot(BYTE *win, BYTE *menu) {
     }
     if (fr < 0) return NULL;
     g_mlb[fr].win = win; g_mlb[fr].menu = menu; g_mlb[fr].mode = 0; g_mlb[fr].n = 0; g_mlb[fr].sig = 0;
+    g_mlb[fr].st = -1; g_mlb[fr].nocap = 0;
     return &g_mlb[fr];
 }
 
@@ -150,57 +155,105 @@ static int mlb_capture(BYTE *font, BYTE *dst, LONG x, LONG y, BYTE ch) {
     return 1;
 }
 
-/* a window over the menu (Preferencias, Creditos, the Styles or Multiplayer window, the stub, a message box): a visible
-   menu child that is neither a main menu button nor a label, or a visible window after the menu in its parent's list
-   that overlaps it. Then the game draws the labels, so that window hides them as it hides the stock ink. */
+/* ---- is a label on top? (child menulbl2 2026-12-09, player report: all nine labels drawn over New City Options)
+ * The game's window tree [CONFIRMED, exe decomp + GZWIND copy]:
+ *  - a parent's child list (+0x34, node = { next, prev, win }) is in stacking order, FRONT FIRST: ChildAdd pushes the new
+ *    child at the head (cGZWin::child_add_absolute 0x00440892, push_front), ChildToFront moves it to the head (0x00440a86),
+ *    ChildToBack to the tail (0x00440b24), the hit test walks from the head (GetChildWindowFromPoint 0x00440d55), and
+ *    cGZWin::Plot (0x004413ef, GZWIND 0x1001ed43) paints itself, then its children from the TAIL back to the head (node
+ *    +4 = prev), each only while its flag bit 1 (+0xa0, IsVisible vt+0x100) is set. So what is earlier in the list is
+ *    drawn over what is later. (Round 4 had this reversed: it looked for windows AFTER the menu.)
+ *  - ChildRemove (child_remove_absolute 0x0044096a) unlinks the child and calls its vt+0x30 with 0 (parent pointer
+ *    +0x3c cleared). While New City Options is open the menu window is unlinked this way (measured 2026-12-09: the
+ *    menu stays visible, its parent pointer reads 0, the root list no longer has it), so the game does not draw the
+ *    menu or its labels at all, and round 4's test (menu hidden / a later root window) saw nothing.
+ * Rule here, per label, with no list of known windows: the label is drawn sharp only when the path root -> ... -> menu
+ * -> label exists in the live tree (top-down from the root, so no freed window is read), every window on it is
+ * visible, and no visible window earlier in any list along that path (or any visible window inside one) overlaps the
+ * label's box. At the menu's own level its buttons and labels do not count (the stock sheets and captions). Otherwise
+ * the label is the game's paint (covered: the window over it hides it exactly as stock; not shown: nobody draws it). */
 #define MLB_VT_BTN 0x004d2a20u
-#define MLB_ID_CITYVIEW 0x6104489au   /* full-screen window after the menu in the root list, visible at the menu and drawing
-                                         nothing there (measured 2026-12-07: vtable SC3U+0xd32d0, [0 0 800 600]; also
-                                         re/analysis/LAUNCH_CONTROL.md 31.8) */
-static BYTE *g_mlb_fw;   /* the last window found (log) */
-static int mlb_foreign(BYTE *menu) {
-    BYTE *kids[256], *par;
-    int n, k, seen = 0;
-    const LONG *mr = (const LONG *)(menu + 0x14);
-    if (!(ho_v(menu, 0x100, 0, 0, 0, 0, 0, 0) & 0xff)) { g_mlb_fw = menu; return 1; }   /* the menu itself hidden */
-    if (g_mlb_log >= 2) {   /* diag: the root's children every 2 s */
-        static DWORD lt;
-        if (GetTickCount() - lt > 2000) {
-            BYTE *rk[64];
-            int rn, q;
-            lt = GetTickCount();
-            rn = mlb_children(*(BYTE **)(menu + 0x3c), rk, 64);
-            for (q = 0; q < rn; q++)
-                if (!IsBadReadPtr(rk[q], 0xa4))
-                    logf("MENULBL> diag root child %d: 0x%08lX vt 0x%08lX id 0x%08lX vis %lu [%ld %ld %ld %ld]%s", q, (DWORD)rk[q], *(DWORD *)rk[q],
-                         ho_v(rk[q], 0xe8, 0, 0, 0, 0, 0, 0), ho_v(rk[q], 0x100, 0, 0, 0, 0, 0, 0) & 0xff, ((LONG *)(rk[q] + 0x14))[0],
-                         ((LONG *)(rk[q] + 0x14))[1], ((LONG *)(rk[q] + 0x14))[2], ((LONG *)(rk[q] + 0x14))[3], rk[q] == menu ? " (the menu)" : "");
-        }
-    }
-    n = mlb_children(menu, kids, 256);
-    for (k = 0; k < n; k++) {
-        DWORD vt;
-        if (IsBadReadPtr(kids[k], 0xa4)) continue;
-        vt = *(DWORD *)kids[k];
-        if (vt == MLB_VT_LABEL || vt == MLB_VT_BTN) continue;
-        if (ho_v(kids[k], 0x100, 0, 0, 0, 0, 0, 0) & 0xff) { g_mlb_fw = kids[k]; return 1; }
-    }
-    par = *(BYTE **)(menu + 0x3c);
-    n = mlb_children(par, kids, 256);
-    for (k = 0; k < n; k++) {
-        const LONG *r;
-        if (kids[k] == menu) { seen = 1; continue; }
-        if (!seen || IsBadReadPtr(kids[k], 0xa4) || !(ho_v(kids[k], 0x100, 0, 0, 0, 0, 0, 0) & 0xff)) continue;
-        if (ho_v(kids[k], 0xe8, 0, 0, 0, 0, 0, 0) == MLB_ID_CITYVIEW) continue;   /* the city view window, in the menu tree too */
-        r = (const LONG *)(kids[k] + 0x14);
-        if (r[0] < mr[2] && mr[0] < r[2] && r[1] < mr[3] && mr[1] < r[3]) { g_mlb_fw = kids[k]; return 1; }
+#define MLB_DEPTH  8
+static BYTE *g_mlb_fw;                 /* the window that decided the last mlb_state (log) */
+static BYTE *g_mlb_P[MLB_DEPTH];       /* root .. menu, from mlb_path */
+static int   g_mlb_np;
+
+static int mlb_vis(BYTE *w) { return w && !IsBadReadPtr(w, 0xa4) && (ho_v(w, 0x100, 0, 0, 0, 0, 0, 0) & 0xff); }
+
+static int mlb_find(BYTE *w, BYTE *want, int d, int *budget) {
+    BYTE *head, *nd;
+    int guard = 0;
+    if (!w || d >= MLB_DEPTH || --*budget < 0 || IsBadReadPtr(w, 0xa4)) return 0;
+    g_mlb_P[d] = w;
+    if (w == want) return d + 1;
+    head = *(BYTE **)(w + 0x34);
+    nd = (head && !IsBadReadPtr(head, 4)) ? *(BYTE **)head : NULL;
+    while (nd && nd != head && guard++ < 400 && !IsBadReadPtr(nd, 0x0c)) {
+        int r = mlb_find(*(BYTE **)(nd + 8), want, d + 1, budget);
+        if (r) return r;
+        nd = *(BYTE **)nd;
     }
     return 0;
 }
-static int g_mlb_clear;   /* no foreign window at the last present */
+static int mlb_path(BYTE *menu) {   /* g_mlb_P = root .. menu; 0 = the menu is not in the live tree */
+    int budget = 4000;
+    BYTE *root = (BYTE *)rz_ui_root();
+    g_mlb_np = root && menu ? mlb_find(root, menu, 0, &budget) : 0;
+    return g_mlb_np;
+}
+
+static int mlb_hit(BYTE *w, const LONG *R) {
+    const LONG *r = (const LONG *)(w + 0x14);   /* mAreaAbsolute, frame px */
+    return r[0] < R[2] && R[0] < r[2] && r[1] < R[3] && R[1] < r[3];
+}
+/* w or any window inside it, visible, overlapping R (inside too: a child is not assumed clipped to its parent) */
+static int mlb_over(BYTE *w, const LONG *R, int d, int *budget) {
+    BYTE *head, *nd;
+    int guard = 0;
+    if (!w || d > MLB_DEPTH || --*budget < 0 || !mlb_vis(w)) return 0;
+    if (mlb_hit(w, R)) { g_mlb_fw = w; return 1; }
+    head = *(BYTE **)(w + 0x34);
+    nd = (head && !IsBadReadPtr(head, 4)) ? *(BYTE **)head : NULL;
+    while (nd && nd != head && guard++ < 400 && !IsBadReadPtr(nd, 0x0c)) {
+        if (mlb_over(*(BYTE **)(nd + 8), R, d + 1, budget)) return 1;
+        nd = *(BYTE **)nd;
+    }
+    return 0;
+}
+
+/* 0 = on top (drawn sharp), 1 = a window over it, 2 = not shown (a window on its path hidden, or out of the tree).
+   Needs mlb_path first; lab must be a live child of the menu (callers check). */
+static int mlb_state(BYTE *lab, const LONG *R) {
+    int i, budget = 4000;
+    g_mlb_fw = NULL;
+    if (!g_mlb_np) return 2;
+    for (i = 0; i < g_mlb_np; i++) if (!mlb_vis(g_mlb_P[i])) { g_mlb_fw = g_mlb_P[i]; return 2; }
+    if (!mlb_vis(lab)) { g_mlb_fw = lab; return 2; }
+    for (i = 0; i < g_mlb_np; i++) {
+        BYTE *par = g_mlb_P[i], *c = i + 1 < g_mlb_np ? g_mlb_P[i + 1] : lab, *head, *nd;
+        int guard = 0, mine = i == g_mlb_np - 1, found = 0;
+        head = *(BYTE **)(par + 0x34);
+        nd = (head && !IsBadReadPtr(head, 4)) ? *(BYTE **)head : NULL;
+        while (nd && nd != head && guard++ < 400 && !IsBadReadPtr(nd, 0x0c)) {
+            BYTE *s = *(BYTE **)(nd + 8);
+            if (s == c) { found = 1; break; }
+            if (s && !IsBadReadPtr(s, 0xa4)) {
+                DWORD vt = *(DWORD *)s;
+                if (!(mine && (vt == MLB_VT_LABEL || vt == MLB_VT_BTN)) && mlb_over(s, R, 0, &budget)) return 1;
+            }
+            nd = *(BYTE **)nd;
+        }
+        if (!found) { g_mlb_fw = par; return 2; }
+    }
+    return 0;
+}
+static void mlb_box(BYTE *w, LONG *R) {   /* the label's frame box + 1 px right and down for the shadow */
+    const LONG *ab = (const LONG *)(w + 0x14);
+    R[0] = max(ab[0], 0); R[1] = max(ab[1], 0); R[2] = min(ab[2] + 1, NAT_W); R[3] = min(ab[3] + 1, NAT_H);
+}
 
 static int mlb_want_now(void) {
-    return g_mlb_on && g_menuscale && g_ms_on && g_ms_out && g_nt_hooked && g_nt_capture && g_mlb_clear;
+    return g_mlb_on && g_menuscale && g_ms_on && g_ms_out && g_nt_hooked && g_nt_capture;
 }
 
 typedef DWORD (__fastcall *MLB_FN0)(void *self, void *edx);
@@ -209,28 +262,33 @@ static DWORD __fastcall mlb_paint(BYTE *self, void *edx) {
     MLB_L *L;
     DWORD r, sig;
     LONG old[4];
-    int i;
+    int i, st;
     if (!g_mlb_on) return ((MLB_FN0)g_mlb_orig)(self, edx);
     nt_install();   /* the glyph detour (no-op once installed; GZServiceD is loaded by the time a label paints) */
     menu = IsBadReadPtr((void *)MLB_MAINMENU, 4) ? NULL : *(BYTE **)MLB_MAINMENU;
     if (!menu || *(BYTE **)(self + 0x3c) != menu) return ((MLB_FN0)g_mlb_orig)(self, edx);
     if (menu != g_mlb_menu) { mlb_reset(menu); g_mlb_menu = menu; g_mlb_want = -1; }
     L = mlb_slot(self, menu);
-    if (!L || !mlb_want_now()) {
+    st = 2;
+    if (L && mlb_want_now()) {   /* self is the label being painted, so a live window */
+        LONG R[4];
+        mlb_box(self, R);
+        __try { mlb_path(menu); st = mlb_state(self, R); } __except (EXCEPTION_EXECUTE_HANDLER) { st = 2; }
+    }
+    if (!L || st != 0) {   /* scaled off, a window over this label, or not shown: the game's paint */
         if (L) { if (L->mode == 2) mlb_mark(L->r); L->mode = 1; }
         return ((MLB_FN0)g_mlb_orig)(self, edx);
     }
     memcpy(old, L->r, sizeof(old));
-    {   const LONG *ab = (const LONG *)(self + 0x14);   /* the label's frame box, + 1 px right and down for the shadow */
-        L->r[0] = max(ab[0], 0); L->r[1] = max(ab[1], 0); L->r[2] = min(ab[2] + 1, NAT_W); L->r[3] = min(ab[3] + 1, NAT_H);
-    }
+    mlb_box(self, L->r);
     L->n = 0;
     g_mlb_cur = L;
     __try { r = ((MLB_FN0)g_mlb_orig)(self, edx); }
     __except (EXCEPTION_EXECUTE_HANDLER) { g_mlb_cur = NULL; logf("MENULBL> fault 0x%08lX in a label paint", GetExceptionCode()); L->mode = 1; return 1; }
     g_mlb_cur = NULL;
     g_mlb_ncap++;
-    if (!L->n) { L->mode = 1; return r; }   /* nothing taken (not the SERIF17 path): the game drew it */
+    if (!L->n) { L->mode = 1; L->nocap = 1; return r; }   /* nothing taken (not the SERIF17 path): the game drew it */
+    L->nocap = 0;
     sig = 2166136261u;
     for (i = 0; i < L->n; i++) {
         const MLB_G *g = &L->g[i];
@@ -314,12 +372,12 @@ static void mlb_post(LONG dx0, LONG dy0, LONG dx1, LONG dy1) {
     if (!mlb_want_now()) return;
     menu = *(BYTE **)MLB_MAINMENU;
     if (!menu || menu != g_mlb_menu) return;
-    if (mlb_foreign(menu)) { g_mlb_nhid++; return; }   /* opened since the last present: the next one hands the labels back */
     QueryPerformanceCounter(&t0);
     kx = (double)g_ms_rw / NAT_W; ky = (double)g_ms_rh / NAT_H;
     if (kx != g_mlb_kx || ky != g_mlb_ky) { mlb_masks_free(); g_mlb_kx = kx; g_mlb_ky = ky; logf("MENULBL> glyphs rebuilt at x%.4f, x%.4f", kx, ky); }
-    nk = mlb_children(menu, kids, 256);
     __try {
+        nk = mlb_children(menu, kids, 256);
+        mlb_path(menu);
         for (i = 0; i < MLB_NMAX; i++) {
             MLB_L *L = &g_mlb[i];
             LONG b0, b1, b2, b3;
@@ -327,7 +385,9 @@ static void mlb_post(LONG dx0, LONG dy0, LONG dx1, LONG dy1) {
             b0 = (LONG)(L->r[0] * kx) - 4; b1 = (LONG)(L->r[1] * ky) - 4; b2 = (LONG)(L->r[2] * kx) + 5; b3 = (LONG)(L->r[3] * ky) + 5;
             if (b2 <= dx0 || b0 >= dx1 || b3 <= dy0 || b1 >= dy1) continue;
             for (k = 0; k < nk && kids[k] != L->win; k++) ;
-            if (k == nk || !mlb_is_label(L->win) || !(ho_v(L->win, 0x100, 0, 0, 0, 0, 0, 0) & 0xff)) continue;
+            if (k == nk || !mlb_is_label(L->win)) continue;
+            if (mlb_state(L->win, L->r)) { g_mlb_nhid++; continue; }   /* a window over it (opened since the last present:
+                                                                          the next one hands the label back), or not shown */
             for (j = 0; j < L->n; j++) {
                 const MLB_G *g = &L->g[j];
                 const NT_FONT *f = &g_nt_f[g->fi];
@@ -364,43 +424,75 @@ static void mlb_post(LONG dx0, LONG dy0, LONG dx1, LONG dy1) {
     g_mlb_t += t1.QuadPart - t0.QuadPart;
     if (!g_mlb_beat) g_mlb_beat = GetTickCount();
     if (GetTickCount() - g_mlb_beat >= 10000 && g_freq.QuadPart) {
-        logf("MENULBL> 10 s: %lu label paints taken, %lu glyphs drawn sharp, %lu composes with a window over the menu, %.3f ms drawing",
+        logf("MENULBL> 10 s: %lu label paints taken, %lu glyphs drawn sharp, %lu label draws skipped (a window over the label or label not shown), %.3f ms drawing",
              g_mlb_ncap, g_mlb_ndraw, g_mlb_nhid, 1000.0 * (double)g_mlb_t / (double)g_freq.QuadPart);
         g_mlb_ncap = g_mlb_ndraw = g_mlb_nhid = 0; g_mlb_t = 0; g_mlb_beat = GetTickCount();
     }
 }
 
-/* ---- every present: the labels follow the scaled / 1:1 state */
+/* ---- every present: the labels follow the scaled / 1:1 state, and each label its own state (on top / a window over
+   it / not shown). A label whose wanted paint (sharp = captured, else the game's) differs from its last paint is
+   invalidated and repaints in the other mode; a not-shown label is left alone (nobody paints it). */
+static void mlb_logwin(const char *what, BYTE *w) {
+    if (!w || IsBadReadPtr(w, 0xa4)) { logf("MENULBL>   %s: none", what); return; }
+    logf("MENULBL>   %s: 0x%08lX vtable 0x%08lX id 0x%08lX parent 0x%08lX visible %lu [%ld %ld %ld %ld]", what, (DWORD)w, *(DWORD *)w,
+         ho_v(w, 0xe8, 0, 0, 0, 0, 0, 0), *(DWORD *)(w + 0x3c), ho_v(w, 0x100, 0, 0, 0, 0, 0, 0) & 0xff,
+         ((LONG *)(w + 0x14))[0], ((LONG *)(w + 0x14))[1], ((LONG *)(w + 0x14))[2], ((LONG *)(w + 0x14))[3]);
+}
+static void mlb_diag_root(BYTE *menu) {   /* SC3RESIZE_MENULBL_LOG=2: the root's children (front first) every 2 s */
+    static DWORD lt;
+    BYTE *rk[64], *root = (BYTE *)rz_ui_root();
+    int rn, q;
+    if (GetTickCount() - lt < 2000) return;
+    lt = GetTickCount();
+    rn = mlb_children(root, rk, 64);
+    logf("MENULBL> diag root 0x%08lX, %d children (front first), menu 0x%08lX parent 0x%08lX, path depth %d", (DWORD)root, rn,
+         (DWORD)menu, menu && !IsBadReadPtr(menu, 0x40) ? *(DWORD *)(menu + 0x3c) : 0, g_mlb_np);
+    for (q = 0; q < rn; q++) {
+        char t[16];
+        wsprintfA(t, "child %d%s", q, rk[q] == menu ? " (menu)" : "");
+        mlb_logwin(t, rk[q]);
+    }
+}
 static void mlb_present(void) {
-    BYTE *menu, *kids[256];
-    int want, nk, k, n = 0;
+    BYTE *menu, *kids[256], *fw = NULL, *hw = NULL;
+    int want, nk, k, n = 0, chg = 0, cnt[3] = { 0, 0, 0 };
     menu = IsBadReadPtr((void *)MLB_MAINMENU, 4) ? NULL : *(BYTE **)MLB_MAINMENU;
     if (menu != g_mlb_menu) { mlb_reset(menu); g_mlb_menu = menu; g_mlb_want = -1; }
     if (!menu) return;
     nt_install();
-    {   static int last = -1;
-        __try { g_mlb_clear = !mlb_foreign(menu); } __except (EXCEPTION_EXECUTE_HANDLER) { g_mlb_clear = 0; }
-        if (g_mlb_clear != last && g_ms_on) {
-            last = g_mlb_clear;
-            if (!g_mlb_clear && g_mlb_fw && !IsBadReadPtr(g_mlb_fw, 0x24))
-                logf("MENULBL> a window is over the menu: 0x%08lX vtable 0x%08lX id 0x%08lX parent 0x%08lX [%ld %ld %ld %ld]", (DWORD)g_mlb_fw, *(DWORD *)g_mlb_fw,
-                     ho_v(g_mlb_fw, 0xe8, 0, 0, 0, 0, 0, 0), *(DWORD *)(g_mlb_fw + 0x3c), ((LONG *)(g_mlb_fw + 0x14))[0], ((LONG *)(g_mlb_fw + 0x14))[1],
-                     ((LONG *)(g_mlb_fw + 0x14))[2], ((LONG *)(g_mlb_fw + 0x14))[3]);
-            else logf("MENULBL> no window over the menu");
-        }
-    }
     want = mlb_want_now();
-    if (want == g_mlb_want) return;
-    g_mlb_want = want;
     __try {
         nk = mlb_children(menu, kids, 256);
-        for (k = 0; k < nk; k++) if (mlb_is_label(kids[k])) { ho_v(kids[k], 0x150, 0, 0, 0, 0, 0, 0); n++; }   /* InvalidateSelf */
-    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("MENULBL> fault 0x%08lX invalidating the labels", GetExceptionCode()); }
-    logf("MENULBL> menu 0x%08lX: labels %s (%d invalidated)%s", (DWORD)menu, want ? "drawn sharp at the scaled size" : "drawn by the game", n,
-         !g_mlb_clear && g_ms_on ? ", a window is over the menu" : "");
-    if (!g_mlb_clear && g_ms_on && g_mlb_fw && !IsBadReadPtr(g_mlb_fw, 0x24))
-        logf("MENULBL> the window over the menu: 0x%08lX vtable 0x%08lX id 0x%08lX [%ld %ld %ld %ld]", (DWORD)g_mlb_fw, *(DWORD *)g_mlb_fw,
-             ho_v(g_mlb_fw, 0xe8, 0, 0, 0, 0, 0, 0), ((LONG *)(g_mlb_fw + 0x14))[0], ((LONG *)(g_mlb_fw + 0x14))[1], ((LONG *)(g_mlb_fw + 0x14))[2], ((LONG *)(g_mlb_fw + 0x14))[3]);
+        if (want) mlb_path(menu);
+        if (g_mlb_log >= 2) mlb_diag_root(menu);
+        for (k = 0; k < nk; k++) {
+            MLB_L *L;
+            int st, inv = want != g_mlb_want;
+            if (!mlb_is_label(kids[k]) || !(L = mlb_slot(kids[k], menu))) continue;
+            if (want) {
+                LONG R[4];
+                mlb_box(kids[k], R);
+                st = mlb_state(kids[k], R);
+                cnt[st]++;
+                if (st == 1 && !fw) fw = g_mlb_fw;
+                if (st == 2 && !hw) hw = g_mlb_fw;
+                if (st != L->st) { chg = 1; if (L->mode == 2) mlb_mark(L->r); }
+                if (st != 2 && L->mode != (st == 0 && !L->nocap ? 2 : 1)) inv = 1;
+                if (st == 0 && L->st != 0) L->nocap = 0;   /* back on top: try the sharp paint again */
+                L->st = st;
+            } else L->st = -1;
+            if (inv) { ho_v(kids[k], 0x150, 0, 0, 0, 0, 0, 0); n++; }   /* InvalidateSelf */
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("MENULBL> fault 0x%08lX checking the labels", GetExceptionCode()); }
+    if (want != g_mlb_want)
+        logf("MENULBL> menu 0x%08lX: labels %s", (DWORD)menu, want ? "drawn sharp at the scaled size where on top" : "drawn by the game");
+    if (want && chg) {
+        logf("MENULBL> labels: %d on top (sharp), %d under a window (the game's paint), %d not shown; %d invalidated", cnt[0], cnt[1], cnt[2], n);
+        if (cnt[1]) mlb_logwin("window over a label", fw);
+        if (cnt[2]) mlb_logwin(g_mlb_np ? "hidden window on the path" : "not in the tree from the root (menu unlinked)", g_mlb_np ? hw : menu);
+    }
+    g_mlb_want = want;
 }
 
 static void mlb_install(void) {
