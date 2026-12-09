@@ -370,6 +370,8 @@ graphs.abandoned=Abandoned
 # sc3resize_graphs.c
 graphs.air_pollution=Air pollution
 # sc3resize_graphs.c
+graphs.burnt_for_power=Burnt for power
+# sc3resize_graphs.c
 graphs.c_demand=C demand
 # sc3resize_graphs.c
 graphs.c_tax=C tax

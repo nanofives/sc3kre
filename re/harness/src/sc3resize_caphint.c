@@ -46,8 +46,8 @@
  *  recycling      12851            [RecyclingCenter] OptimalPctReduction SIMECO DAT_100201f4, OptimalPopServed
  *                                  DAT_100201f8 | garbage made / recycled last month (slot 56, SIMECO 0x1000927a:
  *                                  po+0x2ac). Waste to energy: converted to energy last month (slot 58, 0x10009308:
- *                                  po+0x36c). NOTE: sc3resize_graphs.c k_gn_garb reads base+0x388 = po+0x36c as
- *                                  "recycled"; by these getters that ring is "converted to energy" (reported)
+ *                                  po+0x36c). sc3resize_graphs.c read base+0x388 = po+0x36c as "recycled" until
+ *                                  garbgraph 2026-12-09; it now reads base+0x2c8 for Recycled, +0x388 its own line
  *
  * Skipped: landfill, airport, seaport (zones, not building tools; airport / seaport capacity is in the placehints zone
  * hint); universities and the other college-like rewards (13870..13874: which sim class the game builds for them was not

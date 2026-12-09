@@ -1850,3 +1850,7 @@ resize.tbp_rotate=Ruota %d°
 resize.tbp_title_bld=Edificio
 # en: Zone
 resize.tbp_title_zone=Zona
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Burnt for power
+graphs.burnt_for_power=In energia

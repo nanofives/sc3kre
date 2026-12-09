@@ -96,9 +96,10 @@ update. Steps `[CONFIRMED @ 0x10008249]`:
 5. Final pass redistributes unserviced garbage back across the three occupant lists.
 
 **`FUN_100094a2` @ 0x100094a2 — garbage disposal router (325 bytes).** Given an amount, drains
-it in priority order: recycling reserve (`param_3`), incinerator reserve (`param_2`), a service
-object at `this+0x158` (method+0x30/+0x40, the waste-to-energy plant), then a landfill object at
-`this+0x4c` (method+0x8c(4)), then abduction/overflow capped by `GarbageAbductionAmount`
+it in priority order: waste-to-energy reserve (`param_3`, ledger +0x470 = converted to energy), incinerator reserve
+(`param_2`, +0x468), the garbage valve at `this+0x158` (method+0x30/+0x40, landfill room, LANDFILL.md 2.2), then a
+neighbour deal at `this+0x4c` (method+0x8c(4), export, +0x458) [corrected garbgraph 2026-12-09: this paragraph said
+recycling reserve / waste-to-energy plant / landfill object; recycling is taken in the tick 0x10008249 into +0x460], then abduction/overflow capped by `GarbageAbductionAmount`
 (`DAT_10020270 - this+0x480`) `[CONFIRMED @ 0x100094a2:92-98]`. Returns amount successfully
 disposed.
 

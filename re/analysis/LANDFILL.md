@@ -73,8 +73,10 @@ cell (zone byte `!= 0x11`) it computes produced garbage from the block's input m
 of SIMECO.md §5), adds the cell's standing garbage, clears the cell, and calls the router with that amount
 `[CONFIRMED @ 0x10008249]`. The router drains it in order `[CONFIRMED @ 0x100094a2]`:
 
-1. recycling reserve (`*param_3`), ledger `+0x470`
-2. incinerator reserve (`*param_2`), ledger `+0x468`
+1. waste-to-energy reserve (`*param_3`), ledger `+0x470` = the "converted to energy" month accumulator (ring `+0x388`,
+   getter slot 58 `0x10009308`). Called "recycling reserve" here until garbgraph 2026-12-09; recycling is not routed:
+   the tick takes `produced * ratio(+0x164)` into `+0x460` (ring `+0x2c8`, slot 56) before the router `[CONFIRMED @ 0x10007b5d, 0x10008249]`
+2. incinerator reserve (`*param_2`), ledger `+0x468` (ring `+0x328`, slot 57)
 3. **landfill: valve vt+0x30 (room after waiting garbage), then vt+0x40 adds the amount to the waiting garbage.**
    This is the only landfill check, and it looks at the city-wide number.
 4. neighbour deal object `+0x4c` vt+0x8c(4): if a garbage export deal exists, all the rest goes there, ledger `+0x458`

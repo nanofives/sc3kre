@@ -1850,3 +1850,7 @@ resize.tbp_rotate=Tourner %d°
 resize.tbp_title_bld=Bâtiment
 # en: Zone
 resize.tbp_title_zone=Zone
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Burnt for power
+graphs.burnt_for_power=En énergie

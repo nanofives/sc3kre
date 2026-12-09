@@ -195,6 +195,7 @@ forcetunnel.watertable=habría que cavar por debajo del nivel del agua
 # ---- graphs
 graphs.abandoned=Abandonados
 graphs.air_pollution=Contam. aire
+graphs.burnt_for_power=A energía
 graphs.c_demand=Demanda C
 graphs.c_tax=Impuesto C
 graphs.college_capacity=Univ. capacidad
