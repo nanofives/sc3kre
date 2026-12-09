@@ -813,8 +813,10 @@ static void after_apply(void) {
 }
 static void start_drain2(void) { set_ts(TS_DRAIN2); push_marker(); park_until(TS_DRAINED2); }
 
+int cmd_busy(void);   /* sc3mp_cmd.c: the bridge type window is open from a recording hook (mpforce) */
 void turn_pump(void) {
     int guard;
+    if (cmd_busy()) return;   /* mpforce: its modal loop pumps WM_MP_TICK; no apply nested inside a tool's Apply */
     for (guard = 0; guard < 16; guard++) {
         LONG st = g_ts;
         switch (st) {

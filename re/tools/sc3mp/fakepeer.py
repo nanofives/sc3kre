@@ -17,7 +17,7 @@ guest behaviours:
   --die-after-bytes N  close the socket abruptly once N city bytes have arrived (killed mid-transfer).
   --no-pong          do not answer PINGs (the host's timeout should drop us).
   --stay S           seconds to stay connected after START (default 3), then send BYE.
-  --proto N          protocol version in HELLO (default 1).
+  --proto N          protocol version in HELLO (default 2: sc3mp protocol 2 since stream mpforce, 2026-12-09).
 Exit code: 0 = the flow ended as the options asked, 2 = rejected (reason printed), 1 = other failure.
 Every event prints one line "[fakepeer +t] ...".
 """
@@ -236,7 +236,7 @@ def host(a):
         c.send(REJECT, a.reject.encode("latin-1"))
         time.sleep(0.5)
         return 0
-    c.send(WELCOME, struct.pack("<III", 1, 1, 0))
+    c.send(WELCOME, struct.pack("<III", 1, getattr(a, "proto", 2), 0))
     name = text.split("\n")[0].split("=", 1)[-1].encode("latin-1")[:31]
     rows = struct.pack("<IBBH", 0, 1, 1, 0) + a.name.encode("latin-1")[:31].ljust(32, b"\0")
     rows += struct.pack("<IBBH", 1, 0, 0, 0xFFFF) + name.ljust(32, b"\0")
@@ -286,7 +286,7 @@ def main():
     g.add_argument("--die-after-bytes", type=int, default=0)
     g.add_argument("--no-pong", action="store_true")
     g.add_argument("--stay", type=float, default=3.0)
-    g.add_argument("--proto", type=int, default=1)
+    g.add_argument("--proto", type=int, default=2)
     g.add_argument("--expect-close", action="store_true", help="a close by the host is the expected end (exit 0)")
     h = sub.add_parser("host")
     h.add_argument("--port", type=int, default=30300)

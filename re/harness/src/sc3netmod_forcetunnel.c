@@ -565,7 +565,7 @@ static int ft_rail_detoured(void) {
 static const char *ft_blocked_why(void) {
     if (g_ft_on != 1) return SC3TR(ft_es(), "forcetunnel.off", "Túnel forzado desactivado (SC3NETMOD_FORCETUNNEL=0)",
                                    "Force tunnel is turned off (SC3NETMOD_FORCETUNNEL=0)");
-    if (sc3mp_running()) return SC3TR(ft_es(), "forcetunnel.mp", "El túnel forzado no está disponible en una partida multijugador",
+    if (force_span_mp_unusable()) return SC3TR(ft_es(), "forcetunnel.mp", "El túnel forzado no está disponible en una partida multijugador",
                                       "Force tunnel is not available in a multiplayer session");
     return NULL;
 }
@@ -668,7 +668,7 @@ static int ftr_plan_rows(void *mgr, int net, int nrows, const DWORD *pts, const 
     unsigned __int64 total = 0;
     __int64 funds;
     void *bud = *(void **)((BYTE *)mgr + 0x38);
-    if (force_span_load() != 1 || g_ft_on != 1 || (net != 1 && net != 2) || (net == 2 && ft_rail_detoured()) || sc3mp_running())
+    if (force_span_load() != 1 || g_ft_on != 1 || (net != 1 && net != 2) || (net == 2 && ft_rail_detoured()) || force_span_mp_off())
         return 2;
     if (nrows > FTR_MAX) { logf("### forcetunnel: %d rows, more than %d: planned row by row", nrows, FTR_MAX); return 2; }
     if (g_ft_batch < 0) sc3_force_span_batch(1);     /* the caller opens the batch first; be safe */
@@ -750,9 +750,9 @@ static char __fastcall ft_drag(void *mgr, void *edx, DWORD a1, DWORD a2, DWORD n
     (void)edx;
     if (force_span_load() != 1 || (net != 1 && net != 2) || !pts || !cnt || (net == 2 && ft_rail_detoured()))
         return ((PFN_FtDrag)g_ft_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
-    if (sc3mp_running()) {
-        /* a session replays the road tool's Apply on every PC, each with its own local mode: forcing here would make the
-           PCs differ (terrain is not in the record), so a session always builds stock */
+    if (force_span_mp_off()) {
+        /* a session: only sc3mp's apply reaches here with the RECORDED mode (MPFORCE, sc3netmod_forcespan.c); anything
+           else in a session (no such caller today: sc3mp swallows the tool's call) builds stock, as before */
         static int said;
         if (!said) { logf("forcetunnel: multiplayer session: forced mode ignored, drags build stock"); said = 1; }
         return ((PFN_FtDrag)g_ft_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);

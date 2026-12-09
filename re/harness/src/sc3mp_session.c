@@ -503,7 +503,10 @@ static const char *const k_wrappers[] = { "DDRAW.DLL", "DXGI.DLL", "D3D8.DLL", "
                                           "WINMM.DLL", "DSOUND.DLL", NULL };
 /* environment names that are machine, test-harness or log settings, never sim state */
 static const char *const k_env_skip[] = { "SC3MODS_DIR", "SC3MODS_LIST", "SC3MODS_MULTI", "SC3MODS_LANG", "SC3MODS_ANYLOAD",
-                                          "SC3MODS_OFF", "SC3MODS_LANGTABLES", "SC3_PID", "SC3_SESSION", "SC3RESIZE_WINMEM", NULL };
+                                          "SC3MODS_OFF", "SC3MODS_LANGTABLES", "SC3_PID", "SC3_SESSION", "SC3RESIZE_WINMEM",
+                                          /* mpforce: the force mode at start (a tool state, carried by each net record) and
+                                             the bridge window's test answer (record time only: the record carries the type) */
+                                          "SC3NETMOD_FORCESPAN", "SC3NETMOD_BRIDGEPICK_AUTO", NULL };
 static int env_skipped(const char *name) {
     int i;
     char up[128];
@@ -622,6 +625,14 @@ static char *manifest_build(int *out_len) {
             envs++;
         }
         if (env) FreeEnvironmentStringsA(env);
+    }
+    {   /* MPFORCE (stream mpforce 2026-12-09): which forced-span blocks sc3netmod armed on this PC (an install can turn one
+         * off at start: a slot or site with other bytes, a start-up order race as in ftberlin). A forced drag replays the
+         * same only where the same blocks run, so it is compared like an env switch. */
+        typedef int (__cdecl *CAPF)(void);
+        HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+        CAPF cf = nm ? (CAPF)GetProcAddress(nm, "sc3_force_span_caps") : NULL;
+        if (cf) { mf_add(&m, "env SC3NETMOD_FORCESPAN_ARMED=%08X", (unsigned)cf()); envs++; }
     }
     {   const char *p = g_compare_ini;
         while (p && *p) {

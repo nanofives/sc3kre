@@ -19,8 +19,10 @@
  * re/tools/netmod/bridgeprice_measure.py and editable by hand. Price of a type = the stock price x its factor, rounded to
  * the dollar (integer hundredths, no float). A look not listed takes the factor of the stock family of its length band
  * (minLen 18 long, 10 suspension, 6 arch, else plain; rail: stock_rail). No file or no [factors]: the stock price.
- * Multiplayer: the stock price in a session (sc3mp_running): every PC charges what the stock game charges, whatever
- * bridgeprice.ini each PC holds.
+ * Multiplayer (stream mpforce 2026-12-09): the drag's record carries the recording PC's factor of the type it builds
+ * (sc3_bridgepick_mp_ask in sc3netmod_bridgepick.c), and every PC charges the stock price x that factor at apply, so
+ * the bridgeprice.ini files may differ between PCs. A record without it (the type the apply finds is not the one
+ * predicted): the stock price on every PC.
  * Off: SC3NETMOD_BRIDGEPRICE=0 (sc3mods.ini [env], the "Activar mods" row "Puentes: precio por estructura"). */
 
 #define BPR_MAX 64
@@ -67,13 +69,18 @@ static int bpr_find(const char *look) {
     return -1;
 }
 
-/* the factor (hundredths) of a look; 100 when off or in a multiplayer session */
-static int bpr_f100(const char *look, int minlen, int net) {
+/* the factor (hundredths) of a look in THIS PC's bridgeprice.ini; 100 when off. MPFORCE (stream mpforce 2026-12-09): a
+   session records the recording PC's factor of the picked look with the drag (sc3_bridgepick_mp_ask) and every PC
+   charges that at apply (bp_question); bpr_f100 itself keeps answering 100 in a session */
+static int bpr_f100_local(const char *look, int minlen, int net) {
     int f;
-    if (!g_bpr_on || sc3mp_running()) return 100;
+    if (!g_bpr_on) return 100;
     if ((f = bpr_find(look)) >= 0) return f;
     f = bpr_find(net == 2 ? "stock_rail" : minlen >= 18 ? "stock_long" : minlen >= 10 ? "stock_susp" : minlen >= 6 ? "stock_arch" : "stock_plain");
     return f >= 0 ? f : 100;
+}
+static int bpr_f100(const char *look, int minlen, int net) {
+    return sc3mp_running() ? 100 : bpr_f100_local(look, minlen, net);
 }
 
 static LONG bpr_price(LONG stock, int f100) {

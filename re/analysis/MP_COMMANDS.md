@@ -173,6 +173,7 @@ key3    = 3 x u32   (type, group, instance)
 | cityname | 29 | u8 field (0 city name, 1 description, 2 mayor), u16 n, n chars (mpactions) |
 | multi | 30 | coord3 coord, key3 x 4 (the tool's piece order), u8 free = 61 bytes (mpactions) |
 | ramp | 31 | u32 cost, u8 n (always 3), n x {i32 x, i32 z, i32 y} (mpactions) |
+| netrows | 32 | u8 nrows, u32 cell cost (path +0x94), nrows x {u16 len, `net` body} (mpforce, section 8) |
 
 Notes for the C side:
 - Record at the same hooks as mpcmd.js (section 3.1), on the game thread, top level only (one depth counter per thread
@@ -312,3 +313,34 @@ lines of both games equal entry for entry). Code: `sc3mp_cmd.c`. Classes and lay
 | Level and water drags | `stroke` 27 with tool class 9 / 8 (section 6.1) | level: the height is read at the press vertex on the live ground at apply (DirtBag vt+0x4c), then CanLevel vt+0xfc, the clearing check vt+0x4c, funds, demolish_t vt+0x5c, Level vt+0x120. Water: per step SIMDIRT 0x10003220's checks and writes on the live ground | proven: `stroke level 1 step(s) ... 1 done ... height 65 read at (251,115)`, water strokes with done and refused steps equal on both. On a slope the stock level tool itself refuses at the press, so nothing is recorded |
 | Disasters from a guest | `msg` 21 (unchanged class) | the host stamps it into the turn, every PC posts it (lockstep disasters) or the host runs it (host-only ones, mpdet) | proven with fire from the guest: the disaster menu's own command body cSC3CmdFireDisaster::Execute (SC3U 0x00411ed8, made by cSC3CmdFactory::CreateCommand 0x00411523 for menu id 0xc26ce54d) posts {0x6373D4E2, 0x621CDA33, 0, 0} through MessagePost; the guest's msg hook sends it to the host and both apply it at the same boundary |
 | Cheat codes | refused while a session runs, chat line `mp.no_cheat` | none | hook: cGZCheatCodeManager vtable 0x004d7900 (.rdata) slot 0x28 SendCheatNotifications 0x0046ac27, the call DoDefaultCheatCodeProcessing 0x0046adbe makes after a match (the cheat dialog's Enter, cSC3CheatCodeEntryDialog::GZOnCommand 0x00428576 -> vt+0x30). Blocking was picked over routing because SendCheatNotifications notifies every registered cIGZMessageTarget (stock and third-party DLLs), so a routed cheat would have to be one class per cheat with a replay for each handler; blocking is one hook with no state |
+
+## 8. Forced spans and one record per drag (stream mpforce, 2026-12-09, protocol v2)
+
+Evidence: `verify/mpforce/RESULTS.md`. Code: `sc3mp_cmd.c` (h_net, sc3mp_net_group, net_apply_row, netrows_apply),
+`sc3netmod_forcespan.c` ("MPFORCE"), `sc3netmod_bridgepick.c` (sc3_bridgepick_mp_ask, session apply in bp_question),
+`sc3resize_roadmenu.c` (rdm_mp_group, untick).
+
+- **`net` tail (v2, always written).** After the asks: u8 xf (0x80 | 2 build over zones), then the force tail
+  `u8 0x46, u8 mode (0 none, 1 tunnel, 2 bridge), u32 bridge look key (0 = the game's own pick), u16 price factor in
+  hundredths`. The mode is the recording PC's `sc3_force_span_get()`, 0 when its block refuses (road / rail only).
+- **Apply.** `sc3_force_span_mp_begin(mode, mine, key, f100)` before the vt+0xf0 call, `_end` after: every PC runs the
+  forced blocks with the recorded mode (the plan is computed from the cells and the terrain, identical in a session),
+  answers their questions yes (ask_answer, as every session question), shows refusals only on the recording PC
+  (`force_span_dialog_later` is quiet for another mayor's record). The local mode comes back after the call.
+- **Bridge type window.** Never at apply. On the recording PC, before the record is sent, h_net calls
+  `sc3_bridgepick_mp_ask`: it predicts the span (forced: the drag minus 4 cells each end; stock: the first run of water
+  cells followed by a dry one), lists the candidates as bp_question does, opens the window when 2+ fit (No = nothing
+  recorded), and returns the look key and this PC's bridgeprice factor. At apply bp_question lays that look when it is
+  among the real span's candidates, at stock price x the recorded factor, else the game's own pick at the stock price.
+  The turn engine does not pump while the window is open (`cmd_busy`).
+- **One drag = one record.** roadmenu's Avenue / Boulevard row loop is bracketed by `sc3mp_net_group(nrows, cell_cost)`
+  / `(0, 0)`. The rows' bodies are kept and sent as one `netrows` record (one row: a plain `net`). Apply = what
+  rdm_build94 does: `sc3_force_span_batch(1)`, `sc3_force_bridge_batch(1)`, `sc3_force_span_rows` (forced rows planned
+  before row 1; 0 = nothing built), each row through the `net` apply, batches closed. One record is one sc3undo journal
+  entry, so a session Ctrl+Z undoes the whole drag (same rules: paused, own action, cells). `SC3MP_NETGROUP=0`: one
+  record per row as before.
+- **Mod-set check.** HELLO's manifest carries `env SC3NETMOD_FORCESPAN_ARMED=<mask>` (`sc3_force_span_caps`: tunnel,
+  bridge, UNDER, FBWATER, chooser, price, question site, MPFORCE): a PC whose block failed to install is refused.
+  `SC3NETMOD_FORCESPAN` (start mode) and `SC3NETMOD_BRIDGEPICK_AUTO` (test answer) are left out of the env compare.
+- **Protocol 2.** A v1 peer would apply the v2 records stock or not at all: HELLO refuses the mix ("protocol version").
+- Off: `SC3NETMOD_MPFORCE=0` (sc3netmod: the old rule, boxes greyed in a session).

@@ -41,7 +41,13 @@
 #include "sc3lang.h"
 #include "sc3mp_mod.h"   /* sc3mp_running(): a multiplayer session */
 
-#define FB_APPROACH 4          /* cells the stock builder needs before / after the span: -4..-1, +1..+4 */
+/* MPFORCE (stream mpforce 2026-12-09): the drag-shaping hooks (slot +0x158 deck pass, the Rail tool's predicate, the
+   FBWATER compute) do not depend on the mode's owner: on the recording PC they shape the drag the record carries (its
+   cells and highlight codes), at sc3mp's apply every PC runs them on the same city. So in a session they stay on unless
+   the session cannot replay forced drags (SC3NETMOD_MPFORCE=0, or an sc3mp.dll without the netrows export). */
+static int fb_mp_drag_off(void) { return force_span_mp_unusable(); }
+
+#define FB_APPROACH 4         /* cells the stock builder needs before / after the span: -4..-1, +1..+4 */
 #define FB_MINCELLS (2 * FB_APPROACH + 1)
 #define FB_RAISE (-2)         /* deck surface = highest band vertex - 2: a stock shore sits 2 above its water */
 
@@ -578,7 +584,7 @@ static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD 
     DWORD i;
     char r;
     (void)edx;
-    if (!g_fbx_on || (net != 1 && net != 2) || !pts || !cnt || cnt > 4096 || sc3mp_running())
+    if (!g_fbx_on || (net != 1 && net != 2) || !pts || !cnt || cnt > 4096 || force_span_mp_off())
         return ((PFN_FtDrag)g_fbx_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
     fbx_build();
     if (g_fb_trace) logf("forcebridge trace: drag net %lu, %lu cells (%d,%d) .. (%d,%d)", net, cnt, (int)pts[0] >> 8,
@@ -712,7 +718,7 @@ static char __fastcall fbx_blocked(BYTE *mgr, void *edx, DWORD net, int x, int z
     long id;
     int k, px = g_fbx_px, pz = g_fbx_pz, c;
     g_fbx_px = x >> 8; g_fbx_pz = z >> 8;
-    if (!r || !g_fbx_on || (net != 1 && net != 2) || sc3mp_running()) return r;
+    if (!r || !g_fbx_on || (net != 1 && net != 2) || fb_mp_drag_off()) return r;
     if (ret >= g_fbx_split0 && ret < g_fbx_split1) return r;   /* the split cuts at the deck, both sides get built */
     id = fbx_cell(mgr, x >> 8, z >> 8, NULL);
     if (id < 0 || (k = fbx_find((DWORD)id)) < 0 || !(c = fbx_cross(k, net))) return r;
@@ -736,7 +742,7 @@ static char __fastcall ub_rail_pred(void *pred, void *edx, void *occ) {
     char r = ((PFN_FbPredT)g_ub_rpred_orig)(pred, edx, occ);
     DWORD ret = (DWORD)_ReturnAddress(), id;
     int k;
-    if (r || !occ || ret < g_ub_cell0 || ret >= g_ub_cell1 || !g_fbx_on || sc3mp_running()) return r;
+    if (r || !occ || ret < g_ub_cell0 || ret >= g_ub_cell1 || !g_fbx_on || fb_mp_drag_off()) return r;
     __try { id = ((PFN_FbId)g_fbx_id)(occ) & 0xffff; } __except (EXCEPTION_EXECUTE_HANDLER) { return r; }
     k = fbx_find(id);
     if ((k >= 0 && g_fbx[k].net == 1) || fb_col_net(id) == 1) {
@@ -1006,7 +1012,7 @@ static char __stdcall fbw_compute(BYTE *path, LONG *st, LONG *en, void **out, LO
     char r = ((PFN_FbCmp)g_fbw_tramp)(path, 0, st, en, out, bounds);
     LONG x0, z0, x1, z1;
     int net, i, n, L, dx, dz, red = 0, water = 0;
-    if (!g_fbw_on || sc3_force_span_get() != 2 || !st || !en || sc3mp_running()) return r;
+    if (!g_fbw_on || sc3_force_span_get() != 2 || !st || !en || fb_mp_drag_off()) return r;
     __try {
         BYTE *b, *e, *hl, *terr, *lay, *pred;
         if (!(net = fbw_net(path))) return r;
@@ -1148,9 +1154,9 @@ static int __stdcall fb_prepare(BYTE *mgr, int **path, int net) {
     InterlockedExchange(&g_fb_on, 0);
     g_fb_nunder = 0;
     if (sc3_force_span_get() != 2 || (net != 1 && net != 2) || !path) return 0;
-    if (sc3mp_running()) {
-        /* a session replays the drag (manager vt+0xf0) from its Apply arguments on every PC, each with its own local
-           mode: forcing here would make the PCs differ, so a session always builds stock (as forcetunnel does) */
+    if (force_span_mp_off()) {
+        /* a session: only sc3mp's apply reaches here with the RECORDED mode (MPFORCE, sc3netmod_forcespan.c); anything
+           else in a session builds stock, as before */
         static int said;
         if (!said) { logf("forcebridge: multiplayer session: forced mode ignored, drags build stock"); said = 1; }
         return 0;
@@ -1625,7 +1631,7 @@ __declspec(dllexport) const char *__cdecl sc3_force_bridge_blocked(int net) {
     if (net != 1 && net != 2)
         return SC3TR(fb_es(), "forcebridge.net", "Puente forzado: solo carreteras y v\xed" "as de tren",
                      "Force bridge: roads and rail only");
-    if (sc3mp_running())
+    if (force_span_mp_unusable())
         return SC3TR(fb_es(), "forcebridge.mp", "El puente forzado no est\xe1 disponible en una partida multijugador",
                      "Force bridge is not available in a multiplayer session");
     return NULL;

@@ -49,8 +49,9 @@ Terraform prices: Raise / LowerTerrain add `units x BudgetLayer GetCost(9) / 4` 
   consumed a road dead end on the run line) and slot +0x13c (place: terrain with `FUN_10009613`, pieces with
   `FUN_10008919` exactly as `FUN_1001c102` does, withdraw, path rewritten to [P0, Pn-1], out = Pn-1). Both chain to the
   value found in the slot.
-- Highway (+0x138) is never forced. A multiplayer session (sc3mp_running) ignores the mode (each PC replays the road
-  Apply with its own local mode; terrain is not in the record). Rail stays stock while SIMNTWRK+0x1c102 is detoured by
+- Highway (+0x138) is never forced. Multiplayer (stream mpforce, 2026-12-09): the `net` record carries the recording
+  PC's mode and sc3mp sets it around the apply on every PC (MP_COMMANDS.md section 8); the plan is computed from the
+  cells and the terrain, which a session keeps identical. Before that, a session ignored the mode. Rail stays stock while SIMNTWRK+0x1c102 is detoured by
   another DLL (thronekidd's MoonRailNative.dll returns "no tunnel" there for network 2 while Lay Moonrail is on).
 
 ## 2b. Round 2 rules (2026-12-06, verify/forcetunnel/RESULTS.md "Round 2")

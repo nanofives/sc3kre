@@ -33,8 +33,9 @@
  *  2. network manager vtable 0x1002c7bc slot +0x94 (road build): when the path is the one laid out above (same object,
  *     same point count), the stock +0x94 runs once per row with the vector narrowed to that row and the row's codes put
  *     back in the highlighter first. Each row is one vt+0xf0 commit: one hand drag (bridge / tunnel question per row,
- *     ROADOVER and sc3netmod unchanged), all inside one tool Apply (sc3undo: one undo step), one `net` record per row in
- *     a multiplayer session (sc3mp_cmd.c h_net records each call with its cells and codes; the replay needs no mode).
+ *     ROADOVER and sc3netmod unchanged), all inside one tool Apply (sc3undo: one undo step). In a multiplayer session
+ *     the rows are ONE record (stream mpforce: sc3mp_net_group around the row loop, class netrows in sc3mp_cmd.c): one
+ *     session undo entry, the forced rows planned together at apply, the recording PC's force mode carried.
  *
  * Side rule (round 4, owner "always centred"): the extra rows are offset across the drag's major axis (x-major when
  * |dx| >= |dz|, so an exact 45 degree drag takes the z offset). Boulevard = the dragged row in the middle, one row each
@@ -421,6 +422,24 @@ static void rdm_row_push(BYTE *hl, const rdm_pt *pt, int b, int e, int row) {
     if (stale && g_rdm_tunhl) hl_push(hl, r, 0);
 }
 
+/* MPFORCE (stream mpforce 2026-12-09): in a multiplayer session the rows of one drag become ONE session record (class
+   netrows, sc3mp_cmd.c), so the session's undo takes the whole drag and the forced rows are planned together on every
+   PC. sc3mp_net_group(nrows, cell cost) before the row loop, (0, 0) after it; without sc3mp.dll (or no session) a no-op. */
+typedef int (__cdecl *RDM_MPGRP)(int, LONG);
+static int rdm_mp_group(int nrows, LONG cell_cost) {
+    HMODULE m = GetModuleHandleA("sc3mp.dll");
+    RDM_MPGRP f = m ? (RDM_MPGRP)GetProcAddress(m, "sc3mp_net_group") : NULL;
+    return f ? f(nrows, cell_cost) : 0;
+}
+/* 0 no session apply, 1 sc3mp applies another mayor's record, 2 this PC's own; -1 no session at all */
+static int rdm_mp_applying(void) {
+    HMODULE m = GetModuleHandleA("sc3mp.dll");
+    int (__cdecl *run)(void) = m ? (int (__cdecl *)(void))GetProcAddress(m, "sc3mp_session_running") : NULL;
+    int (__cdecl *app)(void) = m ? (int (__cdecl *)(void))GetProcAddress(m, "sc3mp_applying") : NULL;
+    if (!run || !run()) return -1;
+    return app ? app() : 1;
+}
+
 /* network manager vt+0x94: road build (path iface, &cost, bounds, a4) */
 static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost, LONG *bounds, DWORD a4) {
     DWORD a[4], r = 0;
@@ -461,6 +480,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
         }
     }
     g_rdm_ask_n = 0;
+    rdm_mp_group(g_rdm_nrows, *(LONG *)(path + 0x94));   /* MPFORCE: one session record for every row */
     InterlockedExchange(&g_rdm_inb, g_rdm_nrows);
     for (k = 0; k < g_rdm_nrows; k++) {
         LONG c = 0;
@@ -480,6 +500,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
         *(BYTE **)(path + 8) = b0; *(BYTE **)(path + 0xc) = e0;
     }
     InterlockedExchange(&g_rdm_inb, 0);
+    rdm_mp_group(0, 0);                                  /* MPFORCE: send the rows (no-op outside a session) */
     if (bb) bb(0);
     if (bf) bf(0);
     if (cost) *cost = sum;
@@ -732,7 +753,8 @@ static DWORD __fastcall rdm_drag_f0(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DW
     if (g_rdm && g_rdm_untick && (net == 1 || net == 2)) {
         rdm_spfn(&sset, &sget);
         mode = sget ? sget() : 0;
-        if (mode && rdm_blocked(mode - 1, (int)net)) mode = 0;   /* a session: forced spans ignored, nothing to untick */
+        if (mode && rdm_blocked(mode - 1, (int)net)) mode = 0;   /* the block refuses (also an old sc3mp in a session) */
+        if (mode && rdm_mp_applying() == 1) mode = 0;   /* MPFORCE: another mayor's drag applied here: our boxes stay */
     }
     r = rz_thiscall_ret(mgr, (void *)g_rdm_f0_orig, a, 8);
     if (mode && (r & 0xff)) {

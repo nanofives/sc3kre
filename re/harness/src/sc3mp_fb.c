@@ -154,6 +154,18 @@ void fb_push(const BYTE *rec, DWORD len, LONG cost) {
         WORD n = *(const WORD *)(b + 20), k;
         for (k = 0; k < n && 22 + (DWORD)(k + 1) * 13 <= blen; k++) { LONG x = rd(b + 22 + 13 * k), z = rd(b + 26 + 13 * k); add_rect(x, z, x, z); }
         break; }
+    case 32: if (blen >= 5) {                                               /* mpforce netrows: every row's cells */
+        DWORD at = 5;
+        int r, nr = b[0];
+        for (r = 0; r < nr && at + 2 <= blen; r++) {
+            WORD l = *(const WORD *)(b + at), n, k;
+            const BYTE *rb = b + at + 2;
+            at += 2 + l;
+            if (at > blen || l < 22) break;
+            n = *(const WORD *)(rb + 20);
+            for (k = 0; k < n && 22 + (DWORD)(k + 1) * 13 <= l; k++) { LONG x = rd(rb + 22 + 13 * k), z = rd(rb + 26 + 13 * k); add_rect(x, z, x, z); }
+        }
+        break; }
     case 4: if (blen >= 12) {                                               /* building: coord + the tool's footprint */
         LONG x = rd(b) >> 8, z = rd(b + 4) >> 8;
         int w = 0, d = 0;

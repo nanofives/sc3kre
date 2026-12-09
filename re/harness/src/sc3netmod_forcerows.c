@@ -35,7 +35,7 @@ static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const
     int nfr = 0, same = 1, l0 = 1 << 30, l1 = -(1 << 30), d_lo = 0, d_hi = 0;   /* stream lowbank: rows for fb_level_batch */
     BYTE surf = 0, f_surf = 0;                    /* deck surfaces: this row, the first row (FBPIPES, forcebridge r3) */
     int s_axis = g_fb_axis, s_fixed = g_fb_fixed, s_lo = g_fb_lo, s_hi = g_fb_hi, s_nunder = g_fb_nunder;
-    if (!g_fb_armed || (net != 1 && net != 2) || sc3mp_running()) return 1;
+    if (!g_fb_armed || (net != 1 && net != 2) || force_span_mp_off()) return 1;
     for (k = 0; k < nrows && res; k++) {
         const DWORD *p = pts + 3 * rb[k];
         int cnt = re[k] - rb[k], i, sx = 1, sz = 1, x0, z0, lo = 1 << 30, hi = -(1 << 30), reuse;
