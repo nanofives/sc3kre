@@ -163,7 +163,7 @@ the record `0x100051b8` reads base+0x2d8 (measured: a read at +0x2c8 found nothi
 | Deuda (bonos) | 1 | int64 budget+0x590 (vt+0x60) |
 | Empleos/Trab. | jobs, workers | Desempleo's inputs [CONFIRMED @ SIMMISC 0x100285bb]: valve 7000 vt+0x2c; trunc(valve 3000 vt+0x28 * res vt+0x7c float). Berlin: 425,561 jobs, 794,278 x 0.647 = 513,898 workers |
 | Escuelas / Universidades / Hospitales | users vs capacity | res iface (city vt+0x17c, vtable SIMRCI 0x1004c99c): vt+0x50 / +0x64, vt+0x58 / +0x68, vt+0x48 / +0x60. Berlin: 155,982 / 120,000 pupils, 50,140 / 39,000 patients |
-| Basura | made, landfill, recycled, incinerated, exported | SIMECO rings +0x1a8, +0x3e8, +0x388, +0x328, +0x268 |
+| Basura | made, landfill, recycled, incinerated, exported, burnt for power (line 31) | SIMECO rings +0x1a8, +0x3e8, +0x2c8, +0x328, +0x268, +0x388 (garbgraph 2026-12-09: recycled read +0x388 = converted to energy before) |
 | Sin energia | unpowered tiles | power iface vt+0x60 |
 | Abandonados | abandoned tiles | city vt+0x14c (vtable SIMRCI 0x1004d1e0, checked at run time) vt+0x54. Berlin: 0..54 per month |
 

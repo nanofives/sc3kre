@@ -49,7 +49,7 @@
  * SC3RESIZE_GRAPHNEW=0: none of this is installed (the 16 stock graphs, as before). SC3RESIZE_GRAPHNEW_LOG=1 logs every
  * monthly push. SC3RESIZE_GRAPHTABS=0: no tabs, every checkbox in one grid (the 10-30 page, rows run past the radios). */
 static int   g_graphnew = 1, g_gn_log, g_graphtabs = 1;
-#define GN_LINES 31
+#define GN_LINES 32
 #define GN_GROUPS 14
 #define GN_ID0   0x7A3C0100u           /* line i: checkbox id GN_ID0 + i, label id GN_ID0 + 0x40 + i, dummy GN_ID0 + 0x80 + i */
 #define GN_STKDUMMY 0x7A3C0200u        /* + k: a stock series kept off the chart (other tab) */
@@ -91,7 +91,10 @@ static const GN_LINE k_gn[GN_LINES] = {
     { SC3KEY("graphs.incinerated"), "Incinerada", "Incinerated", 11, 0xD02020 },
     { SC3KEY("graphs.exported"), "Exportada", "Exported", 11, 0x2060C0 },
     { SC3KEY("graphs.unpowered"), "Sin energ\xed""a", "Unpowered", 12, 0xE09000 },
-    { SC3KEY("graphs.abandoned"), "Abandonados", "Abandoned", 13, 0x806040 } };
+    { SC3KEY("graphs.abandoned"), "Abandonados", "Abandoned", 13, 0x806040 },
+    /* garbgraph 2026-12-09: line 26 was the "converted to energy" ring under the "Recycled" label; that ring has its
+       own line now and line 26 reads the recycled ring (k_gn_garb) */
+    { SC3KEY("graphs.burnt_for_power"), "A energ\xed""a", "Burnt for power", 11, 0xE0A000 } };
 static const SC3TXT k_gn_grp[GN_GROUPS] = {
     { SC3KEY("graphs.grp_income_expenses"), "Ingresos/Gastos", "Income/Expenses" },
     { SC3KEY("graphs.grp_power_sup_dem"), "Energ\xed""a of./dem.", "Power sup./dem." },
@@ -556,7 +559,8 @@ static void gn_snapshot(void) {
 
 static DWORD g_gn_snaptick;   /* GetTickCount of the last snapshot (0 = none) */
 
-/* "<sc3>.graphs" from a snapshot (ver 2: GN_LINES records, each with its id; ver 1 had 11) */
+/* "<sc3>.graphs" from a snapshot (ver 2: GN_LINES records, each with its id; ver 1 had 11, ver 2 before garbgraph 31:
+   an older reader skips the ids it does not know, and the reader below remaps a file with no record 31) */
 static int gn_write_file(const char *sc3, const GN_REC *snap, int key) {
     char side[MAX_PATH + 8];
     HANDLE h;
@@ -653,6 +657,13 @@ static int gn_read_file(const char *sc3, int key, GN_REC *out, int *have, int *f
                 if (i < 0 || i >= GN_LINES) continue;
                 out[i] = r; have[i] = 1; n++;
             }
+        /* garbgraph 2026-12-09: a file written before line 31 existed (no record 31) kept the converted-to-energy ring
+           under record 26. That history is the "Burnt for power" line now, and "Recycled" starts from the game's
+           recycled ring (12 months seeded, the 10 / 100 year views at their mean) like any line with no record. */
+        if (have[26] && !have[31]) {
+            out[31] = out[26]; out[31].id = GN_ID0 + 31; have[31] = 1; have[26] = 0;
+            logf("GRAPHNEW> %s: older history, record 26 (converted to energy) read as line 31, Recycled seeded", side);
+        }
     }
     CloseHandle(h);
     return n;
@@ -742,8 +753,18 @@ static void gn_budget_month(BYTE *b, int ci, double *in, double *ex) {
  *    trunc(valve 3000 vt+0x28 * res vt+0x7c (float)).
  *  - schools / colleges / hospitals: city vt+0x17c = SIMRCI residential iface (vtable 0x1004c99c): pupils vt+0x50 vs
  *    capacity vt+0x64, students vt+0x58 vs vt+0x68, patients vt+0x48 vs vt+0x60 (worker read 2026-11-02).
- *  - garbage: SIMECO base (iface - 0x1c) int64 rings, slot ci: made +0x1a8, exported +0x268, incinerated +0x328,
- *    recycled +0x388, to landfill +0x3e8 [CONFIRMED @ SIMECO 0x10007b5d]; names as LANDFILL.md.
+ *  - garbage: SIMECO base (iface - 0x1c) int64 month rings of 12, slot ci. 0x10007b5d copies the month accumulators
+ *    into them and adds each ring into the running total 0x60 bytes x ring index further on (base +0x170 + 8 * ring =
+ *    iface +0x154.., the getters slots 46..52, GZCOM_INTERFACE_CATALOGUE 15b) [CONFIRMED @ SIMECO 0x10007b5d]:
+ *      ring +0x1a8 produced (acc +0x448 minus abduction +0x480), +0x208 imported (+0x450), +0x268 exported (+0x458),
+ *      +0x2c8 recycled (+0x460), +0x328 incinerated (+0x468), +0x388 converted to energy (+0x470), +0x3e8 landfilled
+ *      (+0x478). Recycled-last-month getter 0x1000927a reads iface +0x2ac = base +0x2c8, converted-to-energy getter
+ *      0x10009308 reads iface +0x36c = base +0x388 [CONFIRMED]. Writers: +0x460 = produced * base float +0x164 (the
+ *      recycling-centre ratio, set by 0x10007fd4 from the recycling-centre list) in the tick 0x10008249; +0x470 and
+ *      +0x468 = the first and second reserve drained by the router 0x100094a2. Until garbgraph (2026-12-09) line 26
+ *      "Recycled" read +0x388 (converted to energy): LANDFILL.md / SIMECO.md called the router's first reserve
+ *      "recycling". The ordinances (Trash Presort, Tire Recycling, Backyard Composting, Paper Reduction) cut the
+ *      produced amount per cell before any of this and are in no ring [CONFIRMED @ 0x10008249].
  *  - abandoned tiles: city vt+0x14c = SIMRCI zone layer (vtable 0x1004d1e0) vt+0x54 [worker read, UNCERTAIN until the
  *    vtable check passes in a run]. */
 static BYTE *gn_next(BYTE *n) {   /* FUN_10003354: left +8, parent +4, right +0xc, NULL leaves */
@@ -755,7 +776,9 @@ static BYTE *gn_next(BYTE *n) {   /* FUN_10003354: left +8, parent +4, right +0x
     return n;
 }
 
-static const DWORD k_gn_garb[5] = { 0x1a8, 0x3e8, 0x388, 0x328, 0x268 };   /* lines 24..28 */
+#define GN_GARB 6
+static const DWORD k_gn_garb[GN_GARB] = { 0x1a8, 0x3e8, 0x2c8, 0x328, 0x268, 0x388 };   /* rings of k_gn_garb_ln */
+static const int   k_gn_garb_ln[GN_GARB] = { 24, 25, 26, 27, 28, 31 };   /* made, landfill, recycled, incin., exp., power */
 
 static void gn_values(GN_CTX *c, int ci, double *v) {
     static const DWORD vid[3] = { 3000, 5000, 8000 };
@@ -803,7 +826,7 @@ static void gn_values(GN_CTX *c, int ci, double *v) {
         LONG ma = (LONG)ho_v(c->po, 0x84, 0, 0, 0, 0, 0, 0), mw = (LONG)ho_v(c->po, 0x88, 0, 0, 0, 0, 0, 0);
         v[9] = (LONG)ho_v(c->po, 0x78, 0, 0, 0, 0, 0, 0) * 100.0 / (ma > 0 ? ma : 11000);
         v[10] = (LONG)ho_v(c->po, 0x7c, 0, 0, 0, 0, 0, 0) * 100.0 / (mw > 0 ? mw : 11000);
-        for (k = 0; k < 5; k++) v[24 + k] = (double)*(__int64 *)(base + k_gn_garb[k] + ci * 8);
+        for (k = 0; k < GN_GARB; k++) v[k_gn_garb_ln[k]] = (double)*(__int64 *)(base + k_gn_garb[k] + ci * 8);
     }
     if (c->res) {
         v[18] = (double)ho_v(c->res, 0x50, 0, 0, 0, 0, 0, 0); v[19] = (double)ho_v(c->res, 0x64, 0, 0, 0, 0, 0, 0);
@@ -910,8 +933,9 @@ static void gn_seed(const int *have) {
     }
     if (c.po) {
         BYTE *base = c.po - 0x1c;
-        for (i = 0; i < 5; i++) for (k = 0; k < 12; k++) m[24 + i][k] = (double)*(__int64 *)(base + k_gn_garb[i] + ((ci - k + 12) % 12) * 8);
-        for (i = 0; i < 5; i++) seeded[24 + i] = 1;
+        for (i = 0; i < GN_GARB; i++)
+            for (k = 0; k < 12; k++) m[k_gn_garb_ln[i]][k] = (double)*(__int64 *)(base + k_gn_garb[i] + ((ci - k + 12) % 12) * 8);
+        for (i = 0; i < GN_GARB; i++) seeded[k_gn_garb_ln[i]] = 1;
     }
     for (i = 0; i < GN_LINES; i++) {
         double mean = 0;
@@ -1002,6 +1026,16 @@ static void gn_record(void *cal, BYTE *budget) {
         int n = wsprintfA(t, "GRAPHNEW> %d-%02d pushed:", yr, ci + 1);
         for (i = 0; i < GN_LINES; i++) n += wsprintfA(t + n, " %ld", (long)(v[i] < 0 ? v[i] - 0.5 : v[i] + 0.5));
         logf("%s", t);
+    }
+    if (g_gn_log) {   /* garbgraph: the game's own "last month" getters (SIMECO iface vtable 0x1001b984 slots 53..59) */
+        GN_CTX g;
+        gn_ctx(&g, budget);
+        if (g.po)
+            logf("GRAPHNEW> %d-%02d game garbage last month: produced %lu imported %lu exported %lu recycled %lu incinerated %lu "
+                 "to-energy %lu landfilled %lu", yr, ci + 1, ho_v(g.po, 0xd4, 0, 0, 0, 0, 0, 0), ho_v(g.po, 0xd8, 0, 0, 0, 0, 0, 0),
+                 ho_v(g.po, 0xdc, 0, 0, 0, 0, 0, 0), ho_v(g.po, 0xe0, 0, 0, 0, 0, 0, 0), ho_v(g.po, 0xe4, 0, 0, 0, 0, 0, 0),
+                 ho_v(g.po, 0xe8, 0, 0, 0, 0, 0, 0), ho_v(g.po, 0xec, 0, 0, 0, 0, 0, 0));
+        gn_ctx_free(&g);
     }
 }
 
