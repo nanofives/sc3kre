@@ -1,4 +1,119 @@
-# avjunc: junctions on one-way avenues (milestone 2, built, 2026-10-19)
+# avjunc round 2026-12-10: avenues reverting near a new road (item 4), avenue x diagonal avenue junction (item 3)
+
+Round `re/sessions/ROUND_2026-12-10_owner_tests.md`, items 3 and 4 (owner_03 / owner_04, local only). Workspace
+`dev/avjunc` (branch child/avjunc from main 4539d678, not committed). Flat sandbox `xsect_sandbox_clear.sc3`, posted
+input and game-thread calls only, windowed. Cell dumps and logs: `verify/avjunc/lab/` (local evidence, not for the repo:
+the logs hold full paths).
+
+## Verdict
+
+| item | cause | fix | proof |
+|---|---|---|---|
+| 4 avenues turn two-way when a road is built nearby | DAV's main pass runs before AVX and AVL and asks `avl_band_ok()` whether the straight avenue a diagonal crosses or bends into converts. That predicate reads the grid as it stands, so a new stock 43 crossing on that avenue (AVX boxes it later in the same pass) reads "two-way". DAV then reverted the whole diagonal (or gave it the DAVTWO two-way look), AVL found the crossing gone and refused the straight bands on both sides, and the post-AVL pass agreed | **DAVKEEP** (`sc3netmod_dav.c`, `SC3NETMOD_DAVKEEP=0` off): a band whose cells already hold exactly what DAV would write is kept on the main pass when that prediction is its only refusal; the post-AVL pass (AVL's real decision, `avl_dir`) still decides | A/B below: 145 / 86 cells changed away from the road before, 0 / 0 after; save + reload 0 / 0; bulldozing the road gives back the exact cells; old save loads identically |
+| same cause for NEW bands (diagpanel finding 1) | a straight avenue drawn between a road and a diagonal bend in one edit: DAV predicted two-way, wrote DAVTWO twins, AVL refused the straight band at the twins | **DAVDEFER** (`SC3NETMOD_DAVDEFER=0` off): in an edit pass a changed band with only that refusal is written one-way and the post-AVL pass decides (it reverts or gives the DAVTWO look when AVL really refuses) | item 5 layout below: twins 18 -> 0, the straight part one-way |
+| 5 avenue x avenue boxed only after reload (diagpanel finding 2, orchestrator) | `avx_run` reads the grid once and decides every box on it. The avenue crosses a straight avenue and, two cells on, a road, in one edit: the road crossing is still stock 43 when the avenue x avenue box is judged, so it is not found; AVX then boxes the road crossing only. The load run sees the road box already there and boxes both | **AVXTWICE** (`sc3netmod_avx.c`, `SC3NETMOD_AVXTWICE=0` off): in an edit, a run that wrote cells runs once more on the grid it left | box at the edit (20807 / 21772 / 21773 / 20800), all 54 straight cells one-way, edit vs save + reload 0 of 128 cells differ, load writes 0 |
+| 3 "this intersection" (owner_03) | the junction converts in every orientation (12 shapes below). Its paved box sampled stock 43's interior folded every 160 lane units; 43's blotches, a third of a cell wide, repeated over the 2 x 4 cell box as a grid of grey squares | box asphalt repainted (`diagave_paint.SmoothStock`): 43 high-passed (radius 1.2 px at zoom 4, grain clamped to +-8 levels) around road 29's lane asphalt, so the box matches the roads entering it. diagonal_avenue 0.9.1, art of 36 pieces 20553..20588 only (ids, lanes, templates unchanged) | in game, 4 views, 12 shapes, reload, stock game |
+
+Deciding code: piece writes go through the game's writer FUN_10008919 (SIMNTWRK 0x10008919) and the stock retile
+FUN_100151f1 (manager vt+0xb0); the pass order is `rb_pass` (sc3netmod_rbt.c: dbv, dav, avx, bv, rbt9, hwave, avl with
+its post phase), the predicate `avl_band_ok` (sc3netmod_avl.c), the refusal `STRAIGHT_OK` in `dav_pass`.
+
+## Item 4: repro and A/B (verify/avjunc/item4.py, run_item4.sh)
+
+Two shapes, snapshots of piece.state over a 61 x 61 cell neighbourhood before and after each step:
+- cross: straight avenue A along z (x 65/66) crossed by a 30-row diagonal avenue D; then a lone road touching nothing;
+  then one road crossing A 19 rows from the junction.
+- bend: D (16 rows) bending into a straight avenue C along z (x 141/142); then a lone road; then one road crossing C
+  20 rows below the bend.
+
+"near" = within one cell of the new road; "far" = anything else.
+
+| run | lone road: near / far | road across the avenue: near / far |
+|---|---|---|
+| fix off (`SC3NETMOD_DAVKEEP=0`), cross | 5 / 0 | 35 / **145** (D back to the stock 43 / 11203 ladder, A two-way on both sides) |
+| fix off, bend | 5 / 0 | 35 / **86** (D DAVTWO look, C two-way) |
+| DAVKEEP, cross / bend | 5 / 0, 5 / 0 | 35 / 0, 35 / 0 |
+| DAVKEEP + DAVDEFER, cross / bend | 5 / 0, 5 / 0 | 35 / 0, 35 / 0 |
+
+Fix-off log (cross): `dav: edit: band axis 0 from (50,50) with 0 junction cell(s), 1 crossing(s) left to the stock
+tiler: the straight avenue it crosses stays two-way`, then `avl: edit: band along z from (65,79) rows -11..5 stays
+two-way: ... back end (65,67) 11204.1 + (66,67) 39.2 is not a U-turn pair`, `avl: edit pass ...: 6 cell(s) written,
+15 reverted`. With the fix: `dav: edit: band axis 0 from (50,50), 30 row(s), unchanged: the straight avenue it crosses
+at (65,67) reads two-way before the other blocks wrote - kept, the post-AVL pass decides (DAVKEEP)` and
+`avl: edit: band along z from (65,79) rows -12..5 -> one-way (ends: join or edge / join or edge)`.
+In the fix-off run the drag call did not answer for 120 s (the DAV revert ran during it); with the fix it answers at once.
+
+Orchestrator's checks (fix on):
+1. Save + reload (`item4_checks.py save` / `reload`): both shapes 0 cells differ from the state as saved; load pass
+   `dav: load: ... 0 written`, `avx: load run: ... 0 cell(s) written, 0 reverted`.
+2. Bulldoze the crossing road (posted bulldozer, `roadover_drive.py`, the two cells it shares with the avenue kept):
+   both shapes 0 cells differ from the state before the road. (`nb_drive remove` answered "removed" and left the
+   cells: do not use it for this.)
+3. Old save `stage/sandbox_1117c/xsect_sweep_built.sc3` (11-17 build, avenue x diagonal crossings and T's): 3,855
+   network cells, fix off vs on **0 differ**; DAVKEEP / DAVDEFER never fire at load. That save is older than the
+   current packages, so the load pass upgrades it in both runs alike (DAV 194 cells written over 90 bands, AVL 128).
+   A save made by this build reloads with 0 written (check 1).
+
+## Item 5 and DAVDEFER: diagpanel's layout (verify/avjunc/item5.py)
+
+Read from diagpanel's grid (`verify/diagpanel/work/grid_before_save.txt`): straight avenue x 128/129 (z 20..45), road
+x 132, then a bent avenue as two drags (rows z 24 / 25 from x 122, then the diagonal staircases to z 30 / 31).
+
+| switches | S x bent avenue crossing | straight cells 11204 / 21700 | DAVTWO twins | log |
+|---|---|---|---|---|
+| all off (as main) | stock 43 / 39 | 60 / 0 | 18 | `avl: ... band along x from (134,24) rows 0..5 stays two-way: forward end (140,24) 21835.0 [claimed] ...`; `band along z from (128,21) ... forward end (128,23) 39.2 + (129,23) 39.0 is not a U-turn pair` |
+| DAVKEEP + DAVDEFER | stock 43 / 39 | 48 / 12 | 0 | `dav: ... (DAVDEFER)`, `avl: band along x from (134,24) rows 0..5 -> one-way` |
+| + AVXTWICE (default) | AVX box 20807 / 21772 / 21773 / 20800 | 0 / 54 | 0 | `avx: edit run: 2 junction box(es), 0 corner junction(s), 18 cell(s) written` (second run) and every band `-> one-way` |
+
+Save + reload of the last: 0 of 128 cells differ, `avx: load run: 2 junction box(es) ... 0 cell(s) written`,
+`avl: load pass ... 0 cell(s) written`. Picture `owner_shots/item5_before_after.jpg`.
+
+## Regression: the 77-case junction sweep (verify/avjunc/sweep.py = orthfix's driver, compare.py)
+
+Fresh sandbox per run, every case built in order, then every slot re-read at the end.
+- base (`SC3NETMOD_DAVKEEP=0 SC3NETMOD_DAVDEFER=0`, build without AVXTWICE) vs DAVKEEP + DAVDEFER: **77 same, 0 changed**
+  (DAVKEEP fired 2 times, DAVDEFER 3 times).
+- base vs DAVKEEP + DAVDEFER + AVXTWICE: **77 same, 0 changed**.
+Some drags got no reply within 90 s in both configurations (the driver carries on; the cells were still identical).
+
+## Item 3: every orientation, new box art (verify/avjunc/item3.py)
+
+12 shapes: the crossing (X) with the straight avenue along x or z and the diagonal on axis 0 or 1, and the T (diagonal
+ending on the straight avenue) in those 4 combinations from either side. All 12 convert with a DAV template
+(`1 crossing(s)`), every straight avenue cell one-way 21700, no stock 43 / 39 left, in the order straight first.
+owner_03 is the T seen in a view where the diagonal runs across the screen: the box is 2 x 4 cells there.
+
+Pictures (`owner_shots/`, JPEG 1400 px; item 4: `item4_before_after.jpg`): `item3_T_before_after.jpg`, `item3_X_before_after.jpg` (4 views, 0.9.0 above,
+0.9.1 below), `item3_all12_after_view2.jpg`.
+
+- Save + reload: 12 shapes, 1,206 variant tiles, 0 cells differ, load pass 0 written.
+- Stock game (`sc3dev run -Stock`): the save loads, the shapes draw as stock pieces (two-way 11204, 43 ladder).
+- Lanes: unchanged from 0.9.0 (every non-art file of the pack identical except manifest.json): straight through and
+  all 8 turns per crossing kind, checked offline by avdiag (19,336 joins, 0 problems). **Not run: cars through the
+  junction in game** (the sandbox has no population).
+- Repaint method proven: `diagave.py xrepaint --check` with the old asphalt reproduces the shipped frames byte for byte
+  (360 / 360 frames, kinds TSX, XSZ).
+
+## Files
+
+Worktree `dev/avjunc/wt` (uncommitted):
+- `re/harness/src/sc3netmod_dav.c`: DAVKEEP + DAVDEFER blocks; `re/harness/src/sc3netmod_avx.c`: AVXTWICE (avx_run
+  wraps the old body, now avx_run1). Gitignored path: `git add -f`.
+- `re/tools/netmod/diagave_paint.py`: `SmoothStock`, `paved()` uses it (`DIAGAVE_PAVE_SMOOTH=0` = old asphalt).
+- `re/tools/netmod/diagave.py`: `xrepaint` command.
+- `re/tools/netmod/examples/diagonal_avenue/manifest.json` (0.9.1), `README.md` (box asphalt paragraph).
+- (Tracked `re/tools/netmod/__pycache__/*.pyc` rewritten by tool runs were restored: not changes.)
+
+MAIN: `verify/avjunc/{item3,item4,item4_checks,item5,defer,dumpall,sweep,compare}.py`, `run_item4.sh`, `run_sweep.sh`,
+`launch.sh`, this file. New art (gitignored): `dev/avjunc/work/diagonal_avenue/art/<20553..20588>/`.
+
+Release step (not done): copy those 36 art folders and the 0.9.1 manifest into `stage/src/mods/netmod/packs/diagonal_avenue`
+and run `netpack.py remanifest <pack with the 0.9.1 manifest> --tree stage/src --allow-tree` (one rebuild; done this way
+in `dev/avjunc/tree`, log `dev/avjunc/work/remanifest1.log`).
+
+---
+
+# Earlier stream: avjunc: junctions on one-way avenues (milestone 2, built, 2026-10-19)
 
 Plan `verify/avjunc/PLAN.md`; conventions `re/analysis/AVENUE_LANES.md` (avcore). Built on child/avcore 4c7e510. Owner
 sheet `MAIN\verify\avjunc\owner_shots\avjunc_sheet.png` (game), plan `avjunc_plan.png`. Test tree
