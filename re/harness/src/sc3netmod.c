@@ -162,6 +162,7 @@ static int table_read(const char *path) {
             !strncmp(p, "bvr ", 4) || !strncmp(p, "bvo ", 4) ||
             !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4)) continue;   /* task boulevard, avslope, avends F3, orthfix (BVXART: bvq), roadmenu r4 (BVB: bvb) */
         if (!strncmp(p, "sle ", 4)) continue;            /* task slopeend: SLE lines, read by rbt_install */
+        if (!strncmp(p, "twt ", 4)) continue;            /* stream avtunnel: TWT lines, read by rbt_install */
         if (!strncmp(p, "spb ", 4)) continue;            /* stream spbridge: SPB lines, read by rbt_install */
         if (!strncmp(p, "ubx ", 4)) continue;            /* stream underbridge2: UNDER lines, read by fbx_build */
         if (!strncmp(p, "rbt9 ", 5)) continue;           /* RBT9 lines, read by rbt_install (task bigrbt) */
@@ -1524,6 +1525,7 @@ static int netramp_install(BYTE *m) {
 #include "sc3netmod_hwsc.c"         /* task hwyscurve: HWSC, highway S-curve over a one-cell offset (SC3NETMOD_HWSC=0) */
 #include "sc3netmod_hwfork.c"       /* task berlint: HWFORK, the highway fork T Berlin ships as 15149 (SC3NETMOD_HWFORK=0) */
 #include "sc3netmod_sle.c"          /* task slopeend: SLE, rounded road ends on slopes (SC3NETMOD_SLE=0) */
+#include "sc3netmod_twt.c"          /* stream avtunnel: TWT, twin / triple road tunnel portals (SC3NETMOD_TWT=0) */
 #include "sc3netmod_avl.c"          /* task avcore: AVL, one-way avenue halves on RBT's hooks (SC3NETMOD_AVL=0) */
 #include "sc3netmod_avp.c"          /* task avpaint: AVP, the avenue look on bands AVL leaves two-way (SC3NETMOD_AVP=0) */
 #include "sc3netmod_abt.c"          /* stream bridgelanes: ABT, avenue / boulevard look at bridge approaches (SC3NETMOD_ABT=0) */

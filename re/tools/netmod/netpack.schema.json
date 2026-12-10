@@ -301,6 +301,11 @@
       "items": {"type": "string", "pattern": "^spb [0-9]+ [0-9]+ [123] [xz]$"},
       "description": "Stream spbridge: raw sc3netmod table lines of the SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 5): `spb <variant> <base> <mask> <axis>` = a ROAD variant of the road bridge piece <base> (a deck along x or z) whose side A (mask 1: the edge v = 0 / u = 0 in slot 0), side B (2) or both (3) is open: no railing, tower leg, truss or cables there. SPB writes them on parallel road bridges side by side, so the rows draw as one deck."
     },
+    "tunnel_twin_lines": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^twt (63|64) [0-9]+ [0-9]+ [0-9]+$"},
+      "description": "Stream avtunnel: raw sc3netmod table lines of the TWT block (sc3netmod_twt.c): `twt <road tunnel portal 63 | 64> <a> <b> <ab>`, ROAD variants of that portal from this package with the camera-facing side face (layer 1) left out in the first front-view slot (a), the second (b) or both (ab); written after every road retile and city load where the neighbour on that face's side holds a portal of the same axis, state and height."
+    },
     "road_end_lines": {
       "type": "array",
       "items": {"type": "string", "pattern": "^sle [0-9]+( [0-9]+){6}$"},
