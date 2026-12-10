@@ -1217,8 +1217,10 @@ def build_piece(pid, axis, mask, frames0, frames1):
 # --------------------------------------------------------------------------------------------- package build
 
 PACKAGE = "bridge_onepiece"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 NAME = {"*": "Bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente unido al de al lado"}
+OW_NAME = {"av": {"*": "Bridge deck, one piece, one way", "ENGLISH": "Tablero de puente unido, sentido único"},
+           "bv": {"*": "Boulevard bridge deck, one piece", "ENGLISH": "Tablero de puente de bulevar unido"}}
 
 
 # pieces without a layer 1 that still carry an edge curb / girder (the median a pair shows at its ends): the arch and
@@ -1241,21 +1243,87 @@ def art_pieces():
 STOCK_RAMPS = set()                        # 0.1.0 kept 18051 / 18050 stock; 0.2.0 builds them (ramp_open_frames)
 
 
-def build(pack, only=None, zooms=range(5)):
+# stream bvdeck (round 2026-12-11): one-way forms. Per one-piece slot idx, 5 ids OW_ID0 + 5 idx + k, k = OW_KINDS index:
+# avenue row with side A / B open (art = masks 1 / 2), boulevard outer row A / B (bvdeck_art.outer: the land's dashed
+# third-lane divider), boulevard middle (bvdeck_art.middle / trees: 20701's median). Lanes: owlanes.py (2 lanes one way
+# on avenue / outer rows, the middle's third lanes at z 14 / 241). Lines `spb <id> <look> <4..8> <axis>`; sc3netmod SPB
+# writes them only where AVB / BVB accepted both ends in one-way mode. Grant 43000..44499 (NETPACK.md 11).
+OW_ID0 = 43000
+OW_KINDS = ("avA", "avB", "bvoA", "bvoB", "bvm")
+OW_MASK = {"avA": 4, "avB": 5, "bvoA": 6, "bvoB": 7, "bvm": 8}
+OW_PACKAGE_NOTE = (" 0.5.0 (stream bvdeck, round 2026-12-11): one-way forms 43000..43229, 5 per piece (avenue row A / "
+                   "B, boulevard outer row A / B with the flat boulevard's dashed third-lane divider, boulevard middle "
+                   "with its grass median and trees), lanes 2 each way on avenue rows, 3 on a boulevard (owlanes.py); "
+                   "SPB writes them only on bridges whose land ends both convert one-way (AVB / BVB one-way mode), else "
+                   "the forms above, unchanged.")
+
+
+def ow_variant_id(index, kind):
+    return OW_ID0 + 5 * index + OW_KINDS.index(kind)
+
+
+def ow_forms(pid, axis, base_forms, f0, f1, recolour=None):
+    """-> {kind: frames} of the boulevard forms (bvoA / bvoB / bvm) from the built mask 1 / 2 / 3 forms (base_forms
+    {mask: frames}, before any recolouring: bvdeck_art samples the deck's own asphalt and lines). recolour(img) is
+    applied to the result (the material packages)."""
+    import bvdeck_art as BD
+    forms, _ = BD.bv_forms(pid, axis, f0, f1, base_forms=dict(base_forms))
+    if recolour:
+        forms = {k: {kk: (recolour(im, kk), LT) for kk, (im, LT) in fr.items()} for k, fr in forms.items()}
+    return forms
+
+
+def ow_lane_entry(pack, pid, axis, kind, vid):
+    """-> the manifest `lanes` entry of a one-way form; the spec is shared by every piece of its group (deck / ramp,
+    axis, kind, corner altitudes): one file ow_<axis>_<deck|ramp>_<kind>_<alt>.lanes.json in the package folder."""
+    import owlanes
+    sp = owlanes.spec(pid, axis, kind, 0)
+    ramp = pid in owlanes.RAMPS_X or pid in owlanes.RAMPS_Z
+    name = "ow_%s_%s_%s_%s.lanes.json" % (axis, "ramp" if ramp else "deck", kind,
+                                          "_".join(str(a) for a in sp["alt"]).replace("-", "m"))
+    sp["piece"] = 0
+    sp["_comment"] = "bvdeck (owlanes.py): one-way one-piece form, %s %s, %s (piece set by the manifest entry)" % (
+        "ramp" if ramp else "deck", axis, kind)
+    path = os.path.join(pack, name)
+    txt = json.dumps(sp, indent=1) + "\n"
+    if not os.path.isfile(path) or open(path, encoding="utf-8").read() != txt:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(txt)
+    return {"piece": vid, "spec": name}
+
+
+def write_anchors(d, frames):
+    """anchors.json for the frames whose anchor differs from the base piece's (layer 1 with trees: another size)."""
+    anc = {}
+    for (layer, z, r), (img, LT) in frames.items():
+        if layer == 1 and LT is not None:
+            anc[netart.frame_name(z, r, layer)] = [int(LT[0]), int(LT[1])]
+    p = os.path.join(d, "anchors.json")
+    if anc:
+        anc["_"] = "bvdeck: layer 1 holds the median trees (bvdeck_art.trees), its own size and registration point"
+        json.dump(anc, open(p, "w"), indent=1)
+    elif os.path.isfile(p):
+        os.remove(p)
+
+
+def build(pack, only=None, zooms=range(5), ow=True):
     os.makedirs(pack, exist_ok=True)
     variants, lines = [], []
+    ow_variants, ow_lines, ow_lanes = [], [], []
     pieces = art_pieces()
     for idx, (pid, axis, fam) in enumerate(pieces):
         if pid in STOCK_RAMPS:
             continue
         f0 = {k: v for k, v in netart.stock_frames(pid, 0).items() if k[0] in zooms}
         f1 = {k: v for k, v in netart.stock_frames(pid, 1).items() if k[0] in zooms}
+        built = {}
         for mask in (1, 2, 3):
             vid = variant_id(idx, mask)
             d = os.path.join(pack, "art", str(vid))
             if only is None or pid in only:
                 os.makedirs(d, exist_ok=True)
                 fr = build_piece(pid, axis, mask, f0, f1)
+                built[mask] = fr
                 for (layer, z, r), (img, _) in fr.items():
                     img.save(os.path.join(d, netart.frame_name(z, r, layer)))
                 print("%d: %d (%s, %s) open %s, inset %.2f, %d frames" % (vid, pid, fam, axis, "A B AB".split()[mask - 1],
@@ -1263,6 +1331,28 @@ def build(pack, only=None, zooms=range(5)):
             variants.append({"id": vid, "base": pid, "network": "ROAD", "name": NAME, "trblkatt": "copy_base",
                              "art": {"from": pid, "png_dir": "art/%d" % vid}})
             lines.append("spb %d %d %d %s" % (vid, pid, mask, axis))
+        if not ow:
+            continue
+        if built:                                                  # stream bvdeck: the boulevard forms' art
+            forms = ow_forms(pid, axis, built, f0, f1)
+            for kind in ("bvoA", "bvoB", "bvm"):
+                vid = ow_variant_id(idx, kind)
+                d = os.path.join(pack, "art", str(vid))
+                os.makedirs(d, exist_ok=True)
+                for fn in os.listdir(d):
+                    if fn.endswith(".png"):
+                        os.remove(os.path.join(d, fn))
+                for (layer, z, r), (img, _) in forms[kind].items():
+                    img.save(os.path.join(d, netart.frame_name(z, r, layer)))
+                write_anchors(d, forms[kind])
+                print("%d: %d (%s, %s) one-way %s, %d frames" % (vid, pid, fam, axis, kind, len(forms[kind])), flush=True)
+        for kind in OW_KINDS:
+            vid = ow_variant_id(idx, kind)
+            src = {"avA": variant_id(idx, 1), "avB": variant_id(idx, 2)}.get(kind, vid)
+            ow_variants.append({"id": vid, "base": pid, "network": "ROAD", "name": OW_NAME[kind[:2]],
+                                "trblkatt": "copy_base", "art": {"from": pid, "png_dir": "art/%d" % src}})
+            ow_lines.append("spb %d %d %d %s" % (vid, pid, OW_MASK[kind], axis))
+            ow_lanes.append(ow_lane_entry(pack, pid, axis, kind, vid))
     man = {
         "netpack": 1,
         "lang_twin": True,
@@ -1286,10 +1376,14 @@ def build(pack, only=None, zooms=range(5)):
                        "(side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a "
                        "game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by "
                        "`py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped).",
-        "variants": variants,
-        "onepiece_lines": lines,
+        "variants": variants + ow_variants,
+        "onepiece_lines": lines + ow_lines,
     }
-    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    if ow_lanes:
+        man["lanes"] = ow_lanes
+        man["description"] += OW_PACKAGE_NOTE
+        man["author"] += "; stream bvdeck (round 2026-12-11)"
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%d variants, %d lines -> %s" % (len(variants), len(lines), pack))
 
 
@@ -1456,10 +1550,14 @@ def build_rail(pack, only=None, zooms=range(5)):
                        "middle row of three), saved as the stock piece: a game without the mod loads the stock bridges. "
                        "Off: SC3NETMOD_SPB=0 (every network) or SC3NETMOD_SPB_RAIL=0 (rail only). Art built by "
                        "`py -3.12 spbridge_art.py build <this folder> --net rail` from the game's frames (not shipped).",
-        "variants": variants,
-        "onepiece_lines": lines,
+        "variants": variants + ow_variants,
+        "onepiece_lines": lines + ow_lines,
     }
-    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    if ow_lanes:
+        man["lanes"] = ow_lanes
+        man["description"] += OW_PACKAGE_NOTE
+        man["author"] += "; stream bvdeck (round 2026-12-11)"
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%d variants, %d lines -> %s" % (len(variants), len(lines), pack))
 
 

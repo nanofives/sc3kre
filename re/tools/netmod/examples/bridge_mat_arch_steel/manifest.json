@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_mat_arch_steel",
- "version": "0.1.0",
- "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
- "description": "Arch bridge, painted steel: every new arch bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build arch_steel` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Arch bridge, painted steel: every new arch bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build arch_steel` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43700.. (avenue rows, boulevard outer rows with the flat boulevard's dashed divider, boulevard middle with its median), 2 lanes each way on an avenue bridge and 3 on a boulevard bridge whose land ends convert one-way; others keep the forms above.",
  "variants": [
   {
    "id": 31600,
@@ -901,6 +901,1126 @@
     "from": 18070,
     "png_dir": "art/31687"
    }
+  },
+  {
+   "id": 43700,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31640"
+   }
+  },
+  {
+   "id": 43701,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31641"
+   }
+  },
+  {
+   "id": 43702,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43702"
+   }
+  },
+  {
+   "id": 43703,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43703"
+   }
+  },
+  {
+   "id": 43704,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43704"
+   }
+  },
+  {
+   "id": 43705,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31643"
+   }
+  },
+  {
+   "id": 43706,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31644"
+   }
+  },
+  {
+   "id": 43707,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43707"
+   }
+  },
+  {
+   "id": 43708,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43708"
+   }
+  },
+  {
+   "id": 43709,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43709"
+   }
+  },
+  {
+   "id": 43710,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31646"
+   }
+  },
+  {
+   "id": 43711,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31647"
+   }
+  },
+  {
+   "id": 43712,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43712"
+   }
+  },
+  {
+   "id": 43713,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43713"
+   }
+  },
+  {
+   "id": 43714,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43714"
+   }
+  },
+  {
+   "id": 43715,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31649"
+   }
+  },
+  {
+   "id": 43716,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31650"
+   }
+  },
+  {
+   "id": 43717,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43717"
+   }
+  },
+  {
+   "id": 43718,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43718"
+   }
+  },
+  {
+   "id": 43719,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43719"
+   }
+  },
+  {
+   "id": 43720,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31652"
+   }
+  },
+  {
+   "id": 43721,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31653"
+   }
+  },
+  {
+   "id": 43722,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43722"
+   }
+  },
+  {
+   "id": 43723,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43723"
+   }
+  },
+  {
+   "id": 43724,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43724"
+   }
+  },
+  {
+   "id": 43725,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31655"
+   }
+  },
+  {
+   "id": 43726,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31656"
+   }
+  },
+  {
+   "id": 43727,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43727"
+   }
+  },
+  {
+   "id": 43728,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43728"
+   }
+  },
+  {
+   "id": 43729,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43729"
+   }
+  },
+  {
+   "id": 43730,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31658"
+   }
+  },
+  {
+   "id": 43731,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31659"
+   }
+  },
+  {
+   "id": 43732,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43732"
+   }
+  },
+  {
+   "id": 43733,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43733"
+   }
+  },
+  {
+   "id": 43734,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43734"
+   }
+  },
+  {
+   "id": 43735,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31661"
+   }
+  },
+  {
+   "id": 43736,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31662"
+   }
+  },
+  {
+   "id": 43737,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43737"
+   }
+  },
+  {
+   "id": 43738,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43738"
+   }
+  },
+  {
+   "id": 43739,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43739"
+   }
+  },
+  {
+   "id": 43740,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31664"
+   }
+  },
+  {
+   "id": 43741,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31665"
+   }
+  },
+  {
+   "id": 43742,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43742"
+   }
+  },
+  {
+   "id": 43743,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43743"
+   }
+  },
+  {
+   "id": 43744,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43744"
+   }
+  },
+  {
+   "id": 43745,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31667"
+   }
+  },
+  {
+   "id": 43746,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31668"
+   }
+  },
+  {
+   "id": 43747,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43747"
+   }
+  },
+  {
+   "id": 43748,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43748"
+   }
+  },
+  {
+   "id": 43749,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43749"
+   }
+  },
+  {
+   "id": 43750,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31670"
+   }
+  },
+  {
+   "id": 43751,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31671"
+   }
+  },
+  {
+   "id": 43752,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43752"
+   }
+  },
+  {
+   "id": 43753,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43753"
+   }
+  },
+  {
+   "id": 43754,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43754"
+   }
+  },
+  {
+   "id": 43755,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31673"
+   }
+  },
+  {
+   "id": 43756,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31674"
+   }
+  },
+  {
+   "id": 43757,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43757"
+   }
+  },
+  {
+   "id": 43758,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43758"
+   }
+  },
+  {
+   "id": 43759,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43759"
+   }
+  },
+  {
+   "id": 43760,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31676"
+   }
+  },
+  {
+   "id": 43761,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31677"
+   }
+  },
+  {
+   "id": 43762,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43762"
+   }
+  },
+  {
+   "id": 43763,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43763"
+   }
+  },
+  {
+   "id": 43764,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43764"
+   }
+  },
+  {
+   "id": 43765,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31679"
+   }
+  },
+  {
+   "id": 43766,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31680"
+   }
+  },
+  {
+   "id": 43767,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43767"
+   }
+  },
+  {
+   "id": 43768,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43768"
+   }
+  },
+  {
+   "id": 43769,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43769"
+   }
+  },
+  {
+   "id": 43770,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31682"
+   }
+  },
+  {
+   "id": 43771,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31683"
+   }
+  },
+  {
+   "id": 43772,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43772"
+   }
+  },
+  {
+   "id": 43773,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43773"
+   }
+  },
+  {
+   "id": 43774,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43774"
+   }
+  },
+  {
+   "id": 43775,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31685"
+   }
+  },
+  {
+   "id": 43776,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31686"
+   }
+  },
+  {
+   "id": 43777,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43777"
+   }
+  },
+  {
+   "id": 43778,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43778"
+   }
+  },
+  {
+   "id": 43779,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, painted steel, one piece, one way",
+    "ENGLISH": "Puente de arco de acero pintado, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43779"
+   }
   }
  ],
  "bridges": [
@@ -1189,6 +2309,408 @@
   "spb 31684 31601 3 x",
   "spb 31685 31609 1 z",
   "spb 31686 31609 2 z",
-  "spb 31687 31609 3 z"
+  "spb 31687 31609 3 z",
+  "spb 43700 31602 4 x",
+  "spb 43701 31602 5 x",
+  "spb 43702 31602 6 x",
+  "spb 43703 31602 7 x",
+  "spb 43704 31602 8 x",
+  "spb 43705 31603 4 x",
+  "spb 43706 31603 5 x",
+  "spb 43707 31603 6 x",
+  "spb 43708 31603 7 x",
+  "spb 43709 31603 8 x",
+  "spb 43710 31604 4 x",
+  "spb 43711 31604 5 x",
+  "spb 43712 31604 6 x",
+  "spb 43713 31604 7 x",
+  "spb 43714 31604 8 x",
+  "spb 43715 31605 4 x",
+  "spb 43716 31605 5 x",
+  "spb 43717 31605 6 x",
+  "spb 43718 31605 7 x",
+  "spb 43719 31605 8 x",
+  "spb 43720 31606 4 x",
+  "spb 43721 31606 5 x",
+  "spb 43722 31606 6 x",
+  "spb 43723 31606 7 x",
+  "spb 43724 31606 8 x",
+  "spb 43725 31607 4 x",
+  "spb 43726 31607 5 x",
+  "spb 43727 31607 6 x",
+  "spb 43728 31607 7 x",
+  "spb 43729 31607 8 x",
+  "spb 43730 31610 4 z",
+  "spb 43731 31610 5 z",
+  "spb 43732 31610 6 z",
+  "spb 43733 31610 7 z",
+  "spb 43734 31610 8 z",
+  "spb 43735 31611 4 z",
+  "spb 43736 31611 5 z",
+  "spb 43737 31611 6 z",
+  "spb 43738 31611 7 z",
+  "spb 43739 31611 8 z",
+  "spb 43740 31612 4 z",
+  "spb 43741 31612 5 z",
+  "spb 43742 31612 6 z",
+  "spb 43743 31612 7 z",
+  "spb 43744 31612 8 z",
+  "spb 43745 31613 4 z",
+  "spb 43746 31613 5 z",
+  "spb 43747 31613 6 z",
+  "spb 43748 31613 7 z",
+  "spb 43749 31613 8 z",
+  "spb 43750 31614 4 z",
+  "spb 43751 31614 5 z",
+  "spb 43752 31614 6 z",
+  "spb 43753 31614 7 z",
+  "spb 43754 31614 8 z",
+  "spb 43755 31615 4 z",
+  "spb 43756 31615 5 z",
+  "spb 43757 31615 6 z",
+  "spb 43758 31615 7 z",
+  "spb 43759 31615 8 z",
+  "spb 43760 31600 4 x",
+  "spb 43761 31600 5 x",
+  "spb 43762 31600 6 x",
+  "spb 43763 31600 7 x",
+  "spb 43764 31600 8 x",
+  "spb 43765 31608 4 z",
+  "spb 43766 31608 5 z",
+  "spb 43767 31608 6 z",
+  "spb 43768 31608 7 z",
+  "spb 43769 31608 8 z",
+  "spb 43770 31601 4 x",
+  "spb 43771 31601 5 x",
+  "spb 43772 31601 6 x",
+  "spb 43773 31601 7 x",
+  "spb 43774 31601 8 x",
+  "spb 43775 31609 4 z",
+  "spb 43776 31609 5 z",
+  "spb 43777 31609 6 z",
+  "spb 43778 31609 7 z",
+  "spb 43779 31609 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43700,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43701,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43702,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43703,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43704,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43705,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43706,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43707,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43708,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43709,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43710,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43711,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43712,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43713,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43714,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43715,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43716,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43717,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43718,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43719,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43720,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43721,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43722,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43723,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43724,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43725,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43726,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43727,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43728,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43729,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43730,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43731,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43732,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43733,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43734,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43735,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43736,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43737,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43738,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43739,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43740,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43741,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43742,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43743,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43744,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43745,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43746,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43747,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43748,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43749,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43750,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43751,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43752,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43753,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43754,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43755,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43756,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43757,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43758,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43759,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43760,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43761,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43762,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43763,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43764,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43765,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43766,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43767,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43768,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43769,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43770,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43771,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43772,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43773,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43774,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43775,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43776,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43777,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43778,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43779,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

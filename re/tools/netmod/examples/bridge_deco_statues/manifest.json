@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_deco_statues",
- "version": "0.1.0",
- "author": "netmod (stream bridgedeco, round 2026-12-06 part 4)",
- "description": "Memorial bridge with statues: every new road bridge of the arch span band (6..9) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_statues` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgedeco, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Memorial bridge with statues: every new road bridge of the arch span band (6..9) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_statues` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43980.. (2 lanes each way on an avenue bridge, 3 on a boulevard bridge, with the flat boulevard's markings and median) where the land ends convert one-way.",
  "variants": [
   {
    "id": 32400,
@@ -341,6 +341,426 @@
     "from": 18050,
     "png_dir": "art/32457"
    }
+  },
+  {
+   "id": 43980,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32440"
+   }
+  },
+  {
+   "id": 43981,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32441"
+   }
+  },
+  {
+   "id": 43982,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43982"
+   }
+  },
+  {
+   "id": 43983,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43983"
+   }
+  },
+  {
+   "id": 43984,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43984"
+   }
+  },
+  {
+   "id": 43985,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32443"
+   }
+  },
+  {
+   "id": 43986,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32444"
+   }
+  },
+  {
+   "id": 43987,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43987"
+   }
+  },
+  {
+   "id": 43988,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43988"
+   }
+  },
+  {
+   "id": 43989,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43989"
+   }
+  },
+  {
+   "id": 43990,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32446"
+   }
+  },
+  {
+   "id": 43991,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32447"
+   }
+  },
+  {
+   "id": 43992,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43992"
+   }
+  },
+  {
+   "id": 43993,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43993"
+   }
+  },
+  {
+   "id": 43994,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43994"
+   }
+  },
+  {
+   "id": 43995,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32449"
+   }
+  },
+  {
+   "id": 43996,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32450"
+   }
+  },
+  {
+   "id": 43997,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43997"
+   }
+  },
+  {
+   "id": 43998,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43998"
+   }
+  },
+  {
+   "id": 43999,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43999"
+   }
+  },
+  {
+   "id": 44000,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32452"
+   }
+  },
+  {
+   "id": 44001,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32453"
+   }
+  },
+  {
+   "id": 44002,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/44002"
+   }
+  },
+  {
+   "id": 44003,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/44003"
+   }
+  },
+  {
+   "id": 44004,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/44004"
+   }
+  },
+  {
+   "id": 44005,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32455"
+   }
+  },
+  {
+   "id": 44006,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32456"
+   }
+  },
+  {
+   "id": 44007,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/44007"
+   }
+  },
+  {
+   "id": 44008,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/44008"
+   }
+  },
+  {
+   "id": 44009,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Memorial bridge with statues, one piece, one way",
+    "ENGLISH": "Puente monumental con estatuas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/44009"
+   }
   }
  ],
  "bridges": [
@@ -553,20 +973,172 @@
   "spb 32440 32400 1 x",
   "spb 32441 32400 2 x",
   "spb 32442 32400 3 x",
+  "spb 43980 32400 4 x",
+  "spb 43981 32400 5 x",
+  "spb 43982 32400 6 x",
+  "spb 43983 32400 7 x",
+  "spb 43984 32400 8 x",
   "spb 32443 32401 1 z",
   "spb 32444 32401 2 z",
   "spb 32445 32401 3 z",
+  "spb 43985 32401 4 z",
+  "spb 43986 32401 5 z",
+  "spb 43987 32401 6 z",
+  "spb 43988 32401 7 z",
+  "spb 43989 32401 8 z",
   "spb 32446 32402 1 x",
   "spb 32447 32402 2 x",
   "spb 32448 32402 3 x",
+  "spb 43990 32402 4 x",
+  "spb 43991 32402 5 x",
+  "spb 43992 32402 6 x",
+  "spb 43993 32402 7 x",
+  "spb 43994 32402 8 x",
   "spb 32449 32403 1 z",
   "spb 32450 32403 2 z",
   "spb 32451 32403 3 z",
+  "spb 43995 32403 4 z",
+  "spb 43996 32403 5 z",
+  "spb 43997 32403 6 z",
+  "spb 43998 32403 7 z",
+  "spb 43999 32403 8 z",
   "spb 32452 32404 1 x",
   "spb 32453 32404 2 x",
   "spb 32454 32404 3 x",
+  "spb 44000 32404 4 x",
+  "spb 44001 32404 5 x",
+  "spb 44002 32404 6 x",
+  "spb 44003 32404 7 x",
+  "spb 44004 32404 8 x",
   "spb 32455 32405 1 z",
   "spb 32456 32405 2 z",
-  "spb 32457 32405 3 z"
+  "spb 32457 32405 3 z",
+  "spb 44005 32405 4 z",
+  "spb 44006 32405 5 z",
+  "spb 44007 32405 6 z",
+  "spb 44008 32405 7 z",
+  "spb 44009 32405 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43980,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43981,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43982,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43983,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43984,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43985,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43986,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43987,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43988,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43989,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43990,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43991,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43992,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43993,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43994,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43995,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43996,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43997,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43998,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43999,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44000,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44001,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44002,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44003,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44004,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44005,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44006,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44007,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44008,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44009,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

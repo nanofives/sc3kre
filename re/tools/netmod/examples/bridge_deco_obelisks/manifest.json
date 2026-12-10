@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_deco_obelisks",
- "version": "0.1.0",
- "author": "netmod (stream bridgedeco, round 2026-12-06 part 4)",
- "description": "Stone bridge with obelisks: every new road bridge of the plain span band (1..5) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_obelisks` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgedeco, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Stone bridge with obelisks: every new road bridge of the plain span band (1..5) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_obelisks` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 44010.. (2 lanes each way on an avenue bridge, 3 on a boulevard bridge, with the flat boulevard's markings and median) where the land ends convert one-way.",
  "variants": [
   {
    "id": 32600,
@@ -341,6 +341,426 @@
     "from": 18050,
     "png_dir": "art/32657"
    }
+  },
+  {
+   "id": 44010,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32640"
+   }
+  },
+  {
+   "id": 44011,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32641"
+   }
+  },
+  {
+   "id": 44012,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/44012"
+   }
+  },
+  {
+   "id": 44013,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/44013"
+   }
+  },
+  {
+   "id": 44014,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/44014"
+   }
+  },
+  {
+   "id": 44015,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32643"
+   }
+  },
+  {
+   "id": 44016,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32644"
+   }
+  },
+  {
+   "id": 44017,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/44017"
+   }
+  },
+  {
+   "id": 44018,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/44018"
+   }
+  },
+  {
+   "id": 44019,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/44019"
+   }
+  },
+  {
+   "id": 44020,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32646"
+   }
+  },
+  {
+   "id": 44021,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32647"
+   }
+  },
+  {
+   "id": 44022,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/44022"
+   }
+  },
+  {
+   "id": 44023,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/44023"
+   }
+  },
+  {
+   "id": 44024,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/44024"
+   }
+  },
+  {
+   "id": 44025,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32649"
+   }
+  },
+  {
+   "id": 44026,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32650"
+   }
+  },
+  {
+   "id": 44027,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/44027"
+   }
+  },
+  {
+   "id": 44028,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/44028"
+   }
+  },
+  {
+   "id": 44029,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/44029"
+   }
+  },
+  {
+   "id": 44030,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32652"
+   }
+  },
+  {
+   "id": 44031,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32653"
+   }
+  },
+  {
+   "id": 44032,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/44032"
+   }
+  },
+  {
+   "id": 44033,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/44033"
+   }
+  },
+  {
+   "id": 44034,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/44034"
+   }
+  },
+  {
+   "id": 44035,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32655"
+   }
+  },
+  {
+   "id": 44036,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32656"
+   }
+  },
+  {
+   "id": 44037,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/44037"
+   }
+  },
+  {
+   "id": 44038,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/44038"
+   }
+  },
+  {
+   "id": 44039,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with obelisks, one piece, one way",
+    "ENGLISH": "Puente de piedra con obeliscos, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/44039"
+   }
   }
  ],
  "bridges": [
@@ -521,20 +941,172 @@
   "spb 32640 32600 1 x",
   "spb 32641 32600 2 x",
   "spb 32642 32600 3 x",
+  "spb 44010 32600 4 x",
+  "spb 44011 32600 5 x",
+  "spb 44012 32600 6 x",
+  "spb 44013 32600 7 x",
+  "spb 44014 32600 8 x",
   "spb 32643 32601 1 z",
   "spb 32644 32601 2 z",
   "spb 32645 32601 3 z",
+  "spb 44015 32601 4 z",
+  "spb 44016 32601 5 z",
+  "spb 44017 32601 6 z",
+  "spb 44018 32601 7 z",
+  "spb 44019 32601 8 z",
   "spb 32646 32602 1 x",
   "spb 32647 32602 2 x",
   "spb 32648 32602 3 x",
+  "spb 44020 32602 4 x",
+  "spb 44021 32602 5 x",
+  "spb 44022 32602 6 x",
+  "spb 44023 32602 7 x",
+  "spb 44024 32602 8 x",
   "spb 32649 32603 1 z",
   "spb 32650 32603 2 z",
   "spb 32651 32603 3 z",
+  "spb 44025 32603 4 z",
+  "spb 44026 32603 5 z",
+  "spb 44027 32603 6 z",
+  "spb 44028 32603 7 z",
+  "spb 44029 32603 8 z",
   "spb 32652 32604 1 x",
   "spb 32653 32604 2 x",
   "spb 32654 32604 3 x",
+  "spb 44030 32604 4 x",
+  "spb 44031 32604 5 x",
+  "spb 44032 32604 6 x",
+  "spb 44033 32604 7 x",
+  "spb 44034 32604 8 x",
   "spb 32655 32605 1 z",
   "spb 32656 32605 2 z",
-  "spb 32657 32605 3 z"
+  "spb 32657 32605 3 z",
+  "spb 44035 32605 4 z",
+  "spb 44036 32605 5 z",
+  "spb 44037 32605 6 z",
+  "spb 44038 32605 7 z",
+  "spb 44039 32605 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 44010,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44011,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44012,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44013,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44014,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44015,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44016,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44017,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44018,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44019,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44020,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44021,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44022,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44023,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44024,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44025,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44026,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44027,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44028,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44029,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44030,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44031,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44032,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44033,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44034,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 44035,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44036,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44037,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44038,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 44039,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

@@ -32,7 +32,12 @@ import spbridge_art as S  # noqa: E402
 ID0 = 33600                         # grant 33600..33799 (orchestrator 2026-12-08, stream bridgelanes); slots never move
 BASES = [(31, "z"), (32, "x"), (11201, "z"), (11202, "x")]   # slot-0 road axis (x = along u), measured: yellow line
 MID = (21747, 29, "x")
-VERSION = "0.4.1"
+VERSION = "0.5.0"
+# stream bvdeck (round 2026-12-11): the sloped middle of a boulevard whose bridge carries the one-way forms (BV's OWB
+# mode, sc3netmod_bv.c `bvbw`). Art: BVS's own sloped middle (boulevard_slopes 27108..27111: grass median and trees on
+# the slope, a copy in art/<that id>), lanes: owlanes.slope_mid_spec (the third lanes kept at 14 / 241 up to the ramp).
+OW_MID = [(33612, 31, 27108), (33613, 32, 27109), (33614, 11201, 27110), (33615, 11202, 27111)]
+OW_NAME = {"*": "Boulevard approach to a one-way bridge deck", "ENGLISH": "Acceso de bulevar a un puente de sentido único"}
 NAME = {"*": "Boulevard approach to a bridge", "ENGLISH": "Acceso de bulevar a un puente"}
 
 
@@ -77,6 +82,27 @@ def build(pack):
         if v["id"] == vid:
             v["art"] = {"from": base, "png_dir": "art/%d" % vid}
     print("%d: %d (%s) open AB (BVB middle transition)" % (vid, base, axis), flush=True)
+    import owlanes
+    variants = [v for v in variants if not any(v["id"] == t for t, _, _ in OW_MID)]
+    bsl = [ln for ln in man.get("boulevard_slope_lines", []) if not ln.startswith("bvbw ")]
+    lanes = [e for e in man.get("lanes", []) if not any(e["piece"] == t for t, _, _ in OW_MID)]
+    for vid, base, src in OW_MID:
+        sd, dd = os.path.join(pack, "art", str(src)), os.path.join(pack, "art", str(vid))
+        os.makedirs(dd, exist_ok=True)
+        for fn in os.listdir(sd):
+            with open(os.path.join(sd, fn), "rb") as a, open(os.path.join(dd, fn), "wb") as b:
+                b.write(a.read())
+        variants.append({"id": vid, "base": base, "network": "ROAD", "name": OW_NAME, "trblkatt": "copy_base",
+                         "art": {"from": base, "png_dir": "art/%d" % vid, "first_pass": False}})
+        sp = owlanes.slope_mid_spec(base, vid)
+        fn = "bvbw_%d.lanes.json" % vid
+        with open(os.path.join(pack, fn), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(sp, indent=1) + "\n")
+        lanes.append({"piece": vid, "spec": fn})
+        bsl.append("bvbw %d %d" % (vid, base))
+        print("%d: one-way deck boulevard middle on slope %d (art of %d)" % (vid, base, src), flush=True)
+    man["lanes"] = lanes
+    man["boulevard_slope_lines"] = bsl
     man["variants"] = variants
     man["avenue_lines"] = lines
     man["version"] = VERSION
@@ -95,6 +121,13 @@ def build(pack):
         man["description"] += note2
     if "bridgeends2" not in man["author"]:
         man["author"] += "; stream bridgeends2 (round 2026-12-10)"
+    note3 = (" 0.5.0 (stream bvdeck, round 2026-12-11): 33612..33615, the boulevard middle on a slope before a bridge "
+             "with the one-way forms (bridge_onepiece 0.5.0): the boulevard's own sloped median with its trees, the "
+             "third lanes kept at 14 / 241 to the ramp; written by BV (`bvbw`) only in that mode.")
+    if "bvdeck" not in man["description"]:
+        man["description"] += note3
+    if "bvdeck" not in man["author"]:
+        man["author"] += "; stream bvdeck (round 2026-12-11)"
     with open(mp, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     print("%d variants, %d avenue lines -> %s" % (len(variants), len(lines), pack))

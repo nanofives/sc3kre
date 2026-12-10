@@ -181,6 +181,7 @@ static void rb_file(const char *path) {
         if (!strncmp(line, "dav ", 4)) { dav_line(path, line); continue; }        /* task diagave */
         if (!strncmp(line, "avx", 3)) { avx_line(path, line); continue; }         /* task avx */
         if (!strncmp(line, "bvx", 3)) { bvx_line(path, line); continue; }         /* task bvx */
+        if (!strncmp(line, "bvbw ", 5)) { bv_line(path, line); continue; }                   /* stream bvdeck: OWB */
         if (!strncmp(line, "bv", 2) && line[3] == ' ') { bv_line(path, line); continue; }   /* task boulevard */
         if (!strncmp(line, "avl", 3) && line[4] == ' ') { avl_line(path, line); continue; }   /* task avcore */
         if (!strncmp(line, "rbt9 ", 5)) { r9_line(path, line); continue; }       /* task bigrbt */

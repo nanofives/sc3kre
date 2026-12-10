@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_deco_lamps",
- "version": "0.1.0",
- "author": "netmod (stream bridgedeco, round 2026-12-06 part 4)",
- "description": "Lamp-lined viaduct: every new road bridge of the long span band (18+ water cells) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_lamps` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgedeco, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Lamp-lined viaduct: every new road bridge of the long span band (18+ water cells) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_lamps` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43920.. (2 lanes each way on an avenue bridge, 3 on a boulevard bridge, with the flat boulevard's markings and median) where the land ends convert one-way.",
  "variants": [
   {
    "id": 32000,
@@ -228,6 +228,286 @@
    "art": {
     "from": 18050,
     "png_dir": "art/32051"
+   }
+  },
+  {
+   "id": 43920,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32040"
+   }
+  },
+  {
+   "id": 43921,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32041"
+   }
+  },
+  {
+   "id": 43922,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43922"
+   }
+  },
+  {
+   "id": 43923,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43923"
+   }
+  },
+  {
+   "id": 43924,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43924"
+   }
+  },
+  {
+   "id": 43925,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32043"
+   }
+  },
+  {
+   "id": 43926,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32044"
+   }
+  },
+  {
+   "id": 43927,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43927"
+   }
+  },
+  {
+   "id": 43928,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43928"
+   }
+  },
+  {
+   "id": 43929,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43929"
+   }
+  },
+  {
+   "id": 43930,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32046"
+   }
+  },
+  {
+   "id": 43931,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32047"
+   }
+  },
+  {
+   "id": 43932,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43932"
+   }
+  },
+  {
+   "id": 43933,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43933"
+   }
+  },
+  {
+   "id": 43934,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43934"
+   }
+  },
+  {
+   "id": 43935,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32049"
+   }
+  },
+  {
+   "id": 43936,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32050"
+   }
+  },
+  {
+   "id": 43937,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43937"
+   }
+  },
+  {
+   "id": 43938,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43938"
+   }
+  },
+  {
+   "id": 43939,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Lamp-lined viaduct, one piece, one way",
+    "ENGLISH": "Viaducto con farolas, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43939"
    }
   }
  ],
@@ -473,14 +753,116 @@
   "spb 32040 32000 1 x",
   "spb 32041 32000 2 x",
   "spb 32042 32000 3 x",
+  "spb 43920 32000 4 x",
+  "spb 43921 32000 5 x",
+  "spb 43922 32000 6 x",
+  "spb 43923 32000 7 x",
+  "spb 43924 32000 8 x",
   "spb 32043 32001 1 z",
   "spb 32044 32001 2 z",
   "spb 32045 32001 3 z",
+  "spb 43925 32001 4 z",
+  "spb 43926 32001 5 z",
+  "spb 43927 32001 6 z",
+  "spb 43928 32001 7 z",
+  "spb 43929 32001 8 z",
   "spb 32046 32002 1 x",
   "spb 32047 32002 2 x",
   "spb 32048 32002 3 x",
+  "spb 43930 32002 4 x",
+  "spb 43931 32002 5 x",
+  "spb 43932 32002 6 x",
+  "spb 43933 32002 7 x",
+  "spb 43934 32002 8 x",
   "spb 32049 32003 1 z",
   "spb 32050 32003 2 z",
-  "spb 32051 32003 3 z"
+  "spb 32051 32003 3 z",
+  "spb 43935 32003 4 z",
+  "spb 43936 32003 5 z",
+  "spb 43937 32003 6 z",
+  "spb 43938 32003 7 z",
+  "spb 43939 32003 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43920,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43921,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43922,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43923,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43924,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43925,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43926,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43927,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43928,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43929,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43930,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43931,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43932,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43933,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43934,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43935,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43936,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43937,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43938,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43939,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

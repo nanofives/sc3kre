@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_mat_long_grey",
- "version": "0.1.0",
- "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
- "description": "Long suspension bridge, grey steel: every new long suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build long_grey` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Long suspension bridge, grey steel: every new long suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build long_grey` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43300.. (avenue rows, boulevard outer rows with the flat boulevard's dashed divider, boulevard middle with its median), 2 lanes each way on an avenue bridge and 3 on a boulevard bridge whose land ends convert one-way; others keep the forms above.",
  "variants": [
   {
    "id": 31200,
@@ -789,6 +789,986 @@
     "from": 16070,
     "png_dir": "art/31281"
    }
+  },
+  {
+   "id": 43300,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31240"
+   }
+  },
+  {
+   "id": 43301,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31241"
+   }
+  },
+  {
+   "id": 43302,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/43302"
+   }
+  },
+  {
+   "id": 43303,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/43303"
+   }
+  },
+  {
+   "id": 43304,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/43304"
+   }
+  },
+  {
+   "id": 43305,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31243"
+   }
+  },
+  {
+   "id": 43306,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31244"
+   }
+  },
+  {
+   "id": 43307,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/43307"
+   }
+  },
+  {
+   "id": 43308,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/43308"
+   }
+  },
+  {
+   "id": 43309,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/43309"
+   }
+  },
+  {
+   "id": 43310,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31246"
+   }
+  },
+  {
+   "id": 43311,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31247"
+   }
+  },
+  {
+   "id": 43312,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/43312"
+   }
+  },
+  {
+   "id": 43313,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/43313"
+   }
+  },
+  {
+   "id": 43314,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/43314"
+   }
+  },
+  {
+   "id": 43315,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31249"
+   }
+  },
+  {
+   "id": 43316,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31250"
+   }
+  },
+  {
+   "id": 43317,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/43317"
+   }
+  },
+  {
+   "id": 43318,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/43318"
+   }
+  },
+  {
+   "id": 43319,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/43319"
+   }
+  },
+  {
+   "id": 43320,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31252"
+   }
+  },
+  {
+   "id": 43321,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31253"
+   }
+  },
+  {
+   "id": 43322,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/43322"
+   }
+  },
+  {
+   "id": 43323,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/43323"
+   }
+  },
+  {
+   "id": 43324,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/43324"
+   }
+  },
+  {
+   "id": 43325,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31255"
+   }
+  },
+  {
+   "id": 43326,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31256"
+   }
+  },
+  {
+   "id": 43327,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/43327"
+   }
+  },
+  {
+   "id": 43328,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/43328"
+   }
+  },
+  {
+   "id": 43329,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/43329"
+   }
+  },
+  {
+   "id": 43330,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31258"
+   }
+  },
+  {
+   "id": 43331,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31259"
+   }
+  },
+  {
+   "id": 43332,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/43332"
+   }
+  },
+  {
+   "id": 43333,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/43333"
+   }
+  },
+  {
+   "id": 43334,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/43334"
+   }
+  },
+  {
+   "id": 43335,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31261"
+   }
+  },
+  {
+   "id": 43336,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31262"
+   }
+  },
+  {
+   "id": 43337,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/43337"
+   }
+  },
+  {
+   "id": 43338,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/43338"
+   }
+  },
+  {
+   "id": 43339,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/43339"
+   }
+  },
+  {
+   "id": 43340,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31264"
+   }
+  },
+  {
+   "id": 43341,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31265"
+   }
+  },
+  {
+   "id": 43342,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/43342"
+   }
+  },
+  {
+   "id": 43343,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/43343"
+   }
+  },
+  {
+   "id": 43344,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/43344"
+   }
+  },
+  {
+   "id": 43345,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31267"
+   }
+  },
+  {
+   "id": 43346,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31268"
+   }
+  },
+  {
+   "id": 43347,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/43347"
+   }
+  },
+  {
+   "id": 43348,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/43348"
+   }
+  },
+  {
+   "id": 43349,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/43349"
+   }
+  },
+  {
+   "id": 43350,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31270"
+   }
+  },
+  {
+   "id": 43351,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31271"
+   }
+  },
+  {
+   "id": 43352,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/43352"
+   }
+  },
+  {
+   "id": 43353,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/43353"
+   }
+  },
+  {
+   "id": 43354,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/43354"
+   }
+  },
+  {
+   "id": 43355,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31273"
+   }
+  },
+  {
+   "id": 43356,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31274"
+   }
+  },
+  {
+   "id": 43357,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/43357"
+   }
+  },
+  {
+   "id": 43358,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/43358"
+   }
+  },
+  {
+   "id": 43359,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/43359"
+   }
+  },
+  {
+   "id": 43360,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31276"
+   }
+  },
+  {
+   "id": 43361,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31277"
+   }
+  },
+  {
+   "id": 43362,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/43362"
+   }
+  },
+  {
+   "id": 43363,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/43363"
+   }
+  },
+  {
+   "id": 43364,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/43364"
+   }
+  },
+  {
+   "id": 43365,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31279"
+   }
+  },
+  {
+   "id": 43366,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31280"
+   }
+  },
+  {
+   "id": 43367,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/43367"
+   }
+  },
+  {
+   "id": 43368,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/43368"
+   }
+  },
+  {
+   "id": 43369,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Long suspension bridge, grey steel, one piece, one way",
+    "ENGLISH": "Puente colgante largo de acero gris, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/43369"
+   }
   }
  ],
  "bridges": [
@@ -1119,6 +2099,358 @@
   "spb 31278 31200 3 x",
   "spb 31279 31207 1 z",
   "spb 31280 31207 2 z",
-  "spb 31281 31207 3 z"
+  "spb 31281 31207 3 z",
+  "spb 43300 31201 4 x",
+  "spb 43301 31201 5 x",
+  "spb 43302 31201 6 x",
+  "spb 43303 31201 7 x",
+  "spb 43304 31201 8 x",
+  "spb 43305 31202 4 x",
+  "spb 43306 31202 5 x",
+  "spb 43307 31202 6 x",
+  "spb 43308 31202 7 x",
+  "spb 43309 31202 8 x",
+  "spb 43310 31203 4 x",
+  "spb 43311 31203 5 x",
+  "spb 43312 31203 6 x",
+  "spb 43313 31203 7 x",
+  "spb 43314 31203 8 x",
+  "spb 43315 31204 4 x",
+  "spb 43316 31204 5 x",
+  "spb 43317 31204 6 x",
+  "spb 43318 31204 7 x",
+  "spb 43319 31204 8 x",
+  "spb 43320 31205 4 x",
+  "spb 43321 31205 5 x",
+  "spb 43322 31205 6 x",
+  "spb 43323 31205 7 x",
+  "spb 43324 31205 8 x",
+  "spb 43325 31206 4 x",
+  "spb 43326 31206 5 x",
+  "spb 43327 31206 6 x",
+  "spb 43328 31206 7 x",
+  "spb 43329 31206 8 x",
+  "spb 43330 31208 4 z",
+  "spb 43331 31208 5 z",
+  "spb 43332 31208 6 z",
+  "spb 43333 31208 7 z",
+  "spb 43334 31208 8 z",
+  "spb 43335 31209 4 z",
+  "spb 43336 31209 5 z",
+  "spb 43337 31209 6 z",
+  "spb 43338 31209 7 z",
+  "spb 43339 31209 8 z",
+  "spb 43340 31210 4 z",
+  "spb 43341 31210 5 z",
+  "spb 43342 31210 6 z",
+  "spb 43343 31210 7 z",
+  "spb 43344 31210 8 z",
+  "spb 43345 31211 4 z",
+  "spb 43346 31211 5 z",
+  "spb 43347 31211 6 z",
+  "spb 43348 31211 7 z",
+  "spb 43349 31211 8 z",
+  "spb 43350 31212 4 z",
+  "spb 43351 31212 5 z",
+  "spb 43352 31212 6 z",
+  "spb 43353 31212 7 z",
+  "spb 43354 31212 8 z",
+  "spb 43355 31213 4 z",
+  "spb 43356 31213 5 z",
+  "spb 43357 31213 6 z",
+  "spb 43358 31213 7 z",
+  "spb 43359 31213 8 z",
+  "spb 43360 31200 4 x",
+  "spb 43361 31200 5 x",
+  "spb 43362 31200 6 x",
+  "spb 43363 31200 7 x",
+  "spb 43364 31200 8 x",
+  "spb 43365 31207 4 z",
+  "spb 43366 31207 5 z",
+  "spb 43367 31207 6 z",
+  "spb 43368 31207 7 z",
+  "spb 43369 31207 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43300,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43301,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43302,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43303,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43304,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43305,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43306,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43307,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43308,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43309,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43310,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43311,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43312,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43313,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43314,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43315,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43316,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43317,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43318,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43319,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43320,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43321,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43322,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43323,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43324,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43325,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43326,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43327,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43328,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43329,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43330,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43331,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43332,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43333,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43334,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43335,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43336,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43337,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43338,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43339,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43340,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43341,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43342,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43343,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43344,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43345,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43346,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43347,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43348,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43349,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43350,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43351,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43352,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43353,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43354,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43355,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43356,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43357,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43358,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43359,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43360,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43361,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43362,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43363,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43364,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43365,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43366,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43367,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43368,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43369,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

@@ -46,7 +46,7 @@ from PIL import Image  # noqa: E402
 import netart  # noqa: E402
 
 PACKAGE = "bridge_viaduct"
-VERSION = "0.1.0"
+VERSION = "0.2.0"                  # 0.2.0: stream bvdeck one-way forms
 ID0 = 31800
 FORM0 = 31810
 # id slot order: NEVER reorder (31800 + index); the one-piece forms follow at FORM0 + 3 * index + mask - 1
@@ -61,6 +61,7 @@ HW_PIER = {"x": (16043, 16045), "z": (16042, 16044)}      # (highway pier piece,
 DECK_SLOT = {"x": 2, "z": 0}      # the deck-only slot that matches pier slot r is r + this (99..100% of its pixels equal)
 CONCRETE = {"kind": "tone", "colour": (214, 210, 196), "gain": 0.95, "lift": 0.10, "smooth": 0.65}
 NAME = {"*": "Viaduct", "ENGLISH": "Viaducto"}
+OW_NAME = {"*": "Viaduct, one piece, one way", "ENGLISH": "Viaducto, unido, sentido único"}
 
 
 def form_id(index, mask):
@@ -179,6 +180,39 @@ def forms(index, mask, zooms=range(5)):
     return {k: (BM.recolour(img, "suspension", var, base, k[1]), LT) for k, (img, LT) in fr.items()}
 
 
+OW_ID0 = 43900                     # stream bvdeck: grant 43000..44499 (NETPACK.md 11), 5 per PIECES index
+
+
+def ow_id(index, kind):
+    import spbridge_art as SA
+    return OW_ID0 + 5 * index + SA.OW_KINDS.index(kind)
+
+
+def ow_forms_v(index, zooms=range(5)):
+    """stream bvdeck: {kind: frames} of the boulevard one-way forms (bvoA / bvoB / bvm) of PIECES[index], made as
+    forms() makes the others: the deck forms recoloured to concrete (or, hammer piers, drawn over the pier), with the
+    boulevard markings / median laid on them by spbridge_art.ow_forms (the grass and trees keep their own colours)."""
+    import spbridge_art as SA
+    import bridgemat as BM
+    vid, base, axis, kind = PIECES[index]
+    hammer = kind == "pier" and PIER_STYLE[0] == "hammer"
+    src = DECK[axis] if hammer else base
+    f0 = {k: v for k, v in netart.stock_frames(src, 0).items() if k[0] in zooms}
+    f1 = {k: v for k, v in netart.stock_frames(src, 1).items() if k[0] in zooms}
+    var = {"regions": {"brick": CONCRETE}}
+    built = {}
+    for m in (1, 2, 3):
+        fr = SA.build_piece(src, axis, m, f0, f1)
+        if not hammer:
+            fr = {k: (BM.recolour(img, "suspension", var, base, k[1]), LT) for k, (img, LT) in fr.items()}
+        built[m] = fr
+    ow = SA.ow_forms(src, axis, built, f0, f1)
+    if hammer:
+        ow = {k: {kk: (pier_over(img, LT, axis, kk[1], kk[2]) if kk[0] == 0 else (img, LT)) for kk, (img, LT) in fr.items()}
+              for k, fr in ow.items()}
+    return ow
+
+
 def _save(d, frames):
     """frames {(layer, z, r): (img, LT)} -> png_dir d + anchors.json (every frame: the pier frames are taller than the
     deck's and the registration point is the cell's, so each frame states it)."""
@@ -220,6 +254,7 @@ def build(pack, zooms=range(5)):
     from netmod import paths as P
     os.makedirs(pack, exist_ok=True)
     variants, lines = [], []
+    ow_variants, ow_lines, ow_lanes = [], [], []                  # stream bvdeck
     for i, (vid, base, axis, kind) in enumerate(PIECES):
         f0, f1 = pier_frames(axis, zooms) if kind == "pier" else recast_frames(base, zooms)
         fr = {(0, z, r): v for (z, r), v in f0.items()}
@@ -235,6 +270,18 @@ def build(pack, zooms=range(5)):
                              "art": {"from": base, "png_dir": "art/%d" % fid}})
             lines.append("spb %d %d %d %s" % (fid, vid, mask, axis))
             print("  %d: one-piece form, open %s" % (fid, "A B AB".split()[mask - 1]), flush=True)
+        import spbridge_art as SA                                  # stream bvdeck: the one-way forms
+        ow = ow_forms_v(i, zooms)
+        for kind in SA.OW_KINDS:
+            oid = ow_id(i, kind)
+            if kind in ow:
+                _save(os.path.join(pack, "art", str(oid)), ow[kind])
+            src = {"avA": form_id(i, 1), "avB": form_id(i, 2)}.get(kind, oid)
+            ow_variants.append({"id": oid, "base": base, "network": "ROAD", "name": OW_NAME, "trblkatt": "copy_base",
+                                "art": {"from": base, "png_dir": "art/%d" % src}})
+            ow_lines.append("spb %d %d %d %s" % (oid, vid, SA.OW_MASK[kind], axis))
+            ow_lanes.append(SA.ow_lane_entry(pack, base, axis, kind, oid))
+        print("  %d..%d: one-way forms" % (ow_id(i, "avA"), ow_id(i, "bvm")), flush=True)
     stock = NB.parse_bridges(open(os.path.join(P.Game(netart._ROOT).tiling, "ROAD_GRND_Bridges.txt"), "rb").read())
     bridges = []
     for n in range(len(stock)):        # every stock record goes: the viaduct is the only road bridge
@@ -258,11 +305,16 @@ def build(pack, zooms=range(5)):
                        "as one (the one-piece forms of the piers and ramps are in this package, the deck cells use "
                        "bridge_onepiece's own forms of 88 / 11271). Art built by `py -3.12 viaduct_art.py build` "
                        "from the game's frames (not shipped).",
-        "variants": variants,
+        "variants": variants + ow_variants,
         "bridges": bridges,
-        "onepiece_lines": lines,
+        "onepiece_lines": lines + ow_lines,
+        "lanes": ow_lanes,
     }
-    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    man["author"] += "; stream bvdeck (round 2026-12-11)"
+    man["description"] += (" 0.2.0 (stream bvdeck): one-way forms %d.. (2 lanes each way on an avenue viaduct, 3 on a "
+                           "boulevard viaduct, with the flat boulevard's markings and median) where the land ends of "
+                           "the parallel viaducts convert one-way." % OW_ID0)
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%d variants, %d spb lines, %d bridge edits -> %s" % (len(variants), len(lines), len(bridges), pack))
 
 

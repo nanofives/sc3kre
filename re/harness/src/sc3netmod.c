@@ -160,7 +160,7 @@ static int table_read(const char *path) {
         if (!strncmp(p, "bvp ", 4) || !strncmp(p, "bvc ", 4) || !strncmp(p, "bvt ", 4) ||
             !strncmp(p, "bva ", 4) || !strncmp(p, "bvs ", 4) || !strncmp(p, "bvn ", 4) ||
             !strncmp(p, "bvr ", 4) || !strncmp(p, "bvo ", 4) ||
-            !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4) ||
+            !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4) || !strncmp(p, "bvbw ", 5) ||   /* bvdeck: bvbw */
             !strncmp(p, "bvu ", 4)) continue;   /* task boulevard, avslope, avends F3, orthfix (BVXART: bvq), roadmenu r4 (BVB: bvb), avunder (bvu) */
         if (!strncmp(p, "sle ", 4)) continue;            /* task slopeend: SLE lines, read by rbt_install */
         if (!strncmp(p, "twt ", 4)) continue;            /* stream avtunnel: TWT lines, read by rbt_install */

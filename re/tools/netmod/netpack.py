@@ -972,12 +972,12 @@ def compile_pack(stock, pack_dir, man):
     for n, ln in enumerate(man.get("onepiece_lines", [])):           # stream spbridge: sc3netmod SPB block (raw lines)
         tok = ln.split()                                             # spb <variant> <base> <mask 1..3> <axis x|z>
         if len(tok) != 5 or tok[0] != "spb" or not tok[1].isdigit() or not tok[2].isdigit() or \
-                tok[3] not in ("1", "2", "3") or tok[4] not in ("x", "z") or int(tok[1]) not in vids or \
+                tok[3] not in ("1", "2", "3", "4", "5", "6", "7", "8") or tok[4] not in ("x", "z") or int(tok[1]) not in vids or \
                 vids[int(tok[1])]["net"] not in ("ROAD", "RAIL") or (vids[int(tok[1])]["base"] != int(tok[2]) and   # stream bridgemat:
                 (int(tok[2]) not in vids or vids[int(tok[2])]["base"] != vids[int(tok[1])]["base"])):  # look = a variant
             # stream hwrail1: RAIL variants too (the rail bridge pieces, package bridge_onepiece_rail)
             raise NetpackError("%s onepiece_lines %d: '%s' is not `spb <ROAD or RAIL variant of this package> <its base, or a "
-                               "variant of this package with the same base (the look)> <1|2|3> <x|z>`" % (pname, n + 1, ln))
+                               "variant of this package with the same base (the look)> <1..8> <x|z>`" % (pname, n + 1, ln))
         out["onepiece_lines"].append(ln)
     for n, ln in enumerate(man.get("boulevard_slope_lines", [])):    # task avslope: sc3netmod BVS (BV) lines, raw
         tok = ln.split()                                             # bvs o <piece> <slope piece> <side>, bvs m <piece> <slope piece>
@@ -988,6 +988,12 @@ def compile_pack(stock, pack_dir, man):
                     any(int(t) not in vids or vids[int(t)]["net"] != "ROAD" for t in tok[2:]):
                 raise NetpackError("%s boulevard_slope_lines %d: '%s' is not `bvo <0|1> <9 ROAD variants of this package>`"
                                    " or `bvo <2|3> <12 ...>`" % (pname, n + 1, ln))
+            out["boulevard_slope_lines"].append(ln)
+            continue
+        if tok[:1] == ["bvbw"]:                                      # stream bvdeck: bvbw <twin> <slope piece> (OWB sloped middle)
+            if len(tok) != 3 or not all(t.isdigit() for t in tok[1:]) or int(tok[2]) not in (31, 32, 11201, 11202) or                     int(tok[1]) not in vids or vids[int(tok[1])]["net"] != "ROAD" or vids[int(tok[1])]["base"] != int(tok[2]):
+                raise NetpackError("%s boulevard_slope_lines %d: '%s' is not `bvbw <ROAD variant of this package> <its slope "
+                                   "piece 31 / 32 / 11201 / 11202>`" % (pname, n + 1, ln))
             out["boulevard_slope_lines"].append(ln)
             continue
         if tok[:1] == ["bvu"]:                                       # stream avunder: bvu <twin> <base> <side 0..3 | 4> <crossing>
@@ -1849,7 +1855,12 @@ def remanifest(pack_dirs, tree, allow=False):
                  load_manifest(os.path.join(tree, PACKS, n))) for n in names]
         files, tables, report = merge(stock, packs)      # every refusal happens before anything is written
         for name, (tmp, sdir, man) in staged.items():
-            shutil.copyfile(os.path.join(sdir, "manifest.json"), os.path.join(tree, PACKS, name, "manifest.json"))
+            # stream bvdeck 2026-12-10: link-safe. copyfile writes INTO the existing file, so in a hard-linked tree
+            # (link_tree.py, sc3dev) it rewrote stage\src's manifest and every tree linked to it; unlink first
+            dst = os.path.join(tree, PACKS, name, "manifest.json")
+            if os.path.exists(dst):
+                os.remove(dst)
+            shutil.copyfile(os.path.join(sdir, "manifest.json"), dst)
             for p in led["packs"]:
                 if p["name"] == name:
                     p["version"] = man.get("version")

@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_viaduct",
- "version": "0.1.0",
- "author": "netmod (stream viaduct, round 2026-12-06 part 4)",
- "description": "Long low viaduct: every new road bridge, whatever its span, is built as a viaduct: the plain bridge's deck on concrete hammerhead piers (the highway viaduct's pier) every third cell, concrete abutments at both ends, no towers, arch or cables. The game picks a bridge record by span (BRIDGE_TYPES.md 2), so the package deletes the eight stock ROAD Bridges records and inserts one viaduct record per axis with minLen 1. It therefore excludes the bridge_mat_* packages (netpack refuses a stock record deleted twice). Pieces behave and save as the stock plain bridge pieces: a game without the package loads plain girder bridges. Bridges built before the install keep their look. With bridge_onepiece's SPB block, parallel viaducts draw as one (the one-piece forms of the piers and ramps are in this package, the deck cells use bridge_onepiece's own forms of 88 / 11271). Art built by `py -3.12 viaduct_art.py build` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream viaduct, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Long low viaduct: every new road bridge, whatever its span, is built as a viaduct: the plain bridge's deck on concrete hammerhead piers (the highway viaduct's pier) every third cell, concrete abutments at both ends, no towers, arch or cables. The game picks a bridge record by span (BRIDGE_TYPES.md 2), so the package deletes the eight stock ROAD Bridges records and inserts one viaduct record per axis with minLen 1. It therefore excludes the bridge_mat_* packages (netpack refuses a stock record deleted twice). Pieces behave and save as the stock plain bridge pieces: a game without the package loads plain girder bridges. Bridges built before the install keep their look. With bridge_onepiece's SPB block, parallel viaducts draw as one (the one-piece forms of the piers and ramps are in this package, the deck cells use bridge_onepiece's own forms of 88 / 11271). Art built by `py -3.12 viaduct_art.py build` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43900.. (2 lanes each way on an avenue viaduct, 3 on a boulevard viaduct, with the flat boulevard's markings and median) where the land ends of the parallel viaducts convert one-way.",
  "variants": [
   {
    "id": 31800,
@@ -228,6 +228,286 @@
    "art": {
     "from": 18050,
     "png_dir": "art/31821"
+   }
+  },
+  {
+   "id": 43900,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/31810"
+   }
+  },
+  {
+   "id": 43901,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/31811"
+   }
+  },
+  {
+   "id": 43902,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43902"
+   }
+  },
+  {
+   "id": 43903,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43903"
+   }
+  },
+  {
+   "id": 43904,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43904"
+   }
+  },
+  {
+   "id": 43905,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/31813"
+   }
+  },
+  {
+   "id": 43906,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/31814"
+   }
+  },
+  {
+   "id": 43907,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43907"
+   }
+  },
+  {
+   "id": 43908,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43908"
+   }
+  },
+  {
+   "id": 43909,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43909"
+   }
+  },
+  {
+   "id": 43910,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31816"
+   }
+  },
+  {
+   "id": 43911,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31817"
+   }
+  },
+  {
+   "id": 43912,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43912"
+   }
+  },
+  {
+   "id": 43913,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43913"
+   }
+  },
+  {
+   "id": 43914,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43914"
+   }
+  },
+  {
+   "id": 43915,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31819"
+   }
+  },
+  {
+   "id": 43916,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31820"
+   }
+  },
+  {
+   "id": 43917,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43917"
+   }
+  },
+  {
+   "id": 43918,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43918"
+   }
+  },
+  {
+   "id": 43919,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Viaduct, one piece, one way",
+    "ENGLISH": "Viaducto, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43919"
    }
   }
  ],
@@ -795,6 +1075,108 @@
   "spb 31818 31802 3 x",
   "spb 31819 31803 1 z",
   "spb 31820 31803 2 z",
-  "spb 31821 31803 3 z"
+  "spb 31821 31803 3 z",
+  "spb 43900 31800 4 x",
+  "spb 43901 31800 5 x",
+  "spb 43902 31800 6 x",
+  "spb 43903 31800 7 x",
+  "spb 43904 31800 8 x",
+  "spb 43905 31801 4 z",
+  "spb 43906 31801 5 z",
+  "spb 43907 31801 6 z",
+  "spb 43908 31801 7 z",
+  "spb 43909 31801 8 z",
+  "spb 43910 31802 4 x",
+  "spb 43911 31802 5 x",
+  "spb 43912 31802 6 x",
+  "spb 43913 31802 7 x",
+  "spb 43914 31802 8 x",
+  "spb 43915 31803 4 z",
+  "spb 43916 31803 5 z",
+  "spb 43917 31803 6 z",
+  "spb 43918 31803 7 z",
+  "spb 43919 31803 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43900,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43901,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43902,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43903,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43904,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43905,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43906,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43907,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43908,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43909,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43910,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43911,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43912,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43913,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43914,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43915,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43916,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43917,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43918,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43919,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

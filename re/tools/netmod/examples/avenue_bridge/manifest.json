@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "avenue_bridge",
- "version": "0.4.1",
- "author": "netmod (stream roadmenu rounds 3 and 4); stream bridgelanes (round 2026-12-06 part 5); stream bridgeends2 (round 2026-12-10)",
- "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction. Round 4 (0.3.0, sc3netmod BV block BVB, line bvb 21745 21746 21747): a boulevard ending at three parallel road bridges. 21745 / 21746 = the merge / split lanes under BV's own ids, art of the boulevard's outer row (boulevard art/20700, copied into art/20700 at build); 21747 = the boulevard middle row on the transition column, its two third lanes (z 14 / z 241) moved to the ramp's slots (z 80 / z 175, same directions), plain road art (29), two-way, saved as 29. 0.4.0 (stream bridgelanes): the land cells next to the bridges draw the avenue / boulevard: ABT (sc3netmod_abt.c, SC3NETMOD_ABT=0 off) writes avenue_lanes' slope look twins on an avenue's stock slope rows and this package's twins 33600..33611 (slopes 31 / 32 / 11201 / 11202, side A / B / both open) on a boulevard's slope columns; stock lanes, saved as the base. 21747 draws a boulevard middle (no sidewalks, two-line median). Art built by `py -3.12 approach_art.py build <this folder>` (not shipped). 0.4.1 (stream bridgeends2): the boulevard middle-row twins (33602 / 33605 / 33608 / 33611, 21747) draw the median lines where the land boulevard has them (0.2 / 0.8 of the row, spbridge_art.MEDIAN_D).",
+ "version": "0.5.0",
+ "author": "netmod (stream roadmenu rounds 3 and 4); stream bridgelanes (round 2026-12-06 part 5); stream bridgeends2 (round 2026-12-10); stream bvdeck (round 2026-12-11)",
+ "description": "One-way avenue halves meeting parallel road bridges (re/tools/netmod/avbridge.py, AVENUE_LANES.md 4). sc3netmod AVL block AVB writes these on the first flat row in from two parallel road bridge ramps: 21743 MERGE (the half flows into its bridge: the median lane merges into the curb slot, the only slot where the two-way ramp carries that direction) and 21744 SPLIT (the half comes off its bridge: from the curb slot over both lanes). Variants of 11204 with 21700s art (avenue_lanes art/11204, copied into art/11204 at build), one-way, saved as 11204. The bridges stay stock two-way pieces; AVB HOP makes the trip router obey their matrices so each bridge carries one direction. Round 4 (0.3.0, sc3netmod BV block BVB, line bvb 21745 21746 21747): a boulevard ending at three parallel road bridges. 21745 / 21746 = the merge / split lanes under BV's own ids, art of the boulevard's outer row (boulevard art/20700, copied into art/20700 at build); 21747 = the boulevard middle row on the transition column, its two third lanes (z 14 / z 241) moved to the ramp's slots (z 80 / z 175, same directions), plain road art (29), two-way, saved as 29. 0.4.0 (stream bridgelanes): the land cells next to the bridges draw the avenue / boulevard: ABT (sc3netmod_abt.c, SC3NETMOD_ABT=0 off) writes avenue_lanes' slope look twins on an avenue's stock slope rows and this package's twins 33600..33611 (slopes 31 / 32 / 11201 / 11202, side A / B / both open) on a boulevard's slope columns; stock lanes, saved as the base. 21747 draws a boulevard middle (no sidewalks, two-line median). Art built by `py -3.12 approach_art.py build <this folder>` (not shipped). 0.4.1 (stream bridgeends2): the boulevard middle-row twins (33602 / 33605 / 33608 / 33611, 21747) draw the median lines where the land boulevard has them (0.2 / 0.8 of the row, spbridge_art.MEDIAN_D). 0.5.0 (stream bvdeck, round 2026-12-11): 33612..33615, the boulevard middle on a slope before a bridge with the one-way forms (bridge_onepiece 0.5.0): the boulevard's own sloped median with its trees, the third lanes kept at 14 / 241 to the ramp; written by BV (`bvbw`) only in that mode.",
  "variants": [
   {
    "id": 21743,
@@ -255,6 +255,66 @@
     "png_dir": "art/33611",
     "first_pass": false
    }
+  },
+  {
+   "id": 33612,
+   "base": 31,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a one-way bridge deck",
+    "ENGLISH": "Acceso de bulevar a un puente de sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 31,
+    "png_dir": "art/33612",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33613,
+   "base": 32,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a one-way bridge deck",
+    "ENGLISH": "Acceso de bulevar a un puente de sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 32,
+    "png_dir": "art/33613",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33614,
+   "base": 11201,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a one-way bridge deck",
+    "ENGLISH": "Acceso de bulevar a un puente de sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11201,
+    "png_dir": "art/33614",
+    "first_pass": false
+   }
+  },
+  {
+   "id": 33615,
+   "base": 11202,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard approach to a one-way bridge deck",
+    "ENGLISH": "Acceso de bulevar a un puente de sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11202,
+    "png_dir": "art/33615",
+    "first_pass": false
+   }
   }
  ],
  "lanes": [
@@ -277,6 +337,22 @@
   {
    "piece": 21747,
    "spec": "avb_21747.lanes.json"
+  },
+  {
+   "piece": 33612,
+   "spec": "bvbw_33612.lanes.json"
+  },
+  {
+   "piece": 33613,
+   "spec": "bvbw_33613.lanes.json"
+  },
+  {
+   "piece": 33614,
+   "spec": "bvbw_33614.lanes.json"
+  },
+  {
+   "piece": 33615,
+   "spec": "bvbw_33615.lanes.json"
   }
  ],
  "avenue_lines": [
@@ -295,6 +371,10 @@
   "avla 33611 11202 3"
  ],
  "boulevard_slope_lines": [
-  "bvb 21745 21746 21747"
+  "bvb 21745 21746 21747",
+  "bvbw 33612 31",
+  "bvbw 33613 32",
+  "bvbw 33614 11201",
+  "bvbw 33615 11202"
  ]
 }
