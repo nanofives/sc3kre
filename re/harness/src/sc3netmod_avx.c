@@ -1450,7 +1450,36 @@ static int avx_write(AvxPass *p, int final, const char *who) {
 }
 
 /* cells [x0..x1] x [z0..z1] were edited (the retile pass's work box) or the whole map (load) */
+/* task avjunc (round 2026-12-10, item 5 from diagpanel's finding 2): AVXTWICE. avx_run reads the grid once and decides
+ * every box on it. An avenue crossing a straight avenue and, two cells further on, a road in the same edit: the road
+ * crossing is still stock 43 when the avenue x avenue box is judged, so that box is not found (its arm runs into a stock
+ * crossing); AVX then boxes the road crossing, and the avenue x avenue crossing stayed stock 43 / 39 with both avenues
+ * two-way until a save + reload, whose load run sees the road box already in place. In an edit, a run that wrote cells
+ * now runs once more on the same box, on the grid it left. Off: SC3NETMOD_AVXTWICE=0. */
+static int g_avx_twice = -1, g_avx_again;
+static volatile LONG g_avx_n_twice;
+static void avx_run1(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who);
 static void avx_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
+    LONG before = g_avx_n_cells;
+    avx_run1(mgr, x0, z0, x1, z1, who);
+    if (g_avx_twice < 0) {
+        g_avx_twice = !env_off("SC3NETMOD_AVXTWICE");
+        logf("avx: AVXTWICE %s (an edit run that wrote cells runs once more on the grid it left, SC3NETMOD_AVXTWICE)",
+             g_avx_twice ? "on" : "off");
+    }
+    if (g_avx_twice && !g_avx_again && g_avx_n_cells != before && !strcmp(who, "edit")) {
+        LONG mid = g_avx_n_cells;
+        g_avx_again = 1;
+        avx_run1(mgr, x0, z0, x1, z1, who);
+        g_avx_again = 0;
+        InterlockedIncrement(&g_avx_n_twice);
+        if (g_avx_n_cells != mid)
+            logf("avx: %s: second run over (%d,%d)-(%d,%d) wrote %ld more cell(s) (AVXTWICE)", who, x0, z0, x1, z1,
+                 (long)(g_avx_n_cells - mid));
+    }
+}
+
+static void avx_run1(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
     AvxPass *p = &g_avx_p;
     int W = (*(int *)(mgr + 0x5c) >> 8) + 1, H = (*(int *)(mgr + 0x60) >> 8) + 1, n, t, live = 0;
     int ox0, oz0, ox1, oz1, M = AVX_MAXSEG + 6;

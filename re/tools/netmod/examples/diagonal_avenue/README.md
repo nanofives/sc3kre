@@ -68,3 +68,17 @@ The `davw <twin> <piece>` lines in avenue_lines declare them. DAV writes them on
 crossing or touching road when the only refusal is a straight avenue that stays two-way. A straight avenue ending on
 the twins also stays two-way, so the whole group is two-way. Twins save like their pieces (43 / 35). Off switch:
 `SC3NETMOD_DAVTWO=0`.
+
+Box asphalt (task avjunc, 0.9.1, owner 2026-12-10 "this intersection"). The paved box of a diagonal avenue crossing or
+ending on a straight avenue (kinds XSX, XSZ, TSX, TSZ: pieces 20553..20588) used stock 43's interior folded every 160
+lane units; its blotches, a third of a cell wide, repeated over the 2 x 4 cell box as a grid of grey squares. The box
+now samples `SmoothStock` (`diagave_paint.py`): 43's frames high-passed (radius 1.2 px at zoom 4, grain clamped to
++-8 levels) around road 29's mean lane asphalt, so it matches the roads that enter it. Crosswalks, lanes, ids and
+templates are unchanged. Repaint the art in place (ids kept) after `build` / `xbuild`:
+
+```
+py -3 ../../diagave.py xrepaint . --kinds XSX,XSZ,TSX,TSZ     # --check with DIAGAVE_PAVE_SMOOTH=0: byte-identical to xbuild
+```
+
+The diagonal x diagonal boxes (XX0, XX1, TX0, TX1) keep the old asphalt (not reported); the same command with those
+kinds repaints them.
