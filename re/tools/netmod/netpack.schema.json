@@ -293,8 +293,8 @@
     },
     "underpass_lines": {
       "type": "array",
-      "items": {"type": "string", "pattern": "^ubx [0-9]+ [0-9]+ [0-3] [12] [0-7]$"},
-      "description": "Task underbridge2: raw sc3netmod table lines of the FORCEBRIDGE UNDER block (sc3netmod_forcebridge.c): `ubx <crossing> <deck look> <deck state> <under net> <drop>` = <crossing> (a ROAD variant from this package: of the deck's stock piece for a road under a road deck, of 69 otherwise) is written on a cell of the bridge deck piece <deck look> (a stock deck or any package's variant of one) laid at <deck state>, crossed by <under net> (1 road, 2 rail) where the ground stands <drop> altitude units above the deck surface."
+      "items": {"type": "string", "pattern": "^(ubx [0-9]+ [0-9]+ [0-3] [12] [0-7]|ubp [0-9]+ [0-9]+ [1-7])$"},
+      "description": "Task underbridge2: raw sc3netmod table lines of the FORCEBRIDGE UNDER block (sc3netmod_forcebridge.c): `ubx <crossing> <deck look> <deck state> <under net> <drop>` = <crossing> (a ROAD variant from this package: of the deck's stock piece for a road under a road deck, of 69 otherwise) is written on a cell of the bridge deck piece <deck look> (a stock deck or any package's variant of one) laid at <deck state>, crossed by <under net> (1 road, 2 rail) where the ground stands <drop> altitude units above the deck surface. Task underbridge3: <crossing> may be a RAIL variant of the rail deck piece (a rail under a rail deck); `ubp <trimmed pier> <pier look> <drop>` = <trimmed pier> (a variant of the pier's stock piece from this package, its frames cut <drop> units above the pier's own height) replaces the column <pier look> (a stock pier / tower or any variant of one) beside a crossing where the ground stands <drop> above the deck surface."
     },
     "onepiece_lines": {
       "type": "array",

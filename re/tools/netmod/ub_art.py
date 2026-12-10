@@ -13,6 +13,17 @@ Art per frame (zoom z, slot r), from the look's OWN frames (package png_dir art,
   The game shows frame (state + view) & 3, so a crossing at state s shows the deck slot (deck state + r - s) & 3 and
   the straight slot (its axis + r - s) & 3. Layer 1 (front railings, lamps, statues) is shifted with the deck: the
   0.3.0 art had no layer 1 (rail-under ids drew none, road-under ids drew the deck's layer 1 unshifted).
+Round 2026-12-10 (underbridge3, bridge_underpass 0.5.0):
+  same   now also a RAIL line under a RAIL deck (owner item 9): a RAIL variant of the rail deck piece (16002 / 16003),
+         train lanes straight on both axes (the under line at the rail height 79, the deck's line at the deck height
+         1885 - 256 x drop, new VPATHATT curves for drops 1..3: shapes RAIL_SHAPE0.., from this package's grant), so a
+         train never turns between the levels and the deck's trains do not dip at the crossing
+  tier B the stock long suspension and arch looks get their crossings (owner item 10), in the slots LOOKS fixed
+  pier   a column beside a crossing is swapped for a TRIMMED pier (owner item 11): every pier frame rests at the pier's
+         own height = the deck surface, which a forced land bridge puts 2 units below the ground, so the pier reached
+         2+ units into the ground and its lower part landed on the cells in front (painted over a first-pass road, under
+         the sorted crossing). The trimmed pier is the same frames cut where the ground stands <drop> units up
+         (PIERS, `ubp <trimmed> <pier look> <drop>` lines, ids PIER_BASE + 16 p + 4 (drop - 1) + m)
 One-piece forms: every look with SPB forms (mask 1 / 2 / 3) gets crossing forms from the form's frames, tied by `spb`
 lines, so a crossing inside an avenue / boulevard bridge keeps the one-piece look. `ubx` lines tell sc3netmod which
 crossing belongs to which deck look, state, under network and drop.
@@ -23,6 +34,7 @@ Drops: 0..3 where the deck's underside clears a car (underside - drop >= 1.375 z
 measured from the frames: plain / suspension / arch / rail decks 0..3, long suspension 0..2.
 
   py -3.12 ub_art.py <package dir> --game <tree> [--examples <examples dir>] [--tiers A,B] [--sheet out.png]
+                     [--piers-sheet out.png]
 Game art: the art/ folder is built from the game's and the packages' frames and is never committed or shipped.
 """
 import argparse
@@ -72,12 +84,44 @@ LEGACY = {(16002, 1): 30100, (16003, 1): 30101,
           (88, 0): 30112, (11268, 0): 30113, (11269, 0): 30114, (82, 0): 30115, (81, 0): 30116,
           (11271, 0): 30117, (11270, 0): 30118, (11272, 0): 30119, (11274, 0): 30120, (11273, 0): 30121}
 DROP3_OFFSET = 22
+# underbridge3: rail under a rail deck (kind 0 on a RAIL look). The rail deck's own train lanes run at y 1885 (16002 /
+# 16003 TrBlkAtt: nodes x 0..255 at z 80 / 175 along x, curves 59136 / 58880); the crossing stands at the ground =
+# deck + drop, so the deck's lanes go to 1885 - 256 drop. The stock curve library has no rail curve at 1629 / 1373 /
+# 1117, so drops 1..3 get new curves (two per drop, rotations by hwlanes): shapes RAIL_SHAPE0 + 2 (drop - 1) + lane,
+# numbers from this package's piece grant 34000..35999 (no piece id of the package uses 35990..35999).
+RAIL_DECK_Y, RAIL_Y, RAIL_SHAPE0 = 1885, 79, 35990
+# underbridge3: trimmed piers. (pier look, stock base, tier); id = PIER_BASE + 16 p + 4 (drop - 1) + m, drops 1..3
+PIER_BASE = 35536
+PIERS = [
+    (87, 87, "A"), (11265, 11265, "A"), (83, 83, "A"), (11275, 11275, "A"), (90, 90, "A"), (91, 91, "A"),
+    (32000, 87, "A"), (32001, 11265, "A"),        # lamp-lined viaduct
+    (32202, 87, "A"), (32203, 11265, "A"),        # gate towers
+    (32402, 87, "A"), (32403, 11265, "A"),        # statues
+    (32602, 87, "A"), (32603, 11265, "A"),        # obelisks
+    (31800, 87, "A"), (31801, 11265, "A"),        # viaduct
+    (11300, 11300, "B"), (16049, 16049, "B"),     # long suspension towers
+    (18057, 18057, "B"), (18067, 18067, "B"), (18058, 18058, "B"), (18068, 18068, "B"),   # arch abutment piers
+]
+PIER_DROPS = (1, 2, 3)
+# underbridge3: size. The full tier B with one-piece forms would add about 770 pieces (+60 art containers, +80 MB of
+# sprites) for one-piece arch / long avenue bridges with a road under. So tier B ships no forms (a crossing inside a
+# one-piece arch / long bridge keeps the plain deck look on that cell) and only its two deepest drops (the UBADJ cut /
+# fill reaches the others: a valley under an arch is filled 2 units). Trimmed columns of tier A keep their forms, so
+# the merged twin column of a one-piece avenue bridge stays merged beside a crossing.
+FORMS_TIERS = {"A"}              # looks of these tiers get crossing forms (tier A: as 0.4.0)
+PIER_FORMS = {"A"}               # trimmed columns of these tiers get one-piece forms
+def tier_drops(tier, maxd):
+    return range(0, maxd + 1) if tier == "A" else range(max(0, maxd - 1), maxd + 1)
+GROUND_COL_UNITS = 2.9    # a column whose lowest pixel stands at most this far above the cell's front edge rests on the
+                          # ground (pier faces); deck undersides stand 3.4+ units up (FORCE_BRIDGE.md 4e)
 STRAIGHT4 = [["x-", "x+"], ["x+", "x-"], ["z-", "z+"], ["z+", "z-"]]
 NAMES = {
     (0, 1): ("Road under a road bridge", "Carretera bajo un puente de carretera"),
     (1, 1): ("Rail under a road bridge", "Tren bajo un puente de carretera"),
     (1, 2): ("Road under a rail viaduct", "Carretera bajo un viaducto ferroviario"),
+    (0, 2): ("Rail under a rail viaduct", "Tren bajo un viaducto ferroviario"),
 }
+PIER_NAME = ("Bridge column over raised ground", "Columna de puente sobre terreno elevado")
 PACKS_WITH_FORMS = ["bridge_onepiece", "bridge_onepiece_rail", "bridge_deco_towers", "bridge_deco_statues",
                     "bridge_deco_obelisks", "bridge_deco_lamps", "bridge_viaduct"]
 
@@ -100,6 +144,75 @@ def same_spec(vid):
     }
 
 
+def rail_same_spec(vid, axis, drop):
+    """underbridge3: a rail line under a rail deck. Four one-way train lanes, no turn: the deck's two (along the deck
+    axis, at the deck height relative to the crossing) and the under line's two (across, at the rail height). Curves:
+    drop 0 the stock deck curves (59136 / 58880 and rotations), else this package's shapes; the under line the stock
+    44 curves. Exits on the four sides; turn matrix straight on both axes."""
+    y = RAIL_DECK_Y - 256 * drop
+    along_x = [{"from": [0, y, 80], "to": [255, y, 80]}, {"from": [255, y, 175], "to": [0, y, 175]}]
+    along_z = [{"from": [175, y, 0], "to": [175, y, 255]}, {"from": [80, y, 255], "to": [80, y, 0]}]
+    under_x = [{"from": [0, RAIL_Y, 80], "to": [255, RAIL_Y, 80]}, {"from": [255, RAIL_Y, 175], "to": [0, RAIL_Y, 175]}]
+    under_z = [{"from": [80, RAIL_Y, 255], "to": [80, RAIL_Y, 0]}, {"from": [175, RAIL_Y, 0], "to": [175, RAIL_Y, 255]}]
+    lanes = (along_x + under_z) if axis == 0 else (along_z + under_x)
+    spec = {
+        "piece": vid, "states": [0, 1, 2, 3], "flag": 1, "mirror_uk": True,
+        "_comment": "ub_art.py (underbridge3): a rail line under a rail viaduct deck, drop %d. The deck's train lanes "
+                    "at its own height, the under line's at the rail height; straight on both axes, no turn." % drop,
+        "vehicle": {"class": "train", "speed": 64000, "lanes": lanes},
+        "connects": {"rail": {"low": STRAIGHT4, "high": STRAIGHT4}},
+    }
+    if drop:
+        s0 = RAIL_SHAPE0 + 2 * (drop - 1)
+        spec["curves"] = [{"shape": s0, "pts": [[0, y, 80], [255, y, 80]]},
+                          {"shape": s0 + 1, "pts": [[255, y, 175], [0, y, 175]]}]
+    return spec
+
+
+def ground_cols(img, LT, z):
+    """per column x: the lowest opaque row when that column rests on the ground (a pier face), else None"""
+    L, T = LT
+    W = 8 << z
+    a = img.getchannel("A").load()
+    out = []
+    for x in range(img.width):
+        b = None
+        for y in range(img.height - 1, -1, -1):
+            if a[x, y]:
+                b = y
+                break
+        dx = x - L
+        if b is None or dx < 0 or dx > W:
+            out.append(None)
+            continue
+        f0 = T + (dx if dx <= W // 2 else W - dx) / 2.0      # the cell's front edge at the pier's own height
+        out.append(b if b >= f0 - GROUND_COL_UNITS * (1 << z) else None)
+    return out
+
+
+def trim_frame(img, LT, z, drop):
+    """the frame without what stands below the ground at <drop> units above the pier's height: in a ground column the
+    pixels less than drop units above its lowest pixel; in every column the pixels below the cell's front edge raised
+    by drop (certainly underground whatever the shape)"""
+    L, T = LT
+    W, u = 8 << z, 1 << z
+    out = img.copy()
+    px = out.load()
+    gc = ground_cols(img, LT, z)
+    for x in range(img.width):
+        dx = x - L
+        f = T + ((dx if dx <= W // 2 else W - dx) / 2.0 if 0 <= dx <= W else 0) - drop * u
+        cut = img.height
+        if 0 <= dx <= W:
+            cut = f
+        if gc[x] is not None:
+            cut = min(cut, gc[x] - drop * u)
+        for y in range(img.height):
+            if y > cut:
+                px[x, y] = (0, 0, 0, 0)
+    return out
+
+
 class Frames:
     """frames of any piece id: a package variant's png_dir (falling back to its art 'from' piece per frame, as netpack
     does), else the stock frames"""
@@ -117,6 +230,7 @@ class Frames:
                 self.var[v["id"]] = (os.path.join(examples, name, a["png_dir"]) if a.get("png_dir") else None,
                                      a.get("from", v["base"]), v["base"])
         self.forms = {}                       # look -> {mask: form id}
+        self.form_axis = {}                   # look -> "x" / "z" (its spb lines)
         for name in PACKS_WITH_FORMS:
             mp = os.path.join(examples, name, "manifest.json")
             if not os.path.isfile(mp):
@@ -124,6 +238,7 @@ class Frames:
             for ln in json.load(open(mp, encoding="utf-8")).get("onepiece_lines", []):
                 t = ln.split()
                 self.forms.setdefault(int(t[2]), {})[int(t[3])] = int(t[1])
+                self.form_axis[int(t[2])] = t[4]
 
     def get(self, pid, layer):
         key = (pid, layer)
@@ -173,7 +288,7 @@ def crossing_id(e, kind, drop, m):
     return BASE_ID + 32 * e + 16 * kind + 4 * drop + m
 
 
-def build(pack, examples, tiers, sheet=None):
+def build(pack, examples, tiers, sheet=None, piers_sheet=None):
     F = Frames(examples)
     under = {ROAD_STRAIGHT: F.get(ROAD_STRAIGHT, 0), RAIL_STRAIGHT: F.get(RAIL_STRAIGHT, 0)}
     variants, lanes, spb, ubx = [], [], [], []
@@ -182,17 +297,17 @@ def build(pack, examples, tiers, sheet=None):
     for e, (look, base, axis, dnet, dst, maxd, tier) in enumerate(LOOKS):
         if tier not in tiers:
             continue
-        forms = F.forms.get(look, {})
+        forms = F.forms.get(look, {}) if tier in FORMS_TIERS else {}
         for kind in (0, 1):
-            if kind == 0 and dnet == 2:
-                continue                                      # rail under a rail deck: no such crossing
             if kind == 0 and dst != 0:
                 continue                                      # a road-under crossing is written at the deck's state
             st = dst if kind == 0 else (axis ^ (dnet == 2))   # the crossing's own state
-            upiece = RAIL_STRAIGHT if (kind == 1 and dnet == 1) else ROAD_STRAIGHT
+            # kind 0 = the deck's own network under it (road under road, underbridge3: rail under rail), kind 1 = the other
+            upiece = (RAIL_STRAIGHT if dnet == 2 else ROAD_STRAIGHT) if kind == 0 else \
+                (RAIL_STRAIGHT if dnet == 1 else ROAD_STRAIGHT)
             uaxis = 1 - axis                                  # the under straight's state = its axis
             en, es = NAMES[(kind, dnet)]
-            for drop in range(0, maxd + 1):
+            for drop in tier_drops(tier, maxd):
                 ids = {}
                 for m in [0] + sorted(forms):
                     vid = crossing_id(e, kind, drop, m)
@@ -223,30 +338,76 @@ def build(pack, examples, tiers, sheet=None):
                                 previews.append((vid, img, LT, l1.get((z, sd)) and compose([(l1[(z, sd)][0], l1[(z, sd)][1], drop << z)])))
                     json.dump(anchors, open(os.path.join(d, "anchors.json"), "w", newline="\n"), indent=1)
                     vbase = base if kind == 0 else 69
-                    v = {"id": vid, "base": vbase, "network": "ROAD", "name": {"*": en, "ENGLISH": es},
+                    v = {"id": vid, "base": vbase, "network": "RAIL" if (kind == 0 and dnet == 2) else "ROAD",
+                         "name": {"*": en, "ENGLISH": es},
                          "art": {"from": base, "png_dir": "art/%d" % vid, "first_pass": False}, "trblkatt": "copy_base"}
                     variants.append(v)
                     if kind == 0:
                         spec = "under_%d.lanes.json" % vid
-                        json.dump(same_spec(vid), open(os.path.join(pack, spec), "w", newline="\n"), indent=1)
+                        sp = same_spec(vid) if dnet == 1 else rail_same_spec(vid, axis, drop)
+                        json.dump(sp, open(os.path.join(pack, spec), "w", newline="\n"), indent=1)
                         lanes.append({"piece": vid, "spec": spec})
                 ubx.append("ubx %d %d %d %d %d" % (ids[0], look, dst, 2 if upiece == RAIL_STRAIGHT else 1, drop))
                 for m in sorted(forms):
                     spb.append("spb %d %d %d %s" % (ids[m], ids[0], m, "x" if axis == 0 else "z"))
         print("look %d (base %d, axis %d, state %d, tier %s): forms %s" % (look, base, axis, dst, tier, sorted(forms)),
               flush=True)
+    pier_prev = []
+    for p, (look, base, tier) in enumerate(PIERS):        # underbridge3: trimmed piers (owner item 11)
+        if tier not in tiers:
+            continue
+        forms = F.forms.get(look, {}) if tier in PIER_FORMS else {}
+        for drop in PIER_DROPS:
+            ids = {}
+            for m in [0] + sorted(forms):
+                vid = PIER_BASE + 16 * p + 4 * (drop - 1) + m
+                if vid in made or vid >= RAIL_SHAPE0:
+                    raise SystemExit("pier id %d twice or past the pier slots" % vid)
+                made.add(vid)
+                ids[m] = vid
+                src = look if m == 0 else forms[m]
+                d = os.path.join(pack, "art", str(vid))
+                os.makedirs(d, exist_ok=True)
+                anchors = {"_note": "ub_art.py: column %d (%s) trimmed %d units above its height" %
+                           (src, "form" if m else "look", drop)}
+                l0, l1 = F.get(src, 0), F.get(src, 1)
+                for z in range(5):
+                    for r in range(4):
+                        if (z, r) not in l0:
+                            continue
+                        img, LT = l0[(z, r)]
+                        t = trim_frame(img, LT, z, drop)
+                        t.save(os.path.join(d, netart.frame_name(z, r)))
+                        anchors[netart.frame_name(z, r)] = list(LT)
+                        if (z, r) in l1:
+                            l1[(z, r)][0].save(os.path.join(d, netart.frame_name(z, r, 1)))
+                            anchors[netart.frame_name(z, r, 1)] = list(l1[(z, r)][1])
+                        if z == 3 and r == 0 and m == 0:
+                            pier_prev.append((vid, drop, img, t, LT, l1.get((z, r))))
+                json.dump(anchors, open(os.path.join(d, "anchors.json"), "w", newline="\n"), indent=1)
+                variants.append({"id": vid, "base": base, "network": "RAIL" if base in (90, 91) else "ROAD",
+                                 "name": {"*": PIER_NAME[0], "ENGLISH": PIER_NAME[1]},
+                                 "art": {"from": base, "png_dir": "art/%d" % vid, "first_pass": False},
+                                 "trblkatt": "copy_base"})
+            ubx.append("ubp %d %d %d" % (ids[0], look, drop))
+            for m in sorted(forms):
+                spb.append("spb %d %d %d %s" % (ids[m], ids[0], m, F.form_axis[look]))
+        print("pier %d (base %d, tier %s): forms %s" % (look, base, tier, sorted(forms)), flush=True)
     man = {
         "netpack": 1,
         "lang_twin": True,
         "name": "bridge_underpass",
-        "version": "0.4.0",
-        "author": "netmod (tasks forcebridge, underbridge2)",
-        "description": "A road under a rail viaduct, a rail line under a road bridge, a road under a road bridge, on "
+        "version": "0.5.0",
+        "author": "netmod (tasks forcebridge, underbridge2, underbridge3)",
+        "description": "A road under a rail viaduct, a rail line under a road bridge, a road under a road bridge, a "
+                       "rail line under a rail viaduct, on "
                        "the deck cells of a bridge (columns excluded), for every deck look and its one-piece forms "
                        "(ub_art.py LOOKS), at 0 to 3 altitude units between the deck surface and the ground. Variants of "
                        "the level crossing 69 (road and rail both keep running; without the mod a stock level crossing) "
                        "and of the road deck piece with straight-only lanes on both axes (no turn between the levels; "
-                       "without the mod the stock deck). sc3netmod's FORCEBRIDGE UNDER block writes them "
+                       "without the mod the stock deck), and trimmed bridge columns for the columns beside a crossing "
+                       "(the column's frames cut at the ground; without the mod the stock column). sc3netmod's "
+                       "FORCEBRIDGE UNDER block writes them "
                        "(SC3NETMOD_FBUNDER=0: off). Art built by `py -3.12 ub_art.py <this folder> --game <tree>` from "
                        "the game's and the bridge packages' frames (not shipped).",
         "game": {"Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"},
@@ -258,6 +419,18 @@ def build(pack, examples, tiers, sheet=None):
     json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
     print("%d variants (%d new), %d ubx, %d spb lines -> %s" % (len(variants), len([v for v in variants if v["id"] >= BASE_ID]),
                                                               len(ubx), len(spb), pack))
+    if piers_sheet and pier_prev:
+        W, H = 150, 260
+        cols = 6
+        rows = (len(pier_prev) + cols - 1) // cols
+        sh = Image.new("RGBA", (W * cols, H * rows), (54, 88, 54, 255))
+        for i, (vid, drop, img, t, (L, T), l1) in enumerate(pier_prev):
+            ox, oy = (i % cols) * W + 40, (i // cols) * H + 200
+            sh.alpha_composite(t, (ox - L, oy - T))
+            if l1:
+                sh.alpha_composite(l1[0], (ox - l1[1][0], oy - l1[1][1]))
+        sh.save(piers_sheet)
+        print("piers sheet -> %s" % piers_sheet)
     if sheet and previews:
         W, H = 180, 200
         cols = 8
@@ -279,6 +452,7 @@ if __name__ == "__main__":
     ap.add_argument("--examples", default=os.path.join(HERE, "examples"))
     ap.add_argument("--tiers", default="A,B")
     ap.add_argument("--sheet")
+    ap.add_argument("--piers-sheet")
     a = ap.parse_args()
     netart.set_game(os.path.abspath(a.game))
-    build(os.path.abspath(a.pack), os.path.abspath(a.examples), set(a.tiers.split(",")), a.sheet)
+    build(os.path.abspath(a.pack), os.path.abspath(a.examples), set(a.tiers.split(",")), a.sheet, a.piers_sheet)

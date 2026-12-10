@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_underpass",
- "version": "0.4.0",
- "author": "netmod (tasks forcebridge, underbridge2)",
- "description": "A road under a rail viaduct, a rail line under a road bridge, a road under a road bridge, on the deck cells of a bridge (columns excluded), for every deck look and its one-piece forms (ub_art.py LOOKS), at 0 to 3 altitude units between the deck surface and the ground. Variants of the level crossing 69 (road and rail both keep running; without the mod a stock level crossing) and of the road deck piece with straight-only lanes on both axes (no turn between the levels; without the mod the stock deck). sc3netmod's FORCEBRIDGE UNDER block writes them (SC3NETMOD_FBUNDER=0: off). Art built by `py -3.12 ub_art.py <this folder> --game <tree>` from the game's and the bridge packages' frames (not shipped).",
+ "version": "0.5.0",
+ "author": "netmod (tasks forcebridge, underbridge2, underbridge3)",
+ "description": "A road under a rail viaduct, a rail line under a road bridge, a road under a road bridge, a rail line under a rail viaduct, on the deck cells of a bridge (columns excluded), for every deck look and its one-piece forms (ub_art.py LOOKS), at 0 to 3 altitude units between the deck surface and the ground. Variants of the level crossing 69 (road and rail both keep running; without the mod a stock level crossing) and of the road deck piece with straight-only lanes on both axes (no turn between the levels; without the mod the stock deck), and trimmed bridge columns for the columns beside a crossing (the column's frames cut at the ground; without the mod the stock column). sc3netmod's FORCEBRIDGE UNDER block writes them (SC3NETMOD_FBUNDER=0: off). Art built by `py -3.12 ub_art.py <this folder> --game <tree>` from the game's and the bridge packages' frames (not shipped).",
  "game": {
   "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
  },
@@ -7750,6 +7750,246 @@
    "trblkatt": "copy_base"
   },
   {
+   "id": 34512,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34512",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34513,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34513",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34514,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34514",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34515,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34515",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34516,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34516",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34517,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34517",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34518,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34518",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34519,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34519",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34520,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34520",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34521,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34521",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34522,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34522",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34523,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34523",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34524,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34524",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34525,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34525",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34526,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34526",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34527,
+   "base": 16002,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16002,
+    "png_dir": "art/34527",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
    "id": 34528,
    "base": 69,
    "network": "ROAD",
@@ -7960,6 +8200,246 @@
    "trblkatt": "copy_base"
   },
   {
+   "id": 34544,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34544",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34545,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34545",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34546,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34546",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34547,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34547",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34548,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34548",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34549,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34549",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34550,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34550",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34551,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34551",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34552,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34552",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34553,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34553",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34554,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34554",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34555,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34555",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34556,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34556",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34557,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34557",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34558,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34558",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34559,
+   "base": 16003,
+   "network": "RAIL",
+   "name": {
+    "*": "Rail under a rail viaduct",
+    "ENGLISH": "Tren bajo un viaducto ferroviario"
+   },
+   "art": {
+    "from": 16003,
+    "png_dir": "art/34559",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
    "id": 34560,
    "base": 69,
    "network": "ROAD",
@@ -8165,6 +8645,4626 @@
    "art": {
     "from": 16003,
     "png_dir": "art/34575",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34580,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11266,
+    "png_dir": "art/34580",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34584,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11266,
+    "png_dir": "art/34584",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34596,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11266,
+    "png_dir": "art/34596",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34600,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11266,
+    "png_dir": "art/34600",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34612,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11301,
+    "png_dir": "art/34612",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34616,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11301,
+    "png_dir": "art/34616",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34628,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11301,
+    "png_dir": "art/34628",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34632,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11301,
+    "png_dir": "art/34632",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34644,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11302,
+    "png_dir": "art/34644",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34648,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11302,
+    "png_dir": "art/34648",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34660,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11302,
+    "png_dir": "art/34660",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34664,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11302,
+    "png_dir": "art/34664",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34676,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11303,
+    "png_dir": "art/34676",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34680,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11303,
+    "png_dir": "art/34680",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34692,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11303,
+    "png_dir": "art/34692",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34696,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11303,
+    "png_dir": "art/34696",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34708,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11304,
+    "png_dir": "art/34708",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34712,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11304,
+    "png_dir": "art/34712",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34724,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11304,
+    "png_dir": "art/34724",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34728,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11304,
+    "png_dir": "art/34728",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34740,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16048,
+    "png_dir": "art/34740",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34744,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16048,
+    "png_dir": "art/34744",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34756,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16048,
+    "png_dir": "art/34756",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34760,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16048,
+    "png_dir": "art/34760",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34772,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16050,
+    "png_dir": "art/34772",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34776,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16050,
+    "png_dir": "art/34776",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34788,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16050,
+    "png_dir": "art/34788",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34792,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16050,
+    "png_dir": "art/34792",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34804,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16051,
+    "png_dir": "art/34804",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34808,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16051,
+    "png_dir": "art/34808",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34820,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16051,
+    "png_dir": "art/34820",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34824,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16051,
+    "png_dir": "art/34824",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34836,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16052,
+    "png_dir": "art/34836",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34840,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16052,
+    "png_dir": "art/34840",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34852,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16052,
+    "png_dir": "art/34852",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34856,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16052,
+    "png_dir": "art/34856",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34868,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16053,
+    "png_dir": "art/34868",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34872,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16053,
+    "png_dir": "art/34872",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34884,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16053,
+    "png_dir": "art/34884",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34888,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16053,
+    "png_dir": "art/34888",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34916,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11301,
+    "png_dir": "art/34916",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34920,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11301,
+    "png_dir": "art/34920",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34948,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11302,
+    "png_dir": "art/34948",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34952,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11302,
+    "png_dir": "art/34952",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34980,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11303,
+    "png_dir": "art/34980",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 34984,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11303,
+    "png_dir": "art/34984",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35012,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11304,
+    "png_dir": "art/35012",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35016,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 11304,
+    "png_dir": "art/35016",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35044,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16048,
+    "png_dir": "art/35044",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35048,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16048,
+    "png_dir": "art/35048",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35076,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16050,
+    "png_dir": "art/35076",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35080,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16050,
+    "png_dir": "art/35080",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35108,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16051,
+    "png_dir": "art/35108",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35112,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16051,
+    "png_dir": "art/35112",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35140,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16052,
+    "png_dir": "art/35140",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35144,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16052,
+    "png_dir": "art/35144",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35172,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16053,
+    "png_dir": "art/35172",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35176,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 16053,
+    "png_dir": "art/35176",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35192,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/35192",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35196,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/35196",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35208,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/35208",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35212,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/35212",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35224,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/35224",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35228,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/35228",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35240,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/35240",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35244,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/35244",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35256,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/35256",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35260,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/35260",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35272,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/35272",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35276,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/35276",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35288,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/35288",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35292,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/35292",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35304,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/35304",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35308,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/35308",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35320,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/35320",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35324,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/35324",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35336,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/35336",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35340,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/35340",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35352,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/35352",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35356,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/35356",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35368,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/35368",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35372,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/35372",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35384,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/35384",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35388,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/35388",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35400,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/35400",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35404,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/35404",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35416,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/35416",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35420,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/35420",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35432,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/35432",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35436,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/35436",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35448,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/35448",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35452,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/35452",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35464,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/35464",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35468,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/35468",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35480,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/35480",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35484,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge",
+    "ENGLISH": "Carretera bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/35484",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35496,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/35496",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35500,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge",
+    "ENGLISH": "Tren bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/35500",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35536,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35536",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35537,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35537",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35538,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35538",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35539,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35539",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35540,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35540",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35541,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35541",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35542,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35542",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35543,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35543",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35544,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35544",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35545,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35545",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35546,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35546",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35547,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35547",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35552,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35552",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35553,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35553",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35554,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35554",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35555,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35555",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35556,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35556",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35557,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35557",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35558,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35558",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35559,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35559",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35560,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35560",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35561,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35561",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35562,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35562",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35563,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35563",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35568,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35568",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35569,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35569",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35570,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35570",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35571,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35571",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35572,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35572",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35573,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35573",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35574,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35574",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35575,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35575",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35576,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35576",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35577,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35577",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35578,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35578",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35579,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 83,
+    "png_dir": "art/35579",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35584,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35584",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35585,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35585",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35586,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35586",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35587,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35587",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35588,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35588",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35589,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35589",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35590,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35590",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35591,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35591",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35592,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35592",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35593,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35593",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35594,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35594",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35595,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11275,
+    "png_dir": "art/35595",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35600,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35600",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35601,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35601",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35602,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35602",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35603,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35603",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35604,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35604",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35605,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35605",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35606,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35606",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35607,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35607",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35608,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35608",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35609,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35609",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35610,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35610",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35611,
+   "base": 90,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 90,
+    "png_dir": "art/35611",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35616,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35616",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35617,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35617",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35618,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35618",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35619,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35619",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35620,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35620",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35621,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35621",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35622,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35622",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35623,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35623",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35624,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35624",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35625,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35625",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35626,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35626",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35627,
+   "base": 91,
+   "network": "RAIL",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 91,
+    "png_dir": "art/35627",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35632,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35632",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35633,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35633",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35634,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35634",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35635,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35635",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35636,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35636",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35637,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35637",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35638,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35638",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35639,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35639",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35640,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35640",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35641,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35641",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35642,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35642",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35643,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35643",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35648,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35648",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35649,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35649",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35650,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35650",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35651,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35651",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35652,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35652",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35653,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35653",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35654,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35654",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35655,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35655",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35656,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35656",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35657,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35657",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35658,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35658",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35659,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35659",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35664,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35664",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35665,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35665",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35666,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35666",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35667,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35667",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35668,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35668",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35669,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35669",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35670,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35670",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35671,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35671",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35672,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35672",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35673,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35673",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35674,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35674",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35675,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35675",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35680,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35680",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35681,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35681",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35682,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35682",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35683,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35683",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35684,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35684",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35685,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35685",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35686,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35686",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35687,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35687",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35688,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35688",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35689,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35689",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35690,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35690",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35691,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35691",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35696,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35696",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35697,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35697",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35698,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35698",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35699,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35699",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35700,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35700",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35701,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35701",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35702,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35702",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35703,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35703",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35704,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35704",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35705,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35705",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35706,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35706",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35707,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35707",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35712,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35712",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35713,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35713",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35714,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35714",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35715,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35715",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35716,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35716",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35717,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35717",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35718,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35718",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35719,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35719",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35720,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35720",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35721,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35721",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35722,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35722",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35723,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35723",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35728,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35728",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35729,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35729",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35730,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35730",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35731,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35731",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35732,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35732",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35733,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35733",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35734,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35734",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35735,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35735",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35736,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35736",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35737,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35737",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35738,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35738",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35739,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35739",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35744,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35744",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35745,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35745",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35746,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35746",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35747,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35747",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35748,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35748",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35749,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35749",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35750,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35750",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35751,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35751",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35752,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35752",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35753,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35753",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35754,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35754",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35755,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35755",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35760,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35760",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35761,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35761",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35762,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35762",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35763,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35763",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35764,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35764",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35765,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35765",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35766,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35766",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35767,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35767",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35768,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35768",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35769,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35769",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35770,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35770",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35771,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 87,
+    "png_dir": "art/35771",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35776,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35776",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35777,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35777",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35778,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35778",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35779,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35779",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35780,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35780",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35781,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35781",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35782,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35782",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35783,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35783",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35784,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35784",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35785,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35785",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35786,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35786",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35787,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11265,
+    "png_dir": "art/35787",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35792,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11300,
+    "png_dir": "art/35792",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35796,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11300,
+    "png_dir": "art/35796",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35800,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 11300,
+    "png_dir": "art/35800",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35808,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 16049,
+    "png_dir": "art/35808",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35812,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 16049,
+    "png_dir": "art/35812",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35816,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 16049,
+    "png_dir": "art/35816",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35824,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18057,
+    "png_dir": "art/35824",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35828,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18057,
+    "png_dir": "art/35828",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35832,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18057,
+    "png_dir": "art/35832",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35840,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18067,
+    "png_dir": "art/35840",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35844,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18067,
+    "png_dir": "art/35844",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35848,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18067,
+    "png_dir": "art/35848",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35856,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18058,
+    "png_dir": "art/35856",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35860,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18058,
+    "png_dir": "art/35860",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35864,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18058,
+    "png_dir": "art/35864",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35872,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18068,
+    "png_dir": "art/35872",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35876,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18068,
+    "png_dir": "art/35876",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 35880,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18068,
+    "png_dir": "art/35880",
     "first_pass": false
    },
    "trblkatt": "copy_base"
@@ -9194,6 +14294,294 @@
   {
    "piece": 34495,
    "spec": "under_34495.lanes.json"
+  },
+  {
+   "piece": 34512,
+   "spec": "under_34512.lanes.json"
+  },
+  {
+   "piece": 34513,
+   "spec": "under_34513.lanes.json"
+  },
+  {
+   "piece": 34514,
+   "spec": "under_34514.lanes.json"
+  },
+  {
+   "piece": 34515,
+   "spec": "under_34515.lanes.json"
+  },
+  {
+   "piece": 34516,
+   "spec": "under_34516.lanes.json"
+  },
+  {
+   "piece": 34517,
+   "spec": "under_34517.lanes.json"
+  },
+  {
+   "piece": 34518,
+   "spec": "under_34518.lanes.json"
+  },
+  {
+   "piece": 34519,
+   "spec": "under_34519.lanes.json"
+  },
+  {
+   "piece": 34520,
+   "spec": "under_34520.lanes.json"
+  },
+  {
+   "piece": 34521,
+   "spec": "under_34521.lanes.json"
+  },
+  {
+   "piece": 34522,
+   "spec": "under_34522.lanes.json"
+  },
+  {
+   "piece": 34523,
+   "spec": "under_34523.lanes.json"
+  },
+  {
+   "piece": 34524,
+   "spec": "under_34524.lanes.json"
+  },
+  {
+   "piece": 34525,
+   "spec": "under_34525.lanes.json"
+  },
+  {
+   "piece": 34526,
+   "spec": "under_34526.lanes.json"
+  },
+  {
+   "piece": 34527,
+   "spec": "under_34527.lanes.json"
+  },
+  {
+   "piece": 34544,
+   "spec": "under_34544.lanes.json"
+  },
+  {
+   "piece": 34545,
+   "spec": "under_34545.lanes.json"
+  },
+  {
+   "piece": 34546,
+   "spec": "under_34546.lanes.json"
+  },
+  {
+   "piece": 34547,
+   "spec": "under_34547.lanes.json"
+  },
+  {
+   "piece": 34548,
+   "spec": "under_34548.lanes.json"
+  },
+  {
+   "piece": 34549,
+   "spec": "under_34549.lanes.json"
+  },
+  {
+   "piece": 34550,
+   "spec": "under_34550.lanes.json"
+  },
+  {
+   "piece": 34551,
+   "spec": "under_34551.lanes.json"
+  },
+  {
+   "piece": 34552,
+   "spec": "under_34552.lanes.json"
+  },
+  {
+   "piece": 34553,
+   "spec": "under_34553.lanes.json"
+  },
+  {
+   "piece": 34554,
+   "spec": "under_34554.lanes.json"
+  },
+  {
+   "piece": 34555,
+   "spec": "under_34555.lanes.json"
+  },
+  {
+   "piece": 34556,
+   "spec": "under_34556.lanes.json"
+  },
+  {
+   "piece": 34557,
+   "spec": "under_34557.lanes.json"
+  },
+  {
+   "piece": 34558,
+   "spec": "under_34558.lanes.json"
+  },
+  {
+   "piece": 34559,
+   "spec": "under_34559.lanes.json"
+  },
+  {
+   "piece": 34580,
+   "spec": "under_34580.lanes.json"
+  },
+  {
+   "piece": 34584,
+   "spec": "under_34584.lanes.json"
+  },
+  {
+   "piece": 34612,
+   "spec": "under_34612.lanes.json"
+  },
+  {
+   "piece": 34616,
+   "spec": "under_34616.lanes.json"
+  },
+  {
+   "piece": 34644,
+   "spec": "under_34644.lanes.json"
+  },
+  {
+   "piece": 34648,
+   "spec": "under_34648.lanes.json"
+  },
+  {
+   "piece": 34676,
+   "spec": "under_34676.lanes.json"
+  },
+  {
+   "piece": 34680,
+   "spec": "under_34680.lanes.json"
+  },
+  {
+   "piece": 34708,
+   "spec": "under_34708.lanes.json"
+  },
+  {
+   "piece": 34712,
+   "spec": "under_34712.lanes.json"
+  },
+  {
+   "piece": 34740,
+   "spec": "under_34740.lanes.json"
+  },
+  {
+   "piece": 34744,
+   "spec": "under_34744.lanes.json"
+  },
+  {
+   "piece": 34772,
+   "spec": "under_34772.lanes.json"
+  },
+  {
+   "piece": 34776,
+   "spec": "under_34776.lanes.json"
+  },
+  {
+   "piece": 34804,
+   "spec": "under_34804.lanes.json"
+  },
+  {
+   "piece": 34808,
+   "spec": "under_34808.lanes.json"
+  },
+  {
+   "piece": 34836,
+   "spec": "under_34836.lanes.json"
+  },
+  {
+   "piece": 34840,
+   "spec": "under_34840.lanes.json"
+  },
+  {
+   "piece": 34868,
+   "spec": "under_34868.lanes.json"
+  },
+  {
+   "piece": 34872,
+   "spec": "under_34872.lanes.json"
+  },
+  {
+   "piece": 35192,
+   "spec": "under_35192.lanes.json"
+  },
+  {
+   "piece": 35196,
+   "spec": "under_35196.lanes.json"
+  },
+  {
+   "piece": 35224,
+   "spec": "under_35224.lanes.json"
+  },
+  {
+   "piece": 35228,
+   "spec": "under_35228.lanes.json"
+  },
+  {
+   "piece": 35256,
+   "spec": "under_35256.lanes.json"
+  },
+  {
+   "piece": 35260,
+   "spec": "under_35260.lanes.json"
+  },
+  {
+   "piece": 35288,
+   "spec": "under_35288.lanes.json"
+  },
+  {
+   "piece": 35292,
+   "spec": "under_35292.lanes.json"
+  },
+  {
+   "piece": 35320,
+   "spec": "under_35320.lanes.json"
+  },
+  {
+   "piece": 35324,
+   "spec": "under_35324.lanes.json"
+  },
+  {
+   "piece": 35352,
+   "spec": "under_35352.lanes.json"
+  },
+  {
+   "piece": 35356,
+   "spec": "under_35356.lanes.json"
+  },
+  {
+   "piece": 35384,
+   "spec": "under_35384.lanes.json"
+  },
+  {
+   "piece": 35388,
+   "spec": "under_35388.lanes.json"
+  },
+  {
+   "piece": 35416,
+   "spec": "under_35416.lanes.json"
+  },
+  {
+   "piece": 35420,
+   "spec": "under_35420.lanes.json"
+  },
+  {
+   "piece": 35448,
+   "spec": "under_35448.lanes.json"
+  },
+  {
+   "piece": 35452,
+   "spec": "under_35452.lanes.json"
+  },
+  {
+   "piece": 35480,
+   "spec": "under_35480.lanes.json"
+  },
+  {
+   "piece": 35484,
+   "spec": "under_35484.lanes.json"
   }
  ],
  "onepiece_lines": [
@@ -9581,6 +14969,18 @@
   "spb 34509 34508 1 z",
   "spb 34510 34508 2 z",
   "spb 34511 34508 3 z",
+  "spb 34513 34512 1 x",
+  "spb 34514 34512 2 x",
+  "spb 34515 34512 3 x",
+  "spb 34517 34516 1 x",
+  "spb 34518 34516 2 x",
+  "spb 34519 34516 3 x",
+  "spb 34521 34520 1 x",
+  "spb 34522 34520 2 x",
+  "spb 34523 34520 3 x",
+  "spb 34525 34524 1 x",
+  "spb 34526 34524 2 x",
+  "spb 34527 34524 3 x",
   "spb 34529 34528 1 x",
   "spb 34530 34528 2 x",
   "spb 34531 34528 3 x",
@@ -9593,6 +14993,18 @@
   "spb 34541 30122 1 x",
   "spb 34542 30122 2 x",
   "spb 34543 30122 3 x",
+  "spb 34545 34544 1 z",
+  "spb 34546 34544 2 z",
+  "spb 34547 34544 3 z",
+  "spb 34549 34548 1 z",
+  "spb 34550 34548 2 z",
+  "spb 34551 34548 3 z",
+  "spb 34553 34552 1 z",
+  "spb 34554 34552 2 z",
+  "spb 34555 34552 3 z",
+  "spb 34557 34556 1 z",
+  "spb 34558 34556 2 z",
+  "spb 34559 34556 3 z",
   "spb 34561 34560 1 z",
   "spb 34562 34560 2 z",
   "spb 34563 34560 3 z",
@@ -9604,7 +15016,151 @@
   "spb 34571 30101 3 z",
   "spb 34573 30123 1 z",
   "spb 34574 30123 2 z",
-  "spb 34575 30123 3 z"
+  "spb 34575 30123 3 z",
+  "spb 35537 35536 1 x",
+  "spb 35538 35536 2 x",
+  "spb 35539 35536 3 x",
+  "spb 35541 35540 1 x",
+  "spb 35542 35540 2 x",
+  "spb 35543 35540 3 x",
+  "spb 35545 35544 1 x",
+  "spb 35546 35544 2 x",
+  "spb 35547 35544 3 x",
+  "spb 35553 35552 1 z",
+  "spb 35554 35552 2 z",
+  "spb 35555 35552 3 z",
+  "spb 35557 35556 1 z",
+  "spb 35558 35556 2 z",
+  "spb 35559 35556 3 z",
+  "spb 35561 35560 1 z",
+  "spb 35562 35560 2 z",
+  "spb 35563 35560 3 z",
+  "spb 35569 35568 1 x",
+  "spb 35570 35568 2 x",
+  "spb 35571 35568 3 x",
+  "spb 35573 35572 1 x",
+  "spb 35574 35572 2 x",
+  "spb 35575 35572 3 x",
+  "spb 35577 35576 1 x",
+  "spb 35578 35576 2 x",
+  "spb 35579 35576 3 x",
+  "spb 35585 35584 1 z",
+  "spb 35586 35584 2 z",
+  "spb 35587 35584 3 z",
+  "spb 35589 35588 1 z",
+  "spb 35590 35588 2 z",
+  "spb 35591 35588 3 z",
+  "spb 35593 35592 1 z",
+  "spb 35594 35592 2 z",
+  "spb 35595 35592 3 z",
+  "spb 35601 35600 1 x",
+  "spb 35602 35600 2 x",
+  "spb 35603 35600 3 x",
+  "spb 35605 35604 1 x",
+  "spb 35606 35604 2 x",
+  "spb 35607 35604 3 x",
+  "spb 35609 35608 1 x",
+  "spb 35610 35608 2 x",
+  "spb 35611 35608 3 x",
+  "spb 35617 35616 1 z",
+  "spb 35618 35616 2 z",
+  "spb 35619 35616 3 z",
+  "spb 35621 35620 1 z",
+  "spb 35622 35620 2 z",
+  "spb 35623 35620 3 z",
+  "spb 35625 35624 1 z",
+  "spb 35626 35624 2 z",
+  "spb 35627 35624 3 z",
+  "spb 35633 35632 1 x",
+  "spb 35634 35632 2 x",
+  "spb 35635 35632 3 x",
+  "spb 35637 35636 1 x",
+  "spb 35638 35636 2 x",
+  "spb 35639 35636 3 x",
+  "spb 35641 35640 1 x",
+  "spb 35642 35640 2 x",
+  "spb 35643 35640 3 x",
+  "spb 35649 35648 1 z",
+  "spb 35650 35648 2 z",
+  "spb 35651 35648 3 z",
+  "spb 35653 35652 1 z",
+  "spb 35654 35652 2 z",
+  "spb 35655 35652 3 z",
+  "spb 35657 35656 1 z",
+  "spb 35658 35656 2 z",
+  "spb 35659 35656 3 z",
+  "spb 35665 35664 1 x",
+  "spb 35666 35664 2 x",
+  "spb 35667 35664 3 x",
+  "spb 35669 35668 1 x",
+  "spb 35670 35668 2 x",
+  "spb 35671 35668 3 x",
+  "spb 35673 35672 1 x",
+  "spb 35674 35672 2 x",
+  "spb 35675 35672 3 x",
+  "spb 35681 35680 1 z",
+  "spb 35682 35680 2 z",
+  "spb 35683 35680 3 z",
+  "spb 35685 35684 1 z",
+  "spb 35686 35684 2 z",
+  "spb 35687 35684 3 z",
+  "spb 35689 35688 1 z",
+  "spb 35690 35688 2 z",
+  "spb 35691 35688 3 z",
+  "spb 35697 35696 1 x",
+  "spb 35698 35696 2 x",
+  "spb 35699 35696 3 x",
+  "spb 35701 35700 1 x",
+  "spb 35702 35700 2 x",
+  "spb 35703 35700 3 x",
+  "spb 35705 35704 1 x",
+  "spb 35706 35704 2 x",
+  "spb 35707 35704 3 x",
+  "spb 35713 35712 1 z",
+  "spb 35714 35712 2 z",
+  "spb 35715 35712 3 z",
+  "spb 35717 35716 1 z",
+  "spb 35718 35716 2 z",
+  "spb 35719 35716 3 z",
+  "spb 35721 35720 1 z",
+  "spb 35722 35720 2 z",
+  "spb 35723 35720 3 z",
+  "spb 35729 35728 1 x",
+  "spb 35730 35728 2 x",
+  "spb 35731 35728 3 x",
+  "spb 35733 35732 1 x",
+  "spb 35734 35732 2 x",
+  "spb 35735 35732 3 x",
+  "spb 35737 35736 1 x",
+  "spb 35738 35736 2 x",
+  "spb 35739 35736 3 x",
+  "spb 35745 35744 1 z",
+  "spb 35746 35744 2 z",
+  "spb 35747 35744 3 z",
+  "spb 35749 35748 1 z",
+  "spb 35750 35748 2 z",
+  "spb 35751 35748 3 z",
+  "spb 35753 35752 1 z",
+  "spb 35754 35752 2 z",
+  "spb 35755 35752 3 z",
+  "spb 35761 35760 1 x",
+  "spb 35762 35760 2 x",
+  "spb 35763 35760 3 x",
+  "spb 35765 35764 1 x",
+  "spb 35766 35764 2 x",
+  "spb 35767 35764 3 x",
+  "spb 35769 35768 1 x",
+  "spb 35770 35768 2 x",
+  "spb 35771 35768 3 x",
+  "spb 35777 35776 1 z",
+  "spb 35778 35776 2 z",
+  "spb 35779 35776 3 z",
+  "spb 35781 35780 1 z",
+  "spb 35782 35780 2 z",
+  "spb 35783 35780 3 z",
+  "spb 35785 35784 1 z",
+  "spb 35786 35784 2 z",
+  "spb 35787 35784 3 z"
  ],
  "underpass_lines": [
   "ubx 34000 88 0 1 0",
@@ -9735,13 +15291,185 @@
   "ubx 34500 32601 0 2 1",
   "ubx 34504 32601 0 2 2",
   "ubx 34508 32601 0 2 3",
+  "ubx 34512 16002 0 2 0",
+  "ubx 34516 16002 0 2 1",
+  "ubx 34520 16002 0 2 2",
+  "ubx 34524 16002 0 2 3",
   "ubx 34528 16002 0 1 0",
   "ubx 34532 16002 0 1 1",
   "ubx 30100 16002 0 1 2",
   "ubx 30122 16002 0 1 3",
+  "ubx 34544 16003 0 2 0",
+  "ubx 34548 16003 0 2 1",
+  "ubx 34552 16003 0 2 2",
+  "ubx 34556 16003 0 2 3",
   "ubx 34560 16003 0 1 0",
   "ubx 34564 16003 0 1 1",
   "ubx 30101 16003 0 1 2",
-  "ubx 30123 16003 0 1 3"
+  "ubx 30123 16003 0 1 3",
+  "ubx 34580 11266 0 1 1",
+  "ubx 34584 11266 0 1 2",
+  "ubx 34596 11266 0 2 1",
+  "ubx 34600 11266 0 2 2",
+  "ubx 34612 11301 0 1 1",
+  "ubx 34616 11301 0 1 2",
+  "ubx 34628 11301 0 2 1",
+  "ubx 34632 11301 0 2 2",
+  "ubx 34644 11302 0 1 1",
+  "ubx 34648 11302 0 1 2",
+  "ubx 34660 11302 0 2 1",
+  "ubx 34664 11302 0 2 2",
+  "ubx 34676 11303 0 1 1",
+  "ubx 34680 11303 0 1 2",
+  "ubx 34692 11303 0 2 1",
+  "ubx 34696 11303 0 2 2",
+  "ubx 34708 11304 0 1 1",
+  "ubx 34712 11304 0 1 2",
+  "ubx 34724 11304 0 2 1",
+  "ubx 34728 11304 0 2 2",
+  "ubx 34740 16048 0 1 1",
+  "ubx 34744 16048 0 1 2",
+  "ubx 34756 16048 0 2 1",
+  "ubx 34760 16048 0 2 2",
+  "ubx 34772 16050 0 1 1",
+  "ubx 34776 16050 0 1 2",
+  "ubx 34788 16050 0 2 1",
+  "ubx 34792 16050 0 2 2",
+  "ubx 34804 16051 0 1 1",
+  "ubx 34808 16051 0 1 2",
+  "ubx 34820 16051 0 2 1",
+  "ubx 34824 16051 0 2 2",
+  "ubx 34836 16052 0 1 1",
+  "ubx 34840 16052 0 1 2",
+  "ubx 34852 16052 0 2 1",
+  "ubx 34856 16052 0 2 2",
+  "ubx 34868 16053 0 1 1",
+  "ubx 34872 16053 0 1 2",
+  "ubx 34884 16053 0 2 1",
+  "ubx 34888 16053 0 2 2",
+  "ubx 34916 11301 2 2 1",
+  "ubx 34920 11301 2 2 2",
+  "ubx 34948 11302 2 2 1",
+  "ubx 34952 11302 2 2 2",
+  "ubx 34980 11303 2 2 1",
+  "ubx 34984 11303 2 2 2",
+  "ubx 35012 11304 2 2 1",
+  "ubx 35016 11304 2 2 2",
+  "ubx 35044 16048 2 2 1",
+  "ubx 35048 16048 2 2 2",
+  "ubx 35076 16050 2 2 1",
+  "ubx 35080 16050 2 2 2",
+  "ubx 35108 16051 2 2 1",
+  "ubx 35112 16051 2 2 2",
+  "ubx 35140 16052 2 2 1",
+  "ubx 35144 16052 2 2 2",
+  "ubx 35172 16053 2 2 1",
+  "ubx 35176 16053 2 2 2",
+  "ubx 35192 18069 0 1 2",
+  "ubx 35196 18069 0 1 3",
+  "ubx 35208 18069 0 2 2",
+  "ubx 35212 18069 0 2 3",
+  "ubx 35224 18059 0 1 2",
+  "ubx 35228 18059 0 1 3",
+  "ubx 35240 18059 0 2 2",
+  "ubx 35244 18059 0 2 3",
+  "ubx 35256 18061 0 1 2",
+  "ubx 35260 18061 0 1 3",
+  "ubx 35272 18061 0 2 2",
+  "ubx 35276 18061 0 2 3",
+  "ubx 35288 18063 0 1 2",
+  "ubx 35292 18063 0 1 3",
+  "ubx 35304 18063 0 2 2",
+  "ubx 35308 18063 0 2 3",
+  "ubx 35320 18065 0 1 2",
+  "ubx 35324 18065 0 1 3",
+  "ubx 35336 18065 0 2 2",
+  "ubx 35340 18065 0 2 3",
+  "ubx 35352 18070 0 1 2",
+  "ubx 35356 18070 0 1 3",
+  "ubx 35368 18070 0 2 2",
+  "ubx 35372 18070 0 2 3",
+  "ubx 35384 18060 0 1 2",
+  "ubx 35388 18060 0 1 3",
+  "ubx 35400 18060 0 2 2",
+  "ubx 35404 18060 0 2 3",
+  "ubx 35416 18062 0 1 2",
+  "ubx 35420 18062 0 1 3",
+  "ubx 35432 18062 0 2 2",
+  "ubx 35436 18062 0 2 3",
+  "ubx 35448 18064 0 1 2",
+  "ubx 35452 18064 0 1 3",
+  "ubx 35464 18064 0 2 2",
+  "ubx 35468 18064 0 2 3",
+  "ubx 35480 18066 0 1 2",
+  "ubx 35484 18066 0 1 3",
+  "ubx 35496 18066 0 2 2",
+  "ubx 35500 18066 0 2 3",
+  "ubp 35536 87 1",
+  "ubp 35540 87 2",
+  "ubp 35544 87 3",
+  "ubp 35552 11265 1",
+  "ubp 35556 11265 2",
+  "ubp 35560 11265 3",
+  "ubp 35568 83 1",
+  "ubp 35572 83 2",
+  "ubp 35576 83 3",
+  "ubp 35584 11275 1",
+  "ubp 35588 11275 2",
+  "ubp 35592 11275 3",
+  "ubp 35600 90 1",
+  "ubp 35604 90 2",
+  "ubp 35608 90 3",
+  "ubp 35616 91 1",
+  "ubp 35620 91 2",
+  "ubp 35624 91 3",
+  "ubp 35632 32000 1",
+  "ubp 35636 32000 2",
+  "ubp 35640 32000 3",
+  "ubp 35648 32001 1",
+  "ubp 35652 32001 2",
+  "ubp 35656 32001 3",
+  "ubp 35664 32202 1",
+  "ubp 35668 32202 2",
+  "ubp 35672 32202 3",
+  "ubp 35680 32203 1",
+  "ubp 35684 32203 2",
+  "ubp 35688 32203 3",
+  "ubp 35696 32402 1",
+  "ubp 35700 32402 2",
+  "ubp 35704 32402 3",
+  "ubp 35712 32403 1",
+  "ubp 35716 32403 2",
+  "ubp 35720 32403 3",
+  "ubp 35728 32602 1",
+  "ubp 35732 32602 2",
+  "ubp 35736 32602 3",
+  "ubp 35744 32603 1",
+  "ubp 35748 32603 2",
+  "ubp 35752 32603 3",
+  "ubp 35760 31800 1",
+  "ubp 35764 31800 2",
+  "ubp 35768 31800 3",
+  "ubp 35776 31801 1",
+  "ubp 35780 31801 2",
+  "ubp 35784 31801 3",
+  "ubp 35792 11300 1",
+  "ubp 35796 11300 2",
+  "ubp 35800 11300 3",
+  "ubp 35808 16049 1",
+  "ubp 35812 16049 2",
+  "ubp 35816 16049 3",
+  "ubp 35824 18057 1",
+  "ubp 35828 18057 2",
+  "ubp 35832 18057 3",
+  "ubp 35840 18067 1",
+  "ubp 35844 18067 2",
+  "ubp 35848 18067 3",
+  "ubp 35856 18058 1",
+  "ubp 35860 18058 2",
+  "ubp 35864 18058 3",
+  "ubp 35872 18068 1",
+  "ubp 35876 18068 2",
+  "ubp 35880 18068 3"
  ]
 }

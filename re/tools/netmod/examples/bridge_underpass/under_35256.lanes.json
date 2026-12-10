@@ -1,0 +1,183 @@
+{
+ "piece": 35256,
+ "states": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "flag": 1,
+ "mirror_uk": true,
+ "_comment": "ub_art.py (underbridge2): a road under a road bridge deck. The X 43's straight lanes and pedestrian walks, no turning lanes; turn matrix straight on both axes.",
+ "vehicle": {
+  "class": "car",
+  "lanes": [
+   {
+    "from": "x- 1",
+    "to": "x+ 1",
+    "path": 512
+   },
+   {
+    "from": "x+ 2",
+    "to": "x- 2",
+    "path": 256
+   },
+   {
+    "from": "z+ 1",
+    "to": "z- 1",
+    "path": 257
+   },
+   {
+    "from": "z- 2",
+    "to": "z+ 2",
+    "path": 259
+   }
+  ]
+ },
+ "pedestrian": {
+  "walks": [
+   {
+    "from": [
+     15,
+     240
+    ],
+    "to": [
+     15,
+     15
+    ],
+    "path": 259
+   },
+   {
+    "from": [
+     15,
+     15
+    ],
+    "to": [
+     240,
+     15
+    ],
+    "path": 256
+   },
+   {
+    "from": [
+     240,
+     240
+    ],
+    "to": [
+     15,
+     240
+    ],
+    "path": 258
+   },
+   {
+    "from": [
+     240,
+     15
+    ],
+    "to": [
+     240,
+     240
+    ],
+    "path": 257
+   }
+  ],
+  "exits": [
+   {
+    "at": [
+     15,
+     15
+    ],
+    "code": 8
+   },
+   {
+    "at": [
+     15,
+     15
+    ],
+    "code": 0
+   },
+   {
+    "at": [
+     15,
+     240
+    ],
+    "code": 0
+   },
+   {
+    "at": [
+     15,
+     240
+    ],
+    "code": 24
+   },
+   {
+    "at": [
+     240,
+     15
+    ],
+    "code": 8
+   },
+   {
+    "at": [
+     240,
+     15
+    ],
+    "code": 16
+   },
+   {
+    "at": [
+     240,
+     240
+    ],
+    "code": 24
+   },
+   {
+    "at": [
+     240,
+     240
+    ],
+    "code": 16
+   }
+  ]
+ },
+ "connects": {
+  "road": {
+   "low": [
+    [
+     "x-",
+     "x+"
+    ],
+    [
+     "x+",
+     "x-"
+    ],
+    [
+     "z-",
+     "z+"
+    ],
+    [
+     "z+",
+     "z-"
+    ]
+   ],
+   "high": [
+    [
+     "x-",
+     "x+"
+    ],
+    [
+     "x+",
+     "x-"
+    ],
+    [
+     "z-",
+     "z+"
+    ],
+    [
+     "z+",
+     "z-"
+    ]
+   ]
+  }
+ }
+}

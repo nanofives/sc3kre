@@ -1,0 +1,106 @@
+{
+ "piece": 34545,
+ "states": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "flag": 1,
+ "mirror_uk": true,
+ "_comment": "ub_art.py (underbridge3): a rail line under a rail viaduct deck, drop 0. The deck's train lanes at its own height, the under line's at the rail height; straight on both axes, no turn.",
+ "vehicle": {
+  "class": "train",
+  "speed": 64000,
+  "lanes": [
+   {
+    "from": [
+     175,
+     1885,
+     0
+    ],
+    "to": [
+     175,
+     1885,
+     255
+    ]
+   },
+   {
+    "from": [
+     80,
+     1885,
+     255
+    ],
+    "to": [
+     80,
+     1885,
+     0
+    ]
+   },
+   {
+    "from": [
+     0,
+     79,
+     80
+    ],
+    "to": [
+     255,
+     79,
+     80
+    ]
+   },
+   {
+    "from": [
+     255,
+     79,
+     175
+    ],
+    "to": [
+     0,
+     79,
+     175
+    ]
+   }
+  ]
+ },
+ "connects": {
+  "rail": {
+   "low": [
+    [
+     "x-",
+     "x+"
+    ],
+    [
+     "x+",
+     "x-"
+    ],
+    [
+     "z-",
+     "z+"
+    ],
+    [
+     "z+",
+     "z-"
+    ]
+   ],
+   "high": [
+    [
+     "x-",
+     "x+"
+    ],
+    [
+     "x+",
+     "x-"
+    ],
+    [
+     "z-",
+     "z+"
+    ],
+    [
+     "z+",
+     "z-"
+    ]
+   ]
+  }
+ }
+}

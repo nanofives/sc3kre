@@ -942,10 +942,19 @@ def compile_pack(stock, pack_dir, man):
         out["road_end_lines"].append(ln)
     for n, ln in enumerate(man.get("underpass_lines", [])):          # task underbridge2: sc3netmod UNDER (raw lines)
         tok = ln.split()                                             # ubx <crossing> <deck look> <deck state> <net> <drop>
+        if len(tok) == 4 and tok[0] == "ubp":                        # underbridge3: ubp <trimmed pier> <pier look> <drop>
+            if not all(t.isdigit() for t in tok[1:]) or int(tok[1]) not in vids or \
+                    vids[int(tok[1])]["net"] not in ("ROAD", "RAIL") or not 1 <= int(tok[3]) <= 7 \
+                    or not 0 < int(tok[2]) <= 0xFFFF:
+                raise NetpackError("%s underpass_lines %d: '%s' is not `ubp <ROAD / RAIL variant of this package> "
+                                   "<pier look id> <1..7>`" % (pname, n + 1, ln))
+            out["underpass_lines"].append(ln)
+            continue
+        # underbridge3: a rail under a rail deck is a RAIL variant (of the rail deck piece)
         if len(tok) != 6 or tok[0] != "ubx" or not all(t.isdigit() for t in tok[1:]) or int(tok[1]) not in vids or \
-                vids[int(tok[1])]["net"] != "ROAD" or int(tok[3]) > 3 or tok[4] not in ("1", "2") or int(tok[5]) > 7 \
-                or not 0 < int(tok[2]) <= 0xFFFF:
-            raise NetpackError("%s underpass_lines %d: '%s' is not `ubx <ROAD variant of this package> <deck look id> "
+                vids[int(tok[1])]["net"] not in ("ROAD", "RAIL") or int(tok[3]) > 3 or tok[4] not in ("1", "2") \
+                or int(tok[5]) > 7 or not 0 < int(tok[2]) <= 0xFFFF:
+            raise NetpackError("%s underpass_lines %d: '%s' is not `ubx <ROAD / RAIL variant of this package> <deck look id> "
                                "<0..3> <1|2> <0..7>`" % (pname, n + 1, ln))
         out["underpass_lines"].append(ln)
     for n, ln in enumerate(man.get("onepiece_lines", [])):           # stream spbridge: sc3netmod SPB block (raw lines)
