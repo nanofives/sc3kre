@@ -149,7 +149,11 @@ zoom 2 and up), the deck kept its yellow line. `spbridge_art.lane_paint` runs af
 - mask 1 / 2: the yellow footprint becomes the land dashes (same phase: `dash_on` is symmetric inside a cell, so any
   state and direction meets the land road), the rest of the footprint lane asphalt reflected from beside the line;
   the open side's solid line is repainted at 0.16 where the cut removed it (ramps, curb pieces, long decks).
-- mask 3 (boulevard middle row): the yellow footprint becomes a two-line median (white, c0 +- 0.045, line width
+- mask 3 (boulevard middle row): the yellow footprint becomes a two-line median (white, c0 +- 0.045 in 0.3.0, c0 +-
+  0.30 since 0.4.0 (stream bridgeends2, owner 2026-12-10 "the third lane and the median is not well-positioned": at
+  0.045 each direction's third lane, outer row 0..0.16 + middle row 0..0.455, was 0.615 of a cell wide against the
+  land boulevard's 0.32, and the median a thin double line; 0.30 puts the lines at 0.2 / 0.8, where the land middle
+  row 20701 has its median edge lines), line width
   0.024) and the row's own edge lines at both open edges are replaced by asphalt from 0.14 further in.
 - Zoom 0 / 1: the yellow line becomes asphalt (the land has no lines there either).
 
@@ -165,6 +169,23 @@ the ramp cut + `lane_paint`). 21747 (BVB middle transition) draws a boulevard mi
 is in place (an accepted AVB / BVB end). Off: `SC3NETMOD_ABT=0`. Slot-0 road axis of the slopes, measured from the
 yellow line: 31 / 11201 along v, 32 / 11202 along u; a local side's world side is (side at state 0 + state) & 3
 (`avl_row`'s rule), checked in game on both axes (boulevard along x and along z).
+
+### 5.1d Bridge ends with no flat row (stream bridgeends2, round 2026-12-10, owner items 5 / 7)
+
+A forced bridge drag (FORCEBRIDGE keeps FB_APPROACH = 4 cells at each end inside the drag) started on open ground has no
+flat row between its dead end and the ramps: U-turn pair / cap column, 11201 or 11202 slope row, 31 or 32 slope row,
+ramp (measured 2026-12-10, Roadless Paradise, statues bridge along x). AVB wanted its merge / split pair on a flat row
+and refused the band ("the row 3 in (11203 / 11203) is not a straight half"); BVB trimmed the slopes and the boulevard
+run kept 1 column, below BV_MIN_COLS, and was dropped. So the land drew stock roads and ABT had no transition piece.
+- AVBSHORT (`sc3netmod_avl.c`, avl_end's AVB branch): when the slope rows reach the band's other end and it is the stock
+  U-turn pair, the bridge end is accepted with no transition row. The U-turn converts, avenue slope rows get their
+  one-way halves, plain road slope rows stay stock and get AVB HOP. Load rule: only when the pair already holds AVL's
+  U-turn. Off `SC3NETMOD_AVBSHORT=0`.
+- BVBSHORT (`sc3netmod_bv.c`, bvbs_case): a run BVB cut to 1..3 columns, nothing past its other end and nothing beside
+  it up to the ramps, converts: 1 column = BV's cap pieces only; 2 or 3 = cap, (middle column,) BVB transition column.
+  Load rule for 1 column: only when the column already holds the cap. Off `SC3NETMOD_BVBSHORT=0`.
+- ABT takes AVL's U-turn piece or a BV cap piece as the end piece past the slopes (the avenue's travel side from the
+  U-turn pair's geometry). Off `SC3NETMOD_ABTSHORT=0`.
 
 ### 5.2 The rule (`re/harness/src/sc3netmod_spbridge.c`)
 

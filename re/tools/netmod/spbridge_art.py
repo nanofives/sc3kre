@@ -1026,7 +1026,12 @@ def despeckle(img):
 #       open edges go (else the deck shows a second pair of lines between the second and third lanes).
 # Only layer 0 (the deck); a pixel whose deck point is behind structure keeps its colour (the colour tests skip
 # brick / rust / steel / red pixels).
-MEDIAN_D = 0.045                   # cell fraction: each median line's centre from the centre line's centre (mask 3)
+# Stream bridgeends2 (round 2026-12-10, owner item 7: "the third lane and the median is not well-positioned"): 0.045 put
+# the median lines at 0.455 / 0.545 of the middle row, so each direction's third lane (outer row 0..0.16 + middle row
+# 0..0.455) was 0.615 of a cell wide, twice a lane, and the median a thin double line. The land boulevard middle 20701
+# draws its median edge lines at 0.2 / 0.8 (verify/bridgelanes/RESULTS.md 1, grass 0.27..0.73): 0.30 puts the deck's
+# lines there, the third lane 0.36 wide (land 0.32) and the median as wide as the land one (bridge_onepiece 0.4.0).
+MEDIAN_D = 0.30                    # cell fraction: each median line's centre from the centre line's centre (mask 3)
 LINE_W = 0.024                     # cell fraction: solid line width (the stock edge lines: 3 of 128 columns at zoom 4)
 EDGE_LINE = (0.10, 0.225)          # cell fraction from an edge: a row's own solid edge line and its edge (mask 3 removes it)
 EDGE_SHIFT = 0.14                  # ... taking the asphalt this much further in
@@ -1212,7 +1217,7 @@ def build_piece(pid, axis, mask, frames0, frames1):
 # --------------------------------------------------------------------------------------------- package build
 
 PACKAGE = "bridge_onepiece"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 NAME = {"*": "Bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente unido al de al lado"}
 
 
@@ -1263,7 +1268,7 @@ def build(pack, only=None, zooms=range(5)):
         "lang_twin": True,
         "name": PACKAGE,
         "version": VERSION,
-        "author": "netmod (streams spbridge, spbridge2 and bridgelanes, round 2026-12-06 parts 3 to 5)",
+        "author": "netmod (streams spbridge, spbridge2 and bridgelanes, round 2026-12-06 parts 3 to 5; bridgeends2, round 2026-12-10)",
         "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, "
                        "re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the "
                        "same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and "
@@ -1274,7 +1279,9 @@ def build(pack, only=None, zooms=range(5)):
                        "keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 0.3.0: the deck carries the "
                        "avenue's markings (the yellow centre line of each row becomes the land avenue's white dashes, "
                        "same footprint and phase; the inner solid line runs on over the ramps; the boulevard middle row "
-                       "gets a two-line median and loses its own edge lines). 3 variants "
+                       "gets a two-line median and loses its own edge lines). 0.4.0 (stream bridgeends2): the median "
+                       "lines sit where the land boulevard's do (0.2 / 0.8 of the middle row), so the third lane and the "
+                       "median have the land widths. 3 variants "
                        "per piece "
                        "(side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a "
                        "game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by "

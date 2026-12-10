@@ -909,6 +909,35 @@ static int avu_uturn_past(AvlPass *p, int axis, int fwd, int x, int z, int bx, i
     return 0;
 }
 
+/* AVBSHORT (stream bridgeends2, round 2026-12-10, owner item 5 "entrance of 2 road bridge is not following avenue
+   style", owner_05): an avenue dragged onto a bridge from open ground (Force bridge on land, or a short drag over
+   water) has no flat straight row between its dead end and the bridge: the stock tiler lays the end U-turn pair, then
+   the climb (11201 / 11202 and 31 / 32 slope rows, FORCEBRIDGE's 4 approach cells), then the ramps. AVB wants its
+   merge / split pair on the first straight row in from the ramps and found the U-turn row there ("the row 3 in (11203 /
+   11203) is not a straight half", measured in game 2026-12-10), so the band stayed stock two-way and the land showed
+   two plain roads with yellow lines and U-turn caps. Rule: when the slope rows of a bridge end reach back to the
+   band's other end and that end is the stock U-turn pair (at its end states, both cells free), the bridge end is
+   accepted without a transition row: the U-turn pair converts (avlu), avenue slope rows get their one-way halves and
+   plain road slope rows stay stock and are marked for AVB HOP, as on any AVB end (avb_trans_k then returns the U-turn
+   row, so every band row counts as "past the transition"). Each bridge row is then reached from one one-way half only,
+   so it carries one direction. No merge / split: a car on the median lane of a slope half meets the ramp's
+   other-direction slot, the same as on an AVB end whose transition row sits further in. Load rule as AVB: accepted at
+   load only when the U-turn pair already holds AVL's U-turn piece. Off: SC3NETMOD_AVBSHORT=0. */
+static int g_avbs_on = -1;
+static volatile LONG g_avbs_n;
+static int avbs_uturn(AvlPass *p, int axis, int fwd, int x, int z, int bx, int bz, DWORD a, DWORD b) {
+    static const int USTATE[2][2][2] = { { { 3, 0 }, { 2, 1 } }, { { 3, 2 }, { 0, 1 } } };   /* as avl_end */
+    if (g_avbs_on < 0) {
+        g_avbs_on = !env_off("SC3NETMOD_AVBSHORT");
+        logf("avl: AVBSHORT (a bridge end whose slope rows reach the band's U-turn end) %s",
+             g_avbs_on ? "on" : "off (SC3NETMOD_AVBSHORT=0)");
+    }
+    if (!g_avbs_on || !g_avl_uturn || !a || !b) return 0;
+    return (AVL_ID(a) == 11203 || AVL_ID(a) == g_avl_uturn) && (AVL_ID(b) == 11203 || AVL_ID(b) == g_avl_uturn) &&
+           AVL_ST(a) == USTATE[axis][fwd][0] && AVL_ST(b) == USTATE[axis][fwd][1] && avl_free(p, x, z, a) &&
+           avl_free(p, bx, bz, b);
+}
+
 static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u, int assume, AvlStack *stk) {
     static const int USTATE[2][2][2] = { { { 3, 0 }, { 2, 1 } }, { { 3, 2 }, { 0, 1 } } };   /* [axis][fwd][A/B] */
     int dx = axis ? 1 : 0, dz = axis ? 0 : 1;
@@ -1005,6 +1034,18 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
                     axis ? "x" : "z", ax, az, en, x, z, bx, bz);
             return 0;
         }
+        if ((!avl_is_straight(AVL_ID(l1)) || !avl_is_straight(AVL_ID(l2))) && ns >= 1 &&
+            avbs_uturn(p, axis, !fwd, lx, lz, lbx, lbz, l1, l2)) {                 /* stream bridgeends2: AVBSHORT */
+            if (g_avl_inload && (AVL_ID(l1) != g_avl_uturn || AVL_ID(l2) != g_avl_uturn)) {
+                avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d)/(%d,%d), slopes only up to the U-turn: "
+                        "not converted before this save (AVB load rule: a road edit there converts it)", axis ? "x" : "z",
+                        ax, az, en, x, z, bx, bz);
+                return 0;
+            }
+            InterlockedIncrement(&g_avbs_n);
+            *u = 11;
+            return 1;
+        }
         if (!avl_is_straight(AVL_ID(l1)) || !avl_is_straight(AVL_ID(l2))) {
             avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d) %u / (%d,%d) %u: the row %d in (%u / %u) is "
                     "not a straight half", axis ? "x" : "z", ax, az, en, x, z, AVL_ID(a), bx, bz, AVL_ID(b), ns + 1,
@@ -1086,6 +1127,7 @@ static void avb_mark(AvlPass *p, int axis, int ax, int az, int ktr, int kend, in
             AVB_ROW(kf + end * n, a, b)
             if (!a || !b) break;
             if (avb_is(AVL_ID(a)) && avb_is(AVL_ID(b))) { fconv = 1; break; }
+            if (n > 1 && g_avl_uturn && AVL_ID(a) == g_avl_uturn && AVL_ID(b) == g_avl_uturn) { fconv = 1; break; }   /* AVBSHORT */
             if (!avb_slope(AVL_ID(a)) || !avb_slope(AVL_ID(b))) break;
         }
         if (fconv) return;
@@ -1406,6 +1448,8 @@ static void avp_stats(void);
 /* what rb_pass / rb_load_pass call: avl_run, then the post hooks, re-runs as they ask */
 static void avl_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
     int round, k, want, rb[4], u[4] = { 0, 0, 0, 0 };
+    int ab[4];                                                     /* stream bridgeends2: ABT's box, + every re-run box */
+    ab[0] = x0; ab[1] = z0; ab[2] = x1; ab[3] = z1;
     PT_DO(PT_AVL_RUN, avl_run(mgr, x0, z0, x1, z1, who));                 /* task avslow: PT_DO timings */
     for (round = 0; round <= AVL_ROUNDS; round++) {
         want = 0;
@@ -1425,12 +1469,16 @@ static void avl_pass(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who)
         g_pt_reruns++;
         if (g_pt_on && g_pt_reruns <= 8) logf("ptime: avl re-run %d over (%d,%d)-(%d,%d)", g_pt_reruns, u[0], u[1], u[2], u[3]);
         PT_DO(PT_AVL_RERUN, avl_run(mgr, u[0], u[1], u[2], u[3], who));
+        ab[0] = min(ab[0], u[0]); ab[1] = min(ab[1], u[1]); ab[2] = max(ab[2], u[2]); ab[3] = max(ab[3], u[3]);
     }
     if (g_avl_post[AVL_POST_AVX]) {                                /* last, on the final band map */
         rb[0] = rb[1] = 0x7fffffff; rb[2] = rb[3] = -1;
         PT_DO(PT_AVL_PAVX, g_avl_post[AVL_POST_AVX](mgr, x0, z0, x1, z1, who, rb));
     }
-    abt_plan(mgr, x0, z0, x1, z1, who);                            /* stream bridgelanes: ABT keeps its cells from AVP's give-back */
+    /* stream bridgeends2: ABT plans over the re-run boxes too. A BV run its window growth converted outside the edit box
+       (bv_post_avl asks AVL to re-decide there) left its slope cells stock until the next load: measured 2026-12-10,
+       lab boulevard row 65, slope column 72 stayed 32 after an edit 30 rows away converted its ends */
+    abt_plan(mgr, ab[0], ab[1], ab[2], ab[3], who);                /* stream bridgelanes: ABT keeps its cells from AVP's give-back */
     PT_DO(PT_AVP, avp_run(mgr, x0, z0, x1, z1, who));                            /* task avpaint: last, on AVL's final band map */
     abt_write(mgr, who);                                           /* stream bridgelanes: ABT twins on the bridge approaches */
 }
@@ -1541,4 +1589,6 @@ static void avl_stats(void) {
     if (g_avl_n_bridge)                                            /* roadmenu round 3: AVB */
         logf("stats: avl bridge-end cells written=%ld (merge / split), bridge spans marked for HOP=%ld (%s)",
              g_avl_n_bridge, g_avb_n_hon, g_avb_hop > 0 ? "on" : "off");
+    if (g_avbs_n)                                                  /* stream bridgeends2: AVBSHORT */
+        logf("stats: avl short bridge ends accepted (slopes up to the U-turn, no transition row)=%ld", g_avbs_n);
 }

@@ -80,6 +80,36 @@ static void abt_set(int x, int z, int on) {
     if (on) g_abt_keep[i >> 3] |= (BYTE)(1 << (i & 7)); else g_abt_keep[i >> 3] &= (BYTE)~(1 << (i & 7));
 }
 
+/* stream bridgeends2 (round 2026-12-10, owner items 5 / 7): AVL's AVBSHORT and BV's BVBSHORT accept a bridge end whose
+   slope cells reach the dead end with no transition row: the first other cell past the slopes is then AVL's U-turn
+   (an avenue) or one of BV's cap pieces (a boulevard). Those count as the transition piece here, and the avenue's
+   travel side comes from the U-turn pair's geometry (AVL maps a U-turn cell as 0xff, no side): along x the cell whose
+   partner is at z + 1 runs E (+x), the other W; along z the cell whose partner is at x + 1 runs N, the other S (avl_band's
+   dir rule, c = 0 / 1). Off: SC3NETMOD_ABTSHORT=0 (then only accepted AVB / BVB ends, as before). */
+static int g_abt_son = -1;
+static int abt_short_on(void) {
+    if (g_abt_son < 0) {
+        g_abt_son = !env_off("SC3NETMOD_ABTSHORT");
+        logf("abt: short bridge ends (slopes straight to the U-turn / cap, AVBSHORT / BVBSHORT) %s",
+             g_abt_son ? "on" : "off (SC3NETMOD_ABTSHORT=0)");
+    }
+    return g_abt_son;
+}
+static int abt_short_end(WORD id) {
+    if (!id || !abt_short_on()) return 0;
+    return (g_avl_uturn && id == g_avl_uturn) || id == g_bv_cap[0] || id == g_bv_cap[1] || id == g_bv_cap[2];
+}
+static int abt_udir(BYTE *mgr, void *lay, int W, int H, int tx, int tz, int axis) {
+    if (axis) {
+        if (AVL_ID(rb_read(mgr, lay, tx, tz + 1, W, H)) == g_avl_uturn) return 1;
+        if (AVL_ID(rb_read(mgr, lay, tx, tz - 1, W, H)) == g_avl_uturn) return 3;
+    } else {
+        if (AVL_ID(rb_read(mgr, lay, tx + 1, tz, W, H)) == g_avl_uturn) return 0;
+        if (AVL_ID(rb_read(mgr, lay, tx - 1, tz, W, H)) == g_avl_uturn) return 2;
+    }
+    return -1;
+}
+
 /* the transition cell of the bridge end through slope cell (x, z) along axis (1 = along x), or 0; *tx, *tz its cell */
 static DWORD abt_trans(BYTE *mgr, void *lay, int W, int H, int x, int z, int axis, int *tx, int *tz) {
     int dx = axis ? 1 : 0, dz = axis ? 0 : 1, d, n;
@@ -98,7 +128,7 @@ static DWORD abt_trans(BYTE *mgr, void *lay, int W, int H, int x, int z, int axi
             DWORD v = rb_read(mgr, lay, cx, cz, W, H);
             WORD id = AVL_ID(v);
             if (!v) break;
-            if (avb_is(id) || bvb_is(id)) { *tx = cx; *tz = cz; return v; }
+            if (avb_is(id) || bvb_is(id) || abt_short_end(id)) { *tx = cx; *tz = cz; return v; }
             if (!avb_slope(id)) break;
         }
     }
@@ -131,18 +161,19 @@ static void abt_plan(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who)
                 if ((t = abt_trans(mgr, lay, W, H, x, z, axis, &tx, &tz)) != 0) break;
             if (axis == 2) continue;
             tid = AVL_ID(t);
-            if (avb_is(tid)) {                                             /* avenue: the band's one-way slope look */
-                int dir = avl_dir(tx, tz), ci = avl_cross_of(id);
+            if (avb_is(tid) || (g_avl_uturn && tid == g_avl_uturn)) {      /* avenue: the band's one-way slope look */
+                int dir = avb_is(tid) ? avl_dir(tx, tz) : abt_udir(mgr, lay, W, H, tx, tz, axis), ci = avl_cross_of(id);
                 WORD piece = (dir >= 0 && ci >= 0) ? avl_cross_want(g_avl_c[ci].base, st, dir) : 0;
                 tw = piece ? g_avp_tw[piece] : 0;
                 if (tw) InterlockedIncrement(&g_abt_n_av);
             } else if (bvb_on()) {                                         /* boulevard */
                 int mask;
-                if (tid == g_bvb[2]) mask = 3;
+                WORD mid = bvb_is(tid) ? g_bvb[2] : g_bv_cap[1];          /* stream bridgeends2: or the cap's middle */
+                if (tid == mid) mask = 3;
                 else {
                     int px = axis ? 0 : 1, pz = axis ? 1 : 0, side, wside, a0, ab;
-                    if (AVL_ID(rb_read(mgr, lay, tx + px, tz + pz, W, H)) == g_bvb[2]) wside = axis ? 2 : 1;   /* +z S, +x E */
-                    else if (AVL_ID(rb_read(mgr, lay, tx - px, tz - pz, W, H)) == g_bvb[2]) wside = axis ? 0 : 3;
+                    if (AVL_ID(rb_read(mgr, lay, tx + px, tz + pz, W, H)) == mid) wside = axis ? 2 : 1;   /* +z S, +x E */
+                    else if (AVL_ID(rb_read(mgr, lay, tx - px, tz - pz, W, H)) == mid) wside = axis ? 0 : 3;
                     else continue;
                     /* local side A / B at state 0: road along u -> A = v = 0 (N, 0), B = v = 1 (S, 2);
                        along v -> A = u = 0 (E, 1), B = u = 1 (W, 3) */

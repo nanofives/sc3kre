@@ -485,6 +485,27 @@ static int bvb_slopes(BvPass *p, int s, int w0) {           /* three road slopes
 }
 /* the run's last column se (st = +1 at the +s end, -1 at the -s end): -> 1 a bridge end, *ktr = its transition column
    (the first column in from the ramps that is not three slopes); 0 not one (the old end rules decide) */
+static int g_bvbs_on = -1;                                      /* stream bridgeends2: BVBSHORT (see bvbs_case) */
+static int bvbs_enabled(void) {
+    if (g_bvbs_on < 0) {
+        g_bvbs_on = !env_off("SC3NETMOD_BVBSHORT");
+        logf("bv: BVBSHORT (a capped boulevard of 1..3 columns whose slope columns reach the bridge) %s",
+             g_bvbs_on ? "on" : "off (SC3NETMOD_BVBSHORT=0)");
+    }
+    return g_bvbs_on;
+}
+/* BVBSHORT's load rule, read by bvb_end: a 1-column end converted before the save holds the three cap pieces where
+   BVB's load rule looks for its transition pieces (measured 2026-12-10: without this the load pass refused the end and
+   gave the caps back to the stock 11203 / 39 / 11203) */
+static int bvbs_capped(BvPass *p, int c, int w0) {
+    int k;
+    if (!bvbs_enabled() || !g_bv_cap[0]) return 0;
+    for (k = 0; k < 3; k++) {
+        WORD id = bvb_id(p, c, w0 + k);
+        if (id != g_bv_cap[0] && id != g_bv_cap[1] && id != g_bv_cap[2]) return 0;
+    }
+    return 1;
+}
 static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
     int c = se, n = 0;
     if (!bvb_ramps(p, se + st, w0)) return 0;
@@ -496,7 +517,8 @@ static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
     }
     if (bv_road(p, c, w0 - 1) || bv_road(p, c, w0 + 3)) return 0;      /* a junction on the transition column */
     if (g_bv_inload && !(bvb_id(p, c, w0) == g_bvb[e ? 1 : 0] && bvb_id(p, c, w0 + 2) == g_bvb[e ? 0 : 1] &&
-                         bvb_id(p, c, w0 + 1) == g_bvb[2])) {
+                         bvb_id(p, c, w0 + 1) == g_bvb[2]) &&
+        !bvbs_capped(p, c, w0)) {                                  /* stream bridgeends2: BVBSHORT's cap column */
         static volatile LONG nlog;
         if (InterlockedIncrement(&nlog) <= 50)
             logf("bv: load: run axis %d row %d: bridge end at column %d not converted before this save (BVB load rule: a "
@@ -770,6 +792,36 @@ static int bv_obox(BvPass *p, int sa, int sb, int w0) {
     return nbox;
 }
 
+/* BVBSHORT (stream bridgeends2, round 2026-12-10, owner item 7, owner_07): a boulevard dragged onto a bridge from open
+   ground has no or few flat columns between its dead end and the bridge: FORCEBRIDGE keeps 4 approach cells at each end
+   of the drag, so the stock tiler lays the end column (11203 / 39 / 11203), then the slope columns of the climb, then
+   the three ramps. BVB takes the slope columns off the run, and the run left (1 column there, measured 2026-12-10: no
+   "bv:" line at all for the edit) fell under BV_MIN_COLS / BV_MIN_RUN (the 3 x 3 block rule is bigrbt's, for a block
+   with nothing past it, not a run ending on three ramps), so nothing converted and the land showed three plain roads
+   with yellow lines and U-turn caps. Rule: a run that BVB cut down to 1..3 columns at one end, whose other end has
+   nothing beyond it (no road on any of the five cells across) and no road beside it or beside its slope columns up to
+   the ramps, is a capped boulevard ending on the bridge:
+     1 column   the column takes BV's cap pieces (as any capped run's end column) and no transition pieces (no room):
+                the cap's middle row meets the middle bridge's stock slots directly. Load rule as BVB: at load only when
+                the column already holds the cap pieces.
+     2, 3       the normal pieces with the rule's minimum lengths waived: the cap, BVB's transition column, between them
+                (3 columns) a middle column with its median ended in noses on both sides.
+   The slope columns stay stock and AVB HOP marks them with the ramps and decks (as BVB); ABT draws them as the
+   boulevard. Off: SC3NETMOD_BVBSHORT=0 (also off with BVB). -> 1 this case, 0 not (the old rules decide). */
+static int bvbs_case(BvPass *p, int sa, int sb, int w0) {
+    int eb, stb, c, k, s;
+    if (!bvbs_enabled() || !g_bv_cap[0] || !g_bv_cap[1] || !g_bv_cap[2] || sb < sa || sb - sa > 2 ||
+        (p->bvbr[0] != BVB_NONE) == (p->bvbr[1] != BVB_NONE)) return 0;
+    eb = p->bvbr[0] != BVB_NONE ? 0 : 1; stb = eb ? -1 : 1;
+    c = eb ? sb : sa;                                                                /* the capped end column */
+    for (k = -1; k <= 3; k++) if (bv_rraw(p, c - stb, w0 + k)) return 0;           /* nothing beyond it */
+    for (s = c; s != p->bvbr[eb]; s += stb)                                          /* nothing beside, up to the ramps */
+        if (bv_rraw(p, s, w0 - 1) || bv_rraw(p, s, w0 + 3) || bv_cl(p, s, w0) || bv_cl(p, s, w0 + 1) || bv_cl(p, s, w0 + 2))
+            return 0;
+    if (g_bv_inload && sa == sb && !bvbs_capped(p, c, w0)) return 0;              /* (bvb_end refused it already) */
+    return 1;
+}
+
 /* one run starting at column sa, rows w0..w0+2. -> 1 accepted (cells in p->cell), 0 refused (*why; *bad_e = the end
    the refusal is about, 0 +s / 1 -s, or -1). Task avx32: cut_hi / cut_lo > 0 = a RAGGED end: that many columns at the
    +s / -s end stay with the stock tiler and the run ends on a plain column there, its median in a nose (end type 7) */
@@ -777,6 +829,7 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
                    int *bad_e) {
     int sb = sa, s, k, e, n, ncl = 0, endtyp[2], endkeep[2], endlo, endhi, normlo, normhi, teew[2] = { 0, 0 };
     int shortrun = 0, f3[2] = { 0, 0 };                                  /* task avends F2b / F3 */
+    int bvbs = 0;                                                        /* stream bridgeends2: BVBSHORT */
     int corner_e = -1;                                                   /* task orthfix BVCORNER */
     *why = "";
     *bad_e = -1;
@@ -809,7 +862,15 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
         if (!cut_lo && bv_ovl_trim(p, sa, sb, w0, 1, &ns)) sa = ns;
     }
     n = sb - sa + 1;
-    if (n < BV_MIN_COLS) {
+    bvbs = !cut_hi && !cut_lo && bvbs_case(p, sa, sb, w0);              /* stream bridgeends2: BVBSHORT */
+    if (bvbs && n == 1) {                                                /* the cap column alone (see bvbs_case) */
+        int ec = p->bvbr[0] != BVB_NONE ? 1 : 0, row;
+        p->n = 0;
+        for (row = 0; row < 3; row++)
+            bv_put(p, sa, w0 + (ec ? 2 - row : row), g_bv_cap[row], ec ? 2 : 0);
+        return 1;
+    }
+    if (n < BV_MIN_COLS && !bvbs) {
         /* task orthfix BVDIAG: a stem of 2 full columns that ends on a diagonal band with extra cells on its stair (the
            sweep's 6-cell arms: xsect 42 / 44 east halves) is a boulevard too; anything else this short is not */
         int dnx[3], ok2 = 0;
@@ -829,6 +890,7 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
             int dnx[3];
             if (bv_dend(p, e ? sa : sb, e ? -1 : 1, w0, dnx) >= 0) bend = 2;
         }
+        if (bvbs) bend = 3;                              /* stream bridgeends2: BVBSHORT, 2 or 3 columns */
         if (!bend) { *why = "3-column run: a 3x3 block (bigrbt's)"; return 0; }
         shortrun = bend;
     }
@@ -1259,8 +1321,9 @@ static void bv_decide_part(void *ctx, BvPass *P, int sa, int sb, int w, const in
             int span = bvb_mark(d->mgr, d->lay, d->W, d->H, axis, P->bvbt[k], P->bvbr[k], k ? -1 : 1, w);
             InterlockedIncrement(&g_bv_n_bvb);
             if (nw || !strcmp(d->who, "load"))
-                logf("bv: %s: boulevard axis %d row %d: %s end on three bridge ramps (column %d), transition column %d, "
-                     "HOP %s", d->who, axis, w, k ? "-s" : "+s", P->bvbr[k], P->bvbt[k],
+                logf("bv: %s: boulevard axis %d row %d: %s end on three bridge ramps (column %d), %s column %d, "
+                     "HOP %s", d->who, axis, w, k ? "-s" : "+s", P->bvbr[k],
+                     P->bvbt[k] == (k ? sb : sa) ? "capped end (BVBSHORT), cap" : "transition", P->bvbt[k],
                      span ? "marked to the far ramps" : "not marked (no far ramp column)");
             (void)span;
         }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 r"""approach_art.py - the avenue / boulevard look on the land cells next to parallel road bridges (stream bridgelanes,
-round 2026-12-06 part 5). Package avenue_bridge 0.4.0; sc3netmod's ABT block (sc3netmod_abt.c) writes the twins.
+round 2026-12-06 part 5). Package avenue_bridge 0.4.0 (0.4.1, stream bridgeends2: median lines at 0.2 / 0.8); sc3netmod's ABT block (sc3netmod_abt.c) writes the twins.
 
 Owner 2026-12-08: the white lane lines of an avenue / boulevard do not carry onto the bridge. Besides the deck art
 (bridge_onepiece 0.3.0, spbridge_art.lane_paint), the land cells AVB / BVB leave stock between the converted road and
@@ -32,7 +32,7 @@ import spbridge_art as S  # noqa: E402
 ID0 = 33600                         # grant 33600..33799 (orchestrator 2026-12-08, stream bridgelanes); slots never move
 BASES = [(31, "z"), (32, "x"), (11201, "z"), (11202, "x")]   # slot-0 road axis (x = along u), measured: yellow line
 MID = (21747, 29, "x")
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 NAME = {"*": "Boulevard approach to a bridge", "ENGLISH": "Acceso de bulevar a un puente"}
 
 
@@ -89,6 +89,12 @@ def build(pack):
             "two-line median). Art built by `py -3.12 approach_art.py build <this folder>` (not shipped).")
     if "bridgelanes" not in man["description"]:
         man["description"] += note
+    note2 = (" 0.4.1 (stream bridgeends2): the boulevard middle-row twins (33602 / 33605 / 33608 / 33611, 21747) draw "
+             "the median lines where the land boulevard has them (0.2 / 0.8 of the row, spbridge_art.MEDIAN_D).")
+    if "bridgeends2" not in man["description"]:
+        man["description"] += note2
+    if "bridgeends2" not in man["author"]:
+        man["author"] += "; stream bridgeends2 (round 2026-12-10)"
     with open(mp, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     print("%d variants, %d avenue lines -> %s" % (len(variants), len(lines), pack))
