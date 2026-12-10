@@ -1855,3 +1855,31 @@ resize.tbp_title_zone=Zone
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Burnt for power
 graphs.burnt_for_power=Zu Strom
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: the bank at cell %ld,%ld slopes across the drag
+resize.wpreview_bank_slope=Feld %ld,%ld fällt quer zur Strecke ab
+# en: a bridge needs 4 land cells before and after the water (%d and %d here)
+resize.wpreview_banks=eine Brücke braucht 4 Landfelder vor und nach dem Wasser (hier %d und %d)
+# en: Force bridge only crosses in a straight line
+resize.wpreview_bent=Brücke erzwingen geht nur in gerader Linie
+# en: ends on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_end_water=endet im Wasser (Feld %ld,%ld): eine Brücke braucht an beiden Enden Land
+# en: not enough money
+resize.wpreview_funds=nicht genug Geld
+# en: " (Force bridge builds it)"
+resize.wpreview_hint_force=" (mit Brücke erzwingen möglich)"
+# en: Cannot build: %s%s
+resize.wpreview_none=Nicht möglich: %s%s
+# en: something built on cell %ld,%ld
+resize.wpreview_occupant=auf Feld %ld,%ld steht etwas
+# en: The red cells are not built: %s%s
+resize.wpreview_part=Die roten Felder werden nicht gebaut: %s%s
+# en: Cannot build: row %d: %s%s
+resize.wpreview_row=Nicht möglich: Reihe %d: %s%s
+# en: Force bridge needs a drag of at least 9 cells
+resize.wpreview_short=Brücke erzwingen braucht mindestens 9 Felder
+# en: slope across the drag at cell %ld,%ld: the road has to run along the slope
+resize.wpreview_side_slope=Quergefälle auf Feld %ld,%ld: die Straße muss entlang des Gefälles verlaufen
+# en: starts on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_start_water=beginnt im Wasser (Feld %ld,%ld): eine Brücke braucht an beiden Enden Land

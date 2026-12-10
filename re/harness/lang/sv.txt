@@ -1855,3 +1855,31 @@ resize.tbp_title_zone=Zon
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Burnt for power
 graphs.burnt_for_power=Till el
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: the bank at cell %ld,%ld slopes across the drag
+resize.wpreview_bank_slope=ruta %ld,%ld lutar tvärs över vägen
+# en: a bridge needs 4 land cells before and after the water (%d and %d here)
+resize.wpreview_banks=en bro kräver 4 rutor land före och efter vattnet (här %d och %d)
+# en: Force bridge only crosses in a straight line
+resize.wpreview_bent=Tvinga bro går bara i rak linje
+# en: ends on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_end_water=slutar i vattnet (ruta %ld,%ld): en bro behöver land i båda ändar
+# en: not enough money
+resize.wpreview_funds=inte tillräckligt med pengar
+# en: " (Force bridge builds it)"
+resize.wpreview_hint_force=" (går med Tvinga bro)"
+# en: Cannot build: %s%s
+resize.wpreview_none=Inte möjligt: %s%s
+# en: something built on cell %ld,%ld
+resize.wpreview_occupant=något är byggt på ruta %ld,%ld
+# en: The red cells are not built: %s%s
+resize.wpreview_part=De röda rutorna byggs inte: %s%s
+# en: Cannot build: row %d: %s%s
+resize.wpreview_row=Inte möjligt: rad %d: %s%s
+# en: Force bridge needs a drag of at least 9 cells
+resize.wpreview_short=Tvinga bro kräver minst 9 rutor
+# en: slope across the drag at cell %ld,%ld: the road has to run along the slope
+resize.wpreview_side_slope=tvärlutning på ruta %ld,%ld: vägen måste gå längs lutningen
+# en: starts on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_start_water=börjar i vattnet (ruta %ld,%ld): en bro behöver land i båda ändar

@@ -304,8 +304,9 @@ forcebridge.r_occupied=Cannot force the bridge: a building or another network is
 # sc3netmod_forcebridge.c
 forcebridge.r_pier=Cannot cross here: a bridge column stands in the way
 # sc3netmod_forcebridge.c
-forcebridge.r_pipes=Cannot force the bridge: water pipes or subway under an approach
 forcebridge.r_pipefunds=Cannot force the bridge: not enough money to move the pipes or subway under an approach
+# sc3netmod_forcebridge.c
+forcebridge.r_pipes=Cannot force the bridge: water pipes or subway under an approach
 # sc3netmod_forcebridge.c
 forcebridge.r_ridge=Cannot force the bridge: the ground is higher than both ends (Force tunnel)
 # sc3netmod_forcebridge.c
@@ -1600,6 +1601,32 @@ resize.tp_natworld=Natural World
 resize.undo=Undo (Ctrl+Z)
 # sc3resize.c
 resize.undo_buttons=Undo buttons
+# sc3resize_roadmenu.c
+resize.wpreview_bank_slope=cell %ld,%ld slopes across the drag
+# sc3resize_roadmenu.c
+resize.wpreview_banks=a bridge needs 4 land cells before and after the water (%d and %d here)
+# sc3resize_roadmenu.c
+resize.wpreview_bent=Force bridge only crosses in a straight line
+# sc3resize_roadmenu.c
+resize.wpreview_end_water=ends on water (cell %ld,%ld): a bridge needs land at both ends
+# sc3resize_roadmenu.c
+resize.wpreview_funds=not enough money
+# sc3resize_roadmenu.c
+resize.wpreview_hint_force=" (Force bridge can build it)"
+# sc3resize_roadmenu.c
+resize.wpreview_none=Cannot build: %s%s
+# sc3resize_roadmenu.c
+resize.wpreview_occupant=something built on cell %ld,%ld
+# sc3resize_roadmenu.c
+resize.wpreview_part=The red cells are not built: %s%s
+# sc3resize_roadmenu.c
+resize.wpreview_row=Cannot build: row %d: %s%s
+# sc3resize_roadmenu.c
+resize.wpreview_short=Force bridge needs a drag of at least 9 cells
+# sc3resize_roadmenu.c
+resize.wpreview_side_slope=slope across the drag at cell %ld,%ld: the road has to run along the slope
+# sc3resize_roadmenu.c
+resize.wpreview_start_water=starts on water (cell %ld,%ld): a bridge needs land at both ends
 # sc3resize.c
 resize.wx_label=Weather:
 # sc3resize.c
