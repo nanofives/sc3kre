@@ -82,6 +82,10 @@ static volatile LONG g_rdm_inb;           /* rows of the drag being built, 0 = n
 static int   g_rdm_ask_n;
 static DWORD g_rdm_ask_msg[4], g_rdm_ask_ans[4];
 static int   g_rdm_ask_rows_left;
+/* BPTOTAL (stream bptotal 12-09 part 3): sc3netmod's bridge question for a multi-row drag already holds the whole drag's
+   price (every row's bridge + drag cost), so rdm_ask must not multiply it by the rows (sc3resize_rdm_ask_whole). */
+static volatile LONG g_rdm_ask_whole;
+__declspec(dllexport) void __cdecl sc3resize_rdm_ask_whole(int on) { InterlockedExchange(&g_rdm_ask_whole, on ? 1 : 0); }
 /* round 2026-12-09 (roadpanel2), defined with the panel below */
 static DWORD g_rdm_f0_orig;
 static int   g_rdm_dockon = 1, g_rdm_untick = 1;   /* SC3RESIZE_ROADPANEL_DOCK / _UNTICK */
@@ -531,7 +535,7 @@ static DWORD __fastcall rdm_ask(BYTE *mgr, void *edx, DWORD msg, LONG cost) {
             logf("ROADMENU> question 0x%lX (price %ld) for a later row: answered %lu, as the first", msg, cost, g_rdm_ask_ans[i] & 0xff);
             return g_rdm_ask_ans[i];
         }
-    if (cost > 0 && g_rdm_ask_rows_left > 1) a[1] = (DWORD)(cost * g_rdm_ask_rows_left);
+    if (cost > 0 && g_rdm_ask_rows_left > 1 && !g_rdm_ask_whole) a[1] = (DWORD)(cost * g_rdm_ask_rows_left);
     r = rz_thiscall_ret(mgr, (void *)g_rdm_ask_orig, a, 2);
     if (g_rdm_ask_n < 4) { g_rdm_ask_msg[g_rdm_ask_n] = msg; g_rdm_ask_ans[g_rdm_ask_n] = r; g_rdm_ask_n++; }
     logf("ROADMENU> question 0x%lX asked once for %d row(s): price %ld shown as %ld, answer %lu", msg, g_rdm_ask_rows_left,
@@ -604,6 +608,44 @@ static int rdm_mp_applying(void) {
     return app ? app() : 1;
 }
 
+/* BPTOTAL (stream bptotal 12-09 part 3): before row 1, each row's drag cost from the game's own cost function, manager
+   vt+0x78 (road: FUN_10013e24, the drag's points without a road occupant x GetCost(0x3e80); it only reads the
+   highlighter), on the path narrowed to the row as the row loop narrows it. That is the value manager vt+0xec hands the
+   row's commit FUN_10014a23 (0x10014820..0x10014910), which withdraws it with the bridge price. sc3netmod gets the rows
+   (points, lit = code 0x23, cost) for the Puente window's total (sc3_bptotal_rows) and returns sc3_bptotal_row, called
+   before each row's commit. mgr NULL = the drag is over (clears sc3netmod's rows). Off: sc3netmod SC3NETMOD_BPTOTAL=0
+   (the export refuses the rows). */
+typedef void (__cdecl *RDM_BPTROW)(int);
+static RDM_BPTROW rdm_bptotal_rows(BYTE *mgr, BYTE *sel, BYTE *path, BYTE *b0, BYTE *e0, const rdm_pt *save, int n) {
+    typedef int (__cdecl *RDM_BPT)(int, const DWORD *, const int *, const int *, const BYTE *, const LONG *);
+    static BYTE lit[3 * RDM_MAXP + 0x200];
+    static DWORD pts[3 * (3 * RDM_MAXP + 0x200)];
+    HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+    RDM_BPT bt = nm ? (RDM_BPT)GetProcAddress(nm, "sc3_bptotal_rows") : NULL;
+    RDM_BPTROW row = nm ? (RDM_BPTROW)GetProcAddress(nm, "sc3_bptotal_row") : NULL;
+    LONG rc[4];
+    int k, i, nr = g_rdm_nrows;
+    if (!bt || !row) return NULL;
+    if (!mgr) { bt(0, NULL, NULL, NULL, NULL, NULL); return NULL; }
+    if (nr < 2 || nr > 4 || n > (int)(sizeof(lit))) return NULL;
+    for (i = 0; i < n; i++) { memcpy(pts + 3 * i, save[i].p, 12); lit[i] = save[i].code == 0x23; }
+    for (k = 0; k < nr; k++) {
+        LONG c = 0;
+        rc[k] = 0;
+        if (g_rdm_re[k] <= g_rdm_rb[k]) continue;
+        __try {
+            *(BYTE **)(path + 8) = b0 + 12 * g_rdm_rb[k];
+            *(BYTE **)(path + 0xc) = b0 + 12 * g_rdm_re[k];
+            ho_v(mgr, 0x78, 2, (DWORD)sel, (DWORD)&c, 0, 0, 0);
+            rc[k] = c;
+        } __except (EXCEPTION_EXECUTE_HANDLER) { logf("BPTOTAL> fault 0x%08lX in the cost of row %d", GetExceptionCode(), k + 1); rc[k] = 0; }
+        *(BYTE **)(path + 8) = b0; *(BYTE **)(path + 0xc) = e0;
+    }
+    if (!bt(nr, pts, g_rdm_rb, g_rdm_re, lit, rc)) return NULL;
+    logf("BPTOTAL> %d rows, drag cost per row (manager vt+0x78): $%ld $%ld $%ld", nr, rc[0], nr > 1 ? rc[1] : 0, nr > 2 ? rc[2] : 0);
+    return row;
+}
+
 /* network manager vt+0x94: road build (path iface, &cost, bounds, a4) */
 static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost, LONG *bounds, DWORD a4) {
     DWORD a[4], r = 0;
@@ -611,6 +653,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
     int k, i, n, built = 0;
     LONG sum = 0;
     RDM_BATCH bf, bb;
+    RDM_BPTROW bpt = NULL;
     static rdm_pt save[3 * RDM_MAXP + 0x200];
     (void)edx;
     a[0] = (DWORD)sel; a[1] = (DWORD)cost; a[2] = (DWORD)bounds; a[3] = a4;
@@ -644,6 +687,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
         }
     }
     g_rdm_ask_n = 0;
+    bpt = rdm_bptotal_rows(mgr, sel, path, b0, e0, save, n);   /* BPTOTAL: every row's drag cost before row 1 */
     rdm_mp_group(g_rdm_nrows, *(LONG *)(path + 0x94));   /* MPFORCE: one session record for every row */
     InterlockedExchange(&g_rdm_inb, g_rdm_nrows);
     for (k = 0; k < g_rdm_nrows; k++) {
@@ -656,6 +700,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
             rdm_row_push(hl, save, g_rdm_rb[k], g_rdm_re[k], k + 1);   /* TUNHL */
             *(BYTE **)(path + 8) = b0 + 12 * g_rdm_rb[k];
             *(BYTE **)(path + 0xc) = b0 + 12 * g_rdm_re[k];
+            if (bpt) bpt(k);                                   /* BPTOTAL: the row being committed */
             a[1] = (DWORD)&c;
             r = rz_thiscall_ret(mgr, (void *)g_rdm_b94_orig, a, 4);
             if (r & 0xff) built++;
@@ -667,6 +712,7 @@ static DWORD __fastcall rdm_build94(BYTE *mgr, void *edx, BYTE *sel, LONG *cost,
     rdm_mp_group(0, 0);                                  /* MPFORCE: send the rows (no-op outside a session) */
     if (bb) bb(0);
     if (bf) bf(0);
+    if (bpt) rdm_bptotal_rows(NULL, NULL, NULL, NULL, NULL, NULL, 0);   /* BPTOTAL: the drag is over */
     if (cost) *cost = sum;
     logf("ROADMENU> %s built: %d of %d rows, %d points, cost %ld", rdm_mode_name(0, g_rdm_mode), built, g_rdm_nrows, n, sum);
     g_rdm_path = NULL;

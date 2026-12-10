@@ -88,7 +88,8 @@ static int g_bp_bstate;      /* batch: 0 nothing asked yet, 1 the stock question
 static int g_bp_bans;
 static DWORD g_bp_bkey;
 
-static void bp_batch(int begin) { (void)begin; g_bp_bstate = 0; g_bp_bans = 0; g_bp_bkey = 0; }
+static void bpt_drag_end(void);   /* BPTOTAL, below */
+static void bp_batch(int begin) { if (!begin) bpt_drag_end(); g_bp_bstate = 0; g_bp_bans = 0; g_bp_bkey = 0; }
 
 /* packages that hold the Bridges looks shipped by the mods, by netpack name (mods\netmod\tables\<name>.txt) */
 static const struct { const char *pkg; SC3TXT t; } k_bp_pkgs[] = {
@@ -239,6 +240,241 @@ static int bp_candidates(const DWORD *vb, const DWORD *ve, const DWORD *picked, 
     return n;
 }
 
+/* ========================================================================================================= BPTOTAL
+ * (stream bptotal, round 2026-12-09 part 3; pendtests finding 6: the Puente window showed $11,220 and the boulevard took
+ * $11,970). What a road / rail drag over water pays, from the game's own numbers [CONFIRMED @ disassembly + Frida,
+ * verify/bptotal/RESULTS.md]:
+ *   manager vt+0xec FUN_10014807 first calls the network's cost function (road vt+0x78 = FUN_10013e24: the drag's points
+ *   with no road occupant x GetCost(0x3e80); rail vt+0x80; one per net, 0x10014820..0x100148b1) into *cost, the same
+ *   function the drag tool's cost label uses (tool vt+0x4c 0x1000e6f9 -> tool+0x34), then passes that cost by value to
+ *   the commit vt+0xf0 FUN_10014a23 (0x10014910). FUN_10014a23 keeps it at [ebp+0x14], asks the bridge price from vt+0x144
+ *   FUN_1000122a into [ebp+0x20] (0x10014d78), adds the two (0x10014dce..0x10014dda) and withdraws the sum once
+ *   (0x100151bc budget vt+0x14). So the cost label holds no bridge price (U-090: no double count), and the money taken is
+ *   bridge price + drag cost. Measured: label $180, window $1,300, one WithdrawFunds of $1,480.
+ *   FUN_1000122a is called with FUN_10014a23's &[ebp+0x20] as its 6th argument ([ebp+0x1c] there; forcebridge's
+ *   fb_build_wrap / fb_forced pass the six arguments on unchanged), and FUN_10014a23 keeps its `this` at [ebp-0x2c]
+ *   (0x10014a35). bpt_frame_cost reads the drag cost from that frame and checks the manager.
+ * Multi-row drags (roadmenu Avenue / Boulevard): each row is its own commit with its own cost. roadmenu computes every
+ * row's cost before row 1 with the same manager vt+0x78 on the row's points (read only) and hands the rows over
+ * (sc3_bptotal_rows); a later row's bridge price is predicted with the game's walk rule (FUN_1000122a 0x100012eb: the
+ * first run of water cells among the lit points, closed by a dry one; a forced row: fb_prepare's band) and the same
+ * candidates / factors as the batch path below uses for it. Every later row logs predicted against real, and the end of
+ * the drag logs shown against charged.
+ * Shown: sc3resize's window gets the whole drag's bridge price per type and the drag cost (sc3resize_bridgepick_total);
+ * the stock question (one type, the chooser off, rail) gets our text with the parts and the total as its money.
+ * Multiplayer: nothing changes in a session (the stock question and numbers). Off: SC3NETMOD_BPTOTAL=0. */
+#define BPT_MAXR 4
+#define BPT_MAXP 2048
+typedef LONG (__fastcall *PFN_BptCost)(void *bud, void *edx, DWORD what);
+typedef char (__fastcall *PFN_BptW)(void *t, void *edx, int x, int z);
+typedef void (__cdecl *PFN_BptTot)(const LONG *bridge, int n, LONG drag, int net, int rows);
+typedef void (__cdecl *PFN_BptWhole)(int on);
+static int g_bpt_on = -1;
+static int g_bpt_nrows, g_bpt_cur = -1, g_bpt_rb[BPT_MAXR], g_bpt_re[BPT_MAXR];
+static LONG g_bpt_cost[BPT_MAXR];
+static DWORD g_bpt_pts[3 * BPT_MAXP];
+static BYTE g_bpt_lit[BPT_MAXP];
+static LONG g_bpt_pred[BPT_MAXR];        /* predicted bridge price per row for the type answered (-1 none) */
+static BYTE g_bpt_seen[BPT_MAXR];        /* rows whose commit reached the bridge question */
+static LONG g_bpt_shown = -1, g_bpt_paid; /* the total shown for the drag; bridge + drag cost the rows' commits took */
+static volatile LONG g_bpt_n_shown, g_bpt_n_frame_bad, g_bpt_n_mismatch;
+
+static int bpt_enabled(void) {
+    if (g_bpt_on < 0) {
+        g_bpt_on = !env_off("SC3NETMOD_BPTOTAL");
+        logf("bptotal: %s", g_bpt_on ? "on (window and question show bridge + drag cost = what is withdrawn)" : "off (SC3NETMOD_BPTOTAL=0)");
+    }
+    return g_bpt_on;
+}
+
+/* the drag cost FUN_10014a23 holds for this commit (its [ebp+0x14]), from FUN_1000122a's frame; -1 = not found */
+static LONG bpt_frame_cost(BYTE *ebp, BYTE *mgr) {
+    __try {
+        BYTE *pout = *(BYTE **)(ebp + 0x1c), *fr;
+        if (!pout || IsBadReadPtr(pout - 0x4c, 0x70)) return -1;
+        fr = pout - 0x20;
+        if (*(BYTE **)(fr - 0x2c) != mgr) return -1;
+        return *(LONG *)(fr + 0x14);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
+}
+
+/* roadmenu, before its row loop (nrows 0 = the drag is over): the rows' points {x << 8, z << 8, y}, row k = rb[k] ..
+   re[k]-1, lit[i] = 1 when point i holds the tool's valid code 0x23 (what FUN_10014a23 builds), cost[k] = manager
+   vt+0x78 on row k (what +0xec will hand that row's commit). Returns 1 when taken. */
+__declspec(dllexport) int __cdecl sc3_bptotal_rows(int nrows, const DWORD *pts, const int *rb, const int *re,
+                                                   const BYTE *lit, const LONG *cost) {
+    int k, n = 0;
+    g_bpt_nrows = 0; g_bpt_cur = -1;
+    if (nrows <= 0 || !bpt_enabled() || sc3mp_running() || nrows > BPT_MAXR || !pts || !rb || !re || !lit || !cost) return 0;
+    for (k = 0; k < nrows; k++) {
+        int c = re[k] - rb[k];
+        if (c < 0 || n + c > BPT_MAXP) return 0;
+        memcpy(g_bpt_pts + 3 * n, pts + 3 * rb[k], 12 * c);
+        memcpy(g_bpt_lit + n, lit + rb[k], c);
+        g_bpt_rb[k] = n; n += c; g_bpt_re[k] = n;
+        g_bpt_cost[k] = cost[k];
+        g_bpt_pred[k] = -1; g_bpt_seen[k] = 0;
+    }
+    g_bpt_nrows = nrows;
+    g_bpt_shown = -1; g_bpt_paid = 0;
+    return 1;
+}
+/* roadmenu: row k is about to be committed */
+__declspec(dllexport) void __cdecl sc3_bptotal_row(int k) { g_bpt_cur = k; }
+
+/* the water cells the bridge walk will find on row k (0 = no bridge): forced, fb_prepare's band; else FUN_1000122a's
+   walk over the lit points in order (first run of water cells, closed by a dry cell, no occupant on the water) */
+static int bpt_row_span(BYTE *mgr, int k, int forced, int *ax) {
+    int i, b = g_bpt_rb[k], e = g_bpt_re[k], first = -1, L = 0, sx = 1, sz = 1, m = 0;
+    BYTE *terr = *(BYTE **)(mgr + 0x30);
+    for (i = b; i < e; i++) if (g_bpt_lit[i]) {
+        if ((int)g_bpt_pts[3 * i] != (int)g_bpt_pts[3 * b]) sx = 0;
+        if ((int)g_bpt_pts[3 * i + 1] != (int)g_bpt_pts[3 * b + 1]) sz = 0;
+        m++;
+    }
+    *ax = sz ? 0 : 1;
+    if (forced) return (sx ^ sz) && m >= FB_MINCELLS ? m - 2 * FB_APPROACH : 0;
+    if (!terr) return 0;
+    for (i = b; i < e; i++) {
+        int x, z, w;
+        if (!g_bpt_lit[i]) continue;
+        x = (int)g_bpt_pts[3 * i] >> 8; z = (int)g_bpt_pts[3 * i + 1] >> 8;
+        w = ((PFN_BptW)VT(terr, 0xd0))(terr, 0, x, z) && ((PFN_BptW)VT(terr, 0x54))(terr, 0, x, z);
+        if (w && first < 0) first = i;
+        if (w && first >= 0) L++;
+        if (!w && first >= 0) return L;
+    }
+    return 0;                                           /* no water, or the run reaches the drag's end: no bridge */
+}
+
+/* the bridge price row k will be charged when the drag's answer is look `key` (0 = each row's own stock pick), as the
+   batch path of bp_question prices it: the same look if it fits the row's span, else the row's stock pick */
+static LONG bpt_row_price(BYTE *mgr, int net, int k, int forced, DWORD key, LONG unit) {
+    static BP_CAND c[BP_MAXC];
+    const DWORD *vec, *p, *picked = NULL;
+    int ax, L = bpt_row_span(mgr, k, forced, &ax), n, def, i;
+    if (L <= 0) return 0;
+    vec = *(const DWORD **)(g_bp_m + (net == 2 ? BP_VEC_RAIL : BP_VEC_ROAD));
+    if (!vec || IsBadReadPtr(vec, 8) || !vec[0] || vec[1] <= vec[0]) return -1;
+    for (p = (const DWORD *)vec[0]; p + 3 <= (const DWORD *)vec[1] && p[0] >= 3; p += p[0])
+        if ((int)p[1] == ax && (int)p[2] <= L) { picked = p; break; }
+    if (!picked) return 0;                              /* no record fits: the stock walk builds no bridge */
+    n = bp_candidates((const DWORD *)vec[0], (const DWORD *)vec[1], picked, net, ax, L, c, &def);
+    for (i = 0; i < n; i++) if (key && c[i].key == key) return bpr_price(unit * L, bpr_f100(c[i].look, c[i].minlen, net));
+    if (def >= 0) return bpr_price(unit * L, bpr_f100(c[def].look, c[def].minlen, net));
+    return bpr_price(unit * L, 100);
+}
+
+/* money with thousands commas, as the game's dialogs show it */
+static void bpt_money(char *o, int cap, LONG v) {
+    char t[24];
+    int n, i, j = 0, neg = v < 0;
+    _snprintf(t, sizeof(t), "%lu", (unsigned long)(neg ? -v : v));
+    t[sizeof(t) - 1] = 0;
+    n = lstrlenA(t);
+    if (neg && j < cap - 1) o[j++] = '-';
+    for (i = 0; i < n && j < cap - 2; i++) {
+        o[j++] = t[i];
+        if ((n - i - 1) % 3 == 0 && i < n - 1) o[j++] = ',';
+    }
+    o[j] = 0;
+}
+
+static const char *bpt_part(int net, int rows, int es) {
+    if (net == 2) return SC3TR(es, "bptotal.part_rail", "v\xed" "a", "track");
+    if (rows >= 3) return SC3TR(es, "bptotal.part_blvd", "bulevar", "boulevard");
+    if (rows == 2) return SC3TR(es, "bptotal.part_avenue", "avenida", "avenue");
+    return SC3TR(es, "bptotal.part_road", "calle", "road");
+}
+
+/* the drag's totals at the first question: tot[i] = candidate i's bridge price over every row still to build (this row:
+   its real price), tot[BP_MAXC] = the same for the stock question (each later row its own stock pick, as the batch's
+   priced path charges it), *drag = every row's drag cost (this row: the frame's). 0 = not available */
+static int bpt_totals(BYTE *mgr, BYTE *ebp, int net, LONG price, int L, const BP_CAND *c, int n, LONG ask,
+                      LONG *tot, LONG *drag, int *rows) {
+    LONG d0 = bpt_frame_cost(ebp, mgr), unit = L > 0 ? price / L : 0, rp;
+    int i, k, forced = g_fb_on != 0, batch = g_fb_batch != 0 && g_bpt_nrows >= 2 && g_bpt_cur >= 0;
+    if (!bpt_enabled() || sc3mp_running()) return 0;
+    if (d0 < 0) { InterlockedIncrement(&g_bpt_n_frame_bad); logf("### bptotal: drag cost not found in the commit's frame: old text"); return 0; }
+    if (g_fb_batch != 0 && !batch) {                    /* rows without roadmenu's numbers (an older sc3resize): old text */
+        logf("bptotal: a multi-row drag without its rows (sc3_bptotal_rows not called): old text");
+        return 0;
+    }
+    for (i = 0; i < n; i++) tot[i] = c[i].price;
+    tot[BP_MAXC] = ask;
+    *drag = d0; *rows = 1;
+    if (!batch) return 1;
+    *rows = 0;
+    for (k = 0; k < g_bpt_nrows; k++) {
+        if (g_bpt_re[k] <= g_bpt_rb[k]) continue;
+        (*rows)++;
+        if (k == g_bpt_cur) continue;
+        *drag += g_bpt_cost[k];                         /* earlier rows paid theirs already: the drag as a whole */
+        if (k < g_bpt_cur) continue;
+        for (i = 0; i < n; i++) if ((rp = bpt_row_price(mgr, net, k, forced, c[i].key, unit)) > 0) tot[i] += rp;
+        if ((rp = bpt_row_price(mgr, net, k, forced, 0, unit)) > 0) tot[BP_MAXC] += rp;
+    }
+    return 1;
+}
+
+/* the answer is known: remember what the rows were predicted to cost, to check them as they build */
+static void bpt_answered(BYTE *mgr, int net, DWORD key, LONG price, int L, LONG shown) {
+    int k, forced = g_fb_on != 0;
+    LONG unit = L > 0 ? price / L : 0;
+    g_bpt_shown = shown;
+    g_bpt_paid = 0;
+    for (k = 0; k < g_bpt_nrows; k++) g_bpt_pred[k] = k > g_bpt_cur ? bpt_row_price(mgr, net, k, forced, key, unit) : -1;
+}
+
+/* a commit's real numbers (this row's bridge price as laid, its drag cost): add, and compare with the prediction */
+static void bpt_row_real(BYTE *mgr, BYTE *ebp, LONG rp) {
+    LONG d = bpt_frame_cost(ebp, mgr);
+    if (g_bpt_shown < 0) return;
+    g_bpt_paid += rp + (d > 0 ? d : 0);
+    if (g_bpt_cur >= 0 && g_bpt_cur < BPT_MAXR) g_bpt_seen[g_bpt_cur] = 1;
+    if (g_bpt_cur >= 0 && g_bpt_cur < g_bpt_nrows && g_bpt_pred[g_bpt_cur] >= 0) {
+        int ok = g_bpt_pred[g_bpt_cur] == rp && (d < 0 || d == g_bpt_cost[g_bpt_cur]);
+        if (!ok) InterlockedIncrement(&g_bpt_n_mismatch);
+        logf("bptotal: row %d: bridge $%ld (predicted $%ld), drag $%ld (computed before row 1 $%ld)%s", g_bpt_cur + 1, rp,
+             g_bpt_pred[g_bpt_cur], d, g_bpt_cost[g_bpt_cur], ok ? "" : " ### differs: the total shown was off");
+    }
+}
+
+/* the stock question (no chooser) with the parts: "Bridge $A + road $B. Build it for <money>?" */
+static DWORD bpt_stock_question(BYTE *mgr, DWORD msg, LONG bridge, LONG drag, int net, int rows) {
+    char a[24], b[24], t[400], f[400];
+    int es = ft_es();
+    HMODULE rz = GetModuleHandleA("sc3resize.dll");
+    PFN_BptWhole whole = rz ? (PFN_BptWhole)GetProcAddress(rz, "sc3resize_rdm_ask_whole") : NULL;
+    LONG total = bridge + drag;
+    DWORD r;
+    bpt_money(a, sizeof(a), bridge); bpt_money(b, sizeof(b), drag);
+    if (rows > 1) _snprintf(t, sizeof(t), SC3TR(es, "bptotal.ask_rows", "Puente $%s (%d filas) + %s $%s. \xbf" "Construir por %%s?",
+                            "Bridge $%s (%d rows) + %s $%s. Build it for %%s?"), a, rows, bpt_part(net, rows, es), b);
+    else _snprintf(t, sizeof(t), SC3TR(es, "bptotal.ask", "Puente $%s + %s $%s. \xbf" "Construir por %%s?",
+                   "Bridge $%s + %s $%s. Build it for %%s?"), a, bpt_part(net, rows, es), b);
+    t[sizeof(t) - 1] = 0;
+    ft_fmt_money(f, sizeof(f), t, 1);
+    if (rows > 1 && whole) whole(1);                    /* roadmenu: this is the whole drag's price already */
+    else if (rows > 1) logf("### bptotal: sc3resize has no sc3resize_rdm_ask_whole: the question may multiply the total");
+    InterlockedIncrement(&g_bpt_n_shown);
+    logf("bptotal: stock question: bridge $%ld + %s $%ld = $%ld%s", bridge, bpt_part(net, rows, 0), drag, total,
+         rows > 1 ? " (every row)" : "");
+    r = (DWORD)(BYTE)force_span_dialog(mgr, f, total, msg);
+    if (whole) whole(0);
+    return r;
+}
+
+static void bpt_drag_end(void) {
+    int k;
+    for (k = 0; g_bpt_shown >= 0 && k < g_bpt_nrows; k++)   /* rows with no bridge: their commit took the drag cost only */
+        if (!g_bpt_seen[k] && g_bpt_re[k] > g_bpt_rb[k]) g_bpt_paid += g_bpt_cost[k];
+    if (g_bpt_shown >= 0)
+        logf("bptotal: drag over: shown $%ld, the commits took bridge + drag $%ld%s", g_bpt_shown, g_bpt_paid,
+             g_bpt_shown == g_bpt_paid ? "" : " ### differs");
+    g_bpt_shown = -1;
+}
+
 typedef char (__fastcall *PFN_BpAsk)(void *mgr, void *edx, DWORD msg, LONG price);
 
 /* the question call 0x100014fc. ebp = FUN_1000122a's frame, *esi_io = its record cursor (record + 3). al = the answer.
@@ -251,6 +487,8 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
     const DWORD *vec, *picked;
     int L, ax, net, n, def, i, pick = -1, r, in_batch = 0, mp, chooser;
     LONG ask = price;                                                    /* the price the stock question shows */
+    LONG bt_tot[BP_MAXC + 1], bt_drag = 0;                               /* BPTOTAL: the drag's totals */
+    int bt_have = 0, bt_rows = 1, bt_first = !(g_fb_batch && g_bp_bstate != 0);   /* first question of the drag */
     HMODULE rz;
     SC3BP_ASK ask_fn;
     __try {
@@ -335,6 +573,7 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
             }
             *(LONG *)(ebp - 0x94) = rp;
             logf("bridgepick: later row (%d cells, axis %d): %s, $%ld", L, ax, i < n ? c[i].name : "the picked look does not fit: stock pick", rp);
+            bpt_row_real(mgr, ebp, rp);                                     /* BPTOTAL: against the prediction */
             return 1;
         }
         if (n < 2 || def < 0) {
@@ -349,6 +588,13 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
                 k += _snprintf(line + k, sizeof(line) - k, "%s%s [%d $%ld%s]", i ? ", " : "", c[i].name, c[i].minlen, c[i].price, c[i].dflt ? " stock pick" : "");
             line[sizeof(line) - 1] = 0;
             logf("bridgepick: net %d, %d water cells, axis %d, stock price %ld: %d types fit: %s", net, L, ax, price, n, line); }
+        bt_have = bpt_totals(mgr, ebp, net, price, L, c, n, ask, bt_tot, &bt_drag, &bt_rows);   /* BPTOTAL */
+        if (bt_have) {
+            char line[400]; int k = 0;
+            for (i = 0; i < n && k < (int)sizeof(line) - 40; i++) k += _snprintf(line + k, sizeof(line) - k, "%s$%ld", i ? ", " : "", bt_tot[i] + bt_drag);
+            line[sizeof(line) - 1] = 0;
+            logf("bptotal: drag cost $%ld (%d row(s)); window totals per type: %s", bt_drag, bt_rows, line);
+        }
         if (g_bp_auto) {
             pick = g_bp_auto > 0 && g_bp_auto <= n ? g_bp_auto - 1 : -1;
             r = pick >= 0;
@@ -360,6 +606,11 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
             for (i = 0; i < n; i++) { it[i].name = c[i].name; it[i].thumb = c[i].thumb[0] ? c[i].thumb : NULL; it[i].price = c[i].price;
                                       it[i].minlen = c[i].minlen; it[i].dflt = c[i].dflt; }
             pick = def;
+            if (bt_have) {                                                   /* BPTOTAL: the totals for this window */
+                PFN_BptTot tf = (PFN_BptTot)GetProcAddress(rz, "sc3resize_bridgepick_total");
+                if (tf) { tf(bt_tot, n, bt_drag, net, bt_rows); InterlockedIncrement(&g_bpt_n_shown); }
+                else { logf("bptotal: sc3resize has no sc3resize_bridgepick_total: the window shows the bridge only"); bt_have = 0; }
+            }
             r = ask_fn(net, L, it, n, &pick);
             if (r < 0) { logf("bridgepick: the chooser window could not open: stock question"); goto stock_b; }
             if (r && (pick < 0 || pick >= n)) pick = def;
@@ -378,6 +629,12 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
         *(LONG *)(ebp - 0x94) = c[pick].price;
         logf("bridgepick: Yes, %s (%s, record minLen %d), $%ld%s", c[pick].name, pick == def ? "the stock pick" : "picked",
              c[pick].minlen, c[pick].price, in_batch ? ", for every row of the drag" : "");
+        if (bt_have) {                                                       /* BPTOTAL */
+            logf("bptotal: answered: bridge $%ld + drag $%ld = $%ld shown", bt_tot[pick], bt_drag, bt_tot[pick] + bt_drag);
+            bpt_answered(mgr, net, c[pick].key, price, L, bt_tot[pick] + bt_drag);
+            bpt_row_real(mgr, ebp, c[pick].price);
+            if (!in_batch) bpt_drag_end();
+        }
         return 1;
     stock_b:
         if (in_batch) g_bp_bstate = 1;
@@ -391,6 +648,22 @@ static DWORD __stdcall bp_question(BYTE *mgr, DWORD msg, LONG price, BYTE *ebp, 
             }
             *(LONG *)(ebp - 0x94) = ask;
             logf("bridgeprice: %d water cells, stock question at $%ld (stock $%ld)", L, ask, price);
+        }
+        {   /* BPTOTAL: the first question of the drag shows the parts and the total; a later row of a batch is answered by
+               roadmenu with the first row's answer (rdm_ask), so it only counts its numbers */
+            int later = !bt_first;
+            if (!later && bpt_totals(mgr, ebp, net, price, L, c, n, ask, bt_tot, &bt_drag, &bt_rows)) {
+                DWORD r2;
+                if (g_fb_batch) g_bp_bstate = 1;
+                r2 = bpt_stock_question(mgr, msg, bt_tot[BP_MAXC], bt_drag, net, bt_rows);
+                if (r2 & 0xff) {
+                    bpt_answered(mgr, net, 0, price, L, bt_tot[BP_MAXC] + bt_drag);
+                    bpt_row_real(mgr, ebp, ask);
+                    if (!g_fb_batch) bpt_drag_end();
+                } else g_bpt_shown = -1;
+                return r2;
+            }
+            if (later) bpt_row_real(mgr, ebp, ask);
         }
         return (DWORD)(BYTE)((PFN_BpAsk)VT(mgr, 0x140))(mgr, 0, msg, ask);
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### bridgepick: fault 0x%08lX: stock question", GetExceptionCode()); }
@@ -536,6 +809,9 @@ __declspec(dllexport) int __cdecl sc3_force_span_caps(void) {
 
 static void bridgepick_stats(void) {
     bridgeprice_stats();
+    if (g_bpt_n_shown || g_bpt_n_frame_bad || g_bpt_n_mismatch)
+        logf("stats(bptotal): totals shown=%ld frame not found=%ld later rows off the prediction=%ld", g_bpt_n_shown,
+             g_bpt_n_frame_bad, g_bpt_n_mismatch);
     if (g_bp_n_asked || g_bp_n_stock)
         logf("stats(bridgepick): windows=%ld single-type=%ld yes=%ld other-than-stock=%ld no=%ld later-rows=%ld",
              g_bp_n_asked, g_bp_n_stock, g_bp_n_picked, g_bp_n_other, g_bp_n_no, g_bp_n_batch);

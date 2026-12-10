@@ -1883,3 +1883,30 @@ resize.wpreview_short=Tvinga bro kräver minst 9 rutor
 resize.wpreview_side_slope=tvärlutning på ruta %ld,%ld: vägen måste gå längs lutningen
 # en: starts on water (cell %ld,%ld): a bridge needs land at both ends
 resize.wpreview_start_water=börjar i vattnet (ruta %ld,%ld): en bro behöver land i båda ändar
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Bridge $%s + %s $%s. Build it for %%s?
+bptotal.ask=Bro $%s + %s $%s. Bygga för %%s?
+# en: Bridge $%s (%d rows) + %s $%s. Build it for %%s?
+bptotal.ask_rows=Bro $%s (%d rader) + %s $%s. Bygga för %%s?
+# en: avenue
+bptotal.part_avenue=aveny
+# en: boulevard
+bptotal.part_blvd=boulevard
+# en: track
+bptotal.part_rail=spår
+# en: road
+bptotal.part_road=väg
+# en: Build it for $%s?
+bridgepick.ask_total=Bygga för $%s?
+# en: Build it for $%s (%d rows)?
+bridgepick.ask_total_rows=Bygga för $%s (%d rader)?
+# en: avenue
+bridgepick.part_avenue=aveny
+# en: boulevard
+bridgepick.part_blvd=boulevard
+# en: track
+bridgepick.part_rail=spår
+# en: road
+bridgepick.part_road=väg
+# en: Bridge $%s + %s $%s = $%s
+bridgepick.total_line=Bro $%s + %s $%s = $%s

@@ -1883,3 +1883,30 @@ resize.wpreview_short=Forza ponte richiede almeno 9 caselle
 resize.wpreview_side_slope=pendenza di traverso nella casella %ld,%ld: la strada deve seguire la pendenza
 # en: starts on water (cell %ld,%ld): a bridge needs land at both ends
 resize.wpreview_start_water=inizia in acqua (casella %ld,%ld): un ponte ha bisogno di terra ai due capi
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Bridge $%s + %s $%s. Build it for %%s?
+bptotal.ask=Ponte $%s + %s $%s. Costruire per %%s?
+# en: Bridge $%s (%d rows) + %s $%s. Build it for %%s?
+bptotal.ask_rows=Ponte $%s (%d file) + %s $%s. Costruire per %%s?
+# en: avenue
+bptotal.part_avenue=corso
+# en: boulevard
+bptotal.part_blvd=viale
+# en: track
+bptotal.part_rail=binario
+# en: road
+bptotal.part_road=strada
+# en: Build it for $%s?
+bridgepick.ask_total=Costruire per $%s?
+# en: Build it for $%s (%d rows)?
+bridgepick.ask_total_rows=Costruire per $%s (%d file)?
+# en: avenue
+bridgepick.part_avenue=corso
+# en: boulevard
+bridgepick.part_blvd=viale
+# en: track
+bridgepick.part_rail=binario
+# en: road
+bridgepick.part_road=strada
+# en: Bridge $%s + %s $%s = $%s
+bridgepick.total_line=Ponte $%s + %s $%s = $%s

@@ -16,11 +16,29 @@ autosave.saving=Autosaving...
 # sc3bigcity.c
 bigcity.huge=Huge
 
+# ---- bptotal
+# sc3netmod_bridgepick.c
+bptotal.ask=Bridge $%s + %s $%s. Build it for %%s?
+# sc3netmod_bridgepick.c
+bptotal.ask_rows=Bridge $%s (%d rows) + %s $%s. Build it for %%s?
+# sc3netmod_bridgepick.c
+bptotal.part_avenue=avenue
+# sc3netmod_bridgepick.c
+bptotal.part_blvd=boulevard
+# sc3netmod_bridgepick.c
+bptotal.part_rail=track
+# sc3netmod_bridgepick.c
+bptotal.part_road=road
+
 # ---- bridgepick
 # sc3resize_bridgepick.c
 bridgepick.ask=Build the bridge for $%s?
 # sc3resize_bridgepick.c
 bridgepick.ask_rows=Build the bridge for $%s (%d rows)?
+# sc3resize_bridgepick.c
+bridgepick.ask_total=Build it for $%s?
+# sc3resize_bridgepick.c
+bridgepick.ask_total_rows=Build it for $%s (%d rows)?
 # sc3resize_bridgepick.c
 bridgepick.head=This span crosses %d cells. Bridge types that fit:
 # sc3resize_bridgepick.c
@@ -33,6 +51,14 @@ bridgepick.note=Ticked when it opens: the one the game picks by itself. Same pri
 bridgepick.note_price=Ticked: the one the game picks by itself. More structure costs more.
 # sc3netmod_bridgepick.c
 bridgepick.other=Bridge (type %d)
+# sc3resize_bridgepick.c
+bridgepick.part_avenue=avenue
+# sc3resize_bridgepick.c
+bridgepick.part_blvd=boulevard
+# sc3resize_bridgepick.c
+bridgepick.part_rail=track
+# sc3resize_bridgepick.c
+bridgepick.part_road=road
 # sc3netmod_bridgepick.c
 bridgepick.pkg_arch_green=Arch, green painted iron
 # sc3netmod_bridgepick.c
@@ -67,6 +93,8 @@ bridgepick.stock_rail=Rail bridge (original)
 bridgepick.stock_susp=Suspension (original)
 # sc3resize_bridgepick.c
 bridgepick.title=Bridge
+# sc3resize_bridgepick.c
+bridgepick.total_line=Bridge $%s + %s $%s = $%s
 # sc3resize_bridgepick.c
 bridgepick.yes=Yes
 

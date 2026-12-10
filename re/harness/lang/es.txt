@@ -12,15 +12,29 @@ autosave.saving=Autoguardando...
 # ---- bigcity
 bigcity.huge=Enorme
 
+# ---- bptotal
+bptotal.ask=Puente $%s + %s $%s. ¿Construir por %%s?
+bptotal.ask_rows=Puente $%s (%d filas) + %s $%s. ¿Construir por %%s?
+bptotal.part_avenue=avenida
+bptotal.part_blvd=bulevar
+bptotal.part_rail=vía
+bptotal.part_road=calle
+
 # ---- bridgepick
 bridgepick.ask=¿Construir el puente por $%s?
 bridgepick.ask_rows=¿Construir el puente por $%s (%d filas)?
+bridgepick.ask_total=¿Construir por $%s?
+bridgepick.ask_total_rows=¿Construir por $%s (%d filas)?
 bridgepick.head=Este tramo cruza %d celdas. Tipos de puente que caben:
 bridgepick.no=No
 bridgepick.nopic=sin imagen
 bridgepick.note=Marcado al abrir: el que el juego elige solo. Mismo precio para todos.
 bridgepick.note_price=Marcado: el que el juego elige solo. Más estructura, más caro.
 bridgepick.other=Puente (tipo %d)
+bridgepick.part_avenue=avenida
+bridgepick.part_blvd=bulevar
+bridgepick.part_rail=vía
+bridgepick.part_road=calle
 bridgepick.pkg_arch_green=Arco de hierro verde
 bridgepick.pkg_arch_steel=Arco de acero gris
 bridgepick.pkg_deco_lamps=Viaducto con farolas
@@ -38,6 +52,7 @@ bridgepick.stock_plain=Vigas (original)
 bridgepick.stock_rail=Puente ferroviario (original)
 bridgepick.stock_susp=Colgante (original)
 bridgepick.title=Puente
+bridgepick.total_line=Puente $%s + %s $%s = $%s
 bridgepick.yes=Sí
 
 # ---- caphint

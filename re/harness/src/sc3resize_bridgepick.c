@@ -32,7 +32,16 @@
  * window blits one raster. A selection change copies the caption and question boxes back from a clean copy (g_bpw_R0) and
  * draws their new text. The check boxes have no caption (their box and click rect stay), Si / No stay buttons (3 glyphs).
  * NATIVETEXT keeps it sharp at the dialog scale: its glyph records follow 1:1 Blts from the raster (as the RCI letters).
- * SC3RESIZE_BPFPS=0: the labels and captions as before. */
+ * SC3RESIZE_BPFPS=0: the labels and captions as before.
+ *
+ * BPTOTAL (stream bptotal 12-09 part 3; pendtests: the boulevard showed $11,220 and took $11,970). The money a drag over
+ * water takes is ONE withdrawal: the bridge price plus the drag's own cost (the cost the drag label shows: road cells,
+ * approaches, every row), SIMNTWRK FUN_10014a23 0x10014dce..0x100151bc (sc3netmod_bridgepick.c BPTOTAL block). sc3netmod
+ * calls sc3resize_bridgepick_total before the window opens with, per type, the bridge price of the whole drag (every row)
+ * and the drag cost. Layout then: each row shows its type's bridge price for the whole drag; under the note one line
+ * "Puente $A + calle $B = $C" (calle / avenida / bulevar / via) for the selected type; the question "Construir por $C?"
+ * (with the rows); both redrawn on a selection change (text in the raster, as BPFPS). Without the call (old sc3netmod,
+ * SC3NETMOD_BPTOTAL=0): the window as before. */
 typedef struct { const char *name; const char *thumb; LONG price; int minlen; int dflt; } SC3BP_ITEM;
 
 #define BPW_W      540
@@ -45,7 +54,7 @@ typedef struct { const char *name; const char *thumb; LONG price; int minlen; in
 #define BPW_CBX    16             /* BPFPS: a row's text right of its check box (the check box caption's offset, measured) */
 #define BPW_LPAD   2              /* BPFPS: a label's text starts 2 px into its box (measured against the label build) */
 #define BPW_ID     0x42505700     /* "BPW" */
-enum { BPW_ID_TITLE = BPW_ID + 1, BPW_ID_HEAD, BPW_ID_ASK, BPW_ID_NOTE, BPW_ID_YES, BPW_ID_NO, BPW_ID_CAP, BPW_ID_CAP2, BPW_ID_ROW0 = BPW_ID + 0x40 };
+enum { BPW_ID_TITLE = BPW_ID + 1, BPW_ID_HEAD, BPW_ID_ASK, BPW_ID_NOTE, BPW_ID_YES, BPW_ID_NO, BPW_ID_CAP, BPW_ID_CAP2, BPW_ID_TOTAL, BPW_ID_ROW0 = BPW_ID + 0x40 };
 #define WM_BPW_ENDMODAL 0x700
 
 static BYTE  *g_bpw_dlg;               /* the window while the modal loop runs */
@@ -57,6 +66,21 @@ static int    g_bpw_drawn = -1;
 static volatile LONG g_bpw_ending;   /* Yes / No posted: the modal loop removes the window, the tick leaves it alone */
 static int    g_bpw_bake = 1;        /* BPFPS: text in the raster (SC3RESIZE_BPFPS=0: labels) */
 static void  *g_bpw_R0;              /* BPFPS: the raster with the fixed text only, the source of the redrawn boxes */
+static LONG   g_bpw_tot[BPW_MAXN];   /* BPTOTAL: per type, the bridge price of the whole drag (every row) */
+static LONG   g_bpw_drag;            /* BPTOTAL: the drag's own cost (every row) */
+static int    g_bpw_tset, g_bpw_tnet, g_bpw_trows;   /* set by sc3resize_bridgepick_total for the next window */
+static int    g_bpw_hastot, g_bpw_yask;              /* this window: totals shown; y of the question / buttons */
+#define BPW_TOTDY 20
+
+/* BPTOTAL: sc3netmod, right before sc3resize_bridgepick_ask: bridge[i] = type i's bridge price for the whole drag,
+   drag = the drag's own cost (what FUN_10014a23 adds), net 1 road / 2 rail, rows = the drag's rows */
+__declspec(dllexport) void __cdecl sc3resize_bridgepick_total(const LONG *bridge, int n, LONG drag, int net, int rows) {
+    int i;
+    g_bpw_tset = 0;
+    if (!bridge || n < 1 || n > BPW_MAXN || drag < 0) return;
+    for (i = 0; i < n; i++) g_bpw_tot[i] = bridge[i];
+    g_bpw_drag = drag; g_bpw_tnet = net; g_bpw_trows = rows > 0 ? rows : 1; g_bpw_tset = n;
+}
 
 static BYTE *bpw_sui(void) { return (BYTE *)GetModuleHandleA("SIMUI.DLL"); }
 static void *bpw_fac(void) { BYTE *s = bpw_sui(); return s ? ((void *(__cdecl *)(void))(s + 0x85065))() : NULL; }
@@ -265,10 +289,36 @@ static void bpw_set_caption(DWORD id, const char *t) {
     ho_v(c, 0x154, 0, 0, 0, 0, 0, 0);
 }
 
-/* the question line for row i: its price times the rows (BRIDGEPRICE: each type has its own price) */
+/* the bridge price row i shows: BPTOTAL the whole drag's, else its price times the rows */
+static LONG bpw_bridge(int i) {
+    return g_bpw_hastot ? g_bpw_tot[i] : g_bpw_it[i].price * (g_bpw_rows > 0 ? g_bpw_rows : 1);
+}
+
+/* BPTOTAL: "Puente $A + calle $B = $C" for row i */
+static void bpw_total_text(char *t, int cap, int i) {
+    char a[24], b[24], c[24];
+    int es = ho_spanish();
+    const char *part = g_bpw_tnet == 2 ? SC3TR(es, "bridgepick.part_rail", "v\xed" "a", "track")
+                     : g_bpw_trows >= 3 ? SC3TR(es, "bridgepick.part_blvd", "bulevar", "boulevard")
+                     : g_bpw_trows == 2 ? SC3TR(es, "bridgepick.part_avenue", "avenida", "avenue")
+                     : SC3TR(es, "bridgepick.part_road", "calle", "road");
+    cd_money(a, g_bpw_tot[i]); cd_money(b, g_bpw_drag); cd_money(c, g_bpw_tot[i] + g_bpw_drag);
+    _snprintf(t, cap, SC3TR(es, "bridgepick.total_line", "Puente $%s + %s $%s = $%s", "Bridge $%s + %s $%s = $%s"), a, part, b, c);
+    t[cap - 1] = 0;
+}
+
+/* the question line for row i: its price times the rows (BRIDGEPRICE: each type has its own price); BPTOTAL: the total */
 static void bpw_ask_text(char *t, int cap, int i) {
     char m[24];
     int es = ho_spanish();
+    if (g_bpw_hastot) {
+        cd_money(m, g_bpw_tot[i] + g_bpw_drag);
+        if (g_bpw_trows > 1)
+            _snprintf(t, cap, SC3TR(es, "bridgepick.ask_total_rows", "\xbf" "Construir por $%s (%d filas)?", "Build it for $%s (%d rows)?"), m, g_bpw_trows);
+        else _snprintf(t, cap, SC3TR(es, "bridgepick.ask_total", "\xbf" "Construir por $%s?", "Build it for $%s?"), m);
+        t[cap - 1] = 0;
+        return;
+    }
     cd_money(m, g_bpw_it[i].price * (g_bpw_rows > 0 ? g_bpw_rows : 1));
     if (g_bpw_rows > 1)
         _snprintf(t, cap, SC3TR(es, "bridgepick.ask_rows", "\xbf" "Construir el puente por $%s (%d filas)?",
@@ -310,13 +360,19 @@ static void bpw_select(int i) {
             bpw_restore(px0, g_bpw_ylist + BPW_PICH + 4, BPW_PICW, 32);
             bpw_text(g_bpw_R, 0xf, txt, 0, a, px0, g_bpw_ylist + BPW_PICH + 4, BPW_PICW, 16);
             bpw_text(g_bpw_R, 0xf, txt, 0, b, px0, g_bpw_ylist + BPW_PICH + 20, BPW_PICW, 16);
+            if (g_bpw_hastot) {                            /* BPTOTAL: the total line under the note */
+                bpw_total_text(t, sizeof(t), i);
+                bpw_restore(16, g_bpw_ybot + BPW_TOTDY, BPW_W - 32, 16);
+                bpw_text(g_bpw_R, 0xf, txt, 0, t, 16, g_bpw_ybot + BPW_TOTDY, BPW_W - 32, 16);
+            }
             bpw_ask_text(t, sizeof(t), i);
-            bpw_restore(16, g_bpw_ybot + 26, BPW_W - 32 - 2 * 96, 16);
-            bpw_text(g_bpw_R, 0xf, txt, 0, t, 16, g_bpw_ybot + 26, BPW_W - 32 - 2 * 96, 16);
+            bpw_restore(16, g_bpw_yask + 4, BPW_W - 32 - 2 * 96, 16);
+            bpw_text(g_bpw_R, 0xf, txt, 0, t, 16, g_bpw_yask + 4, BPW_W - 32 - 2 * 96, 16);
         } else {
         bpw_set_caption(BPW_ID_CAP, a);
         bpw_set_caption(BPW_ID_CAP2, b);
         if (g_bpw_built) {                                 /* BRIDGEPRICE: the question follows the selected type's price */
+            if (g_bpw_hastot) { bpw_total_text(t, sizeof(t), i); bpw_set_caption(BPW_ID_TOTAL, t); }   /* BPTOTAL */
             bpw_ask_text(t, sizeof(t), i);
             bpw_set_caption(BPW_ID_ASK, t);
         } } }
@@ -358,7 +414,7 @@ static int bpw_bake_static(BYTE *p) {
     t[sizeof(t) - 1] = 0;
     bpw_text(g_bpw_R, 0xf, txt, 0, t, 16, BPW_FRAME + BPW_TITLE + 8, BPW_W - 32, 16);
     for (i = 0, y = g_bpw_ylist; i < g_bpw_n; i++, y += BPW_ROWDY) {
-        cd_money(m, g_bpw_it[i].price * (g_bpw_rows > 0 ? g_bpw_rows : 1));
+        cd_money(m, bpw_bridge(i));
         _snprintf(t, sizeof(t), "%s  $%s", g_bpw_it[i].name, m);
         t[sizeof(t) - 1] = 0;
         bpw_text(g_bpw_R, 0xf, txt, 0, t, 16 + BPW_CBX - BPW_LPAD, y, listw - BPW_CBX + BPW_LPAD, 16);
@@ -395,7 +451,7 @@ static void bpw_build_controls(void) {
                 if (!i) logf("BRIDGEPICK> row box [%ld %ld %ld %ld] -> [%ld %ld %ld %ld]", b0, b1, b2, b3, l[0], l[1], l[2], l[3]);
             }
         }
-        y = g_bpw_ybot + 22;
+        y = g_bpw_yask;
         n += mp_button(fac, p, BPW_ID_YES, SC3TR(es, "bridgepick.yes", "Sí", "Yes"), BPW_W - 16 - 2 * 90 - 8, y, 90, 24);
         n += mp_button(fac, p, BPW_ID_NO, SC3TR(es, "bridgepick.no", "No", "No"), BPW_W - 16 - 90, y, 90, 24);
         g_bpw_built = 1;
@@ -413,7 +469,7 @@ static void bpw_build_controls(void) {
     bpw_label(fac, p, BPW_ID_HEAD, t, 16, BPW_FRAME + BPW_TITLE + 8, BPW_W - 32, 16, txt, 0xf);
     y = g_bpw_ylist;
     for (i = 0; i < g_bpw_n; i++, y += BPW_ROWDY) {
-        cd_money(m, g_bpw_it[i].price * (g_bpw_rows > 0 ? g_bpw_rows : 1));
+        cd_money(m, bpw_bridge(i));
         _snprintf(t, sizeof(t), "%s  $%s", g_bpw_it[i].name, m);
         t[sizeof(t) - 1] = 0;
         n += mp_checkbox(fac, p, BPW_ID_ROW0 + i, t, i == g_bpw_sel, 16, y, listw, txt);
@@ -431,7 +487,8 @@ static void bpw_build_controls(void) {
         bpw_label(fac, p, BPW_ID_NOTE, SC3TR(es, "bridgepick.note_price", "Marcado: el que el juego elige solo. M\xe1s estructura, m\xe1s caro.",
                                              "Ticked: the one the game picks by itself. More structure costs more."),
                   16, y, BPW_W - 32, 16, grey, 0xf);
-    y += 22;
+    if (g_bpw_hastot) bpw_label(fac, p, BPW_ID_TOTAL, "", 16, y + BPW_TOTDY, BPW_W - 32, 16, txt, 0xf);   /* BPTOTAL */
+    y = g_bpw_yask;
     bpw_ask_text(t, sizeof(t), g_bpw_sel);
     bpw_label(fac, p, BPW_ID_ASK, t, 16, y + 4, BPW_W - 32 - 2 * 96, 16, txt, 0xf);
     n += mp_button(fac, p, BPW_ID_YES, SC3TR(es, "bridgepick.yes", "S\xed", "Yes"), BPW_W - 16 - 2 * 90 - 8, y, 90, 24);
@@ -481,10 +538,14 @@ __declspec(dllexport) int __cdecl sc3resize_bridgepick_ask(int net, int cells, c
         InterlockedExchange(&g_bpw_ending, 0);
         g_bpw_sel = pick && *pick >= 0 && *pick < n ? *pick : 0;
         g_bpw_rows = g_rdm_inb ? (g_rdm_ask_rows_left > 0 ? g_rdm_ask_rows_left : 1) : 1;
+        g_bpw_hastot = g_bpw_tset == n;                 /* BPTOTAL: totals given for this window */
+        g_bpw_tset = 0;
+        if (g_bpw_hastot) g_bpw_rows = g_bpw_trows;
         nl = n * BPW_ROWDY; if (nl < BPW_PICH + 38) nl = BPW_PICH + 38;
         g_bpw_ylist = BPW_FRAME + BPW_TITLE + 30;
         g_bpw_ybot = g_bpw_ylist + nl + 6;
-        h = g_bpw_ybot + 22 + 24 + 10 + BPW_FRAME;
+        g_bpw_yask = g_bpw_ybot + 22 + (g_bpw_hastot ? BPW_TOTDY : 0);
+        h = g_bpw_yask + 24 + 10 + BPW_FRAME;
         g_bpw_h = (int)h;
         p = ((BYTE *(__cdecl *)(unsigned))0x004b4890)(0xdc);
         if (!p) return -1;
@@ -508,7 +569,8 @@ __declspec(dllexport) int __cdecl sc3resize_bridgepick_ask(int net, int cells, c
         ho_v(p, 0xc8, 4, (DWORD)x, (DWORD)y, (DWORD)(x + BPW_W), (DWORD)(y + h), 0);
         ho_v(p, 0xf4, 2, 0x100, 1, 0, 0, 0);                                     /* draggable */
         g_bpw_dlg = p;
-        logf("BRIDGEPICK> window for %d cells, %d types, %d row(s), stock pick %d: modal", cells, n, g_bpw_rows, g_bpw_sel + 1);
+        logf("BRIDGEPICK> window for %d cells, %d types, %d row(s), stock pick %d: modal%s", cells, n, g_bpw_rows, g_bpw_sel + 1,
+             g_bpw_hastot ? ", with the drag cost and the total (BPTOTAL)" : "");
         r = ho_v(wm, 0x9c, 2, (DWORD)mw, (DWORD)p, 0, 0, 0);                     /* DoModalWin(main, win) */
         if (r == 0x80000000 || r == 0x80000001) {
             logf("BRIDGEPICK> modal loop returned 0x%08lX (%s): No", r, r == 0x80000001 ? "WM_QUIT" : "not shown");

@@ -1883,3 +1883,30 @@ resize.wpreview_short=Forcer un pont demande au moins 9 cases
 resize.wpreview_side_slope=pente en travers en case %ld,%ld : la route doit suivre la pente
 # en: starts on water (cell %ld,%ld): a bridge needs land at both ends
 resize.wpreview_start_water=commence dans l'eau (case %ld,%ld) : un pont a besoin de terre aux deux bouts
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Bridge $%s + %s $%s. Build it for %%s?
+bptotal.ask=Pont $%s + %s $%s. Construire pour %%s ?
+# en: Bridge $%s (%d rows) + %s $%s. Build it for %%s?
+bptotal.ask_rows=Pont $%s (%d rangées) + %s $%s. Construire pour %%s ?
+# en: avenue
+bptotal.part_avenue=avenue
+# en: boulevard
+bptotal.part_blvd=boulevard
+# en: track
+bptotal.part_rail=voie
+# en: road
+bptotal.part_road=route
+# en: Build it for $%s?
+bridgepick.ask_total=Construire pour $%s ?
+# en: Build it for $%s (%d rows)?
+bridgepick.ask_total_rows=Construire pour $%s (%d rangées) ?
+# en: avenue
+bridgepick.part_avenue=avenue
+# en: boulevard
+bridgepick.part_blvd=boulevard
+# en: track
+bridgepick.part_rail=voie
+# en: road
+bridgepick.part_road=route
+# en: Bridge $%s + %s $%s = $%s
+bridgepick.total_line=Pont $%s + %s $%s = $%s

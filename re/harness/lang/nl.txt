@@ -1883,3 +1883,30 @@ resize.wpreview_short=Brug forceren heeft minstens 9 vakken nodig
 resize.wpreview_side_slope=dwarshelling op vak %ld,%ld: de weg moet langs de helling lopen
 # en: starts on water (cell %ld,%ld): a bridge needs land at both ends
 resize.wpreview_start_water=begint in het water (vak %ld,%ld): een brug heeft aan beide kanten land nodig
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Bridge $%s + %s $%s. Build it for %%s?
+bptotal.ask=Brug $%s + %s $%s. Bouwen voor %%s?
+# en: Bridge $%s (%d rows) + %s $%s. Build it for %%s?
+bptotal.ask_rows=Brug $%s (%d rijen) + %s $%s. Bouwen voor %%s?
+# en: avenue
+bptotal.part_avenue=laan
+# en: boulevard
+bptotal.part_blvd=boulevard
+# en: track
+bptotal.part_rail=spoor
+# en: road
+bptotal.part_road=weg
+# en: Build it for $%s?
+bridgepick.ask_total=Bouwen voor $%s?
+# en: Build it for $%s (%d rows)?
+bridgepick.ask_total_rows=Bouwen voor $%s (%d rijen)?
+# en: avenue
+bridgepick.part_avenue=laan
+# en: boulevard
+bridgepick.part_blvd=boulevard
+# en: track
+bridgepick.part_rail=spoor
+# en: road
+bridgepick.part_road=weg
+# en: Bridge $%s + %s $%s = $%s
+bridgepick.total_line=Brug $%s + %s $%s = $%s
