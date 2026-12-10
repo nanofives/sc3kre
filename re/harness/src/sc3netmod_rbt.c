@@ -501,7 +501,7 @@ static void __fastcall rb_pass(BYTE *mgr, void *edx, DWORD list, int net, int *b
         if (g_r9_centre) PT_DO(PT_R9, r9_run(mgr, x0, z0, x1, z1, "edit"));                /* task bigrbt */
         if (g_hwy_np) PT_DO(PT_HWV0, hwave_road(mgr, x0, z0, x1, z1, "road", 0));            /* task hwave: after DAV, builds */
         if (g_sle_on) PT_DO(PT_SLE, sle_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, "edit"));     /* task slopeend */
-        if (g_twt_on) twt_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, "edit");                  /* stream avtunnel: TWT */
+        if (g_twt_on) twt_run(mgr, x0 - 2, z0 - 2, x1 + 2, z1 + 2, "edit");  /* stream avtunnel: TWT (+2: avtunnel2 run ends) */
         if (g_avl_on) PT_DO(PT_AVL, avl_pass(mgr, x0, z0, x1, z1, "edit"));                 /* task avcore: last (+ its post hooks) */
         if (g_spb_n) spb_run(mgr, x0, z0, x1, z1, "edit");                                  /* stream spbridge: SPB, art only */
         PT_DO(PT_AVF, avf_pass(mgr, x0 - 3, z0 - 3, x1 + 3, z1 + 3, "edit"));                /* task avflow: class grid, after all writers */

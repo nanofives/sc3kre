@@ -22,6 +22,13 @@
  * loads the stock portal. Off: SC3NETMOD_TWT=0: the passes then write the stock portal on every cell (a save made with
  * the block on also restores its variants through the netvariant section; they go back to stock in the load pass).
  *
+ * Stream avtunnel2 (round 2026-12-10 follow-up, owner: "avenue tunnels ... should be wider and have a dedicated
+ * texture"): package tunnel_twin 2.0 paints the variants as ONE wide portal across the run (re/tools/netmod/
+ * widetun_paint.py), so the end cells of a pair (Avenue: the median at the inner edge) and of a run of 3 or more
+ * (Boulevard: lanes go on into the next cell) need different floors. A `twt` line may carry two more ids,
+ * <wide a> <wide b>: an end cell (mask 1 or 2) whose neighbour has a matching portal beyond it too takes those.
+ * The edit pass therefore runs over the work box + 2. Off: SC3NETMOD_TWTWIDE=0 (a / b on every end cell).
+ *
  * TWTRM (removal; off: SC3NETMOD_TWTRM=0). Bulldozing a portal runs manager vt+0x100 = FUN_1001d761 (the only pointer
  * to it is the vtable slot 0x1002c8bc): it builds id * 256 + state from its 5th / 6th arguments, looks that up in the
  * tunnel tables 0x10031fd8..0x10032028, and only on a hit walks along the tunnel to the other portal (its id read with
@@ -32,19 +39,25 @@
  */
 
 #define TWT_MAX 4
-static WORD g_twt_base[TWT_MAX], g_twt_var[TWT_MAX][4];     /* [k][mask]: [0] = the base */
+/* [k][mask]: [0] = the base, 1 a, 2 b, 3 ab; stream avtunnel2: [4] / [5] = a / b on the end cell of a run of 3 or more
+   portals (a Boulevard), [1] / [2] then only on a pair (an Avenue). A 3-id line repeats a / b in [4] / [5]. */
+static WORD g_twt_var[TWT_MAX][6], g_twt_base[TWT_MAX];
+static int g_twt_wide = 1;                                 /* SC3NETMOD_TWTWIDE=0: a / b on every end cell (1.0 rule) */
+static volatile LONG g_twt_n_wide;
 /* g_twt_n, g_twt_on: declared in sc3netmod_rbt.c */
 static volatile LONG g_twt_n_pass, g_twt_n_put, g_twt_n_skip;
 static int g_twt_revert;                                   /* SC3NETMOD_TWT=0 with tables: only put stock back */
 
 static void twt_line(const char *path, const char *line) {
-    unsigned long b, v[3];
-    int k, j;
-    if (sscanf(line + 4, "%lu %lu %lu %lu", &b, &v[0], &v[1], &v[2]) != 4 || (b != 63 && b != 64)) {
-        logf("### twt: %s: bad line (not `twt <63|64> <a> <b> <ab>`): '%s'", path, line);
+    unsigned long b, v[5];
+    int k, j, nv;
+    nv = sscanf(line + 4, "%lu %lu %lu %lu %lu %lu", &b, &v[0], &v[1], &v[2], &v[3], &v[4]) - 1;
+    if ((nv != 3 && nv != 5) || (b != 63 && b != 64)) {
+        logf("### twt: %s: bad line (not `twt <63|64> <a> <b> <ab> [<wide a> <wide b>]`): '%s'", path, line);
         return;
     }
-    for (j = 0; j < 3; j++)
+    if (nv == 3) { v[3] = v[0]; v[4] = v[1]; }
+    for (j = 0; j < 5; j++)
         if (!v[j] || v[j] > 0xffff || g_base[v[j]] != b) {
             logf("### twt: %s: %lu is not a variant of portal %lu - line ignored", path, v[j], b);
             return;
@@ -54,16 +67,17 @@ static void twt_line(const char *path, const char *line) {
     if (g_twt_n >= TWT_MAX) return;
     g_twt_base[g_twt_n] = (WORD)b;
     g_twt_var[g_twt_n][0] = (WORD)b;
-    for (j = 0; j < 3; j++) g_twt_var[g_twt_n][j + 1] = (WORD)v[j];
+    for (j = 0; j < 5; j++) g_twt_var[g_twt_n][j + 1] = (WORD)v[j];
     g_twt_n++;
-    logf("twt: %s: portal %lu -> face a off %lu, face b off %lu, both %lu", path, b, v[0], v[1], v[2]);
+    logf("twt: %s: portal %lu -> a %lu, b %lu, ab %lu, wide a %lu, wide b %lu", path, b, v[0], v[1], v[2], v[3], v[4]);
 }
 
 /* the portal family of an id: index + 1 into the tables, 0 = not a portal we handle */
 static int twt_fam(DWORD id) {
     int k;
     for (k = 0; k < g_twt_n; k++)
-        if (id == g_twt_var[k][0] || id == g_twt_var[k][1] || id == g_twt_var[k][2] || id == g_twt_var[k][3]) return k + 1;
+        if (id == g_twt_var[k][0] || id == g_twt_var[k][1] || id == g_twt_var[k][2] || id == g_twt_var[k][3] ||
+            id == g_twt_var[k][4] || id == g_twt_var[k][5]) return k + 1;
     return 0;
 }
 
@@ -165,7 +179,7 @@ static void twt_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
     for (z = z0; z <= z1; z++)
         for (x = x0; x <= x1; x++) {
             TwtCell c, n;
-            int k, base, alt, m = 0;
+            int k, base, alt, m = 0, m0;
             const signed char *d;
             WORD want;
             if (!twt_read(mgr, lay, x, z, W, H, &c) || (c.st & 1)) continue;
@@ -178,6 +192,17 @@ static void twt_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
                     (int)((n.w0 >> 22) & 0xff) == alt) m |= 1;
                 if (twt_read(mgr, lay, x - d[0], z - d[1], W, H, &n) && n.fam == c.fam && n.st == c.st &&
                     (int)((n.w0 >> 22) & 0xff) == alt) m |= 2;
+            }
+            /* stream avtunnel2: an end cell whose neighbour has a matching portal beyond it too (a run of 3 or
+               more) takes the wide end look */
+            m0 = m;
+            if (g_twt_wide && (m == 1 || m == 2)) {
+                int sx = (m == 1) ? d[0] : -d[0], sz = (m == 1) ? d[1] : -d[1];
+                if (twt_read(mgr, lay, x + 2 * sx, z + 2 * sz, W, H, &n) && n.fam == c.fam && n.st == c.st &&
+                    (int)((n.w0 >> 22) & 0xff) == alt) {
+                    m += 3;
+                    InterlockedIncrement(&g_twt_n_wide);
+                }
             }
             want = g_twt_var[k][m];
             if (want == c.id) continue;
@@ -196,7 +221,7 @@ static void twt_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) 
             if (nput <= 40)
                 logf("twt: %s: (%d,%d) %u/%u alt %d dir %lu len %lu -> %u (matching portal at (%d,%d) %s, at (%d,%d) %s)",
                      who, x, z, c.id, c.st, alt, (c.w1 >> 18) & 3, (c.w1 >> 20) & 0xff, want, x + d[0], z + d[1],
-                     (m & 1) ? "yes" : "no", x - d[0], z - d[1], (m & 2) ? "yes" : "no");
+                     (m0 & 1) ? "yes" : "no", x - d[0], z - d[1], (m0 & 2) ? "yes" : "no");
         }
     InterlockedIncrement(&g_twt_n_pass);
     InterlockedExchangeAdd(&g_twt_n_put, nput);
@@ -211,6 +236,10 @@ static void twt_install(void) {
         logf("twt: off (SC3NETMOD_TWT=0): twin portals are put back to the stock portal");
     }
     if (!g_twt_n) logf("twt: no twin tunnel portals in the tables");
+    if (g_twt_n && env_off("SC3NETMOD_TWTWIDE")) {
+        g_twt_wide = 0;
+        logf("twt: wide-run ends off (SC3NETMOD_TWTWIDE=0): a / b on every end cell");
+    }
 }
 
 static void twt_stats(void) {
@@ -218,6 +247,6 @@ static void twt_stats(void) {
     LONG n = g_twt_n_pass + g_twt_n_put + g_twt_n_rm_arg + g_twt_n_rm_partner;
     if (!g_twt_on || n == last) return;
     last = n;
-    logf("stats: twt passes=%ld, portals written=%ld, left (no tunnel data)=%ld; removal ids mapped=%ld, partners mapped=%ld",
-         g_twt_n_pass, g_twt_n_put, g_twt_n_skip, g_twt_n_rm_arg, g_twt_n_rm_partner);
+    logf("stats: twt passes=%ld, portals written=%ld, left (no tunnel data)=%ld; removal ids mapped=%ld, partners mapped=%ld; "
+         "wide-run ends seen=%ld", g_twt_n_pass, g_twt_n_put, g_twt_n_skip, g_twt_n_rm_arg, g_twt_n_rm_partner, g_twt_n_wide);
 }

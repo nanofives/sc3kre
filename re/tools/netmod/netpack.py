@@ -925,11 +925,11 @@ def compile_pack(stock, pack_dir, man):
                                "<variant of that crossing piece from this package>`" % (pname, n + 1, ln))
         out["crossing_lines"].append(ln)
     for n, ln in enumerate(man.get("tunnel_twin_lines", [])):        # stream avtunnel: sc3netmod TWT (raw lines)
-        tok = ln.split()                                             # twt <portal 63|64> <face A off> <face B off> <both off>
-        if len(tok) != 5 or tok[0] != "twt" or not all(t.isdigit() for t in tok[1:]) or int(tok[1]) not in (63, 64) or \
+        tok = ln.split()                                             # twt <portal 63|64> <a> <b> <ab> [<wide a> <wide b>] (avtunnel2)
+        if len(tok) not in (5, 7) or tok[0] != "twt" or not all(t.isdigit() for t in tok[1:]) or int(tok[1]) not in (63, 64) or \
                 any(int(t) not in vids or vids[int(t)]["net"] != "ROAD" or vids[int(t)]["base"] != int(tok[1])
                     for t in tok[2:]):
-            raise NetpackError("%s tunnel_twin_lines %d: '%s' is not `twt <63|64> <a> <b> <ab>` with ROAD variants of "
+            raise NetpackError("%s tunnel_twin_lines %d: '%s' is not `twt <63|64> <a> <b> <ab> [<wide a> <wide b>]` with ROAD variants of "
                                "that portal from this package" % (pname, n + 1, ln))
         out["tunnel_twin_lines"].append(ln)
     for n, ln in enumerate(man.get("road_end_lines", [])):           # task slopeend: sc3netmod SLE block (raw lines)

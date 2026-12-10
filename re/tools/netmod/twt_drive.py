@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import ft_r2  # noqa: E402
 import nb_drive  # noqa: E402
 
-PORTALS = {63, 64} | set(range(33900, 33906))
+PORTALS = {63, 64} | set(range(33900, 33910))   # avtunnel2: +33906..33909
 
 
 def main(argv):
