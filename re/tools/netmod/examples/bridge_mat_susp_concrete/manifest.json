@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_mat_susp_concrete",
- "version": "0.1.0",
- "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
- "description": "Suspension bridge, concrete towers: every new suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build susp_concrete` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Suspension bridge, concrete towers: every new suspension bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build susp_concrete` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43500.. (avenue rows, boulevard outer rows with the flat boulevard's dashed divider, boulevard middle with its median), 2 lanes each way on an avenue bridge and 3 on a boulevard bridge whose land ends convert one-way; others keep the forms above.",
  "variants": [
   {
    "id": 31400,
@@ -789,6 +789,986 @@
     "from": 11273,
     "png_dir": "art/31481"
    }
+  },
+  {
+   "id": 43500,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31440"
+   }
+  },
+  {
+   "id": 43501,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31441"
+   }
+  },
+  {
+   "id": 43502,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43502"
+   }
+  },
+  {
+   "id": 43503,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43503"
+   }
+  },
+  {
+   "id": 43504,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43504"
+   }
+  },
+  {
+   "id": 43505,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31443"
+   }
+  },
+  {
+   "id": 43506,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31444"
+   }
+  },
+  {
+   "id": 43507,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43507"
+   }
+  },
+  {
+   "id": 43508,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43508"
+   }
+  },
+  {
+   "id": 43509,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43509"
+   }
+  },
+  {
+   "id": 43510,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31446"
+   }
+  },
+  {
+   "id": 43511,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31447"
+   }
+  },
+  {
+   "id": 43512,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43512"
+   }
+  },
+  {
+   "id": 43513,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43513"
+   }
+  },
+  {
+   "id": 43514,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43514"
+   }
+  },
+  {
+   "id": 43515,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31449"
+   }
+  },
+  {
+   "id": 43516,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31450"
+   }
+  },
+  {
+   "id": 43517,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43517"
+   }
+  },
+  {
+   "id": 43518,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43518"
+   }
+  },
+  {
+   "id": 43519,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43519"
+   }
+  },
+  {
+   "id": 43520,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31452"
+   }
+  },
+  {
+   "id": 43521,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31453"
+   }
+  },
+  {
+   "id": 43522,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/43522"
+   }
+  },
+  {
+   "id": 43523,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/43523"
+   }
+  },
+  {
+   "id": 43524,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/43524"
+   }
+  },
+  {
+   "id": 43525,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31455"
+   }
+  },
+  {
+   "id": 43526,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31456"
+   }
+  },
+  {
+   "id": 43527,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/43527"
+   }
+  },
+  {
+   "id": 43528,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/43528"
+   }
+  },
+  {
+   "id": 43529,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/43529"
+   }
+  },
+  {
+   "id": 43530,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31458"
+   }
+  },
+  {
+   "id": 43531,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31459"
+   }
+  },
+  {
+   "id": 43532,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/43532"
+   }
+  },
+  {
+   "id": 43533,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/43533"
+   }
+  },
+  {
+   "id": 43534,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/43534"
+   }
+  },
+  {
+   "id": 43535,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31461"
+   }
+  },
+  {
+   "id": 43536,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31462"
+   }
+  },
+  {
+   "id": 43537,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/43537"
+   }
+  },
+  {
+   "id": 43538,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/43538"
+   }
+  },
+  {
+   "id": 43539,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/43539"
+   }
+  },
+  {
+   "id": 43540,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31464"
+   }
+  },
+  {
+   "id": 43541,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31465"
+   }
+  },
+  {
+   "id": 43542,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/43542"
+   }
+  },
+  {
+   "id": 43543,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/43543"
+   }
+  },
+  {
+   "id": 43544,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/43544"
+   }
+  },
+  {
+   "id": 43545,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31467"
+   }
+  },
+  {
+   "id": 43546,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31468"
+   }
+  },
+  {
+   "id": 43547,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/43547"
+   }
+  },
+  {
+   "id": 43548,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/43548"
+   }
+  },
+  {
+   "id": 43549,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/43549"
+   }
+  },
+  {
+   "id": 43550,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31470"
+   }
+  },
+  {
+   "id": 43551,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31471"
+   }
+  },
+  {
+   "id": 43552,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/43552"
+   }
+  },
+  {
+   "id": 43553,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/43553"
+   }
+  },
+  {
+   "id": 43554,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/43554"
+   }
+  },
+  {
+   "id": 43555,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31473"
+   }
+  },
+  {
+   "id": 43556,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31474"
+   }
+  },
+  {
+   "id": 43557,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/43557"
+   }
+  },
+  {
+   "id": 43558,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/43558"
+   }
+  },
+  {
+   "id": 43559,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/43559"
+   }
+  },
+  {
+   "id": 43560,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31476"
+   }
+  },
+  {
+   "id": 43561,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31477"
+   }
+  },
+  {
+   "id": 43562,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/43562"
+   }
+  },
+  {
+   "id": 43563,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/43563"
+   }
+  },
+  {
+   "id": 43564,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/43564"
+   }
+  },
+  {
+   "id": 43565,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31479"
+   }
+  },
+  {
+   "id": 43566,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31480"
+   }
+  },
+  {
+   "id": 43567,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/43567"
+   }
+  },
+  {
+   "id": 43568,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/43568"
+   }
+  },
+  {
+   "id": 43569,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Suspension bridge, concrete towers, one piece, one way",
+    "ENGLISH": "Puente colgante con torres de hormigon, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/43569"
+   }
   }
  ],
  "bridges": [
@@ -1055,6 +2035,358 @@
   "spb 31478 31412 3 z",
   "spb 31479 31413 1 z",
   "spb 31480 31413 2 z",
-  "spb 31481 31413 3 z"
+  "spb 31481 31413 3 z",
+  "spb 43500 31400 4 x",
+  "spb 43501 31400 5 x",
+  "spb 43502 31400 6 x",
+  "spb 43503 31400 7 x",
+  "spb 43504 31400 8 x",
+  "spb 43505 31401 4 x",
+  "spb 43506 31401 5 x",
+  "spb 43507 31401 6 x",
+  "spb 43508 31401 7 x",
+  "spb 43509 31401 8 x",
+  "spb 43510 31407 4 z",
+  "spb 43511 31407 5 z",
+  "spb 43512 31407 6 z",
+  "spb 43513 31407 7 z",
+  "spb 43514 31407 8 z",
+  "spb 43515 31408 4 z",
+  "spb 43516 31408 5 z",
+  "spb 43517 31408 6 z",
+  "spb 43518 31408 7 z",
+  "spb 43519 31408 8 z",
+  "spb 43520 31402 4 x",
+  "spb 43521 31402 5 x",
+  "spb 43522 31402 6 x",
+  "spb 43523 31402 7 x",
+  "spb 43524 31402 8 x",
+  "spb 43525 31403 4 x",
+  "spb 43526 31403 5 x",
+  "spb 43527 31403 6 x",
+  "spb 43528 31403 7 x",
+  "spb 43529 31403 8 x",
+  "spb 43530 31404 4 x",
+  "spb 43531 31404 5 x",
+  "spb 43532 31404 6 x",
+  "spb 43533 31404 7 x",
+  "spb 43534 31404 8 x",
+  "spb 43535 31405 4 x",
+  "spb 43536 31405 5 x",
+  "spb 43537 31405 6 x",
+  "spb 43538 31405 7 x",
+  "spb 43539 31405 8 x",
+  "spb 43540 31406 4 x",
+  "spb 43541 31406 5 x",
+  "spb 43542 31406 6 x",
+  "spb 43543 31406 7 x",
+  "spb 43544 31406 8 x",
+  "spb 43545 31409 4 z",
+  "spb 43546 31409 5 z",
+  "spb 43547 31409 6 z",
+  "spb 43548 31409 7 z",
+  "spb 43549 31409 8 z",
+  "spb 43550 31410 4 z",
+  "spb 43551 31410 5 z",
+  "spb 43552 31410 6 z",
+  "spb 43553 31410 7 z",
+  "spb 43554 31410 8 z",
+  "spb 43555 31411 4 z",
+  "spb 43556 31411 5 z",
+  "spb 43557 31411 6 z",
+  "spb 43558 31411 7 z",
+  "spb 43559 31411 8 z",
+  "spb 43560 31412 4 z",
+  "spb 43561 31412 5 z",
+  "spb 43562 31412 6 z",
+  "spb 43563 31412 7 z",
+  "spb 43564 31412 8 z",
+  "spb 43565 31413 4 z",
+  "spb 43566 31413 5 z",
+  "spb 43567 31413 6 z",
+  "spb 43568 31413 7 z",
+  "spb 43569 31413 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43500,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43501,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43502,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43503,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43504,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43505,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43506,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43507,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43508,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43509,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43510,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43511,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43512,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43513,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43514,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43515,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43516,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43517,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43518,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43519,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43520,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43521,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43522,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43523,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43524,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43525,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43526,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43527,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43528,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43529,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43530,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43531,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43532,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43533,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43534,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43535,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43536,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43537,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43538,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43539,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43540,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43541,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43542,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43543,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43544,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43545,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43546,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43547,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43548,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43549,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43550,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43551,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43552,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43553,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43554,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43555,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43556,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43557,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43558,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43559,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43560,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43561,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43562,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43563,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43564,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43565,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43566,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43567,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43568,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43569,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

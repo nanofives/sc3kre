@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_mat_arch_green",
- "version": "0.1.0",
- "author": "netmod (stream bridgemat, round 2026-12-06 part 4)",
- "description": "Arch bridge, green iron: every new arch bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build arch_green` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgemat, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Arch bridge, green iron: every new arch bridge is built with this look (the game still picks the family by span: BRIDGE_TYPES.md 2). The family's two stock Bridges records are replaced by the same records on new pieces whose art is the stock art recoloured by material region (bridgemat.py). Pieces behave and save as the stock pieces: a game without the package loads the stock bridge. Bridges built before the install keep their look. One variant per family at a time (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this look draw as one bridge (its one-piece forms are in this package). Art built by `py -3.12 bridgemat.py build arch_green` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43800.. (avenue rows, boulevard outer rows with the flat boulevard's dashed divider, boulevard middle with its median), 2 lanes each way on an avenue bridge and 3 on a boulevard bridge whose land ends convert one-way; others keep the forms above.",
  "variants": [
   {
    "id": 31700,
@@ -901,6 +901,1126 @@
     "from": 18070,
     "png_dir": "art/31787"
    }
+  },
+  {
+   "id": 43800,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31740"
+   }
+  },
+  {
+   "id": 43801,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31741"
+   }
+  },
+  {
+   "id": 43802,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43802"
+   }
+  },
+  {
+   "id": 43803,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43803"
+   }
+  },
+  {
+   "id": 43804,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43804"
+   }
+  },
+  {
+   "id": 43805,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31743"
+   }
+  },
+  {
+   "id": 43806,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31744"
+   }
+  },
+  {
+   "id": 43807,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43807"
+   }
+  },
+  {
+   "id": 43808,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43808"
+   }
+  },
+  {
+   "id": 43809,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43809"
+   }
+  },
+  {
+   "id": 43810,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31746"
+   }
+  },
+  {
+   "id": 43811,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31747"
+   }
+  },
+  {
+   "id": 43812,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43812"
+   }
+  },
+  {
+   "id": 43813,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43813"
+   }
+  },
+  {
+   "id": 43814,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43814"
+   }
+  },
+  {
+   "id": 43815,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31749"
+   }
+  },
+  {
+   "id": 43816,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31750"
+   }
+  },
+  {
+   "id": 43817,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43817"
+   }
+  },
+  {
+   "id": 43818,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43818"
+   }
+  },
+  {
+   "id": 43819,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43819"
+   }
+  },
+  {
+   "id": 43820,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31752"
+   }
+  },
+  {
+   "id": 43821,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31753"
+   }
+  },
+  {
+   "id": 43822,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43822"
+   }
+  },
+  {
+   "id": 43823,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43823"
+   }
+  },
+  {
+   "id": 43824,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43824"
+   }
+  },
+  {
+   "id": 43825,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31755"
+   }
+  },
+  {
+   "id": 43826,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31756"
+   }
+  },
+  {
+   "id": 43827,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43827"
+   }
+  },
+  {
+   "id": 43828,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43828"
+   }
+  },
+  {
+   "id": 43829,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43829"
+   }
+  },
+  {
+   "id": 43830,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31758"
+   }
+  },
+  {
+   "id": 43831,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31759"
+   }
+  },
+  {
+   "id": 43832,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43832"
+   }
+  },
+  {
+   "id": 43833,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43833"
+   }
+  },
+  {
+   "id": 43834,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43834"
+   }
+  },
+  {
+   "id": 43835,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31761"
+   }
+  },
+  {
+   "id": 43836,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31762"
+   }
+  },
+  {
+   "id": 43837,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43837"
+   }
+  },
+  {
+   "id": 43838,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43838"
+   }
+  },
+  {
+   "id": 43839,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43839"
+   }
+  },
+  {
+   "id": 43840,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31764"
+   }
+  },
+  {
+   "id": 43841,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31765"
+   }
+  },
+  {
+   "id": 43842,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43842"
+   }
+  },
+  {
+   "id": 43843,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43843"
+   }
+  },
+  {
+   "id": 43844,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43844"
+   }
+  },
+  {
+   "id": 43845,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31767"
+   }
+  },
+  {
+   "id": 43846,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31768"
+   }
+  },
+  {
+   "id": 43847,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43847"
+   }
+  },
+  {
+   "id": 43848,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43848"
+   }
+  },
+  {
+   "id": 43849,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43849"
+   }
+  },
+  {
+   "id": 43850,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31770"
+   }
+  },
+  {
+   "id": 43851,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31771"
+   }
+  },
+  {
+   "id": 43852,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43852"
+   }
+  },
+  {
+   "id": 43853,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43853"
+   }
+  },
+  {
+   "id": 43854,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43854"
+   }
+  },
+  {
+   "id": 43855,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31773"
+   }
+  },
+  {
+   "id": 43856,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31774"
+   }
+  },
+  {
+   "id": 43857,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43857"
+   }
+  },
+  {
+   "id": 43858,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43858"
+   }
+  },
+  {
+   "id": 43859,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43859"
+   }
+  },
+  {
+   "id": 43860,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31776"
+   }
+  },
+  {
+   "id": 43861,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31777"
+   }
+  },
+  {
+   "id": 43862,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43862"
+   }
+  },
+  {
+   "id": 43863,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43863"
+   }
+  },
+  {
+   "id": 43864,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43864"
+   }
+  },
+  {
+   "id": 43865,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31779"
+   }
+  },
+  {
+   "id": 43866,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31780"
+   }
+  },
+  {
+   "id": 43867,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43867"
+   }
+  },
+  {
+   "id": 43868,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43868"
+   }
+  },
+  {
+   "id": 43869,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43869"
+   }
+  },
+  {
+   "id": 43870,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31782"
+   }
+  },
+  {
+   "id": 43871,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31783"
+   }
+  },
+  {
+   "id": 43872,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43872"
+   }
+  },
+  {
+   "id": 43873,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43873"
+   }
+  },
+  {
+   "id": 43874,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43874"
+   }
+  },
+  {
+   "id": 43875,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31785"
+   }
+  },
+  {
+   "id": 43876,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31786"
+   }
+  },
+  {
+   "id": 43877,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43877"
+   }
+  },
+  {
+   "id": 43878,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43878"
+   }
+  },
+  {
+   "id": 43879,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Arch bridge, green iron, one piece, one way",
+    "ENGLISH": "Puente de arco de hierro verde, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43879"
+   }
   }
  ],
  "bridges": [
@@ -1189,6 +2309,408 @@
   "spb 31784 31701 3 x",
   "spb 31785 31709 1 z",
   "spb 31786 31709 2 z",
-  "spb 31787 31709 3 z"
+  "spb 31787 31709 3 z",
+  "spb 43800 31702 4 x",
+  "spb 43801 31702 5 x",
+  "spb 43802 31702 6 x",
+  "spb 43803 31702 7 x",
+  "spb 43804 31702 8 x",
+  "spb 43805 31703 4 x",
+  "spb 43806 31703 5 x",
+  "spb 43807 31703 6 x",
+  "spb 43808 31703 7 x",
+  "spb 43809 31703 8 x",
+  "spb 43810 31704 4 x",
+  "spb 43811 31704 5 x",
+  "spb 43812 31704 6 x",
+  "spb 43813 31704 7 x",
+  "spb 43814 31704 8 x",
+  "spb 43815 31705 4 x",
+  "spb 43816 31705 5 x",
+  "spb 43817 31705 6 x",
+  "spb 43818 31705 7 x",
+  "spb 43819 31705 8 x",
+  "spb 43820 31706 4 x",
+  "spb 43821 31706 5 x",
+  "spb 43822 31706 6 x",
+  "spb 43823 31706 7 x",
+  "spb 43824 31706 8 x",
+  "spb 43825 31707 4 x",
+  "spb 43826 31707 5 x",
+  "spb 43827 31707 6 x",
+  "spb 43828 31707 7 x",
+  "spb 43829 31707 8 x",
+  "spb 43830 31710 4 z",
+  "spb 43831 31710 5 z",
+  "spb 43832 31710 6 z",
+  "spb 43833 31710 7 z",
+  "spb 43834 31710 8 z",
+  "spb 43835 31711 4 z",
+  "spb 43836 31711 5 z",
+  "spb 43837 31711 6 z",
+  "spb 43838 31711 7 z",
+  "spb 43839 31711 8 z",
+  "spb 43840 31712 4 z",
+  "spb 43841 31712 5 z",
+  "spb 43842 31712 6 z",
+  "spb 43843 31712 7 z",
+  "spb 43844 31712 8 z",
+  "spb 43845 31713 4 z",
+  "spb 43846 31713 5 z",
+  "spb 43847 31713 6 z",
+  "spb 43848 31713 7 z",
+  "spb 43849 31713 8 z",
+  "spb 43850 31714 4 z",
+  "spb 43851 31714 5 z",
+  "spb 43852 31714 6 z",
+  "spb 43853 31714 7 z",
+  "spb 43854 31714 8 z",
+  "spb 43855 31715 4 z",
+  "spb 43856 31715 5 z",
+  "spb 43857 31715 6 z",
+  "spb 43858 31715 7 z",
+  "spb 43859 31715 8 z",
+  "spb 43860 31700 4 x",
+  "spb 43861 31700 5 x",
+  "spb 43862 31700 6 x",
+  "spb 43863 31700 7 x",
+  "spb 43864 31700 8 x",
+  "spb 43865 31708 4 z",
+  "spb 43866 31708 5 z",
+  "spb 43867 31708 6 z",
+  "spb 43868 31708 7 z",
+  "spb 43869 31708 8 z",
+  "spb 43870 31701 4 x",
+  "spb 43871 31701 5 x",
+  "spb 43872 31701 6 x",
+  "spb 43873 31701 7 x",
+  "spb 43874 31701 8 x",
+  "spb 43875 31709 4 z",
+  "spb 43876 31709 5 z",
+  "spb 43877 31709 6 z",
+  "spb 43878 31709 7 z",
+  "spb 43879 31709 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43800,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43801,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43802,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43803,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43804,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43805,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43806,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43807,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43808,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43809,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43810,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43811,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43812,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43813,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43814,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43815,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43816,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43817,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43818,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43819,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43820,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43821,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43822,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43823,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43824,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43825,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43826,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43827,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43828,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43829,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43830,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43831,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43832,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43833,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43834,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43835,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43836,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43837,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43838,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43839,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43840,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43841,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43842,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43843,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43844,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43845,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43846,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43847,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43848,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43849,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43850,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43851,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43852,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43853,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43854,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43855,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43856,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43857,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43858,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43859,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43860,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43861,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43862,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43863,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43864,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43865,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43866,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43867,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43868,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43869,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43870,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43871,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43872,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43873,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43874,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43875,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43876,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43877,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43878,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43879,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

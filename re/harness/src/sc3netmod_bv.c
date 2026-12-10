@@ -204,6 +204,32 @@ static int bv_variant(unsigned long v) { return v && v <= 0xffff && g_base[v]; }
    An end that does not qualify falls through to the old rules (the ragged end of avx32), as before this block.
    Off: SC3NETMOD_BVBRIDGE=0 (also off with SC3NETMOD_AVBRIDGE=0: the HOP marks are AVB's). */
 static WORD g_bvb[3];                                       /* merge, split, middle */
+/* stream bvdeck (round 2026-12-11): OWB one-way decks (sc3netmod_spbridge.c). An accepted BVB end goes ONE-WAY when the
+   three bridges can carry the one-way forms (owb_capable) and BV takes the far side's transition column too (bv_takes);
+   at a city load when the three ramps hold one-way forms. Then no merge / split / squeeze: the transition column gets
+   the normal boulevard pieces, the slope columns up to the ramps the sloped outer (BVS) on the outer rows and on the
+   middle row a twin of BVS's sloped middle (its art: grass median and trees) whose third lanes stay at z 14 / 241
+   (`bvbw <twin> <slope piece>`, package avenue_bridge 0.5.0, ids 33612..33615), and the ramps are marked for SPB. */
+static WORD g_bvbw_m[4];                                    /* BVS_BASE order (11202 11201 32 31) -> one-way middle twin */
+static int owb_on(void);
+static int owb_capable(BYTE *mgr, int x, int z, int axis, int nrows);
+static int owb_ramp_holds(BYTE *mgr, int x, int z);
+static void owb_set(int x, int z, int on);
+static int g_owb_depth;
+static int bv_takes(BYTE *mgr, int x, int z);
+static volatile LONG g_bv_n_bvbow;
+static int bvbw_is(WORD id) {
+    int k;
+    if (!id) return 0;
+    for (k = 0; k < 4; k++) if (g_bvbw_m[k] == id) return 1;
+    return 0;
+}
+/* the one-way sloped middle twin at the cell's slope state, or BV's flat middle where the cell is flat */
+static DWORD bvbw_map(BYTE *mgr, int x, int z, DWORD want) {
+    int st, k = bvs_slope_at(mgr, x, z, &st);
+    if (k < 0 || !g_bvbw_m[k]) return ((DWORD)g_bv_p[1] << 8) | (want & 3);
+    return ((DWORD)g_bvbw_m[k] << 8) | (DWORD)st;
+}
 static int g_bvb_on = -1, g_bv_inload;
 static volatile LONG g_bv_n_bvb;
 #define AVB_MAXSLOPE 4                                      /* sc3netmod_avl.c (included later) uses the same two */
@@ -227,6 +253,17 @@ static void bv_line(const char *path, const char *line) {
     unsigned long v[10];
     int k;
     if (!strncmp(line, "bvs ", 4)) { bvs_line(path, line); return; }                  /* task avslope */
+    if (!strncmp(line, "bvbw ", 5)) {                                                 /* stream bvdeck: OWB */
+        unsigned long tw, b;
+        int k;
+        if (sscanf(line + 5, "%lu %lu", &tw, &b) != 2 || !bv_variant(tw) || (k = bvs_k((WORD)b)) < 0 || g_base[tw] != (WORD)b) {
+            logf("### bv: %s: bad one-way slope middle line (bvbw <variant of 31 / 32 / 11201 / 11202> <its base>): '%s'",
+                 path, line);
+            return;
+        }
+        g_bvbw_m[k] = (WORD)tw;
+        return;
+    }
     if (!strncmp(line, "bvb ", 4)) {                                                  /* roadmenu round 4: BVB */
         unsigned long m, sp, md;
         if (sscanf(line + 4, "%lu %lu %lu", &m, &sp, &md) != 3 || !bv_variant(m) || !bv_variant(sp) || !bv_variant(md) ||
@@ -395,6 +432,7 @@ static int bv_is_piece(WORD id) {
     if (bvx_is_piece(id)) return 1;                       /* task bvx */
     if (bvs_is_piece(id)) return 1;                       /* task avslope: the sloped outer / middle */
     if (bvb_is(id)) return 1;                             /* roadmenu round 4: BVB transition column */
+    if (bvbw_is(id)) return 1;                            /* stream bvdeck: OWB sloped middle */
     if (bv_x_is_piece(id)) return 1;                      /* task orthfix BVXING: the crossing twins */
     for (k = 0; k < 2; k++) for (j = 0; j < 9; j++) if (g_bv_ob[k][j] == id) return 1;   /* task orthfix BVOBOX */
     return 0;
@@ -413,6 +451,7 @@ typedef struct {
     int dn[2][3];               /* task orthfix BVDIAG: a diagonal end's extra cells per row at the +s / -s end */
     int ovon, ovw0, ovc[2][3];  /* task orthfix BVBEND: the run's band-overlap cut per row (+s / -s end), see bv_ovl */
     int bvbr[2], bvbt[2];       /* roadmenu round 4 BVB: ramp / transition column of an accepted bridge end (+s / -s) */
+    int bvow[2];                /* stream bvdeck: that end in one-way mode (OWB) */
 } BvPass;
 #define BVB_NONE (-0x7fffffff)
 static int bvx_spans(BvPass *p, int sa, int sb, int w0, BYTE *kind, const char **why, int *bad_e);  /* task bvx */
@@ -544,6 +583,44 @@ static int bvbs_capped(BvPass *p, int c, int w0) {
     }
     return 1;
 }
+/* stream bvdeck: OWB, the one-way decision for the end whose ramp column is rc (st = the step toward the bridge) */
+static int bvb_ow(BvPass *p, int rc, int st, int w0) {
+    BYTE *mgr = (BYTE *)g_rb_mgr;
+    void *lay;
+    int W, H, n, k, c, ok, sax = p->axis ? 2 : 1;
+    if (!owb_on() || g_owb_depth || !mgr || g_bv_dry) return 0;
+    lay = *(void **)(mgr + 0x3c);
+    W = (*(int *)(mgr + 0x5c) >> 8) + 1; H = (*(int *)(mgr + 0x60) >> 8) + 1;
+    if (g_bv_inload) {
+        for (k = 0; k < 3; k++)
+            if (!owb_ramp_holds(mgr, bv_rx(p->axis, rc, w0 + k), bv_rz(p->axis, rc, w0 + k))) return 0;
+        return 1;
+    }
+    if (!owb_capable(mgr, bv_rx(p->axis, rc, w0), bv_rz(p->axis, rc, w0), sax, 3)) return 0;
+    for (n = 1; n <= AVB_MAXSPAN; n++) {                       /* the far ramp column */
+        int ramps = 0, any0 = 0;
+        for (k = 0; k < 3; k++) {
+            DWORD v = rb_read(mgr, lay, bv_rx(p->axis, rc + st * n, w0 + k), bv_rz(p->axis, rc + st * n, w0 + k), W, H);
+            if (!v) any0 = 1;
+            else if (avb_ramp((WORD)(v & 0xffff), 1 - p->axis)) ramps++;
+        }
+        if (any0) return 0;
+        if (ramps == 3) break;
+    }
+    if (n > AVB_MAXSPAN) return 0;
+    for (c = rc + st * (n + 1), k = 0; k <= AVB_MAXSLOPE; k++, c += st) {   /* past the far slope columns */
+        int sl = 1, j;
+        for (j = 0; j < 3; j++) {
+            DWORD v = rb_read(mgr, lay, bv_rx(p->axis, c, w0 + j), bv_rz(p->axis, c, w0 + j), W, H);
+            if (!v || !avb_slope((WORD)(v & 0xffff))) sl = 0;
+        }
+        if (!sl) break;
+    }
+    g_owb_depth++;
+    ok = bv_takes(mgr, bv_rx(p->axis, c, w0 + 1), bv_rz(p->axis, c, w0 + 1));
+    g_owb_depth--;
+    return ok;
+}
 static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
     int c = se, n = 0;
     if (!bvb_ramps(p, se + st, w0)) return 0;
@@ -554,9 +631,10 @@ static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
         return 0;
     }
     if (bv_road(p, c, w0 - 1) || bv_road(p, c, w0 + 3)) return 0;      /* a junction on the transition column */
+    p->bvow[e] = bvb_ow(p, se + st, st, w0);                            /* stream bvdeck: OWB */
     if (g_bv_inload && !(bvb_id(p, c, w0) == g_bvb[e ? 1 : 0] && bvb_id(p, c, w0 + 2) == g_bvb[e ? 0 : 1] &&
                          bvb_id(p, c, w0 + 1) == g_bvb[2]) &&
-        !bvbs_capped(p, c, w0)) {                                  /* stream bridgeends2: BVBSHORT's cap column */
+        !bvbs_capped(p, c, w0) && !p->bvow[e]) {                   /* stream bridgeends2: BVBSHORT's cap column */
         static volatile LONG nlog;
         if (InterlockedIncrement(&nlog) <= 50)
             logf("bv: load: run axis %d row %d: bridge end at column %d not converted before this save (BVB load rule: a "
@@ -907,10 +985,11 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
     sa += cut_lo;                                                        /* task avx32 */
     sb -= cut_hi;
     p->bvbr[0] = p->bvbr[1] = BVB_NONE;                                  /* roadmenu round 4: BVB bridge ends */
+    p->bvow[0] = p->bvow[1] = 0;                                         /* stream bvdeck: OWB */
     for (e = 0; e < 2 && bvb_on(); e++) {
         int se = e ? sa : sb, st = e ? -1 : 1, ktr;
-        if ((e ? cut_lo : cut_hi) || !bvb_end(p, se, st, w0, e, &ktr)) continue;
-        if ((ktr - (e ? sb : sa)) * st < 0) continue;                    /* the slopes ate the whole run */
+        if ((e ? cut_lo : cut_hi) || !bvb_end(p, se, st, w0, e, &ktr)) { p->bvow[e] = 0; continue; }
+        if ((ktr - (e ? sb : sa)) * st < 0) { p->bvow[e] = 0; continue; }   /* the slopes ate the whole run */
         p->bvbr[e] = se + st; p->bvbt[e] = ktr;
         if (e) sa = ktr; else sb = ktr;
     }
@@ -924,6 +1003,7 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
     bvbs = !cut_hi && !cut_lo && bvbs_case(p, sa, sb, w0);              /* stream bridgeends2: BVBSHORT */
     if (bvbs && n == 1) {                                                /* the cap column alone (see bvbs_case) */
         int ec = p->bvbr[0] != BVB_NONE ? 1 : 0, row;
+        p->bvow[0] = p->bvow[1] = 0;                                     /* stream bvdeck: no one-way deck here */
         p->n = 0;
         for (row = 0; row < 3; row++)
             bv_put(p, sa, w0 + (ec ? 2 - row : row), g_bv_cap[row], ec ? 2 : 0);
@@ -1127,6 +1207,19 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
                 }
             continue;
         }
+        if (endtyp[e] == 9 && p->bvow[e]) {                  /* stream bvdeck: OWB, one-way deck: no merge / squeeze */
+            int c = e ? sa : sb, st = e ? -1 : 1, cs;
+            bv_put(p, c, w0, g_bv_p[BV_OUTER], 2);
+            bv_put(p, c, w0 + 2, g_bv_p[BV_OUTER], 0);
+            bv_put(p, c, w0 + 1, g_bv_p[BV_MIDDLE], 0);
+            for (cs = c + st; cs != p->bvbr[e]; cs += st) {   /* the slope columns up to the ramps */
+                bv_put(p, cs, w0, g_bv_p[BV_OUTER], 2);       /* -> the sloped outer (bvs_map) */
+                bv_put(p, cs, w0 + 2, g_bv_p[BV_OUTER], 0);
+                bv_put(p, cs, w0 + 1, g_bvbw_m[3] ? g_bvbw_m[3] : g_bv_p[BV_MIDDLE], 0);   /* -> bvbw_map */
+            }
+            InterlockedIncrement(&g_bv_n_bvbow);
+            continue;
+        }
         if (endtyp[e] == 9) {                                /* roadmenu round 4: BVB transition column */
             int c = e ? sa : sb;
             bv_put(p, c, w0, g_bvb[e ? 1 : 0], 2);           /* row 0 travels +s: merges at the +s end, splits at -s */
@@ -1152,9 +1245,11 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
         int kd = kind[s - sa];
         if (!kd) {
             /* the median ends in a nose next to a junction, a cap or a taper; it goes on into an avenue narrowing */
-            int hi = (s == normhi && endtyp[0] != 3 && endtyp[0] != 5 && !(endtyp[0] == 8 && p->dn[0][1])) ||
+            int hi = (s == normhi && endtyp[0] != 3 && endtyp[0] != 5 && !(endtyp[0] == 8 && p->dn[0][1]) &&
+                      !(endtyp[0] == 9 && p->bvow[0])) ||                                  /* stream bvdeck: OWB */
                      (s < sb && kind[s + 1 - sa] && !((kind[s + 1 - sa] & 16) && !bv_dg(p, s + 1, w0 + 1))),
-                lo = (s == normlo && endtyp[1] != 3 && endtyp[1] != 5 && !(endtyp[1] == 8 && p->dn[1][1])) ||
+                lo = (s == normlo && endtyp[1] != 3 && endtyp[1] != 5 && !(endtyp[1] == 8 && p->dn[1][1]) &&
+                      !(endtyp[1] == 9 && p->bvow[1])) ||                                  /* stream bvdeck: OWB */
                      (s > sa && kind[s - 1 - sa] && !((kind[s - 1 - sa] & 16) && !bv_dg(p, s - 1, w0 + 1)));   /* task diagbv; orthfix BVDIAG: the nose on the extra cells */
             bv_put(p, s, w0, g_bv_p[BV_OUTER], 2);
             bv_put(p, s, w0 + 2, g_bv_p[BV_OUTER], 0);
@@ -1371,6 +1466,7 @@ static void bv_decide_part(void *ctx, BvPass *P, int sa, int sb, int w, const in
         int cx = P->cell[k].x, cz = P->cell[k].z, pos[3];
         DWORD cur = rb_at(&P->b, cx, cz);
         DWORD want = bv_x_is_piece((WORD)(P->cell[k].want >> 8)) ? P->cell[k].want :          /* task orthfix BVXING */
+                     bvbw_is((WORD)(P->cell[k].want >> 8)) ? bvbw_map(d->mgr, cx, cz, P->cell[k].want) :   /* bvdeck */
                      bvs_map(d->mgr, cx, cz, P->cell[k].want, g_bv_p);                  /* task avslope: on a slope */
         if ((((cur & 0xffff) << 8) | ((cur >> 16) & 3)) == want) continue;
         pos[0] = cx << 8; pos[1] = cz << 8; pos[2] = 0;
@@ -1381,6 +1477,11 @@ static void bv_decide_part(void *ctx, BvPass *P, int sa, int sb, int w, const in
     if (nw || !strcmp(d->who, "load"))
         logf("bv: %s: boulevard axis %d, columns %d..%d at row %d, %d cell(s), %d written", d->who, axis, sa, sb, w, P->n,
              nw);
+    for (k = 0; k < 2; k++)                                                             /* stream bvdeck: OWB marks */
+        if (P->bvbr[k] != BVB_NONE) {
+            int j;
+            for (j = 0; j < 3; j++) owb_set(bv_rx(axis, P->bvbr[k], w + j), bv_rz(axis, P->bvbr[k], w + j), P->bvow[k]);
+        }
     for (k = 0; k < 2; k++)                                                             /* roadmenu round 4: BVB */
         if (P->bvbr[k] != BVB_NONE) {
             int span = bvb_mark(d->mgr, d->lay, d->W, d->H, axis, P->bvbt[k], P->bvbr[k], k ? -1 : 1, w);

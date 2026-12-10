@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_deco_towers",
- "version": "0.1.0",
- "author": "netmod (stream bridgedeco, round 2026-12-06 part 4)",
- "description": "Stone bridge with gate towers: every new road bridge of the suspension span band (10..17) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_towers` from the game's frames (not shipped).",
+ "version": "0.2.0",
+ "author": "netmod (stream bridgedeco, round 2026-12-06 part 4); stream bvdeck (round 2026-12-11)",
+ "description": "Stone bridge with gate towers: every new road bridge of the suspension span band (10..17) is built with this look. The game picks a Bridges record by span (BRIDGE_TYPES.md 2), so the package replaces that family's two stock records with records of the same axis and minLen on its own pieces. The decorations are cut out of the game's building and landmark frames (deco_art.py). Pieces behave and save as their stock base pieces: a game without the package loads the stock plain bridge pieces. Bridges built before the install keep their look. One package per family: excludes bridge_mat_* of the same family and bridge_viaduct (netpack refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges draw as one (forms for this package's pieces are in it; stock deck cells use bridge_onepiece's own forms). Art built by `py -3.12 deco_art.py build bridge_deco_towers` from the game's frames (not shipped). 0.2.0 (stream bvdeck): one-way forms 43950.. (2 lanes each way on an avenue bridge, 3 on a boulevard bridge, with the flat boulevard's markings and median) where the land ends convert one-way.",
  "variants": [
   {
    "id": 32200,
@@ -341,6 +341,426 @@
     "from": 18050,
     "png_dir": "art/32257"
    }
+  },
+  {
+   "id": 43950,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32240"
+   }
+  },
+  {
+   "id": 43951,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/32241"
+   }
+  },
+  {
+   "id": 43952,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43952"
+   }
+  },
+  {
+   "id": 43953,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43953"
+   }
+  },
+  {
+   "id": 43954,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43954"
+   }
+  },
+  {
+   "id": 43955,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32243"
+   }
+  },
+  {
+   "id": 43956,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/32244"
+   }
+  },
+  {
+   "id": 43957,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43957"
+   }
+  },
+  {
+   "id": 43958,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43958"
+   }
+  },
+  {
+   "id": 43959,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43959"
+   }
+  },
+  {
+   "id": 43960,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32246"
+   }
+  },
+  {
+   "id": 43961,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/32247"
+   }
+  },
+  {
+   "id": 43962,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43962"
+   }
+  },
+  {
+   "id": 43963,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43963"
+   }
+  },
+  {
+   "id": 43964,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43964"
+   }
+  },
+  {
+   "id": 43965,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32249"
+   }
+  },
+  {
+   "id": 43966,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/32250"
+   }
+  },
+  {
+   "id": 43967,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43967"
+   }
+  },
+  {
+   "id": 43968,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43968"
+   }
+  },
+  {
+   "id": 43969,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43969"
+   }
+  },
+  {
+   "id": 43970,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32252"
+   }
+  },
+  {
+   "id": 43971,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/32253"
+   }
+  },
+  {
+   "id": 43972,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43972"
+   }
+  },
+  {
+   "id": 43973,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43973"
+   }
+  },
+  {
+   "id": 43974,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43974"
+   }
+  },
+  {
+   "id": 43975,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32255"
+   }
+  },
+  {
+   "id": 43976,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/32256"
+   }
+  },
+  {
+   "id": 43977,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43977"
+   }
+  },
+  {
+   "id": 43978,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43978"
+   }
+  },
+  {
+   "id": 43979,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Stone bridge with gate towers, one piece, one way",
+    "ENGLISH": "Puente de piedra con torres, unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43979"
+   }
   }
  ],
  "bridges": [
@@ -545,20 +965,172 @@
   "spb 32240 32200 1 x",
   "spb 32241 32200 2 x",
   "spb 32242 32200 3 x",
+  "spb 43950 32200 4 x",
+  "spb 43951 32200 5 x",
+  "spb 43952 32200 6 x",
+  "spb 43953 32200 7 x",
+  "spb 43954 32200 8 x",
   "spb 32243 32201 1 z",
   "spb 32244 32201 2 z",
   "spb 32245 32201 3 z",
+  "spb 43955 32201 4 z",
+  "spb 43956 32201 5 z",
+  "spb 43957 32201 6 z",
+  "spb 43958 32201 7 z",
+  "spb 43959 32201 8 z",
   "spb 32246 32202 1 x",
   "spb 32247 32202 2 x",
   "spb 32248 32202 3 x",
+  "spb 43960 32202 4 x",
+  "spb 43961 32202 5 x",
+  "spb 43962 32202 6 x",
+  "spb 43963 32202 7 x",
+  "spb 43964 32202 8 x",
   "spb 32249 32203 1 z",
   "spb 32250 32203 2 z",
   "spb 32251 32203 3 z",
+  "spb 43965 32203 4 z",
+  "spb 43966 32203 5 z",
+  "spb 43967 32203 6 z",
+  "spb 43968 32203 7 z",
+  "spb 43969 32203 8 z",
   "spb 32252 32204 1 x",
   "spb 32253 32204 2 x",
   "spb 32254 32204 3 x",
+  "spb 43970 32204 4 x",
+  "spb 43971 32204 5 x",
+  "spb 43972 32204 6 x",
+  "spb 43973 32204 7 x",
+  "spb 43974 32204 8 x",
   "spb 32255 32205 1 z",
   "spb 32256 32205 2 z",
-  "spb 32257 32205 3 z"
+  "spb 32257 32205 3 z",
+  "spb 43975 32205 4 z",
+  "spb 43976 32205 5 z",
+  "spb 43977 32205 6 z",
+  "spb 43978 32205 7 z",
+  "spb 43979 32205 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43950,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43951,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43952,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43953,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43954,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43955,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43956,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43957,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43958,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43959,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43960,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43961,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43962,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43963,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43964,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43965,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43966,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43967,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43968,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43969,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43970,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43971,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43972,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43973,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43974,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43975,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43976,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43977,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43978,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43979,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

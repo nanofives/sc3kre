@@ -1,0 +1,85 @@
+{
+ "piece": 0,
+ "states": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "flag": 0,
+ "alt": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "mirror_uk": false,
+ "_comment": "bvdeck (owlanes.py): one-way one-piece form, deck z, avB (piece set by the manifest entry)",
+ "vehicle": {
+  "class": "car",
+  "speed": 64000,
+  "lanes": [
+   {
+    "from": [
+     175,
+     1806,
+     0
+    ],
+    "to": [
+     175,
+     1806,
+     255
+    ]
+   },
+   {
+    "from": [
+     80,
+     1806,
+     0
+    ],
+    "to": [
+     80,
+     1806,
+     255
+    ]
+   }
+  ]
+ },
+ "pedestrian": {
+  "walks": [],
+  "exits": []
+ },
+ "connects": {
+  "road": {
+   "low": [
+    [
+     "z-",
+     "z+"
+    ]
+   ],
+   "high": [
+    [
+     "z+",
+     "z-"
+    ]
+   ]
+  }
+ },
+ "curves": [
+  {
+   "shape": 44400,
+   "pts": [
+    [
+     255,
+     1806,
+     80
+    ],
+    [
+     0,
+     1806,
+     80
+    ]
+   ]
+  }
+ ]
+}

@@ -2,9 +2,9 @@
  "netpack": 1,
  "lang_twin": true,
  "name": "bridge_onepiece",
- "version": "0.4.0",
- "author": "netmod (streams spbridge, spbridge2 and bridgelanes, round 2026-12-06 parts 3 to 5; bridgeends2, round 2026-12-10)",
- "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and writes on each deck cell the variant whose side towards its twin is open: no railing, tower leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long suspension bridges, both axes, the bridge-end ramps and the arch approach decks included (0.2.0: no median of inner railings or curbs at the ends); the suspension towers and arch-end pylons keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 0.3.0: the deck carries the avenue's markings (the yellow centre line of each row becomes the land avenue's white dashes, same footprint and phase; the inner solid line runs on over the ramps; the boulevard middle row gets a two-line median and loses its own edge lines). 0.4.0 (stream bridgeends2): the median lines sit where the land boulevard's do (0.2 / 0.8 of the middle row), so the third lane and the median have the land widths. 3 variants per piece (side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by `py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped).",
+ "version": "0.5.0",
+ "author": "netmod (streams spbridge, spbridge2 and bridgelanes, round 2026-12-06 parts 3 to 5; bridgeends2, round 2026-12-10); stream bvdeck (round 2026-12-11)",
+ "description": "Parallel road bridges drawn as one deck. sc3netmod's SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 5) finds road bridges side by side with the same length and the same piece in every row (an avenue or boulevard drawn across water or with Force bridge), and writes on each deck cell the variant whose side towards its twin is open: no railing, tower leg, truss or cables there, the deck drawn on to the edge. Plain, arch, suspension and long suspension bridges, both axes, the bridge-end ramps and the arch approach decks included (0.2.0: no median of inner railings or curbs at the ends); the suspension towers and arch-end pylons keep their inner leg as a central pier, the arch spans keep their tops (one canopy). 0.3.0: the deck carries the avenue's markings (the yellow centre line of each row becomes the land avenue's white dashes, same footprint and phase; the inner solid line runs on over the ramps; the boulevard middle row gets a two-line median and loses its own edge lines). 0.4.0 (stream bridgeends2): the median lines sit where the land boulevard's do (0.2 / 0.8 of the middle row), so the third lane and the median have the land widths. 3 variants per piece (side A open, side B open, both: the middle row of a boulevard), saved as the stock piece: a game without the mod loads the stock bridges. Off: SC3NETMOD_SPB=0. Art built by `py -3.12 spbridge_art.py build <this folder>` from the game's frames (not shipped). 0.5.0 (stream bvdeck, round 2026-12-11): one-way forms 43000..43229, 5 per piece (avenue row A / B, boulevard outer row A / B with the flat boulevard's dashed third-lane divider, boulevard middle with its grass median and trees), lanes 2 each way on avenue rows, 3 on a boulevard (owlanes.py); SPB writes them only on bridges whose land ends both convert one-way (AVB / BVB one-way mode), else the forms above, unchanged.",
  "variants": [
   {
    "id": 31000,
@@ -1937,6 +1937,3226 @@
     "from": 16070,
     "png_dir": "art/31137"
    }
+  },
+  {
+   "id": 43000,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31000"
+   }
+  },
+  {
+   "id": 43001,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/31001"
+   }
+  },
+  {
+   "id": 43002,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43002"
+   }
+  },
+  {
+   "id": 43003,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43003"
+   }
+  },
+  {
+   "id": 43004,
+   "base": 18051,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18051,
+    "png_dir": "art/43004"
+   }
+  },
+  {
+   "id": 43005,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31003"
+   }
+  },
+  {
+   "id": 43006,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/31004"
+   }
+  },
+  {
+   "id": 43007,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43007"
+   }
+  },
+  {
+   "id": 43008,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43008"
+   }
+  },
+  {
+   "id": 43009,
+   "base": 88,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 88,
+    "png_dir": "art/43009"
+   }
+  },
+  {
+   "id": 43010,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/31006"
+   }
+  },
+  {
+   "id": 43011,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/31007"
+   }
+  },
+  {
+   "id": 43012,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43012"
+   }
+  },
+  {
+   "id": 43013,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43013"
+   }
+  },
+  {
+   "id": 43014,
+   "base": 87,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 87,
+    "png_dir": "art/43014"
+   }
+  },
+  {
+   "id": 43015,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31009"
+   }
+  },
+  {
+   "id": 43016,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/31010"
+   }
+  },
+  {
+   "id": 43017,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43017"
+   }
+  },
+  {
+   "id": 43018,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43018"
+   }
+  },
+  {
+   "id": 43019,
+   "base": 18050,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18050,
+    "png_dir": "art/43019"
+   }
+  },
+  {
+   "id": 43020,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31012"
+   }
+  },
+  {
+   "id": 43021,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/31013"
+   }
+  },
+  {
+   "id": 43022,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43022"
+   }
+  },
+  {
+   "id": 43023,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43023"
+   }
+  },
+  {
+   "id": 43024,
+   "base": 11271,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11271,
+    "png_dir": "art/43024"
+   }
+  },
+  {
+   "id": 43025,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/31015"
+   }
+  },
+  {
+   "id": 43026,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/31016"
+   }
+  },
+  {
+   "id": 43027,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43027"
+   }
+  },
+  {
+   "id": 43028,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43028"
+   }
+  },
+  {
+   "id": 43029,
+   "base": 11265,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11265,
+    "png_dir": "art/43029"
+   }
+  },
+  {
+   "id": 43030,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31018"
+   }
+  },
+  {
+   "id": 43031,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/31019"
+   }
+  },
+  {
+   "id": 43032,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/43032"
+   }
+  },
+  {
+   "id": 43033,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/43033"
+   }
+  },
+  {
+   "id": 43034,
+   "base": 11268,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11268,
+    "png_dir": "art/43034"
+   }
+  },
+  {
+   "id": 43035,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31021"
+   }
+  },
+  {
+   "id": 43036,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/31022"
+   }
+  },
+  {
+   "id": 43037,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/43037"
+   }
+  },
+  {
+   "id": 43038,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/43038"
+   }
+  },
+  {
+   "id": 43039,
+   "base": 11269,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11269,
+    "png_dir": "art/43039"
+   }
+  },
+  {
+   "id": 43040,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31024"
+   }
+  },
+  {
+   "id": 43041,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/31025"
+   }
+  },
+  {
+   "id": 43042,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/43042"
+   }
+  },
+  {
+   "id": 43043,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/43043"
+   }
+  },
+  {
+   "id": 43044,
+   "base": 83,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 83,
+    "png_dir": "art/43044"
+   }
+  },
+  {
+   "id": 43045,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31027"
+   }
+  },
+  {
+   "id": 43046,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/31028"
+   }
+  },
+  {
+   "id": 43047,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/43047"
+   }
+  },
+  {
+   "id": 43048,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/43048"
+   }
+  },
+  {
+   "id": 43049,
+   "base": 82,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 82,
+    "png_dir": "art/43049"
+   }
+  },
+  {
+   "id": 43050,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31030"
+   }
+  },
+  {
+   "id": 43051,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/31031"
+   }
+  },
+  {
+   "id": 43052,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/43052"
+   }
+  },
+  {
+   "id": 43053,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/43053"
+   }
+  },
+  {
+   "id": 43054,
+   "base": 81,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 81,
+    "png_dir": "art/43054"
+   }
+  },
+  {
+   "id": 43055,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31033"
+   }
+  },
+  {
+   "id": 43056,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/31034"
+   }
+  },
+  {
+   "id": 43057,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/43057"
+   }
+  },
+  {
+   "id": 43058,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/43058"
+   }
+  },
+  {
+   "id": 43059,
+   "base": 11270,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11270,
+    "png_dir": "art/43059"
+   }
+  },
+  {
+   "id": 43060,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31036"
+   }
+  },
+  {
+   "id": 43061,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/31037"
+   }
+  },
+  {
+   "id": 43062,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/43062"
+   }
+  },
+  {
+   "id": 43063,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/43063"
+   }
+  },
+  {
+   "id": 43064,
+   "base": 11272,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11272,
+    "png_dir": "art/43064"
+   }
+  },
+  {
+   "id": 43065,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31039"
+   }
+  },
+  {
+   "id": 43066,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/31040"
+   }
+  },
+  {
+   "id": 43067,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/43067"
+   }
+  },
+  {
+   "id": 43068,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/43068"
+   }
+  },
+  {
+   "id": 43069,
+   "base": 11275,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11275,
+    "png_dir": "art/43069"
+   }
+  },
+  {
+   "id": 43070,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31042"
+   }
+  },
+  {
+   "id": 43071,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/31043"
+   }
+  },
+  {
+   "id": 43072,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/43072"
+   }
+  },
+  {
+   "id": 43073,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/43073"
+   }
+  },
+  {
+   "id": 43074,
+   "base": 11274,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11274,
+    "png_dir": "art/43074"
+   }
+  },
+  {
+   "id": 43075,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31045"
+   }
+  },
+  {
+   "id": 43076,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/31046"
+   }
+  },
+  {
+   "id": 43077,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/43077"
+   }
+  },
+  {
+   "id": 43078,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/43078"
+   }
+  },
+  {
+   "id": 43079,
+   "base": 11273,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11273,
+    "png_dir": "art/43079"
+   }
+  },
+  {
+   "id": 43080,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31048"
+   }
+  },
+  {
+   "id": 43081,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/31049"
+   }
+  },
+  {
+   "id": 43082,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43082"
+   }
+  },
+  {
+   "id": 43083,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43083"
+   }
+  },
+  {
+   "id": 43084,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18067,
+    "png_dir": "art/43084"
+   }
+  },
+  {
+   "id": 43085,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31051"
+   }
+  },
+  {
+   "id": 43086,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/31052"
+   }
+  },
+  {
+   "id": 43087,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43087"
+   }
+  },
+  {
+   "id": 43088,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43088"
+   }
+  },
+  {
+   "id": 43089,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18065,
+    "png_dir": "art/43089"
+   }
+  },
+  {
+   "id": 43090,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31054"
+   }
+  },
+  {
+   "id": 43091,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/31055"
+   }
+  },
+  {
+   "id": 43092,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43092"
+   }
+  },
+  {
+   "id": 43093,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43093"
+   }
+  },
+  {
+   "id": 43094,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18063,
+    "png_dir": "art/43094"
+   }
+  },
+  {
+   "id": 43095,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31057"
+   }
+  },
+  {
+   "id": 43096,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/31058"
+   }
+  },
+  {
+   "id": 43097,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43097"
+   }
+  },
+  {
+   "id": 43098,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43098"
+   }
+  },
+  {
+   "id": 43099,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18061,
+    "png_dir": "art/43099"
+   }
+  },
+  {
+   "id": 43100,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31060"
+   }
+  },
+  {
+   "id": 43101,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/31061"
+   }
+  },
+  {
+   "id": 43102,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43102"
+   }
+  },
+  {
+   "id": 43103,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43103"
+   }
+  },
+  {
+   "id": 43104,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18059,
+    "png_dir": "art/43104"
+   }
+  },
+  {
+   "id": 43105,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31063"
+   }
+  },
+  {
+   "id": 43106,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/31064"
+   }
+  },
+  {
+   "id": 43107,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43107"
+   }
+  },
+  {
+   "id": 43108,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43108"
+   }
+  },
+  {
+   "id": 43109,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18057,
+    "png_dir": "art/43109"
+   }
+  },
+  {
+   "id": 43110,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31066"
+   }
+  },
+  {
+   "id": 43111,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/31067"
+   }
+  },
+  {
+   "id": 43112,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43112"
+   }
+  },
+  {
+   "id": 43113,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43113"
+   }
+  },
+  {
+   "id": 43114,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18058,
+    "png_dir": "art/43114"
+   }
+  },
+  {
+   "id": 43115,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31069"
+   }
+  },
+  {
+   "id": 43116,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/31070"
+   }
+  },
+  {
+   "id": 43117,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43117"
+   }
+  },
+  {
+   "id": 43118,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43118"
+   }
+  },
+  {
+   "id": 43119,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18060,
+    "png_dir": "art/43119"
+   }
+  },
+  {
+   "id": 43120,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31072"
+   }
+  },
+  {
+   "id": 43121,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/31073"
+   }
+  },
+  {
+   "id": 43122,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43122"
+   }
+  },
+  {
+   "id": 43123,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43123"
+   }
+  },
+  {
+   "id": 43124,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18062,
+    "png_dir": "art/43124"
+   }
+  },
+  {
+   "id": 43125,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31075"
+   }
+  },
+  {
+   "id": 43126,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/31076"
+   }
+  },
+  {
+   "id": 43127,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43127"
+   }
+  },
+  {
+   "id": 43128,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43128"
+   }
+  },
+  {
+   "id": 43129,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18064,
+    "png_dir": "art/43129"
+   }
+  },
+  {
+   "id": 43130,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31078"
+   }
+  },
+  {
+   "id": 43131,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/31079"
+   }
+  },
+  {
+   "id": 43132,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43132"
+   }
+  },
+  {
+   "id": 43133,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43133"
+   }
+  },
+  {
+   "id": 43134,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18066,
+    "png_dir": "art/43134"
+   }
+  },
+  {
+   "id": 43135,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31081"
+   }
+  },
+  {
+   "id": 43136,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/31082"
+   }
+  },
+  {
+   "id": 43137,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43137"
+   }
+  },
+  {
+   "id": 43138,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43138"
+   }
+  },
+  {
+   "id": 43139,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18068,
+    "png_dir": "art/43139"
+   }
+  },
+  {
+   "id": 43140,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31084"
+   }
+  },
+  {
+   "id": 43141,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/31085"
+   }
+  },
+  {
+   "id": 43142,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/43142"
+   }
+  },
+  {
+   "id": 43143,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/43143"
+   }
+  },
+  {
+   "id": 43144,
+   "base": 11266,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11266,
+    "png_dir": "art/43144"
+   }
+  },
+  {
+   "id": 43145,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31087"
+   }
+  },
+  {
+   "id": 43146,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/31088"
+   }
+  },
+  {
+   "id": 43147,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/43147"
+   }
+  },
+  {
+   "id": 43148,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/43148"
+   }
+  },
+  {
+   "id": 43149,
+   "base": 11304,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11304,
+    "png_dir": "art/43149"
+   }
+  },
+  {
+   "id": 43150,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31090"
+   }
+  },
+  {
+   "id": 43151,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/31091"
+   }
+  },
+  {
+   "id": 43152,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/43152"
+   }
+  },
+  {
+   "id": 43153,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/43153"
+   }
+  },
+  {
+   "id": 43154,
+   "base": 11303,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11303,
+    "png_dir": "art/43154"
+   }
+  },
+  {
+   "id": 43155,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31093"
+   }
+  },
+  {
+   "id": 43156,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/31094"
+   }
+  },
+  {
+   "id": 43157,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/43157"
+   }
+  },
+  {
+   "id": 43158,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/43158"
+   }
+  },
+  {
+   "id": 43159,
+   "base": 11302,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11302,
+    "png_dir": "art/43159"
+   }
+  },
+  {
+   "id": 43160,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31096"
+   }
+  },
+  {
+   "id": 43161,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/31097"
+   }
+  },
+  {
+   "id": 43162,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/43162"
+   }
+  },
+  {
+   "id": 43163,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/43163"
+   }
+  },
+  {
+   "id": 43164,
+   "base": 11301,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11301,
+    "png_dir": "art/43164"
+   }
+  },
+  {
+   "id": 43165,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31099"
+   }
+  },
+  {
+   "id": 43166,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/31100"
+   }
+  },
+  {
+   "id": 43167,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/43167"
+   }
+  },
+  {
+   "id": 43168,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/43168"
+   }
+  },
+  {
+   "id": 43169,
+   "base": 11300,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 11300,
+    "png_dir": "art/43169"
+   }
+  },
+  {
+   "id": 43170,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31102"
+   }
+  },
+  {
+   "id": 43171,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/31103"
+   }
+  },
+  {
+   "id": 43172,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/43172"
+   }
+  },
+  {
+   "id": 43173,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/43173"
+   }
+  },
+  {
+   "id": 43174,
+   "base": 16048,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16048,
+    "png_dir": "art/43174"
+   }
+  },
+  {
+   "id": 43175,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31105"
+   }
+  },
+  {
+   "id": 43176,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/31106"
+   }
+  },
+  {
+   "id": 43177,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/43177"
+   }
+  },
+  {
+   "id": 43178,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/43178"
+   }
+  },
+  {
+   "id": 43179,
+   "base": 16053,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16053,
+    "png_dir": "art/43179"
+   }
+  },
+  {
+   "id": 43180,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31108"
+   }
+  },
+  {
+   "id": 43181,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/31109"
+   }
+  },
+  {
+   "id": 43182,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/43182"
+   }
+  },
+  {
+   "id": 43183,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/43183"
+   }
+  },
+  {
+   "id": 43184,
+   "base": 16052,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16052,
+    "png_dir": "art/43184"
+   }
+  },
+  {
+   "id": 43185,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31111"
+   }
+  },
+  {
+   "id": 43186,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/31112"
+   }
+  },
+  {
+   "id": 43187,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/43187"
+   }
+  },
+  {
+   "id": 43188,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/43188"
+   }
+  },
+  {
+   "id": 43189,
+   "base": 16051,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16051,
+    "png_dir": "art/43189"
+   }
+  },
+  {
+   "id": 43190,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31114"
+   }
+  },
+  {
+   "id": 43191,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/31115"
+   }
+  },
+  {
+   "id": 43192,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/43192"
+   }
+  },
+  {
+   "id": 43193,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/43193"
+   }
+  },
+  {
+   "id": 43194,
+   "base": 16050,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16050,
+    "png_dir": "art/43194"
+   }
+  },
+  {
+   "id": 43195,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31117"
+   }
+  },
+  {
+   "id": 43196,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/31118"
+   }
+  },
+  {
+   "id": 43197,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/43197"
+   }
+  },
+  {
+   "id": 43198,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/43198"
+   }
+  },
+  {
+   "id": 43199,
+   "base": 16049,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16049,
+    "png_dir": "art/43199"
+   }
+  },
+  {
+   "id": 43200,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31120"
+   }
+  },
+  {
+   "id": 43201,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/31121"
+   }
+  },
+  {
+   "id": 43202,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43202"
+   }
+  },
+  {
+   "id": 43203,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43203"
+   }
+  },
+  {
+   "id": 43204,
+   "base": 18052,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18052,
+    "png_dir": "art/43204"
+   }
+  },
+  {
+   "id": 43205,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31123"
+   }
+  },
+  {
+   "id": 43206,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/31124"
+   }
+  },
+  {
+   "id": 43207,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43207"
+   }
+  },
+  {
+   "id": 43208,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43208"
+   }
+  },
+  {
+   "id": 43209,
+   "base": 18053,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18053,
+    "png_dir": "art/43209"
+   }
+  },
+  {
+   "id": 43210,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31126"
+   }
+  },
+  {
+   "id": 43211,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/31127"
+   }
+  },
+  {
+   "id": 43212,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43212"
+   }
+  },
+  {
+   "id": 43213,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43213"
+   }
+  },
+  {
+   "id": 43214,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18069,
+    "png_dir": "art/43214"
+   }
+  },
+  {
+   "id": 43215,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31129"
+   }
+  },
+  {
+   "id": 43216,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/31130"
+   }
+  },
+  {
+   "id": 43217,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43217"
+   }
+  },
+  {
+   "id": 43218,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43218"
+   }
+  },
+  {
+   "id": 43219,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 18070,
+    "png_dir": "art/43219"
+   }
+  },
+  {
+   "id": 43220,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31132"
+   }
+  },
+  {
+   "id": 43221,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/31133"
+   }
+  },
+  {
+   "id": 43222,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/43222"
+   }
+  },
+  {
+   "id": 43223,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/43223"
+   }
+  },
+  {
+   "id": 43224,
+   "base": 16067,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16067,
+    "png_dir": "art/43224"
+   }
+  },
+  {
+   "id": 43225,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31135"
+   }
+  },
+  {
+   "id": 43226,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge deck, one piece, one way",
+    "ENGLISH": "Tablero de puente unido, sentido único"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/31136"
+   }
+  },
+  {
+   "id": 43227,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/43227"
+   }
+  },
+  {
+   "id": 43228,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/43228"
+   }
+  },
+  {
+   "id": 43229,
+   "base": 16070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard bridge deck, one piece",
+    "ENGLISH": "Tablero de puente de bulevar unido"
+   },
+   "trblkatt": "copy_base",
+   "art": {
+    "from": 16070,
+    "png_dir": "art/43229"
+   }
   }
  ],
  "onepiece_lines": [
@@ -2077,6 +5297,1158 @@
   "spb 31134 16067 3 x",
   "spb 31135 16070 1 z",
   "spb 31136 16070 2 z",
-  "spb 31137 16070 3 z"
+  "spb 31137 16070 3 z",
+  "spb 43000 18051 4 x",
+  "spb 43001 18051 5 x",
+  "spb 43002 18051 6 x",
+  "spb 43003 18051 7 x",
+  "spb 43004 18051 8 x",
+  "spb 43005 88 4 x",
+  "spb 43006 88 5 x",
+  "spb 43007 88 6 x",
+  "spb 43008 88 7 x",
+  "spb 43009 88 8 x",
+  "spb 43010 87 4 x",
+  "spb 43011 87 5 x",
+  "spb 43012 87 6 x",
+  "spb 43013 87 7 x",
+  "spb 43014 87 8 x",
+  "spb 43015 18050 4 z",
+  "spb 43016 18050 5 z",
+  "spb 43017 18050 6 z",
+  "spb 43018 18050 7 z",
+  "spb 43019 18050 8 z",
+  "spb 43020 11271 4 z",
+  "spb 43021 11271 5 z",
+  "spb 43022 11271 6 z",
+  "spb 43023 11271 7 z",
+  "spb 43024 11271 8 z",
+  "spb 43025 11265 4 z",
+  "spb 43026 11265 5 z",
+  "spb 43027 11265 6 z",
+  "spb 43028 11265 7 z",
+  "spb 43029 11265 8 z",
+  "spb 43030 11268 4 x",
+  "spb 43031 11268 5 x",
+  "spb 43032 11268 6 x",
+  "spb 43033 11268 7 x",
+  "spb 43034 11268 8 x",
+  "spb 43035 11269 4 x",
+  "spb 43036 11269 5 x",
+  "spb 43037 11269 6 x",
+  "spb 43038 11269 7 x",
+  "spb 43039 11269 8 x",
+  "spb 43040 83 4 x",
+  "spb 43041 83 5 x",
+  "spb 43042 83 6 x",
+  "spb 43043 83 7 x",
+  "spb 43044 83 8 x",
+  "spb 43045 82 4 x",
+  "spb 43046 82 5 x",
+  "spb 43047 82 6 x",
+  "spb 43048 82 7 x",
+  "spb 43049 82 8 x",
+  "spb 43050 81 4 x",
+  "spb 43051 81 5 x",
+  "spb 43052 81 6 x",
+  "spb 43053 81 7 x",
+  "spb 43054 81 8 x",
+  "spb 43055 11270 4 z",
+  "spb 43056 11270 5 z",
+  "spb 43057 11270 6 z",
+  "spb 43058 11270 7 z",
+  "spb 43059 11270 8 z",
+  "spb 43060 11272 4 z",
+  "spb 43061 11272 5 z",
+  "spb 43062 11272 6 z",
+  "spb 43063 11272 7 z",
+  "spb 43064 11272 8 z",
+  "spb 43065 11275 4 z",
+  "spb 43066 11275 5 z",
+  "spb 43067 11275 6 z",
+  "spb 43068 11275 7 z",
+  "spb 43069 11275 8 z",
+  "spb 43070 11274 4 z",
+  "spb 43071 11274 5 z",
+  "spb 43072 11274 6 z",
+  "spb 43073 11274 7 z",
+  "spb 43074 11274 8 z",
+  "spb 43075 11273 4 z",
+  "spb 43076 11273 5 z",
+  "spb 43077 11273 6 z",
+  "spb 43078 11273 7 z",
+  "spb 43079 11273 8 z",
+  "spb 43080 18067 4 x",
+  "spb 43081 18067 5 x",
+  "spb 43082 18067 6 x",
+  "spb 43083 18067 7 x",
+  "spb 43084 18067 8 x",
+  "spb 43085 18065 4 x",
+  "spb 43086 18065 5 x",
+  "spb 43087 18065 6 x",
+  "spb 43088 18065 7 x",
+  "spb 43089 18065 8 x",
+  "spb 43090 18063 4 x",
+  "spb 43091 18063 5 x",
+  "spb 43092 18063 6 x",
+  "spb 43093 18063 7 x",
+  "spb 43094 18063 8 x",
+  "spb 43095 18061 4 x",
+  "spb 43096 18061 5 x",
+  "spb 43097 18061 6 x",
+  "spb 43098 18061 7 x",
+  "spb 43099 18061 8 x",
+  "spb 43100 18059 4 x",
+  "spb 43101 18059 5 x",
+  "spb 43102 18059 6 x",
+  "spb 43103 18059 7 x",
+  "spb 43104 18059 8 x",
+  "spb 43105 18057 4 x",
+  "spb 43106 18057 5 x",
+  "spb 43107 18057 6 x",
+  "spb 43108 18057 7 x",
+  "spb 43109 18057 8 x",
+  "spb 43110 18058 4 z",
+  "spb 43111 18058 5 z",
+  "spb 43112 18058 6 z",
+  "spb 43113 18058 7 z",
+  "spb 43114 18058 8 z",
+  "spb 43115 18060 4 z",
+  "spb 43116 18060 5 z",
+  "spb 43117 18060 6 z",
+  "spb 43118 18060 7 z",
+  "spb 43119 18060 8 z",
+  "spb 43120 18062 4 z",
+  "spb 43121 18062 5 z",
+  "spb 43122 18062 6 z",
+  "spb 43123 18062 7 z",
+  "spb 43124 18062 8 z",
+  "spb 43125 18064 4 z",
+  "spb 43126 18064 5 z",
+  "spb 43127 18064 6 z",
+  "spb 43128 18064 7 z",
+  "spb 43129 18064 8 z",
+  "spb 43130 18066 4 z",
+  "spb 43131 18066 5 z",
+  "spb 43132 18066 6 z",
+  "spb 43133 18066 7 z",
+  "spb 43134 18066 8 z",
+  "spb 43135 18068 4 z",
+  "spb 43136 18068 5 z",
+  "spb 43137 18068 6 z",
+  "spb 43138 18068 7 z",
+  "spb 43139 18068 8 z",
+  "spb 43140 11266 4 x",
+  "spb 43141 11266 5 x",
+  "spb 43142 11266 6 x",
+  "spb 43143 11266 7 x",
+  "spb 43144 11266 8 x",
+  "spb 43145 11304 4 x",
+  "spb 43146 11304 5 x",
+  "spb 43147 11304 6 x",
+  "spb 43148 11304 7 x",
+  "spb 43149 11304 8 x",
+  "spb 43150 11303 4 x",
+  "spb 43151 11303 5 x",
+  "spb 43152 11303 6 x",
+  "spb 43153 11303 7 x",
+  "spb 43154 11303 8 x",
+  "spb 43155 11302 4 x",
+  "spb 43156 11302 5 x",
+  "spb 43157 11302 6 x",
+  "spb 43158 11302 7 x",
+  "spb 43159 11302 8 x",
+  "spb 43160 11301 4 x",
+  "spb 43161 11301 5 x",
+  "spb 43162 11301 6 x",
+  "spb 43163 11301 7 x",
+  "spb 43164 11301 8 x",
+  "spb 43165 11300 4 x",
+  "spb 43166 11300 5 x",
+  "spb 43167 11300 6 x",
+  "spb 43168 11300 7 x",
+  "spb 43169 11300 8 x",
+  "spb 43170 16048 4 z",
+  "spb 43171 16048 5 z",
+  "spb 43172 16048 6 z",
+  "spb 43173 16048 7 z",
+  "spb 43174 16048 8 z",
+  "spb 43175 16053 4 z",
+  "spb 43176 16053 5 z",
+  "spb 43177 16053 6 z",
+  "spb 43178 16053 7 z",
+  "spb 43179 16053 8 z",
+  "spb 43180 16052 4 z",
+  "spb 43181 16052 5 z",
+  "spb 43182 16052 6 z",
+  "spb 43183 16052 7 z",
+  "spb 43184 16052 8 z",
+  "spb 43185 16051 4 z",
+  "spb 43186 16051 5 z",
+  "spb 43187 16051 6 z",
+  "spb 43188 16051 7 z",
+  "spb 43189 16051 8 z",
+  "spb 43190 16050 4 z",
+  "spb 43191 16050 5 z",
+  "spb 43192 16050 6 z",
+  "spb 43193 16050 7 z",
+  "spb 43194 16050 8 z",
+  "spb 43195 16049 4 z",
+  "spb 43196 16049 5 z",
+  "spb 43197 16049 6 z",
+  "spb 43198 16049 7 z",
+  "spb 43199 16049 8 z",
+  "spb 43200 18052 4 x",
+  "spb 43201 18052 5 x",
+  "spb 43202 18052 6 x",
+  "spb 43203 18052 7 x",
+  "spb 43204 18052 8 x",
+  "spb 43205 18053 4 z",
+  "spb 43206 18053 5 z",
+  "spb 43207 18053 6 z",
+  "spb 43208 18053 7 z",
+  "spb 43209 18053 8 z",
+  "spb 43210 18069 4 x",
+  "spb 43211 18069 5 x",
+  "spb 43212 18069 6 x",
+  "spb 43213 18069 7 x",
+  "spb 43214 18069 8 x",
+  "spb 43215 18070 4 z",
+  "spb 43216 18070 5 z",
+  "spb 43217 18070 6 z",
+  "spb 43218 18070 7 z",
+  "spb 43219 18070 8 z",
+  "spb 43220 16067 4 x",
+  "spb 43221 16067 5 x",
+  "spb 43222 16067 6 x",
+  "spb 43223 16067 7 x",
+  "spb 43224 16067 8 x",
+  "spb 43225 16070 4 z",
+  "spb 43226 16070 5 z",
+  "spb 43227 16070 6 z",
+  "spb 43228 16070 7 z",
+  "spb 43229 16070 8 z"
+ ],
+ "lanes": [
+  {
+   "piece": 43000,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43001,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43002,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43003,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43004,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43005,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43006,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43007,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43008,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43009,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43010,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43011,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43012,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43013,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43014,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43015,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43016,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43017,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43018,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43019,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43020,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43021,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43022,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43023,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43024,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43025,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43026,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43027,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43028,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43029,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43030,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43031,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43032,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43033,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43034,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43035,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43036,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43037,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43038,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43039,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43040,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43041,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43042,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43043,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43044,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43045,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43046,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43047,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43048,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43049,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43050,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43051,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43052,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43053,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43054,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43055,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43056,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43057,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43058,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43059,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43060,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43061,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43062,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43063,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43064,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43065,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43066,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43067,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43068,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43069,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43070,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43071,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43072,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43073,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43074,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43075,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43076,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43077,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43078,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43079,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43080,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43081,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43082,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43083,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43084,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43085,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43086,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43087,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43088,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43089,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43090,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43091,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43092,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43093,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43094,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43095,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43096,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43097,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43098,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43099,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43100,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43101,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43102,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43103,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43104,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43105,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43106,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43107,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43108,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43109,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43110,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43111,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43112,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43113,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43114,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43115,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43116,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43117,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43118,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43119,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43120,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43121,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43122,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43123,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43124,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43125,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43126,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43127,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43128,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43129,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43130,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43131,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43132,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43133,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43134,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43135,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43136,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43137,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43138,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43139,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43140,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43141,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43142,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43143,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43144,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43145,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43146,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43147,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43148,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43149,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43150,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43151,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43152,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43153,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43154,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43155,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43156,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43157,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43158,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43159,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43160,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43161,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43162,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43163,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43164,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43165,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43166,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43167,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43168,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43169,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43170,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43171,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43172,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43173,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43174,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43175,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43176,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43177,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43178,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43179,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43180,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43181,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43182,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43183,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43184,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43185,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43186,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43187,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43188,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43189,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43190,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43191,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43192,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43193,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43194,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43195,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43196,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43197,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43198,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43199,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43200,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43201,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43202,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43203,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43204,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43205,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43206,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43207,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43208,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43209,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43210,
+   "spec": "ow_x_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43211,
+   "spec": "ow_x_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43212,
+   "spec": "ow_x_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43213,
+   "spec": "ow_x_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43214,
+   "spec": "ow_x_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43215,
+   "spec": "ow_z_deck_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43216,
+   "spec": "ow_z_deck_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43217,
+   "spec": "ow_z_deck_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43218,
+   "spec": "ow_z_deck_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43219,
+   "spec": "ow_z_deck_bvm_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43220,
+   "spec": "ow_x_ramp_avA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43221,
+   "spec": "ow_x_ramp_avB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43222,
+   "spec": "ow_x_ramp_bvoA_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43223,
+   "spec": "ow_x_ramp_bvoB_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43224,
+   "spec": "ow_x_ramp_bvm_m2_m2_m2_m2.lanes.json"
+  },
+  {
+   "piece": 43225,
+   "spec": "ow_z_ramp_avA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43226,
+   "spec": "ow_z_ramp_avB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43227,
+   "spec": "ow_z_ramp_bvoA_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43228,
+   "spec": "ow_z_ramp_bvoB_0_0_0_0.lanes.json"
+  },
+  {
+   "piece": 43229,
+   "spec": "ow_z_ramp_bvm_0_0_0_0.lanes.json"
+  }
  ]
 }

@@ -47,8 +47,11 @@
  */
 
 #define SPB_MAXRUN 1100                                     /* longest run walked (a 1024 map side + its ramps) */
+#define SPB_NMASK 8                                         /* stream bvdeck: masks 4..8 = the one-way forms (OWB) */
 
-static WORD g_spb_var[65536][3];                            /* base -> variant per mask 1..3 */
+static WORD g_spb_var[65536][SPB_NMASK];                    /* base -> variant per mask 1..8 */
+static BYTE g_spb_owm[65536];                               /* stream bvdeck: one-way form -> its mask 4..8, else 0 */
+static int g_spb_n_ow;
 static BYTE g_spb_axis[65536];                              /* base -> 1 along x, 2 along z (from the lines) */
 static WORD g_spb_base[65536];                              /* our variant -> the look it is a form of */
 static BYTE g_spb_look[65536];                              /* 1 = this id (stock or variant) has one-piece forms */
@@ -72,15 +75,16 @@ static WORD spb_root(WORD id) {
 static void spb_line(const char *path, const char *line) {
     unsigned long v, b, m;
     char ax[4];
-    if (sscanf(line + 4, "%lu %lu %lu %3s", &v, &b, &m, ax) != 4 || !v || v > 0xffff || !b || b > 0xffff || m < 1 || m > 3 ||
+    if (sscanf(line + 4, "%lu %lu %lu %3s", &v, &b, &m, ax) != 4 || !v || v > 0xffff || !b || b > 0xffff || m < 1 || m > SPB_NMASK ||
         !spb_root((WORD)b) || g_base[v] != spb_root((WORD)b) || (ax[0] != 'x' && ax[0] != 'z')) {
-        logf("### spb: %s: bad line (variant of the look's stock piece, mask 1..3, axis x|z): '%s'", path, line);
+        logf("### spb: %s: bad line (variant of the look's stock piece, mask 1..8, axis x|z): '%s'", path, line);
         return;
     }
     g_spb_var[b][m - 1] = (WORD)v;
     g_spb_axis[b] = ax[0] == 'x' ? 1 : 2;
     g_spb_base[v] = (WORD)b;
     g_spb_look[b] = 1;
+    if (m >= 4) { g_spb_owm[v] = (BYTE)m; g_spb_n_ow++; }        /* stream bvdeck: a one-way form */
     g_spb_n++;
 }
 
@@ -217,6 +221,144 @@ static int spb_local(int axis, int st, int world) {
     return 0;                                                  /* states 1 / 3: not a stock bridge layout */
 }
 
+/* ---------------------------------------------------------------------------------------------------------------------
+ * OWB (stream bvdeck, round 2026-12-11; owner items 3 / 4 and the known issue "On a one-piece avenue bridge cars use one
+ * of the two painted lanes of their direction"). The one-piece forms of masks 1..3 copy their stock base's lanes, one
+ * lane each way per row, and AVB / BVB squeeze the land's lanes into those slots before the ramps (merge 21743 /
+ * 21745..21747). The one-way forms (lines `spb <id> <look> <4..8> <axis>`: 4 / 5 avenue row with side A / B open, 6 / 7
+ * boulevard outer row A / B, 8 boulevard middle; package bridge_onepiece 0.5.0 and its derived packages, lanes
+ * re/tools/netmod/owlanes.py) carry 2 lanes one way on avenue and outer rows (the 21700 / 20700 slots, median side =
+ * the open side) and the boulevard middle's third lanes at z 14 / 241 (20701's).
+ * Who decides: AVB (sc3netmod_avl.c) and BVB (sc3netmod_bv.c) accept a bridge end as before; in ONE-WAY MODE (an edit:
+ * owb_capable says the group can take the forms and the far side converts too; a city load: the ramps already hold
+ * one-way forms) they write no merge / split: the band / run goes on through the slope rows to the ramps as on any
+ * slope, and the ramp cells are marked (owb_set). SPB writes the one-way forms on a group when every row is marked at
+ * both ramps and the land cell past each ramp holds a one-way piece (owb_land: not stock, not a merge / split / BVB
+ * piece; a band refused later reverts to stock, so a stale mark is never enough). Anything else gets the forms of
+ * masks 1..3 exactly as before (refused bands, two-way parallel bridges, decks with a crossing under them: crossing
+ * looks have no one-way forms, so owb_capable says no). A group with some ends marked and not all (an edit changed
+ * one side only) re-decides its marked ends (owb_heal: BV and AVL over those boxes, then SPB again, once).
+ * Off: SC3NETMOD_OWDECK=0 (one-way mode never chosen; at load a band saved in one-way mode is refused, as AVB's off
+ * switch does).
+ */
+static BYTE g_owb_mark[1024 * 1024 / 8];
+static int g_owb_on = -1, g_owb_depth, g_owb_healing;   /* depth: a predicate is running; healing: in owb heal */
+static volatile LONG g_owb_n_groups, g_owb_n_heal;
+static int owb_on(void) {
+    if (g_owb_on < 0) {
+        g_owb_on = g_spb_n_ow > 0 && !env_off("SC3NETMOD_OWDECK");
+        logf("spb: OWB one-way decks (2 lanes each way on avenue bridges, 3 on boulevard bridges) %s, %d one-way form(s)",
+             g_owb_on ? "on" : g_spb_n_ow ? "off (SC3NETMOD_OWDECK=0)" : "off (no one-way forms in the tables)", g_spb_n_ow);
+    }
+    return g_owb_on;
+}
+static int owb_marked(int x, int z) {
+    unsigned i;
+    if (x < 0 || z < 0 || x >= 1024 || z >= 1024) return 0;
+    i = (unsigned)z * 1024 + (unsigned)x;
+    return (g_owb_mark[i >> 3] >> (i & 7)) & 1;
+}
+/* the ramp cells whose mark changed since SPB last ran: SPB widens its pass box to them (an AVL / BV re-run box can
+   reach a bridge end whose deck lies outside the edit box: measured, an edit beside the lab's arch boulevard turned the
+   east ends of two avenue bridges one-way and SPB, over the edit box only, never saw those bridges) */
+static int g_owb_tbox[4] = { 0x7fffffff, 0x7fffffff, -1, -1 };
+static void owb_set(int x, int z, int on) {
+    unsigned i;
+    int was;
+    if (x < 0 || z < 0 || x >= 1024 || z >= 1024) return;
+    i = (unsigned)z * 1024 + (unsigned)x;
+    was = (g_owb_mark[i >> 3] >> (i & 7)) & 1;
+    if (on) g_owb_mark[i >> 3] |= (BYTE)(1 << (i & 7)); else g_owb_mark[i >> 3] &= (BYTE)~(1 << (i & 7));
+    if (was != (on != 0)) {
+        if (x < g_owb_tbox[0]) g_owb_tbox[0] = x;
+        if (z < g_owb_tbox[1]) g_owb_tbox[1] = z;
+        if (x > g_owb_tbox[2]) g_owb_tbox[2] = x;
+        if (z > g_owb_tbox[3]) g_owb_tbox[3] = z;
+    }
+}
+static int owb_is_form(WORD id) { return g_spb_owm[id] != 0; }
+
+/* the rows of the bridge group through the run in row `cross` (k0..k1): lo..hi; -> the number of rows (cap 5) */
+static int spb_group(SpbPass *p, int axis, int cross, int k0, int k1, int *lo, int *hi) {
+    int a = cross, b = cross, n = 0;
+    while (n++ < 4 && spb_twin(p, axis, a, a - 1, k0, k1)) a--;
+    n = 0;
+    while (n++ < 4 && spb_twin(p, axis, b, b + 1, k0, k1)) b++;
+    *lo = a; *hi = b;
+    return b - a + 1;
+}
+/* the one-way mask of row `cross` of a group lo..hi for the cell's local mask m (1..3), 0 none */
+static int owb_mask(int nrows, int cross, int lo, int m) {
+    if (nrows == 2) return (m == 1 || m == 2) ? m + 3 : 0;
+    if (nrows == 3) return cross == lo + 1 ? (m == 3 ? 8 : 0) : (m == 1 || m == 2) ? m + 5 : 0;
+    return 0;
+}
+/* every cell of every row of the group has its one-way form */
+static int owb_group_forms(SpbPass *p, int axis, int lo, int hi, int k0, int k1) {
+    int c, k, nr = hi - lo + 1;
+    if (nr != 2 && nr != 3) return 0;
+    for (c = lo; c <= hi; c++) {
+        int world = (c > lo ? 1 : 0) | (c < hi ? 2 : 0);
+        for (k = k0; k <= k1; k++) {
+            int st = 0, m, om;
+            WORD b = spb_cell(p, axis, k, c, &st);
+            if (!b || g_spb_xst[b]) return 0;                    /* a crossing under the deck: no one-way forms */
+            m = spb_local(axis, st, world);
+            om = owb_mask(nr, c, lo, m);
+            if (!om || !g_spb_var[b][om - 1]) return 0;
+        }
+    }
+    return 1;
+}
+static void spb_pass_init(SpbPass *P, BYTE *mgr, int net) {
+    P->net = net; P->mgr = mgr; P->lay = *(void **)(mgr + 0x3c);
+    P->W = (*(int *)(mgr + 0x5c) >> 8) + 1; P->H = (*(int *)(mgr + 0x60) >> 8) + 1;
+}
+/* AVB / BVB ask, before writing (pure, current grid): may the bridge group whose ramp cell (x, z) starts one of its
+   runs (axis 1 along x, 2 along z) carry the one-way forms: exactly nrows parallel twin runs (2 avenue, 3 boulevard),
+   every cell with its form (no crossing under the deck). */
+static int owb_capable(BYTE *mgr, int x, int z, int axis, int nrows) {
+    SpbPass P;
+    int k0, k1, lo, hi;
+    if (!owb_on() || !mgr || !g_rb_m) return 0;
+    spb_pass_init(&P, mgr, 1);
+    if (P.W < 4 || P.H < 4 || P.W > 4096 || P.H > 4096) return 0;
+    if (!spb_run_of(&P, axis, axis == 1 ? x : z, axis == 1 ? z : x, &k0, &k1)) return 0;
+    if (spb_group(&P, axis, axis == 1 ? z : x, k0, k1, &lo, &hi) != nrows) return 0;
+    return owb_group_forms(&P, axis, lo, hi, k0, k1);
+}
+/* the ramp cells of a group (rows lo..hi, ends k0 / k1) hold one-way forms (the city-load rule of AVB / BVB) */
+static int owb_ramp_holds(BYTE *mgr, int x, int z) {
+    DWORD v;
+    if (!owb_on() || !mgr || !g_rb_m) return 0;
+    v = rb_read(mgr, *(void **)(mgr + 0x3c), x, z, (*(int *)(mgr + 0x5c) >> 8) + 1, (*(int *)(mgr + 0x60) >> 8) + 1);
+    return v && owb_is_form((WORD)(v & 0xffff));
+}
+static int avb_is(WORD id);                                  /* sc3netmod_avl.c */
+static int bvb_is(WORD id);                                  /* sc3netmod_bv.c */
+/* the land cell past a ramp holds a one-way piece: a variant (not a look-only twin, which rb_read returns as its stock
+   base), not AVB's merge / split nor a BVB transition piece */
+static int owb_land(SpbPass *p, int x, int z) {
+    DWORD v = spb_read(p, x, z);
+    WORD id = (WORD)(v & 0xffff);
+    return v && id >= 20000 && !avb_is(id) && !bvb_is(id) && !g_spb_look[id] && !g_spb_base[id];
+}
+/* the group lo..hi (ends k0 / k1) is in one-way mode: every row marked at both ramps, one-way land past each ramp.
+   *any = some ramp of it is marked */
+static int owb_group_on(SpbPass *p, int axis, int lo, int hi, int k0, int k1, int *any) {
+    int c, all = 1;
+    *any = 0;
+    for (c = lo; c <= hi; c++) {
+        int x0 = axis == 1 ? k0 : c, z0 = axis == 1 ? c : k0, x1 = axis == 1 ? k1 : c, z1 = axis == 1 ? c : k1;
+        int m0 = owb_marked(x0, z0), m1 = owb_marked(x1, z1);
+        if (m0 || m1) *any = 1;
+        if (!m0 || !m1) { all = 0; continue; }
+        if (!owb_land(p, axis == 1 ? k0 - 1 : c, axis == 1 ? c : k0 - 1) ||
+            !owb_land(p, axis == 1 ? k1 + 1 : c, axis == 1 ? c : k1 + 1)) all = 0;
+    }
+    return all;
+}
+
 static int spb_put(SpbPass *p, int x, int z, WORD id, int st) {
     void *occ = NULL;
     int pos[3], alt;
@@ -231,7 +373,7 @@ static int spb_put(SpbPass *p, int x, int z, WORD id, int st) {
 static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, const char *who) {
     SpbPass P;
     BYTE *seen;
-    int x, z, n = 0, nrev = 0, nruns = 0, npairs = 0, on;
+    int x, z, n = 0, nrev = 0, nruns = 0, npairs = 0, on, ow, glo, nheal = 0, heal[4][4];
     LARGE_INTEGER t0, t1;
     if (!g_spb_n) return;
     QueryPerformanceCounter(&t0);
@@ -271,6 +413,19 @@ static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, cons
                 if (spb_twin(&P, axis, cross, cross - 1, k0, k1)) world |= 1;
                 if (spb_twin(&P, axis, cross, cross + 1, k0, k1)) world |= 2;
             }
+            ow = 0; glo = cross;                               /* stream bvdeck: OWB one-way mode for this group */
+            if (net == 1 && world && owb_on()) {
+                int ghi, any, nr = spb_group(&P, axis, cross, k0, k1, &glo, &ghi);
+                if (owb_group_on(&P, axis, glo, ghi, k0, k1, &any) && owb_group_forms(&P, axis, glo, ghi, k0, k1)) ow = nr;
+                else if (any && nheal < 4) {                   /* some ends one-way, not all: re-decide the marked ends */
+                    int e0 = k0 - AVB_MAXSLOPE - 3, e1 = k1 + AVB_MAXSLOPE + 3, hb[4], h, dup = 0;
+                    hb[0] = axis == 1 ? e0 : glo - 1; hb[1] = axis == 1 ? glo - 1 : e0;
+                    hb[2] = axis == 1 ? e1 : ghi + 1; hb[3] = axis == 1 ? ghi + 1 : e1;
+                    for (h = 0; h < nheal; h++)                /* the group's other rows give the same box */
+                        if (!memcmp(heal[h], hb, sizeof(hb))) dup = 1;
+                    if (!dup) { memcpy(heal[nheal], hb, sizeof(hb)); nheal++; }
+                }
+            }
             nruns++;
             if (world) npairs++;
             for (k = k0; k <= k1; k++) {
@@ -286,6 +441,7 @@ static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, cons
                 if (spb_axis_n(net, spb_root(spb_deckof(b))) != axis) continue;
                 if (cur != b && !g_spb_base[cur]) continue;        /* another package's variant: never touched */
                 m = spb_local(axis, g_spb_xst[b] ? g_spb_xst[b] - 1 : st, world);   /* underbridge2: a crossing's deck state */
+                if (ow) m = owb_mask(ow, cross, glo, m);       /* stream bvdeck: the one-way form */
                 want = m ? g_spb_var[b][m - 1] : 0;
                 if (!want) want = b;
                 if (want == cur) continue;
@@ -296,6 +452,19 @@ static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, cons
         }
     VirtualFree(seen, 0, MEM_RELEASE);
     QueryPerformanceCounter(&t1);
+    if (nheal && !g_owb_healing) {                             /* stream bvdeck: OWB heal, once per pass */
+        int h;
+        g_owb_healing++;
+        for (h = 0; h < nheal; h++) {
+            logf("spb: OWB %s: bridge group with one-way ends on one side only: re-deciding (%d,%d)-(%d,%d)", who,
+                 heal[h][0], heal[h][1], heal[h][2], heal[h][3]);
+            InterlockedIncrement(&g_owb_n_heal);
+            if (g_bv_p[0]) bv_run(mgr, heal[h][0], heal[h][1], heal[h][2], heal[h][3], who);
+            if (g_avl_on) avl_pass(mgr, heal[h][0], heal[h][1], heal[h][2], heal[h][3], who);
+            spb_run_net(mgr, 1, heal[h][0], heal[h][1], heal[h][2], heal[h][3], who);
+        }
+        g_owb_healing--;
+    }
     if (n || nrev || !strcmp(who, "load")) {
         if (net == 2)                                          /* stream hwrail1: + the pass time */
             logf("spb: rail %s pass over (%d,%d)-(%d,%d): %d bridge run(s), %d with a twin, %d cell(s) written, %d put "
@@ -313,6 +482,13 @@ static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, cons
 }
 
 static void spb_run(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
+    if (g_owb_tbox[2] >= 0) {                                  /* stream bvdeck: OWB, ramps whose mark changed */
+        if (g_owb_tbox[0] < x0) x0 = g_owb_tbox[0];
+        if (g_owb_tbox[1] < z0) z0 = g_owb_tbox[1];
+        if (g_owb_tbox[2] > x1) x1 = g_owb_tbox[2];
+        if (g_owb_tbox[3] > z1) z1 = g_owb_tbox[3];
+        g_owb_tbox[0] = g_owb_tbox[1] = 0x7fffffff; g_owb_tbox[2] = g_owb_tbox[3] = -1;
+    }
     spb_run_net(mgr, 1, x0, z0, x1, z1, who);
 }
 

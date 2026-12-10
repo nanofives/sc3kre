@@ -387,6 +387,9 @@ PIER = {"x": 87, "z": 11265}
 RAMP = {"x": 18051, "z": 18050}
 
 
+OW_LANES = {}                      # stream bvdeck: package -> manifest lanes entries of its one-way forms
+
+
 def piece_id(pack, slot):
     return ID0 + BLOCK * PACKAGES[pack]["block"] + slot
 
@@ -424,6 +427,37 @@ def piece_frames(base, axis, rec, placements, mask=0, zooms=range(5)):
     return out
 
 
+OW_ID0 = {0: 43920, 1: 43950, 2: 43980, 3: 44010}   # stream bvdeck: grant 43000..44499, per package block, 5 per slot
+
+
+def ow_id(pack, slot, kind):
+    import spbridge_art as SA
+    return OW_ID0[PACKAGES[pack]["block"]] + 5 * slot + SA.OW_KINDS.index(kind)
+
+
+def piece_frames_ow(base, axis, rec, placements, zooms=range(5)):
+    """stream bvdeck: {kind: frames} of the boulevard one-way forms (bvoA / bvoB / bvm): the one-piece forms recoloured
+    as piece_frames does, the boulevard markings / median laid on (spbridge_art.ow_forms), then the decorations of the
+    sides that stay closed."""
+    import spbridge_art as SA
+    f0 = {k: v for k, v in netart.stock_frames(base, 0).items() if k[0] in zooms}
+    f1 = {k: v for k, v in netart.stock_frames(base, 1).items() if k[0] in zooms}
+    built = {m: {k: (_recolour(img, rec, base, k[1]), LT) for k, (img, LT) in SA.build_piece(base, axis, m, f0, f1).items()}
+             for m in (1, 2, 3)}
+    ow = SA.ow_forms(base, axis, built, f0, f1)
+    hfn = SA.deck_height_fn(base, axis)
+    out = {}
+    for kind, mask in (("bvoA", 1), ("bvoB", 2), ("bvm", 3)):
+        keep = [p for p in placements if not (mask & (1 if _side_of(axis, p[0], p[1]) == "A" else 2))]
+        fr = {}
+        for (layer, z, r), (img, LT) in ow[kind].items():
+            if keep:
+                img, LT = decorate_frame(img, LT, z, r, axis, keep, layer, hfn)
+            fr[(layer, z, r)] = (img, LT)
+        out[kind] = fr
+    return out
+
+
 def _save(d, frames):
     os.makedirs(d, exist_ok=True)
     anchors = {}
@@ -456,6 +490,18 @@ def build(pack_name, out_root=None, zooms=range(5), forms=True):
                              "name": {"*": en + ", one piece with its twin", "ENGLISH": es + ", unido al de al lado"},
                              "trblkatt": "copy_base", "art": {"from": base, "png_dir": "art/%d" % fid}})
             lines.append("spb %d %d %d %s" % (fid, vid, mask, axis))
+        import spbridge_art as SA                                  # stream bvdeck: the one-way forms
+        ow = piece_frames_ow(base, axis, rec, pl, zooms)
+        for kind in SA.OW_KINDS:
+            oid = ow_id(pack_name, slot, kind)
+            if kind in ow:
+                _save(os.path.join(pack, "art", str(oid)), ow[kind])
+            src = {"avA": form_id(pack_name, slot, 1), "avB": form_id(pack_name, slot, 2)}.get(kind, oid)
+            variants.append({"id": oid, "base": base, "network": "ROAD",
+                             "name": {"*": en + ", one piece, one way", "ENGLISH": es + ", unido, sentido único"},
+                             "trblkatt": "copy_base", "art": {"from": base, "png_dir": "art/%d" % src}})
+            lines.append("spb %d %d %d %s" % (oid, vid, SA.OW_MASK[kind], axis))
+            OW_LANES.setdefault(pack_name, []).append(SA.ow_lane_entry(pack, base, axis, kind, oid))
     return pack, variants, lines
 
 
@@ -642,7 +688,14 @@ def write_manifest(pack_name, pack, variants, lines):
         "bridges": bridges,
         "onepiece_lines": lines,
     }
-    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    if OW_LANES.get(pack_name):                                    # stream bvdeck
+        man["lanes"] = OW_LANES[pack_name]
+        man["version"] = "0.2.0"
+        man["author"] += "; stream bvdeck (round 2026-12-11)"
+        man["description"] += (" 0.2.0 (stream bvdeck): one-way forms %d.. (2 lanes each way on an avenue bridge, 3 on a "
+                               "boulevard bridge, with the flat boulevard's markings and median) where the land ends "
+                               "convert one-way." % OW_ID0[P["block"]])
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%s: %d variants, %d spb lines, %d bridge edits -> %s" % (pack_name, len(variants), len(lines),
                                                                     len(bridges), pack), flush=True)
 

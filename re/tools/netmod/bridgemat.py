@@ -249,6 +249,15 @@ def onepiece_entries(family):
     return [(i, pid, axis) for i, (pid, axis, _f) in enumerate(spbridge_art.art_pieces()) if pid in fam_set]
 
 
+OW_ID0 = 43300                     # stream bvdeck: grant 43000..44499, block 43300 + 100 slot (NETPACK.md 11)
+OW_VERSION = "0.2.0"
+
+
+def ow_id(variant, k, kind):
+    import spbridge_art
+    return OW_ID0 + BLOCK * variant["slot"] + 5 * k + spbridge_art.OW_KINDS.index(kind)
+
+
 def onepiece_id(variant, k, mask):
     """k = position in onepiece_entries(family)."""
     return ID0 + BLOCK * variant["slot"] + ONEPIECE_SLOT0 + 3 * k + (mask - 1)
@@ -288,6 +297,7 @@ def build(variant, out_root, zooms=range(5), art=True):
     os.makedirs(pack, exist_ok=True)
     en, es = variant["name"]
     variants, lines = [], []
+    ow_variants, ow_lines, ow_lanes = [], [], []                  # stream bvdeck
     for pid in FAMILY_PIECES[fam]:
         vid = piece_id(variant, pid)
         d = os.path.join(pack, "art", str(vid))
@@ -304,18 +314,42 @@ def build(variant, out_root, zooms=range(5), art=True):
             continue                         # slots reserved: spbridge2's ramp forms, then build() includes them
         f0, f1 = _frames(pid, zooms)
         look = piece_id(variant, pid)
+        built = {}
         for mask in (1, 2, 3):
             vid = onepiece_id(variant, k, mask)
             d = os.path.join(pack, "art", str(vid))
             if art:
                 os.makedirs(d, exist_ok=True)
                 fr = spbridge_art.build_piece(pid, axis, mask, f0, f1)
+                fr = {kk: (recolour(img, fam, variant, pid, kk[1]), lt) for kk, (img, lt) in fr.items()}
+                built[mask] = fr
                 for (layer, z, r), (img, _lt) in fr.items():
-                    recolour(img, fam, variant, pid, z).save(os.path.join(d, netart.frame_name(z, r, layer)))
+                    img.save(os.path.join(d, netart.frame_name(z, r, layer)))
             variants.append({"id": vid, "base": pid, "network": "ROAD",
                              "name": {"*": en + ", one piece with its twin", "ENGLISH": es + ", unido al de al lado"},
                              "trblkatt": "copy_base", "art": {"from": pid, "png_dir": "art/%d" % vid}})
             lines.append("spb %d %d %d %s" % (vid, look, mask, axis))
+        # stream bvdeck: the one-way forms (spbridge_art.OW_KINDS), from the recoloured forms above (the boulevard's
+        # grass and trees keep their own colours), ids OW_ID0 + BLOCK * slot + 5 k + kind, lanes owlanes.py
+        if built:
+            forms = spbridge_art.ow_forms(pid, axis, built, f0, f1)
+            for kind in ("bvoA", "bvoB", "bvm"):
+                d = os.path.join(pack, "art", str(ow_id(variant, k, kind)))
+                os.makedirs(d, exist_ok=True)
+                for fn in os.listdir(d):
+                    if fn.endswith(".png"):
+                        os.remove(os.path.join(d, fn))
+                for (layer, z, r), (img, _lt) in forms[kind].items():
+                    img.save(os.path.join(d, netart.frame_name(z, r, layer)))
+                spbridge_art.write_anchors(d, forms[kind])
+        for kind in spbridge_art.OW_KINDS:
+            vid = ow_id(variant, k, kind)
+            src = {"avA": onepiece_id(variant, k, 1), "avB": onepiece_id(variant, k, 2)}.get(kind, vid)
+            ow_variants.append({"id": vid, "base": pid, "network": "ROAD",
+                                "name": {"*": en + ", one piece, one way", "ENGLISH": es + ", unido, sentido único"},
+                                "trblkatt": "copy_base", "art": {"from": pid, "png_dir": "art/%d" % src}})
+            ow_lines.append("spb %d %d %d %s" % (vid, look, spbridge_art.OW_MASK[kind], axis))
+            ow_lanes.append(spbridge_art.ow_lane_entry(pack, pid, axis, kind, vid))
         print("%s: %d (%s) one-piece forms %d..%d" % (variant["key"], pid, axis, onepiece_id(variant, k, 1),
                                                         onepiece_id(variant, k, 3)), flush=True)
     bridges = []
@@ -337,11 +371,18 @@ def build(variant, out_root, zooms=range(5), art=True):
                        "refuses a stock record deleted twice). With bridge_onepiece's SPB block, parallel bridges of this "
                        "look draw as one bridge (its one-piece forms are in this package). Art built by "
                        "`py -3.12 bridgemat.py build %s` from the game's frames (not shipped)." % (en, fen, variant["key"]),
-        "variants": sorted(variants, key=lambda v: v["id"]),
+        "variants": sorted(variants, key=lambda v: v["id"]) + ow_variants,
         "bridges": bridges,
-        "onepiece_lines": lines,
+        "onepiece_lines": lines + ow_lines,
+        "lanes": ow_lanes,
     }
-    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", newline="\n"), indent=1, ensure_ascii=False)
+    man["version"] = OW_VERSION                                      # stream bvdeck
+    man["author"] += "; stream bvdeck (round 2026-12-11)"
+    man["description"] += (" 0.2.0 (stream bvdeck): one-way forms %d.. (avenue rows, boulevard outer rows with the flat "
+                           "boulevard's dashed divider, boulevard middle with its median), 2 lanes each way on an avenue "
+                           "bridge and 3 on a boulevard bridge whose land ends convert one-way; others keep the forms above."
+                           % (OW_ID0 + BLOCK * variant["slot"]))
+    json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%s: %d variants, %d spb lines -> %s" % (variant["key"], len(variants), len(lines), pack), flush=True)
     return pack
 

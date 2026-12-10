@@ -989,6 +989,35 @@ static int avbs_uturn(AvlPass *p, int axis, int fwd, int x, int z, int bx, int b
            avl_free(p, bx, bz, b);
 }
 
+/* stream bvdeck (round 2026-12-11): OWB one-way decks (sc3netmod_spbridge.c, block comment there). An accepted AVB end
+   goes ONE-WAY (end kind 12 instead of 11) when the two bridges can carry the one-way forms (owb_capable: two twin runs,
+   every cell with its form) and the band past the far ramps converts too (avl_band_ok, the bridge end taken as a join);
+   at a city load only when both ramps already hold one-way forms (a city saved in one-way mode). Kind 12 writes no
+   merge / split and converts the plain slope rows like any band row; the ramps are marked for SPB (owb_set). */
+static int owb_on(void);
+static int owb_capable(BYTE *mgr, int x, int z, int axis, int nrows);
+static int owb_ramp_holds(BYTE *mgr, int x, int z);
+static void owb_set(int x, int z, int on);
+static int g_owb_depth;
+static int avl_band_ok(int x, int z, int away);
+static volatile LONG g_avb_n_ow;
+static int avb_ow(AvlPass *p, int axis, int end, int x, int z, int bx, int bz) {
+    int dx = axis ? 1 : 0, dz = axis ? 0 : 1, n, ok;
+    if (!owb_on() || g_owb_depth) return 0;
+    if (g_avl_inload) return owb_ramp_holds(p->mgr, x, z) && owb_ramp_holds(p->mgr, bx, bz);
+    if (!owb_capable(p->mgr, x, z, axis ? 1 : 2, 2)) return 0;
+    for (n = 1; n <= AVB_MAXSPAN; n++) {                          /* the far ramp row */
+        DWORD a = avl_at(p, x + dx * end * n, z + dz * end * n), b = avl_at(p, bx + dx * end * n, bz + dz * end * n);
+        if (!a || !b) return 0;
+        if (avb_ramp(AVL_ID(a), axis) && avb_ramp(AVL_ID(b), axis)) break;
+    }
+    if (n > AVB_MAXSPAN) return 0;
+    g_owb_depth++;
+    ok = avl_band_ok(x + dx * end * (n + 1), z + dz * end * (n + 1), axis ? (end > 0 ? 1 : 3) : (end > 0 ? 2 : 0));
+    g_owb_depth--;
+    return ok;
+}
+
 static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u, int assume, AvlStack *stk) {
     static const int USTATE[2][2][2] = { { { 3, 0 }, { 2, 1 } }, { { 3, 2 }, { 0, 1 } } };   /* [axis][fwd][A/B] */
     int dx = axis ? 1 : 0, dz = axis ? 0 : 1;
@@ -1094,7 +1123,8 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
                 return 0;
             }
             InterlockedIncrement(&g_avbs_n);
-            *u = 11;
+            *u = avb_ow(p, axis, end, x, z, bx, bz) ? 12 : 11;              /* stream bvdeck: OWB */
+            if (*u == 12) InterlockedIncrement(&g_avb_n_ow);
             return 1;
         }
         if (!avl_is_straight(AVL_ID(l1)) || !avl_is_straight(AVL_ID(l2))) {
@@ -1103,12 +1133,17 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
                     AVL_ID(l1), AVL_ID(l2));
             return 0;
         }
-        if (g_avl_inload && (!avb_is(AVL_ID(l1)) || !avb_is(AVL_ID(l2)))) {
-            avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d)/(%d,%d): not converted before this save "
-                    "(AVB load rule: a road edit there converts it)", axis ? "x" : "z", ax, az, en, x, z, bx, bz);
-            return 0;
+        {   /* stream bvdeck: a city saved in one-way mode holds straight halves on the transition row and one-way forms
+               on the ramps; the load rule accepts that too */
+            int owl = g_avl_inload && !avb_is(AVL_ID(l1)) && !avb_is(AVL_ID(l2)) && avb_ow(p, axis, end, x, z, bx, bz);
+            if (g_avl_inload && !owl && (!avb_is(AVL_ID(l1)) || !avb_is(AVL_ID(l2)))) {
+                avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d)/(%d,%d): not converted before this save "
+                        "(AVB load rule: a road edit there converts it)", axis ? "x" : "z", ax, az, en, x, z, bx, bz);
+                return 0;
+            }
+            *u = (owl || (!g_avl_inload && avb_ow(p, axis, end, x, z, bx, bz))) ? 12 : 11;
+            if (*u == 12) InterlockedIncrement(&g_avb_n_ow);
         }
-        *u = 11;
         return 1;
     }
     hw = g_hwave_s[0] && g_hwave_p[2] && hwave_row_ok(p->mgr, x, z, a) && hwave_row_ok(p->mgr, bx, bz, b);
@@ -1352,6 +1387,8 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
             avl_cell(p, ok, bx, bz, g_avl_uturn, 0xff, w, nw, cap, rv, nrv, rcap);
         } else if (kind == 11) {                                   /* roadmenu round 3: AVB HOP marks */
             avb_mark(p, axis, ax, az, e ? kft : kbt, kk, end, ok);
+        } else if (kind == 12) {                                   /* stream bvdeck: OWB, no slope rows of its own */
+            avb_mark(p, axis, ax, az, kk - end, kk, end, ok);
         } else if (kind == 2 || kind == 3 || kind == 5 || kind == 6) {
             avl_corner_block(p, ok, axis, ax, az, kk, end, kind, w, nw, cap, rv, nrv, rcap, next, &nnext, 0);
         } else if (kind == 7) {                                    /* task avpaint: a corner + T's T row: the corner band */
@@ -1400,15 +1437,25 @@ static void avl_band(AvlPass *p, int axis, int ax, int az, AvlW *w, int *nw, int
             }
         }
     }
+    for (e = 0; e < 2; e++) {                                     /* stream bvdeck: OWB marks on the ramp pairs */
+        int end = e ? 1 : -1, kind = e ? uf : ub, kk = e ? k1 + 1 : k0 - 1;
+        int x = ax + dx * kk, z = az + dz * kk, bx = x + (axis ? 0 : 1), bz = z + (axis ? 1 : 0);
+        DWORD a = avl_at(p, x, z), b = avl_at(p, bx, bz);
+        (void)end;
+        if (a && b && avb_ramp(AVL_ID(a), axis) && avb_ramp(AVL_ID(b), axis)) {
+            owb_set(x, z, ok && kind == 12);
+            owb_set(bx, bz, ok && kind == 12);
+        }
+    }
     if (ok) InterlockedIncrement(&g_avl_n_bands); else InterlockedIncrement(&g_avl_n_refused);
     if (ok && k1 - k0 + 1 >= 1) {
         static volatile LONG nlog;
-        static const char *KIND[12] = { "join or edge", "U-turn", "corner", "corner", "highway ground row", "corner + T",
+        static const char *KIND[13] = { "join or edge", "U-turn", "corner", "corner", "highway ground row", "corner + T",
                                        "corner + T", "T row of a corner + T", "tight corner", "join + U-turn",
-                                       "U-turn with a road", "bridge" };
+                                       "U-turn with a road", "bridge", "bridge, one-way deck" };
         if (InterlockedIncrement(&nlog) <= 200 || strcmp(who, "load"))
             logf("avl: %s: band along %s from (%d,%d) rows %d..%d -> one-way (ends: %s / %s)", who, axis ? "x" : "z",
-                 ax, az, k0, k1, KIND[ub > 11 ? 0 : ub], KIND[uf > 11 ? 0 : uf]);
+                 ax, az, k0, k1, KIND[ub > 12 ? 0 : ub], KIND[uf > 12 ? 0 : uf]);
     }
     if (!ok) {                                                    /* task avpaint: the refusal reason */
         static volatile LONG nlogr;

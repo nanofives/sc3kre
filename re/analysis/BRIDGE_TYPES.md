@@ -187,6 +187,27 @@ run kept 1 column, below BV_MIN_COLS, and was dropped. So the land drew stock ro
 - ABT takes AVL's U-turn piece or a BV cap piece as the end piece past the slopes (the avenue's travel side from the
   U-turn pair's geometry). Off `SC3NETMOD_ABTSHORT=0`.
 
+### 5.1e One-way decks: 2 lanes each way on avenue bridges, 3 on boulevard bridges (stream bvdeck, round 2026-12-11)
+
+Owner 2026-12-11, items 3 / 4 and the known issue of sc3mods-2026-12-10 (verify/bvdeck/RESULTS.md). Causes: masks 1 / 2
+serve both avenue rows (solid median-side line at 0.16) and boulevard outer rows (land 20700: dashed third-lane divider
+at 0.12); the middle row was asphalt between two lines; every form copied its stock base's lanes (one lane each way per
+row) and AVB / BVB merged the land lanes into those slots.
+- ONE-WAY forms, 5 per one-piece piece (grant 43000..44499; bridge_onepiece 43000 + 5 slot + kind, derived packages in
+  their own blocks): avenue row A / B (masks 4 / 5, art of masks 1 / 2), boulevard outer row A / B (6 / 7:
+  `bvdeck_art.outer`, 20700's divider sampled at the same deck point), boulevard middle (8: `bvdeck_art.middle` /
+  `trees`, 20701's lines and grass at deck height, its trees in layer 1 raised to the deck; grass only on the tower
+  cells and arch spans). Lanes `owlanes.py`: masks 4..7 both lanes one way (curb slot = the stock lane, median slot =
+  it reversed), mask 8 the third lanes at z 14 / 241; curve shapes 44400..44412. Offline: 1,638 compiles in 7
+  languages, 60 + 32 seam checks (`owlanes_seams.py`) with 0 problems.
+- AVB end kind 12 / BVB `bvow`: chosen on an edit when `owb_capable` (2 / 3 twin runs, every cell with its one-way
+  form, so never with a crossing under the deck) and the far side converts (`avl_band_ok` / `bv_takes`); at a load
+  only when the ramps already hold one-way forms. No merge / split; avenue slope rows convert one-way; boulevard slope
+  columns get BVS's sloped outer and the twins 33612..33615 (`bvbw`, art of 27108..27111, lanes 14 / 241). SPB writes
+  the one-way forms only when every ramp of the group is marked and the land past each ramp is one-way; a half-marked
+  group re-decides its marked ends once (heal); a ramp whose mark changes widens SPB's pass box. Off:
+  SC3NETMOD_OWDECK=0.
+
 ### 5.2 The rule (`re/harness/src/sc3netmod_spbridge.c`)
 
 See the file header. In short: after every ROAD retile pass and once after a city load (RBT's hooks, after AVL), every

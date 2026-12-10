@@ -283,7 +283,7 @@
     },
     "boulevard_slope_lines": {
       "type": "array",
-      "items": {"type": "string", "pattern": "^(bvs (o [0-9]+ [0-9]+ [0-3]|m [0-9]+ [0-9]+)|bvn [01]( [0-9]+){6}|bv[rq] [0-9]+ [0-9]+ [0-4]|bvu [0-9]+ [0-9]+ [0-4] [0-9]+|bvo [01]( [0-9]+){9}|bvo [23]( [0-9]+){12}|bvb [0-9]+ [0-9]+ [0-9]+)$"},
+      "items": {"type": "string", "pattern": "^(bvs (o [0-9]+ [0-9]+ [0-3]|m [0-9]+ [0-9]+)|bvn [01]( [0-9]+){6}|bv[rq] [0-9]+ [0-9]+ [0-4]|bvu [0-9]+ [0-9]+ [0-4] [0-9]+|bvo [01]( [0-9]+){9}|bvo [23]( [0-9]+){12}|bvb [0-9]+ [0-9]+ [0-9]+|bvbw [0-9]+ [0-9]+)$"},
       "description": "Task avslope: raw sc3netmod table lines of the BVS part of the BV block (sc3netmod_bvs.c): `bvs o <piece> <slope piece> <side>` the sloped outer carriageway of a boulevard (lanes toward world side <side> at state 0), `bvs m <piece> <slope piece>` the sloped middle; the slope piece one of 11202 / 11201 / 32 / 31, the pieces ROAD variants of it from this package. BV writes them on boulevard cells that stand on a legal slope. Task orthfix BVXING: `bvo <0|1> <9 pieces>` the opening box of a diagonal avenue leaving a boulevard (orthfix), `bvr <piece> <base> <side>` a twin of a Protected crossing piece (69 / 67 / 11258 / 15098) for a boulevard crossing it, side 0..3 = an outer row whose lanes run toward world side <side> at state 0, 4 = the middle row."
     },
     "crossing_lines": {
@@ -298,7 +298,7 @@
     },
     "onepiece_lines": {
       "type": "array",
-      "items": {"type": "string", "pattern": "^spb [0-9]+ [0-9]+ [123] [xz]$"},
+      "items": {"type": "string", "pattern": "^spb [0-9]+ [0-9]+ [1-8] [xz]$"},
       "description": "Stream spbridge: raw sc3netmod table lines of the SPB block (sc3netmod_spbridge.c, re/analysis/BRIDGE_TYPES.md 5): `spb <variant> <base> <mask> <axis>` = a ROAD variant of the road bridge piece <base> (a deck along x or z) whose side A (mask 1: the edge v = 0 / u = 0 in slot 0), side B (2) or both (3) is open: no railing, tower leg, truss or cables there. SPB writes them on parallel road bridges side by side, so the rows draw as one deck."
     },
     "tunnel_twin_lines": {
