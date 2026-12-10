@@ -15,6 +15,18 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Released 2026-12-10: `sc3mods-2026-12-09` (GitHub + LAN)
+
+Target `c9acabe0`, one zip (985,322,418 bytes, SHA-256 bf2833d8...25cbbdcf, matches the asset digest), 12-08b marked
+superseded. LAN serves label 2026-12-09 (166 of 166 changed files verified). Record: `verify/mods_release_1209/RESULTS.md`.
+Contains round 2026-12-09 parts 1 to 3 (panel in the bar, building panel, FTSLOTWRAP, HWFORK, bridge chooser + price +
+total, underpass 0.4.0, mpforce protocol 2, FBPIPEMOVE, garbage graph, tunnel highlight, Puente window speed, preview
+reasons). Forum post (12-08 + 12-08b + 12-09 merged, the 12-08b post was never posted): local
+`verify/mods_release_1209/simtropolis_post_1209.html` + `_links.html`, owner posts it.
+Release-step notes: the stager does not ship `mods
+etmodridgepick` (added by `work/add_bridgepick.py`); the zip grew
+to 985 MB because each optional look carries every sprite container.
+
 ## Round 2026-12-09: owner feedback on 12-08b (merged on main, NOT released)
 
 Brief: `re/sessions/ROUND_2026-12-09_owner_feedback.md`. All five streams merged, all 13 DLLs build.
