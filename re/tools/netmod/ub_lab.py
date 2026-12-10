@@ -69,6 +69,32 @@ function hold(on) {
   }
   return {held: !!HOLD};
 }
+function swap(j) {
+  /* underbridge3: replace the surface occupant of cells with piece id.state at altitude alt (the calls fbx_make uses:
+     manager vt+0x48 new occupant {0xc14f8955, id, st}, old vt+0x74, layer vt+0x48 remove, new vt+0xec position, layer
+     vt+0x3c insert, manager+0x34 vt+0x3c notify). j.c = [[x, z, id, st, alt], ...] */
+  var out = [], lay = MGR.add(0x3c).readPointer(), note = MGR.add(0x34).readPointer();
+  var mk = new NativeFunction(MGR.readPointer().add(0x48).readPointer(), 'uint8', ['pointer', 'pointer', 'uint32', 'uint32', 'uint32'], {abi: 'thiscall', exceptions: 'propagate'});
+  var get = new NativeFunction(lay.readPointer().add(0x78).readPointer(), 'uint8', ['pointer', 'pointer', 'pointer'], 'thiscall');
+  j.c.forEach(function (q) {
+    var cell = Memory.alloc(12), po = Memory.alloc(4), pn = Memory.alloc(4), r = {x: q[0], z: q[1]};
+    cell.writeS32(q[0] << 8); cell.add(4).writeS32(q[1] << 8); cell.add(8).writeS32(0); po.writePointer(ptr(0)); pn.writePointer(ptr(0));
+    if (!get(lay, cell, po) || po.readPointer().isNull()) { r.err = 'empty'; out.push(r); return; }
+    var old = po.readPointer();
+    if (!mk(MGR, pn, 0xc14f8955, q[2], q[3]) || pn.readPointer().isNull()) { r.err = 'make'; out.push(r); return; }
+    var nw = pn.readPointer();
+    vfn(old, 0x74, 'uint8', [], 1)(old);
+    vfn(lay, 0x48, 'uint8', ['pointer'], 1)(lay, old);
+    var pos = Memory.alloc(12); pos.writeS32(q[0] << 8); pos.add(4).writeS32(q[1] << 8); pos.add(8).writeS32(q[4] << 8);
+    vfn(nw, 0xec, 'uint8', ['pointer'], 1)(nw, pos);
+    r.ok = vfn(lay, 0x3c, 'uint8', ['pointer'], 1)(lay, nw);
+    var f = Memory.alloc(4); f.writeU32(0);
+    vfn(note, 0x3c, 'void', ['int32', 'int32', 'pointer'], 1)(note, q[0], q[1], f);
+    vfn(nw, 8, 'uint32', [], 1)(nw); vfn(old, 8, 'uint32', [], 1)(old);
+    out.push(r);
+  });
+  return {r: out};
+}
 function setv(j) {
   var f = new NativeFunction(ntw.add(0x1a581), 'void', ['pointer', 'int32', 'int32', 'uint32'], {abi: 'thiscall', exceptions: 'propagate'});
   for (var i = 0; i < j.v.length; i++) f(MGR, j.v[i][0], j.v[i][1], j.v[i][2]);
@@ -135,6 +161,7 @@ DISPATCH = r"""
   if (j.kind === 'init') { if (!MGR) MGR = netmgr2(); return {mgr: '' + MGR}; }
   if (j.kind === 'hold') return hold(j.on);
   if (j.kind === 'setv') return setv(j);
+  if (j.kind === 'swap') return swap(j);
   if (j.kind === 'getv') return getv(j);
   if (j.kind === 'cellsa') return cellsa(j);
   if (j.kind === 'mode') return mode(j);
@@ -505,11 +532,16 @@ def main(argv):
             for c in p["cases"]:
                 c["order"] = "b"
                 c["id"] += "-b"
-        if "--rail-bridges" in argv:      # rail bridges with a road under (the bridge is rail, the cross is road)
+        if "--rail-bridges" in argv:      # rail bridges with a road under (the bridge is rail, the cross is road);
+            # underbridge3: with --nets given, the networks under are kept (rail = rail under a rail deck)
+            keep = "--nets" in argv
+            seen = set()
             for c in p["cases"]:
                 c["bridge"] = "rail"
-                c["net"] = "road"
-                c["id"] = c["id"].rsplit("-", 1)[0] + "-railbridge"
+                if not keep:
+                    c["net"] = "road"
+                c["id"] = c["id"].rsplit("-", 1)[0] + ("-%s" % c["net"] if keep else "") + "-railbridge"
+            p["cases"] = [c for c in p["cases"] if not (c["id"] in seen or seen.add(c["id"]))]
         json.dump(p, open(argv[2], "w"), indent=1)
         print("%d cases -> %s" % (len(p["cases"]), argv[2]))
     elif cmd == "run":

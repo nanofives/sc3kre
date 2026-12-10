@@ -220,6 +220,20 @@ static int fb_refuse(BYTE *mgr, int reason, const char *detail, int a, int b) {
  * runs before the stock drag and refuses with a reason; the ground of a crossing cell may be cut or filled by up to
  * SC3NETMOD_UBADJ (2) units to reach a drop the look has art for; a road under a 2- or 3-row bridge crosses every row;
  * SPB treats a crossing as its look (one-piece forms of the crossings, sc3netmod_spbridge.c). */
+/* Round 5 (stream underbridge3, 2026-12-10). Owner items 9 and 11.
+ * RAIL UNDER A RAIL DECK (SC3NETMOD_UBRSAME=0: off): fbx_cross answered 0 for a rail drag on a rail deck (only road had
+ * the same-network crossing), so the rail was built on both sides with the stock dead ends 18000 and the deck kept
+ * (measured, ub_lab: "stops" on 16002 / 16003, both axes; owner_09's "tunnel portals" are those dead ends). Now, when
+ * bridge_underpass 0.5.0 has `ubx` lines for the rail decks with net 2, a rail drag ACROSS a rail deck crosses it like a
+ * road under a road deck: the crossing is a RAIL variant of the deck piece at the deck's state, with train lanes
+ * straight on both axes (ub_art.py rail_same_spec), and a rail drag across a rail pier (90 / 91) is refused (r_pier).
+ * TRIMMED PIERS (SC3NETMOD_UBTRIM=0: off): every column frame rests at the column's own height = the deck surface, and a
+ * forced land bridge puts the deck surface 2 below the ground (fb_deck_rule), so a column reached 2+ units into the
+ * ground; its lower part landed on the cells in front of it: painted over a first-pass road (the road under the bridge),
+ * painted over by the sorted crossing cell (owner_11, reproduced on the statues bridge, 4 views). After a crossing is
+ * written, each column beside it along the deck becomes the `ubp` trimmed column of its look for drop = the lowest of
+ * its 4 vertices - its height (the same frames cut at that height, so nothing of it lies under the ground), written
+ * at its own state and height; SPB then gives it its one-piece form (g_spb_xdeck maps it to its column look). */
 typedef struct { WORD span, axis, net, look; } FbDeck;   /* span = the deck piece (stock or variant), axis 0 = along x,
                                                             net 1 road / 2 rail deck, look = the look its crossings use */
 #define FBX_MAX 2048
@@ -233,6 +247,13 @@ static FbUbx g_ubx[UBX_MAX];
 static int g_ubx_n, g_ubx_legacy;
 static int g_fb_adj = 2;                 /* SC3NETMOD_UBADJ: the most a crossing cell's ground is cut or filled */
 static int g_fbx_same_on;
+static int g_fbx_rsame_on;               /* round 5: rail under a rail deck (art present and SC3NETMOD_UBRSAME not 0) */
+typedef struct { WORD x, look; BYTE drop; } FbUbp;   /* round 5: trimmed column x = column look cut at drop */
+#define UBP_MAX 1024
+static FbUbp g_ubp[UBP_MAX];
+static int g_ubp_n, g_ubtrim_on = -1;
+static WORD g_ubp_of[65536];             /* trimmed column id -> its column look */
+static volatile LONG g_fbx_n_trim;
 static const WORD g_fb_decks[][3] = {    /* the stock deck pieces of the Bridges records: id, axis, network */
     {88, 0, 1}, {11268, 0, 1}, {11269, 0, 1}, {82, 0, 1}, {81, 0, 1}, {11266, 0, 1}, {11301, 0, 1}, {11302, 0, 1},
     {11303, 0, 1}, {11304, 0, 1}, {18069, 0, 1}, {18059, 0, 1}, {18061, 0, 1}, {18063, 0, 1}, {18065, 0, 1},
@@ -273,6 +294,17 @@ static void fbx_read_ubx(void) {      /* the ubx lines of every table (table_rea
             unsigned long x, look, dst, unet, drop;
             char *q = line;
             while (*q == ' ' || *q == '\t') q++;
+            if (!strncmp(q, "ubp ", 4)) {   /* round 5: ubp <trimmed column> <column look> <drop> */
+                if (sscanf(q + 4, "%lu %lu %lu", &x, &look, &drop) != 3 || !x || x > 0xffff || !g_base[x] || !look ||
+                    look > 0xffff || drop < 1 || drop > 7)
+                    logf("### forcebridge under: %s: bad ubp line '%s'", fd.cFileName, q);
+                else if (g_ubp_n < UBP_MAX) {
+                    g_ubp[g_ubp_n].x = (WORD)x; g_ubp[g_ubp_n].look = (WORD)look; g_ubp[g_ubp_n].drop = (BYTE)drop;
+                    g_ubp_of[x] = (WORD)look;
+                    g_ubp_n++;
+                }
+                continue;
+            }
             if (strncmp(q, "ubx ", 4)) continue;
             if (sscanf(q + 4, "%lu %lu %lu %lu %lu", &x, &look, &dst, &unet, &drop) != 5 || dst > 3 ||
                 (unet != 1 && unet != 2) || drop > 7 || !x || x > 0xffff || !g_base[x])
@@ -320,7 +352,14 @@ static void fbx_build(void) {
         if (k < 0) continue;
         g_spb_xdeck[g_ubx[i].x] = g_ubx[i].look;
         g_spb_xst[g_ubx[i].x] = (BYTE)(g_ubx[i].unet != g_fbx[k].net ? g_ubx[i].dst + 1 : 0);
+        if (g_fbx[k].net == 2 && g_ubx[i].unet == 2) g_fbx_rsame_on = 1;   /* round 5: rail-under-rail art present */
     }
+    if (g_fbx_rsame_on && env_off("SC3NETMOD_UBRSAME")) g_fbx_rsame_on = 0;
+    for (i = 0; i < g_ubp_n; i++) g_spb_xdeck[g_ubp[i].x] = g_ubp[i].look;   /* round 5: a trimmed column = its look */
+    g_ubtrim_on = g_ubp_n && !env_off("SC3NETMOD_UBTRIM");
+    logf("forcebridge under: rail under a rail deck %s; trimmed columns beside a crossing %s (%d ubp line(s))",
+         g_fbx_rsame_on ? "on" : env_off("SC3NETMOD_UBRSAME") ? "off (SC3NETMOD_UBRSAME=0)" : "off (no art: bridge_underpass < 0.5.0)",
+         g_ubtrim_on ? "on" : g_ubp_n ? "off (SC3NETMOD_UBTRIM=0)" : "off (no ubp lines)", g_ubp_n);
     logf("forcebridge under: %d deck piece(s) (stock decks and their variants), %d crossing(s) from %s", g_fbx_n, g_ubx_n,
          n0 ? "the ubx lines (bridge_underpass 0.4.0)" : "the fixed 0.3.0 ids (no ubx lines: stock decks only)");
 }
@@ -384,7 +423,7 @@ static int fbx_find(DWORD id) {
 static int fbx_cross(int k, DWORD net) {
     if (k < 0) return 0;
     if (g_fbx[k].net != net) return 1;
-    return (net == 1 && g_fbx_same_on) ? 2 : 0;
+    return ((net == 1 && g_fbx_same_on) || (net == 2 && g_fbx_rsame_on)) ? 2 : 0;   /* round 5: rail under rail */
 }
 /* the step from cell (px, pz) to deck cell (x, z) of deck k runs across the deck (not along it) */
 static int fbx_across(int k, int px, int pz, int x, int z) {
@@ -432,6 +471,62 @@ static int fbx_is_net(BYTE *mgr, int x, int z, int net) {
     return r != 0;
 }
 
+/* round 5: the trimmed column of column look `look` for drop (the deepest one at or below drop), 0 = none */
+static DWORD fbx_trim_id(WORD look, int drop, int *dp) {
+    int i, best = 0;
+    DWORD id = 0;
+    for (i = 0; i < g_ubp_n; i++)
+        if (g_ubp[i].look == look && g_ubp[i].drop <= drop && g_ubp[i].drop > best) { best = g_ubp[i].drop; id = g_ubp[i].x; }
+    if (dp) *dp = best;
+    return id;
+}
+/* round 5: the columns beside crossing cell (x, z) along the deck axis become trimmed columns cut at the ground */
+static void fbx_trim(BYTE *mgr, int x, int z, int axis) {
+    int s;
+    if (g_ubtrim_on <= 0) return;
+    for (s = -1; s <= 1; s += 2) {
+        int cx = axis ? x : x + s, cz = axis ? z + s : z, c, lo = 255, h = -1, dp = 0, ok = 0;
+        void *layer = *(void **)(mgr + 0x3c), *old = NULL, *nw = NULL, *note = *(void **)(mgr + 0x34);
+        long id = fbx_cell(mgr, cx, cz, &old);
+        WORD look;
+        DWORD tid = 0, st = 0;
+        BYTE f = 0;
+        int pos[3];
+        if (id < 0 || !old) continue;
+        if (!fb_col_net((DWORD)id)) { ((PFN_FbRel)VT(old, 8))(old, 0); continue; }
+        look = g_spb_base[id] ? g_spb_base[id] : (WORD)id;        /* a one-piece form -> its look */
+        if (g_ubp_of[look]) look = g_ubp_of[look];                /* already trimmed -> its column look */
+        __try {
+            h = (int)(((PFN_FbV)VT(old, 0xc0))(old, 0) & 0xff);
+            st = *(DWORD *)((BYTE *)old + 0x10) >> 30;
+            for (c = 0; c < 4; c++) {
+                BYTE b = 0;
+                if (((PFN_FbAlt)g_fb_alt)(mgr, 0, cx + (c & 1), cz + (c >> 1), &b) && b < lo) lo = b;
+            }
+            tid = lo < 255 && lo - h >= 1 ? fbx_trim_id(look, lo - h, &dp) : 0;
+            if (!tid || tid == (DWORD)id || (g_spb_base[id] && g_spb_base[id] == tid)) tid = 0;
+            else if (!((PFN_FbMk)VT(mgr, 0x48))(mgr, 0, &nw, 0xc14f8955, tid, st) || !nw) {
+                logf("### forcebridge under: (%d,%d) trimmed column %lu.%lu not made", cx, cz, tid, st);
+            } else if (!((PFN_Fb0)VT(old, 0x74))(old, 0)) {
+                logf("### forcebridge under: (%d,%d) column %ld not removable", cx, cz, id);
+            } else {
+                ((PFN_Fb1)VT(layer, 0x48))(layer, 0, old);
+                pos[0] = cx << 8; pos[1] = cz << 8; pos[2] = h << 8;
+                ((PFN_Fb1)VT(nw, 0xec))(nw, 0, pos);
+                ok = ((PFN_Fb1)VT(layer, 0x3c))(layer, 0, nw) != 0;
+                ((PFN_FbNote)VT(note, 0x3c))(note, 0, cx, cz, &f);
+            }
+            if (nw) ((PFN_FbRel)VT(nw, 8))(nw, 0);
+            ((PFN_FbRel)VT(old, 8))(old, 0);
+        } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 0; tid = 1; logf("### forcebridge under: (%d,%d) column trim faulted", cx, cz); }
+        if (tid) {
+            if (ok) InterlockedIncrement(&g_fbx_n_trim);
+            logf("forcebridge under: (%d,%d) column %ld.%lu (height %d, ground %d) -> trimmed %lu (cut %d) %s", cx, cz, id, st,
+                 h, lo, tid, dp, ok ? "written" : "NOT written");
+        }
+    }
+}
+
 /* write the crossing on deck cell (x, z); deck = the deck surface (-1: the occupant's own height). Round 4: the crossing
    follows the piece the cell holds NOW (its look and state, so a family switched after the order-b check, a one-piece
    form or any decorated look is handled), the network under (same = a road under a road deck) and the drop */
@@ -450,7 +545,7 @@ static int fbx_make(BYTE *mgr, int x, int z, int k, int deck, int same) {
             ost = *(DWORD *)((BYTE *)old + 0x10) >> 30;
             if (deck < 0) deck = (int)(((PFN_FbV)VT(old, 0xc0))(old, 0) & 0xff);
             ((PFN_FbAlt)g_fb_alt)(mgr, 0, x, z, &alt);
-            unet = same ? 1 : (d->net == 1 ? 2 : 1);
+            unet = same ? d->net : (d->net == 1 ? 2 : 1);   /* round 5: same = the deck's network (rail under rail) */
             vid = g_fbx_stock ? 69 : fbx_cross_id(kk, (int)ost, unet, (int)alt - deck);
             st = same ? ost : (DWORD)(d->axis ^ (d->net == 2));
         }
@@ -473,6 +568,7 @@ static int fbx_make(BYTE *mgr, int x, int z, int k, int deck, int same) {
     InterlockedIncrement(ok ? &g_fbx_n_made : &g_fbx_n_fail);
     logf("forcebridge under: (%d,%d) %ld.%lu -> crossing %lu.%lu (ground %u, deck %d) %s", x, z, id, ost, vid, st, alt, deck,
          ok ? "written" : "NOT written");
+    if (ok && kk >= 0) fbx_trim(mgr, x, z, g_fbx[kk].axis);      /* round 5: the columns beside it end at the ground */
     return ok;
 }
 /* SPB pass over the crossings just written (one-piece forms of the crossings, the twin rows) */
@@ -536,7 +632,7 @@ static int fbx_bridgeish(BYTE *mgr, int x, int z) {
 }
 static int fbx_col_across(BYTE *mgr, DWORD net, DWORD *pts, DWORD cnt, DWORD i) {
     int x, z, dx, dz, j;
-    if (net != 1 || !g_fbx_same_on || cnt < 2) return 0;
+    if (!((net == 1 && g_fbx_same_on) || (net == 2 && g_fbx_rsame_on)) || cnt < 2) return 0;   /* round 5: rail */
     j = i > 0 ? (int)i - 1 : (int)i + 1;
     x = (int)pts[3 * i] >> 8; z = (int)pts[3 * i + 1] >> 8;
     dx = x - ((int)pts[3 * j] >> 8); dz = z - ((int)pts[3 * j + 1] >> 8);
@@ -700,6 +796,10 @@ static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD 
             int dnet = g_fbx[deck[j].k].net;
             for (q = j; q <= j1; q++) fbx_make(mgr, deck[q].x, deck[q].z, deck[q].k, deck[q].h, deck[q].same);
             fbx_spb(mgr, dnet, x0 < x1 ? x0 : x1, z0 < z1 ? z0 : z1, x0 > x1 ? x0 : x1, z0 > z1 ? z0 : z1);
+            /* round 5: the slope ends beside the crossing (SLE) were chosen during the stock drag, while the deck cell
+               was still a deck (road ends there): measured, 27007 / 27010 at (13,21) / (13,23) beside a road under a
+               rail deck, SLE's load pass then laid 11201 (road both ends). The pass again now that the crossing is road */
+            if (g_sle_on) sle_run(mgr, x0 < x1 ? x0 : x1, z0 < z1 ? z0 : z1, x0 > x1 ? x0 : x1, z0 > z1 ? z0 : z1, "under");
         } else logf("forcebridge under: (%d,%d) deck crossed but the network is not on both sides after the drag: no "
                     "crossing", deck[j].x, deck[j].z);
         j = j1 + 1;
@@ -749,7 +849,8 @@ static char __fastcall ub_rail_pred(void *pred, void *edx, void *occ) {
     if (r || !occ || ret < g_ub_cell0 || ret >= g_ub_cell1 || !g_fbx_on || fb_mp_drag_off()) return r;
     __try { id = ((PFN_FbId)g_fbx_id)(occ) & 0xffff; } __except (EXCEPTION_EXECUTE_HANDLER) { return r; }
     k = fbx_find(id);
-    if ((k >= 0 && g_fbx[k].net == 1) || fb_col_net(id) == 1) {
+    if ((k >= 0 && g_fbx[k].net == 1) || fb_col_net(id) == 1 ||
+        (g_fbx_rsame_on && ((k >= 0 && g_fbx[k].net == 2) || fb_col_net(id) == 2))) {   /* round 5: rail under rail */
         InterlockedIncrement(&g_ub_n_rpass);
         return 1;
     }
@@ -772,12 +873,14 @@ static int fbx_keep(BYTE *mgr, int x, int z, int net) {
              && ((PFN_Fb2)VT(mgr, 0x14c))(mgr, 0, (DWORD)other, o);
         if (!ok && net == 1 && g_fbx_same_on && id == 29 && st == (DWORD)(1 - g_fb_axis)   /* round 3: road under road */
             && ((PFN_Fb2)VT(mgr, 0x14c))(mgr, 0, 1, o)) ok = same = 1;
+        if (!ok && net == 2 && g_fbx_rsame_on && id == 44 && st == (DWORD)(1 - g_fb_axis)  /* round 5: rail under rail */
+            && ((PFN_Fb2)VT(mgr, 0x14c))(mgr, 0, 2, o)) ok = same = 1;
     } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 0; }
     ((PFN_FbRel)VT(o, 8))(o, 0);
     if (!ok) return 0;
     g_fb_under[g_fb_nunder].x = x; g_fb_under[g_fb_nunder].z = z; g_fb_under[g_fb_nunder].k = -1;
     g_fb_under[g_fb_nunder].same = same;
-    g_fb_under[g_fb_nunder].unet = same ? 1 : other;
+    g_fb_under[g_fb_nunder].unet = same ? net : other;
     g_fb_nunder++;
     return 1;
 }
@@ -1785,6 +1888,7 @@ static char fb_forced_core(BYTE *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DW
     if (!r && g_fb_nunder) {
         for (k = 0; k < g_fb_nunder; k++) fbx_make(mgr, g_fb_under[k].x, g_fb_under[k].z, g_fb_under[k].k, g_fb_surf, g_fb_under[k].same);
         fbx_spb(mgr, (int)g_fbx[g_fb_under[0].k].net, x0, z0, x1, z1);
+        if (g_sle_on) sle_run(mgr, x0, z0, x1, z1, "under");   /* round 5: slope ends beside the crossings */
     }
     if (r && snap) {
         for (z = z0; z <= z1; z++) for (x = x0; x <= x1; x++) {
@@ -2218,6 +2322,8 @@ static void forcebridge_stats(void) {
              " under-crossings=%ld under-failed=%ld pier-refusals=%ld approach-refusals=%ld water-drags-lifted=%ld",
              g_fb_n_forced, g_fb_n_refused, g_fb_n_stock, g_fb_n_water, g_fb_n_alt, g_fb_n_keep, g_fb_n_restored, g_fbx_n_made,
              g_fbx_n_fail, g_fbx_n_pier, g_fb_n_pipes, g_fbw_n_lift);
+    if (g_fbx_n_trim)   /* round 5 (underbridge3) */
+        logf("stats(forcebridge under): trimmed-columns=%ld", g_fbx_n_trim);
     if (g_fbpm_n_moves || g_fbpm_n_fail)
         logf("stats(forcebridge pipemove): bridges-with-moved-pipes=%ld cells-moved=%ld relay-incomplete=%ld",
              g_fbpm_n_moves, g_fbpm_n_cells, g_fbpm_n_fail);

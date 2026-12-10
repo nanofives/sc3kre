@@ -290,6 +290,30 @@ Found on the way, not changed:
   traced]. The rect only grows, the vertices FUN_100077e7 checks are the ones terrain vt+0x144 marks, and towers and
   lamps along z passed through it on the same map, so no refusal was traced to it.
 
+### 4h. Round 8 (stream underbridge3, 2026-12-10): rail under rail decks, stock arch / long looks, trimmed columns
+
+Owner items 9, 10, 11 of round 12-10. Evidence, lab data and pictures: `verify/underbridge3/RESULTS.md`.
+
+| item | cause (measured) | change |
+|---|---|---|
+| 9 "can't place underneath tunnel rail" | `fbx_cross` answered 0 for a rail drag on a rail deck (same-network crossings existed for road only, FBSAME), so the rail was laid on both sides with the stock dead ends 18000 (the "tunnel portals" of owner_09) and the deck 16002 / 16003 kept: ub_lab "stops" on both axes, every height; a rail drag across a rail pier 90 / 91 stopped instead of the column refusal | `UBRSAME` (`SC3NETMOD_UBRSAME=0` off, on when bridge_underpass has rail-deck `ubx` lines with net 2): a rail drag ACROSS a rail deck crosses it like a road under a road deck; the crossing is a RAIL variant of the deck piece at its state (ids 34512..34527 under 16002, 34544..34559 under 16003, drops 0..3 with one-piece forms), train lanes straight on both axes: the deck's own line at 1885 - 256 x drop (new VPATHATT curves, shapes 35990..35995 for drops 1..3), the under line at 79 (stock 44 curves); `fbx_col_across` and the Rail tool predicate (vtable 0x1002c57c +0xc, only inside FUN_10010731) cover rail piers / rail decks, so a rail drag across a rail pier is refused (r_pier); order b keeps a rail straight 44 under a forced rail bridge |
+| 10 "this bridge doesn't let me place road underneath" | the stock arch and long suspension looks (reachable through the bridge chooser, BRIDGEPICK) had no crossing art: refused r_ulook (0.4.0 shipped tier A only) | tier B of `ub_art.py` shipped in its fixed LOOKS slots (34576..35535): every arch deck 18059..18070 and long deck 11266 / 11301..11304 / 16048 / 16050..16053 (state 0 and the long decks' state 2), road and rail under, the two deepest drops (arch 2, 3; long 1, 2; UBADJ cut / fill reaches the others), no one-piece forms |
+| 11 "bridge pillar texture glitches when there's a road going underneath" | every column frame (87, 11265, 83, 11275, 90, 91, the decorated / viaduct columns, 11300 / 16049, 18057 / 18067 / 18058 / 18068) rests at the occupant's height = the deck surface (bottom pixel on the alt-0 footprint, `ub_art.py` frames); a forced land bridge puts the deck surface 2 below the ground (`fb_deck_rule`), so the column reached 2+ units into the ground and its lower part landed on the cells in front: painted over a first-pass road (draw flag 0x80, NET_ART.md 8.1), painted over by the sorted crossing cell (owner_11, reproduced on the statues deck, 4 views) | `UBTRIM` (`SC3NETMOD_UBTRIM=0` off): after a crossing is written (`fbx_make`, both orders), each column beside it along the deck becomes the `ubp` trimmed column of its look for cut = the lowest of its 4 vertices - its height (1..3), written at its own state and height with the stock occupant calls; the trimmed frames are the column's own frames with every pixel under the ground at that cut removed (ground columns: the pixels less than cut units above the column's lowest pixel; every column: the pixels below the cell's front edge raised by cut). Ids 35536 + 16 p + 4 (cut - 1) + form, 22 columns x 3 cuts, one-piece forms for the 16 tier A columns (210 pieces). SPB counts a trimmed column as its column look (`g_spb_xdeck`) |
+| found: slope ends beside a crossing | SLE chose the slope pieces beside the crossing during the stock drag, while the deck cell was still a deck (road ends there): 27007 / 27010 at build, SLE's load pass then laid 11201 (measured on reload, 4 cells) | `sle_run` over the crossing's cross line right after the crossing is written (both orders) |
+
+Found on the way, not changed (an engine / sprite-cache matter, reported to the orchestrator): after a long lab session
+(50 forced bridges over trees, about 60 view rotations) some tree cells (SIMGEOM occupants) drew pieces of a long
+suspension deck on top of their palm, the same pixels after any camera path. Not the art of this package and not its
+pieces: swapping the three crossings / trimmed tower next to the site back to stock pieces (same occupant calls) left
+them; the same city saved and reloaded with the same overlay showed none. [UNCERTAIN: the mechanism; a freed sprite image
+reused by a later decode, the refcount area of the SPR_IMGREF fix, fits but was not traced.]
+
+Not covered: the six material looks (bridge_mat_*, extras) still refuse with r_ulook: with their one-piece forms they need
+about 1,976 ids (the grant has 464 left after 0.5.0). Rail
+trips (SimTransit type 4 nodes) take the ring scan, not the turn matrix, so a rail trip may step between the deck line and
+the under line at a rail-under-rail crossing as at a stock rail junction (LANEDENSITY honours road nodes only); the
+animated trains follow the straight lanes.
+
 ## 5. Multiplayer
 
 Since stream mpforce (2026-12-09, MP_COMMANDS.md section 8): the `net` record carries the recording PC's mode, the bridge
