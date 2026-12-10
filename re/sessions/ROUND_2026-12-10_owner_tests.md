@@ -26,3 +26,14 @@ asks. Owner pictures (local only, never commit): `verify/round1210/owner_NN.png`
 | undotrace | 6, 7 (trace): undo of avenue / boulevard bridges leaves bridge pieces |
 | avtunnel | 8: twin tunnel portal art for avenue / boulevard tunnels |
 | underbridge3 | 9, 10, 11: rail under rail bridges, road under stock arch (and long suspension), pier art over a road |
+
+## Follow-up 2026-12-10 (owner, after the merges)
+
+Owner, verbatim: "did you fix underneath bridges avenues textures?" / "also you need to work on avenue tunnels, they should be wider and have a dedicated texture".
+
+| stream | item |
+|---|---|
+| avunder | avenue / boulevard rows passing UNDER a bridge: the crossing cells draw as plain two-way road (no avenue markings, median, one-way lanes) |
+| avtunnel2 | avenue / boulevard tunnels: one wider portal spanning the rows with dedicated painted art (tunnel_twin 0.1 only blanks the stock wings) |
+
+Note for children: art in `dev/<name>/wt/re/tools/netmod/examples/*/art` is HARD-LINKED to MAIN except `bridge_underpass` and `tunnel_twin` (real copies). Never rewrite a hard-linked file in place: delete it first, or write to a new file.
