@@ -27,6 +27,7 @@ front slot's face lies on 64's -v side, so 63 a = the last cell, 63 b = cell 0.
     py -3.12 re/tools/netmod/widetun_paint.py build <package dir>          # art/<id>/[l1_]z<z>_r<r>.png + anchors.json
     py -3.12 re/tools/netmod/widetun_paint.py sheet <out.png> [--zoom Z] [--style single|divider]
                                                                            # offline composites, 4 views x 2 axes
+    --look stock (default, tunnel_twin 2.1: stock textures, grain, palette) | clean (the 2.0 render, for comparison)
 """
 import json
 import math
@@ -39,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import netart  # noqa: E402
+import lanelines  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
 ZOOMS, ROTS = 5, 4
@@ -51,28 +53,56 @@ SS = 4                                      # supersamples per pixel side
 UF = 0.45            # headwall front face
 UB = 0.56            # headwall back face (the box top behind it)
 H_TOP = 31.5         # box top = stock
-H_WALL = 39.0        # headwall top (a parapet above the box; highest pixel still below the stock frame's top)
-H_COPE = 2.0         # coping band height on the headwall front
 COPE_OUT = 0.03      # coping overhang in front of the headwall
-A_END = 0.13         # end pier width (outer edge to the opening)
-H_OPEN = 27.0        # crown of the opening
-E_SPRING = 10.0      # springing line of the arch (vertical jambs below)
-BAND_V, BAND_E = 0.085, 4.0   # stone ring round the opening (voussoirs)
 WING_T = 0.075       # retaining wall thickness
 WING_STEPS = ((0.31, UF, 24.0), (0.18, 0.31, 15.5), (0.05, 0.18, 7.5))   # (u0, u1, top) stepped wing wall
 MED_H = 3.0          # raised median kerb height
 BAR_H = 7.0          # median barrier height (Boulevard middle)
 
+# Two looks. "clean" = tunnel_twin 2.0 (stream avtunnel2): parapet above the box, thin flat ring, ashlar courses,
+# bright lamps and glow. "stock" = tunnel_twin 2.1 (stream tunart, owner 2026-12-11: "tunnel texture looks good but
+# i feel it has lost a little bit of the feel of the original sc3 textures"): the stock portal's proportions (headwall
+# top at the box top + a ledge, the ring's outer crown near the box top, opening crown ~ 2/3 of the box: stock 64
+# slot 0 at zoom 4, crown of the mouth e ~ 20..22, ring crown ~ 31), a thick ring standing in front of the wall, and
+# every surface textured from the stock frames of the same zoom (see Look), then quantised to the stock palette.
+GEOM = {
+    "clean": dict(H_WALL=39.0, H_COPE=2.0, A_END=0.13, H_OPEN=27.0, E_SPRING=10.0, BAND_V=0.085, BAND_E=4.0,
+                  RING_OUT=0.0),
+    "stock": dict(H_WALL=33.0, H_COPE=1.5, A_END=0.22, H_OPEN=24.0, E_SPRING=8.0, BAND_V=0.16, BAND_E=7.5,
+                  RING_OUT=0.035),
+}
+LOOK = None
 
-def _opening_mask(v, e, N, a=A_END, h=H_OPEN, es=E_SPRING, grow_v=0.0, grow_e=0.0):
+
+def use_look(look):
+    """switch the module's geometry to one look (globals, read by scene / masks / render_cell)"""
+    global LOOK
+    if look not in GEOM:
+        raise SystemExit("unknown look %r (stock | clean)" % look)
+    LOOK = look
+    globals().update(GEOM[look])
+
+
+use_look("stock")
+
+
+def _opening_mask(v, e, N, a=None, h=None, es=None, grow_v=0.0, grow_e=0.0):
     """inside the wide opening (facade coordinates v across, e up): a basket arch over the whole run, vertical
     jambs up to the springing line es, a half ellipse up to the crown h. grow_* = the ring's outer edge."""
+    a = A_END if a is None else a
+    h = H_OPEN if h is None else h
+    es = E_SPRING if es is None else es
     c = N / 2.0
     hw = c - a + grow_v
     rise = h - es + grow_e
     x = (v - c) / hw
     y = np.clip(e - es, 0, None) / rise
     return (np.abs(x) < 1.0) & (e >= -1.0) & ((e < es) | (x * x + y * y < 1.0))
+
+
+def _ring_mask(v, e, N, style="single"):
+    om = _opening_mask if style == "single" else _divider_mask
+    return _opening_mask(v, e, N, grow_v=BAND_V, grow_e=BAND_E) & ~om(v, e, N)
 
 
 def _divider_mask(v, e, N):
@@ -157,6 +187,165 @@ def _paint_white(tex, z):
     return a[i][:3]
 
 
+def _side_columns(a, L, T, z, u0, u1):
+    """the stock side wedge of 64 slot 0 at zoom z: per screen column between u0 and u1 of its top edge (v = 1,
+    e = H_TOP), the opaque pixels below that edge, top to bottom (RGB float arrays)"""
+    out = []
+    xa = int(math.floor(netart.project(z, u0, 1.0, H_TOP)[0] + L))
+    xb = int(math.floor(netart.project(z, u1, 1.0, H_TOP)[0] + L))
+    W = 8 << z
+    for X in range(xa, min(xb, a.shape[1] - 1) + 1):
+        u = (X + 0.5 - L) * 2.0 / W - 1.0
+        y = netart.project(z, u, 1.0, H_TOP)[1] + T
+        Y = int(math.floor(y)) + 1
+        col = []
+        while Y < a.shape[0] and a[Y, X, 3] > 0:
+            col.append(a[Y, X, :3])
+            Y += 1
+        if len(col) >= 2:
+            out.append(np.array(col, np.float32))
+    return out
+
+
+class Look:
+    """Stock-look materials, all read from stock frames at build time (no game pixels in the repo):
+    - side(e): the stock portal's side face (64 slot 0, plane v = 1, u 0.56 .. 0.96) averaged per height: the shaded
+      wall colour with the stock's own vertical light gradient
+    - lit: the stock front face's sandstone right of the ring (plane u = 0.5, v 0.80 .. 0.97, e 24 .. 30)
+    - grain[z]: that side face at zoom z divided by its 5 x 5 box blur (the stock's pixel grain and streaks without
+      its gradient), tiled mirrored at one stock texel per screen pixel
+    - ring light / body: the low-saturation greys of the stock ring (plane u = 0.45, e 6 .. 31), upper quarter and
+      10..60 % of the luminance order
+    - navy: the stock tunnel mouth (pixels with blue > red + 12 and luminance < 100)
+    - palette[z]: every colour of stock 64 / 63 (both layers, 4 slots), road 29, avenue 11204 and highway 73 at zoom z;
+      the finished frame is mapped to the nearest of them (the stock 8-bit grain and banding)
+    Colours come from zoom 4 (the same art, largest); grain and palette from each zoom's own frames."""
+
+    REF_Z = 4
+
+    def __init__(self, tex):
+        self.tex = tex
+        self._grain, self._pal = {}, {}
+        a, L, T = tex._frame(tex.p64, self.REF_Z, 0)
+        z = self.REF_Z
+        W = 8 << z
+
+        def samp(u, v, e):
+            x, y = netart.project(z, u, v, e)
+            X = np.clip(np.floor(x + L).astype(int), 0, a.shape[1] - 1)
+            Y = np.clip(np.floor(y + T).astype(int), 0, a.shape[0] - 1)
+            return a[Y, X]
+
+        # the stock side face (plane v = 1 in slot 0) is a sloped wedge under the box top's right edge: read it per
+        # screen column, from the top edge down, as a profile over the fraction of the column's height
+        cols = _side_columns(a, L, T, z, 0.52, 0.80)
+        bins = 16
+        acc = np.zeros((bins, 3))
+        cnt = np.zeros(bins)
+        for col in cols:
+            f = np.minimum((np.arange(len(col)) + 0.5) / len(col) * bins, bins - 1).astype(int)
+            np.add.at(acc, f, col)
+            np.add.at(cnt, f, 1)
+        rows = acc / np.maximum(cnt, 1)[:, None]
+        k = np.ones(3) / 3.0
+        rows = np.stack([np.convolve(np.pad(rows[:, c], 1, mode="edge"), k, "valid") for c in range(3)], -1)
+        # fraction 0 = top edge (e = H_TOP), 1 = foot (e = 0)
+        self.side_e = H_TOP * (1.0 - (np.arange(bins) + 0.5) / bins)[::-1]
+        self.side_rows = rows[::-1]
+        V, E = np.meshgrid(np.linspace(0.80, 0.97, 12), np.linspace(24.0, 30.0, 12))
+        lt = samp(np.full_like(V, 0.5), V, E)
+        self.lit = lt[lt[..., 3] > 0][:, :3].mean(0)
+        # ring: the frame's pixels above the e = 6 line of the front plane (u = 0.45; the road in front and the
+        # mouth's floor are below it), left of the side wedge, low saturation, not yellow-brown
+        Hh, Ww = a.shape[:2]
+        YY, XX = np.mgrid[0:Hh, 0:Ww]
+        vv = (XX + 0.5 - L) * 2.0 / W - 0.45
+        ylim = netart.project(z, 0.45, 0.0, 6.0)[1] + vv * W / 4.0 + T
+        xr = netart.project(z, 0.45, 1.0, 0.0)[0] + L
+        sel = (a[..., 3] > 0) & (YY < ylim) & (XX < xr) & (vv > 0)
+        rg = a[sel][:, :3]
+        lum = rg.mean(-1)
+        sat = rg.max(-1) - rg.min(-1)
+        rg = rg[(sat < 45) & (lum >= 95) & (lum <= 205) & (rg[:, 2] >= rg[:, 0] - 6)]
+        order = rg[np.argsort(rg.mean(-1))]
+        n = len(order)
+        self.ring_light = order[int(n * 0.75):].mean(0)
+        self.ring_body = order[int(n * 0.10):int(n * 0.60)].mean(0)
+        px = a[a[..., 3] > 0][:, :3]
+        nv = px[(px[:, 2] > px[:, 0] + 12) & (px.mean(-1) < 100)]
+        self.navy = nv.mean(0)
+        self.white_cache = {}
+
+    def side(self, e):
+        return np.stack([np.interp(e, self.side_e, self.side_rows[:, c]) for c in range(3)], -1)
+
+    def side_gain(self, e):
+        """the stock side face's vertical light profile as a gain around 1 (used, halved, on the lit faces)"""
+        l = self.side_rows.mean(-1)
+        return np.interp(e, self.side_e, l / l.mean())
+
+    def grain(self, z):
+        if z in self._grain:
+            return self._grain[z]
+        a, L, T = self.tex._frame(self.tex.p64, z, 0)
+        cols = _side_columns(a, L, T, z, 0.52, 0.74)
+        ne = min(len(c) for c in cols) if cols else 0
+        nu = len(cols)
+        if ne < 2 or nu < 2:
+            self._grain[z] = np.ones((2, 2))
+            return self._grain[z]
+        lum = np.stack([c[:ne].mean(-1) for c in cols], 1)          # rows down the face, columns along it
+        if nu < 5 or ne < 5:
+            g = np.ones_like(lum)
+        else:
+            p = np.pad(lum, 2, mode="reflect")
+            blur = sum(p[i:i + ne, j:j + nu] for i in range(5) for j in range(5)) / 25.0
+            g = np.clip(lum / np.maximum(blur, 1.0), 0.86, 1.14)
+        self._grain[z] = g
+        return g
+
+    def grain_at(self, z, s, e, amp=1.0):
+        """grain gain at surface coords (s across in tile units, e up in zoom-3 px), one stock texel per pixel"""
+        g = self.grain(z)
+        ne, nu = g.shape
+        W = 8 << z
+
+        def mirror(i, n):
+            k = np.mod(i, 2 * n)
+            return np.where(k < n, k, 2 * n - 1 - k)
+
+        i = mirror(np.floor(s * W / 2.0).astype(int), nu)
+        j = mirror(np.floor(-e * W / 64.0).astype(int), ne)
+        return 1.0 + amp * (g[j, i] - 1.0)
+
+    def palette(self, z):
+        if z in self._pal:
+            return self._pal[z]
+        cols = []
+        for pid, layers in ((64, (0, 1)), (63, (0, 1)), (29, (0,)), (11204, (0,)), (73, (0,))):
+            for layer in layers:
+                fr = netart.stock_frames(pid, layer)
+                for r in range(ROTS):
+                    if (z, r) not in fr:
+                        continue
+                    a = np.asarray(fr[(z, r)][0].convert("RGBA"))
+                    cols.append(a[a[..., 3] > 0][:, :3])
+        pal = np.unique(np.concatenate(cols), axis=0).astype(np.float32)
+        self._pal[z] = pal
+        return pal
+
+    def quantise(self, z, rgb):
+        """nearest stock-palette colour per pixel (RGB distance, luminance weighted as 0.3 / 0.59 / 0.11 x 3)"""
+        pal = self.palette(z)
+        w = np.array([0.9, 1.77, 0.33], np.float32)
+        flat = rgb.reshape(-1, 3).astype(np.float32)
+        out = np.empty_like(flat)
+        for i in range(0, len(flat), 8192):
+            d = (((flat[i:i + 8192, None, :] - pal[None, :, :]) ** 2) * w).sum(-1)
+            out[i:i + 8192] = pal[np.argmin(d, 1)]
+        return out.reshape(rgb.shape)
+
+
 SAND = np.array([178.0, 164.0, 128.0])
 STONE = np.array([128.0, 134.0, 132.0])
 STONE_D = np.array([92.0, 100.0, 106.0])
@@ -207,11 +396,18 @@ def scene(N, style="single"):
         P.append(Prim("v", c, lambda u, e: (u >= UF - COPE_OUT) & (u <= UB) & (e >= H_TOP) & (e <= H_WALL),
                       "endwall", n))
     P.append(Prim("u", 1.0, lambda v, e: (v >= 0) & (v <= N) & (e >= 0) & (e <= H_TOP), "back", (1, 0, 0)))
-    # tunnel interior: side walls and ceiling of the opening from the headwall to the end of the cell
-    P.append(Prim("v", A_END, lambda u, e: (u >= UF) & (u <= 1) & (e >= 0) & (e <= H_OPEN), "inwall", (0, 1, 0)))
-    P.append(Prim("v", N - A_END, lambda u, e: (u >= UF) & (u <= 1) & (e >= 0) & (e <= H_OPEN), "inwall",
+    # the stone ring standing RING_OUT in front of the headwall (stock look; the stock ring is a deep barrel)
+    u_in = UF - RING_OUT
+    if RING_OUT > 0:
+        P.append(Prim("u", u_in, lambda v, e: (v >= 0) & (v <= N) & _ring_mask(v, e, N, style), "ring", (-1, 0, 0)))
+    # tunnel interior: side walls and ceiling of the opening from the headwall to the end of the cell (not from the
+    # ring: a full-height wall in front of the headwall would stick out above the arch)
+    u_in = UF
+    P.append(Prim("v", A_END, lambda u, e: (u >= u_in) & (u <= 1) & (e >= 0) & (e <= H_OPEN), "inwall",
+                  (0, 1, 0)))
+    P.append(Prim("v", N - A_END, lambda u, e: (u >= u_in) & (u <= 1) & (e >= 0) & (e <= H_OPEN), "inwall",
                   (0, -1, 0)))
-    P.append(Prim("h", H_OPEN, lambda u, v: (u >= UF) & (u <= 1) & (v >= A_END) & (v <= N - A_END), "inceil",
+    P.append(Prim("h", H_OPEN, lambda u, v: (u >= u_in) & (u <= 1) & (v >= A_END) & (v <= N - A_END), "inceil",
                   (0, 0, -1)))
     if style != "single":
         for c in _median_lines(N):
@@ -287,6 +483,7 @@ def render_cell(N, k, z, r, style="single", tex=None, white=None):
     tex = tex or Tex()
     white = white if white is not None else _paint_white(tex, z)
     fp = floor_plan(N)
+    look = _look_for(tex) if LOOK == "stock" else None
     drop = np.zeros(X.shape, bool)
     # view-space facing of each prim, for a simple screen-fixed shade (stock portals are lit the same in both
     # front slots: 64 slot 0 and slot 1 are mirror images)
@@ -300,6 +497,15 @@ def render_cell(N, k, z, r, style="single", tex=None, white=None):
             nu, nvv = nvv, -nu
         shade = 1.0 if p.normal[2] else (1.04 if nu < 0 else 0.9)
         m = p.mat
+        if LOOK == "stock":
+            c, cv, dr = _stock_mat(look, tex, z, p, u, v, e, front, N, fp, style)
+            if dr is not None:
+                d_ = np.zeros(X.shape, bool)
+                d_[sel] = dr
+                drop |= d_
+            cls[sel] = cv
+            rgb[sel] = c
+            continue
         if m == "back":
             if front:
                 c = np.tile(DARK, (len(u), 1))
@@ -366,6 +572,8 @@ def render_cell(N, k, z, r, style="single", tex=None, white=None):
     acc = (rgb * mine[..., None]).reshape(h, SS, w, SS, 3).sum(axis=(1, 3))
     cnt = mine.reshape(h, SS, w, SS).sum(axis=(1, 3))
     col = acc / np.maximum(cnt, 1)[..., None]
+    if look is not None:
+        col = look.quantise(z, np.clip(col, 0, 255))
     cl = np.zeros((h, w), np.int8)
     for c_ in (1, 2):
         frac = ((cls == c_) & mine).reshape(h, SS, w, SS).mean(axis=(1, 3))
@@ -373,6 +581,156 @@ def render_cell(N, k, z, r, style="single", tex=None, white=None):
     alpha = np.where(cov >= 0.5, 255, 0).astype(np.uint8)
     img = np.dstack([np.clip(col, 0, 255).astype(np.uint8), alpha])
     return img, (0, top), np.where(alpha > 0, cl, 0)
+
+
+_LOOKS = {}
+
+
+def _look_for(tex):
+    if id(tex) not in _LOOKS:
+        _LOOKS[id(tex)] = Look(tex)
+    return _LOOKS[id(tex)]
+
+
+def _hash01(a, b, salt=0.0):
+    h = np.sin(a * 12.9898 + b * 78.233 + salt * 37.719) * 43758.5453
+    return h - np.floor(h)
+
+
+def _stock_mat(look, tex, z, p, u, v, e, front, N, fp, style):
+    """stock-look colour of the points (u, v, e) on prim p -> (rgb, class, drop mask or None).
+    Light as the stock portal: by face, not by screen side (64 slot 0 and slot 1 are mirror images): faces across
+    the road (normal along u) take the lit sandstone, faces along the road (normal along v) the shaded side colour
+    with the stock side face's own vertical gradient."""
+    m = p.mat
+    n = len(u)
+    along_u = p.normal[0] != 0
+    depth = np.clip((u - UF) / (1.0 - UF), 0, 1)
+    if m == "back":
+        if front:
+            return np.tile(look.navy * 0.5, (n, 1)), 1, None
+        return np.zeros((n, 3)), 1, np.ones(n, bool)              # buried in the hill: the terrain shows (as stock)
+    if m == "floor":
+        c = _floor_stock(look, tex, z, u, v, N, fp)
+        inside = u > UF - RING_OUT
+        f = 0.55 - 0.3 * depth
+        dim = c * f[:, None] * 0.7 + look.navy[None, :] * (0.55 * f)[:, None]
+        return np.where(inside[:, None], dim, c), 1, None
+    if m in ("facade", "endwall", "wing"):
+        dr = None
+        if m == "endwall" and not front:
+            dr = u > UB + 1e-6                                      # behind the headwall: buried (as stock)
+        s_ = v if p.kind == "u" else u
+        if m == "wing":
+            s_ = s_ + 0.3
+        if along_u:
+            c = look.lit[None, :] * (1.0 + 0.5 * (look.side_gain(e) - 1.0))[:, None]
+        else:
+            c = look.side(e)
+        c = c * look.grain_at(z, s_, e)[:, None]
+        if m == "facade" and p.normal[0] < 0:
+            # the light rim of the recessed surround just outside the ring (stock: a bright curved edge), the plinth
+            rim = _opening_mask(v, e, N, grow_v=BAND_V + 0.035, grow_e=BAND_E + 1.4) & \
+                ~_opening_mask(v, e, N, grow_v=BAND_V, grow_e=BAND_E)
+            c = np.where(rim[:, None], np.minimum(c * 1.22, 235.0), c)
+            if RING_OUT == 0:
+                c = _ring_colour(look, z, v, e, N, c, style)
+            c = np.where((e < 2.0)[:, None], c * 0.85, c)
+        return c, 2, dr
+    if m == "ring":
+        return _ring_colour(look, z, v, e, N, np.zeros((n, 3)), style, gate=False), 2, None
+    if m == "cope":
+        return look.ring_body[None, :] * 1.05 * look.grain_at(z, v, e, 0.6)[:, None], 2, None
+    if m in ("copetop", "wingtop"):
+        return look.ring_light[None, :] * look.grain_at(z, v + u, u * 32.0, 0.6)[:, None], 2, None
+    if m == "top":
+        return tex.top(z, u, v), 2, None
+    if m == "inwall":
+        c = look.navy[None, :] * (1.25 - 0.45 * depth)[:, None] * look.grain_at(z, u, e, 0.7)[:, None]
+        # small, dim lamps along the side walls (2.0 had bright 3-px blocks + a warm glow)
+        lamp = (np.abs(e - (E_SPRING + 1.5)) < 0.7) & (np.mod((u - UF) / 0.25, 1.0) < 0.14) & (u > UF)
+        c[lamp] = c[lamp] * 0.55 + LAMP[None, :] * (0.42 * (1.0 - 0.5 * depth[lamp]))[:, None]
+        return c, 1, None
+    if m == "inceil":
+        return np.tile(look.navy * 0.7, (n, 1)), 1, None
+    if m in ("medtop", "medside"):
+        c = tex.road(z, u, np.full_like(u, 0.06)) * (0.92 if m == "medtop" else 0.72)
+        return _dim_inside_stock(look, c, u), 1, None
+    if m in ("bartop", "barside"):
+        c = np.tile(look.ring_light if m == "bartop" else look.ring_body, (n, 1))
+        return _dim_inside_stock(look, c, u), 1, None
+    return np.tile(np.array([255.0, 0.0, 0.0]), (n, 1)), 0, None
+
+
+def _dim_inside_stock(look, c, u):
+    depth = np.clip((u - UF) / (1.0 - UF), 0, 1)
+    f = 0.55 - 0.3 * depth
+    dim = c * f[:, None] * 0.7 + look.navy[None, :] * (0.55 * f)[:, None]
+    return np.where((u > UF - RING_OUT)[:, None], dim, c)
+
+
+def _ring_colour(look, z, v, e, N, c, style, gate=True):
+    """the stock ring, drawn wide: grey-blue voussoirs (the stock ring's body greys), a light inner rim, a darker
+    outer edge, dark joints, every fourth block warmer (the stock ring has sand-tinted blocks), dark feet"""
+    band = _ring_mask(v, e, N, style) if gate else np.ones(len(v), bool)
+    cc = N / 2.0
+    hw = cc - A_END
+    rise = H_OPEN - E_SPRING
+    arch = e >= E_SPRING
+    x_in = (v - cc) / hw
+    y_in = np.clip(e - E_SPRING, 0, None) / rise
+    x_out = (v - cc) / (hw + BAND_V)
+    y_out = np.clip(e - E_SPRING, 0, None) / (rise + BAND_E)
+    r_in = np.sqrt(x_in ** 2 + y_in ** 2)
+    r_out = np.sqrt(x_out ** 2 + y_out ** 2)
+    rho_arch = np.clip((r_in - 1.0) / np.maximum((r_in - 1.0) + (1.0 - r_out), 1e-6), 0, 1)
+    rho_jamb = np.clip((np.abs(v - cc) - hw) / BAND_V, 0, 1)
+    rho = np.where(arch, rho_arch, rho_jamb)
+    th = np.arctan2(y_in * rise / 32.0, (v - cc))                      # 0 .. pi, e scaled to tile units
+    arc = math.pi * math.sqrt((hw ** 2 + (rise / 32.0) ** 2) / 2.0)
+    nblk = max(7, int(round(arc / 0.2)) | 1)                          # odd: a keystone on the crown
+    k = th / math.pi * nblk
+    blk = np.where(arch, np.floor(k), 100 + np.floor(e / 4.5) + 50 * (v > cc))
+    h = _hash01(blk, 3.0)
+    body = look.ring_body[None, :] + (look.ring_light - look.ring_body)[None, :] * (0.28 * h)[:, None]
+    warm = (h > 0.75)[:, None]
+    body = np.where(warm, body * 0.7 + look.lit[None, :] * 0.3, body)
+    key = arch & (np.abs(k - nblk / 2.0) < 0.5)
+    body = np.where(key[:, None], look.ring_light[None, :], body)
+    sc = np.where((rho < 0.2)[:, None], look.ring_light[None, :], body)
+    sc = np.where((rho > 0.88)[:, None], sc * 0.82, sc)
+    joint = np.where(arch, np.mod(k, 1.0) < 0.08, np.mod(e / 4.5, 1.0) < 0.12) & (rho >= 0.2)
+    sc = np.where(joint[:, None], sc * 0.7, sc)
+    sc = np.where((e < 3.0)[:, None], look.ring_body[None, :] * 0.6, sc)        # the dark feet of the stock ring
+    sc = sc * look.grain_at(z, v, e, 0.8)[:, None]
+    return np.where(band[:, None], sc, c)
+
+
+def _floor_stock(look, tex, z, u, v, N, fp):
+    """road 29's asphalt and kerb, white lines in the avenue program's stock style (lanelines.py): solid edge lines and
+    dashes of period 0.25 / 37.5 % on, centred, in highway 73's dash whites, none below zoom 2 (as stock)"""
+    vl = np.mod(v, 1.0)
+    c = tex.road(z, u, 0.26 + 0.2 * vl)
+    for (a, b) in fp["walk"]:
+        w = (v >= a) & (v <= b)
+        if w.any():
+            c[w] = tex.road(z, u[w], np.full(w.sum(), 0.06))
+    if z < lanelines.MIN_ZOOM:
+        return c
+    if z not in look.white_cache:
+        look.white_cache[z] = np.array([px[:3] for px in lanelines.white_palette(z)], np.float32)
+    wp = look.white_cache[z]
+    W = 8 << z
+    idx = (np.floor(u * W).astype(np.int64) * 73856093 ^ np.floor(v * W).astype(np.int64) * 19349663) % len(wp)
+    wcol = wp[idx]
+    for (a, b) in fp["solid"]:
+        w = (v >= a) & (v <= b)
+        c[w] = wcol[w]
+    on = np.abs(np.mod(u / lanelines.DASH_PERIOD, 1.0) - 0.5) < lanelines.DASH_ON / 2.0
+    for d in fp["dash"]:
+        w = (np.abs(v - d) < 0.014) & on
+        c[w] = wcol[w]
+    return c
 
 
 def _dim_inside(c, u):
@@ -534,7 +892,7 @@ def build(pack_dir, style="single"):
             for f in os.listdir(out):
                 if f.endswith(".png") or f == "anchors.json":
                     os.remove(os.path.join(out, f))
-            anc = {"_note": "widetun_paint.py %s %s %s" % (base, role, style)}
+            anc = {"_note": "widetun_paint.py %s %s %s look %s" % (base, role, style, LOOK)}
             for (layer, z, r), (im, LT) in sorted(frames_for(base, role, style, tex=tex).items()):
                 name = netart.frame_name(z, r, layer)
                 im.save(os.path.join(out, name))
@@ -578,7 +936,7 @@ def compose(portal, state, n, view, z, style="single", cache=None, stock=False, 
             first = (m == 1)
             role = ("wide_" if longrun else "pair_") + ("a" if first else "b")
         slot = (state + view) & 3
-        key = (portal, role, z, style)
+        key = (portal, role, z, style, LOOK)
         if role and key not in cache:
             cache[key] = frames_for(portal, role, style, zooms=[z], tex=tex)
         # the cell square's min corner in view coords = its left vertex
@@ -626,6 +984,7 @@ def sheet(out, zoom=4, style="single"):
 
 def main(argv):
     style = argv[argv.index("--style") + 1] if "--style" in argv else "single"
+    use_look(argv[argv.index("--look") + 1] if "--look" in argv else "stock")
     if len(argv) >= 3 and argv[1] == "build":
         build(argv[2], style)
     elif len(argv) >= 3 and argv[1] == "sheet":
