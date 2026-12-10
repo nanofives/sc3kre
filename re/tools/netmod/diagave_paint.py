@@ -660,16 +660,64 @@ def _grassy(c):
 PAVE_IN = (48.0, 208.0)            # stock 43's clean asphalt, lane units (its crosswalks end at 38, corners at 40)
 
 
+class SmoothStock(Stock):
+    """task avjunc (round 2026-12-10, owner item 3 "this intersection"): stock 43's interior keeps blotches about a
+    third of a cell wide; folded into PAVE_IN and repeated over a 2 x 4 cell box they read as a grid of grey squares
+    (verify/avjunc/RESULTS.md). This sampler serves 43's frames high-passed (frame minus its Gaussian blur, radius
+    SMOOTH_R px at zoom 4, halved per zoom) around the plain road 29's mean lane asphalt at the same zoom and view:
+    the fine grain stays, the blotches go, and the box takes the tone of the roads that enter it."""
+    SMOOTH_R = float(os.environ.get("DIAGAVE_PAVE_R", "1.2"))
+    GRAIN = 8                      # the grain is clamped to +-GRAIN levels: 43's few dark specks would show alone
+
+    def __init__(self, src=43, tone=29):
+        Stock.__init__(self, 0)
+        self.src, self.tone = src, tone
+
+    def _tone(self, z, r):
+        cs = [STOCK(self.tone, 0, z, r, x, zz) for x in range(8, 248, 6) for zz in range(64, 192, 6)]
+        cs = [c for c in cs if c[3] and asphaltish(c)]
+        return [sum(c[i] for c in cs) / float(len(cs)) for i in range(3)]
+
+    def frames(self, pid):
+        if pid not in self.fr:
+            from PIL import ImageFilter
+            out = {}
+            for k, (im, LT) in NA.stock_frames(self.src, 0).items():
+                z, rr = k
+                rgba = im.convert("RGBA")
+                rad = max(1.0, self.SMOOTH_R / (2 ** (4 - z)))
+                blur = rgba.filter(ImageFilter.GaussianBlur(rad))
+                a, b = rgba.load(), blur.load()
+                tone = self._tone(z, rr)
+                res = Image.new("RGBA", rgba.size)
+                q = res.load()
+                for y in range(rgba.height):
+                    for x in range(rgba.width):
+                        c, m = a[x, y], b[x, y]
+                        if not c[3]:
+                            continue
+                        q[x, y] = tuple(max(0, min(255, int(round(tone[i] + max(-self.GRAIN, min(self.GRAIN, c[i] - m[i]))))))
+                                         for i in range(3)) + (c[3],)
+                out[k] = (res, res.load(), LT)
+            self.fr[pid] = out
+        return self.fr[pid]
+
+
+SMOOTH43 = SmoothStock()
+PAVE_SMOOTH = os.environ.get("DIAGAVE_PAVE_SMOOTH", "1") != "0"   # task avjunc: 0 = the old folded 43 asphalt
+
+
 def paved(z, r, wx, wz):
     """Asphalt for a paved crossing: stock 4-way 43's own interior, at the world point folded into PAVE_IN (a
-    triangle wave of the world lane coordinate, so it is continuous across cells)."""
+    triangle wave of the world lane coordinate, so it is continuous across cells). task avjunc: high-passed at the
+    plain road's tone (SmoothStock), unless DIAGAVE_PAVE_SMOOTH=0."""
     lo, hi = PAVE_IN
     span = hi - lo
 
     def fold(t):
         u = (t / span) % 2.0
         return lo + span * (u if u < 1.0 else 2.0 - u)
-    return STOCK(43, 0, z, r, fold(wx * 256.0), fold(wz * 256.0))
+    return (SMOOTH43 if PAVE_SMOOTH else STOCK)(43, 0, z, r, fold(wx * 256.0), fold(wz * 256.0))
 
 
 def _first_lane(prof, from_hi=False):

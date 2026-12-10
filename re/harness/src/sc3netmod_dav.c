@@ -306,6 +306,48 @@ static int dav_xavl_keep(DWORD want, DWORD cur) {
     }
     return g_dav_xavl && avl_own(id);
 }
+/* task avjunc (round 2026-12-10, owner item 4 "changes when creating a road that's not touching"): DAVKEEP. The main
+ * pass runs BEFORE AVX / BV / AVL and asks avl_band_ok() whether the straight avenue a band crosses or bends into
+ * converts. avl_band_ok() reads the grid as it stands, so when the same edit puts a stock road crossing on that straight
+ * avenue far away (AVX writes its box there later in this pass), the answer is "two-way" for a band nothing touched.
+ * DAV then reverted the whole diagonal (a 30-row band, 90 cells, 19 rows from the edit, verify/avjunc/RESULTS.md), AVL
+ * found the crossing gone and refused the straight bands on both sides, and the post-AVL pass agreed with AVL. Now a
+ * band whose cells already hold exactly what DAV would write is kept in the main pass when that prediction is the only
+ * refusal; the post-AVL pass (avl_dir, AVL's real decision after every block wrote) still reverts it if the straight
+ * avenue really stays two-way. A band the edit changed is judged as before. Off: SC3NETMOD_DAVKEEP=0. */
+static int g_dav_keep = -1;
+static volatile LONG g_dav_n_keep;
+static int dav_keep_on(void) {
+    if (g_dav_keep < 0) {
+        g_dav_keep = !env_off("SC3NETMOD_DAVKEEP");
+        logf("dav: DAVKEEP %s (an unchanged band is not reverted on the main pass's two-way prediction for its "
+             "straight avenue; the post-AVL pass decides, SC3NETMOD_DAVKEEP)", g_dav_keep ? "on" : "off");
+    }
+    return g_dav_keep;
+}
+/* task avjunc: DAVDEFER (diagpanel's finding, round 2026-12-10). The same prediction fails for a NEW band: a straight
+ * avenue drawn between a road (AVX boxes the crossing later in the pass) and a diagonal bend read two-way, DAV wrote
+ * the DAVTWO twins, and AVL then refused the straight band because its end held twins, not a declared join. In an EDIT
+ * pass a changed band whose only refusal is that prediction is now written one-way too, and the post-AVL pass (avl_dir)
+ * decides: it reverts the band or gives it the DAVTWO look when AVL really leaves the straight avenue two-way, and asks
+ * AVL to re-decide. Load passes keep the old order. Off: SC3NETMOD_DAVDEFER=0 (DAVKEEP alone). */
+static int g_dav_defer = -1;
+static volatile LONG g_dav_n_defer;
+static int dav_defer_on(void) {
+    if (g_dav_defer < 0) {
+        g_dav_defer = !env_off("SC3NETMOD_DAVDEFER");
+        logf("dav: DAVDEFER %s (a changed band in an edit is written one-way when the main pass's two-way prediction "
+             "for its straight avenue is its only refusal; the post-AVL pass decides, SC3NETMOD_DAVDEFER)",
+             g_dav_defer ? "on" : "off");
+    }
+    return g_dav_defer;
+}
+static int davrj_keeps(DWORD cur, DWORD want);
+static int dav_same(DWORD cur, DWORD want) {     /* the cell already holds what the write loop would leave there */
+    if (!cur) return 0;
+    if ((((cur & 0xffff) << 8) | ((cur >> 16) & 3)) == want) return 1;
+    return dav_xavl_keep(want, cur) || davrj_keeps(cur, want);
+}
 static int g_dav_bvbend = -1;
 static volatile LONG g_dav_n_bvyield;
 static int dav_bvbend_on(void) {
@@ -874,6 +916,7 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
         for (z = z0; z <= z1; z++)
             for (x = ax0; x <= ax1; x++) {
               int ntry = 0;                             /* task davtouch: the band judged again with touches masked */
+              int nokeep = 0;                           /* task avjunc DAVKEEP: judged again without the keep rule */
               dav_unmask(&P);
               dav_retry: {
                 int rows = 0, ok = 1, step, nw = 0, namb = 0, amb[DAV_MAX_AMB], combo, ncombo, best = -1, run, brun;
@@ -882,6 +925,7 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
                 int nxm = 0, xmt[DAVX_MAX_M], xma[DAVX_MAX_M], xmz[DAVX_MAX_M], nxw = 0, xend[2], t, xout = 0;
                 int two = 0, twx = 0, twz = 0;                    /* task avrbtchain: DAVTWO band, its straight cell */
                 int sok[2] = { 0, 0 }, sox[2], soz[2];          /* task avrbtchain: bends whose straight is one-way */
+                int pend = 0, pendx = 0, pendz = 0;              /* task avjunc DAVKEEP: 1 bend / 2 crossing predicted two-way */
                 DWORD mcw[32];                                   /* task diagfix: 16 -> 32 (two DAVBBEND sets) */
                 BYTE side[1024];
                 int nop = 0, opn[DAV_MAX_OPN][6];       /* task avdiag: median openings: near, median, far cell (real) */
@@ -1334,6 +1378,11 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
                     } else continue;
                     if (STRAIGHT_OK(axis ? -bx : bx, bz, away)) { sok[e] = 1; sox[e] = axis ? -bx : bx; soz[e] = bz; }
                     else {
+                        if (!nokeep && !g_dav_post && !g_dav_probe && dav_keep_on()) {   /* task avjunc: DAVKEEP, */
+                            if (!pend) { pendx = axis ? -bx : bx; pendz = bz; }     /* decided once the band's */
+                            pend |= 1;                                               /* pieces are known (below) */
+                            continue;
+                        }
                         /* task avrbtchain: DAVTWO, a plain band (no junction, arm, merge, crossing, touch) is written
                            with the two-way twins instead of being left to the ladder */
                         if (!nj && !na && !nmg && !nxm && !nxw && !ntry && !g_dav_probe && dav_two_on()) {
@@ -1380,7 +1429,10 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
                             int q, sok = 0, sx = away == 1 ? 1 : away == 3 ? -1 : 0, sz = away == 2 ? 1 : away == 0 ? -1 : 0;
                             for (q = 0; q <= 3 && !sok; q++)
                                 sok = STRAIGHT_OK(P.xwx[j] + sx * q, P.xwz[j] + sz * q, away);
-                            if (!sok) {
+                            if (!sok && !nokeep && !g_dav_post && !g_dav_probe && dav_keep_on()) {   /* avjunc: DAVKEEP */
+                                if (!pend) { pendx = P.xwx[j]; pendz = P.xwz[j]; }
+                                pend |= 2;
+                            } else if (!sok) {
                                 ok = 0; why = "the straight avenue it crosses stays two-way";
                                 InterlockedIncrement(&g_dav_n_avl);
                             }
@@ -1475,6 +1527,49 @@ static int dav_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, con
                             P.want[k] = ((DWORD)r << 8) | (DWORD)s;
                             break;
                         }
+                }
+                if (ok && pend) {                                  /* task avjunc: DAVKEEP, the deferred refusal */
+                    int same = 1;
+                    for (k = 0; k < n + na + nxw && same; k++) {
+                        int cx, cz;
+                        DWORD want;
+                        if (k < n) { cx = P.cell[k].x; cz = P.cell[k].z; want = P.want[k]; }
+                        else if (k < n + na) {
+                            cx = P.arm[k - n].x; cz = P.arm[k - n].z;
+                            want = ((DWORD)(P.arm[k - n].end == 2 ? P.arm[k - n].piece :
+                                            P.arm[k - n].end ? 11225 : 29) << 8) | P.arm[k - n].o;
+                        } else {
+                            cx = P.xwx[k - n - na]; cz = P.xwz[k - n - na]; want = P.xww[k - n - na];
+                            if (dav_mark(&P, cx, cz) & 4) continue;
+                        }
+                        if (dbv_claimed(cx, cz)) continue;
+                        if (!dav_same(rb_at(&P.b, cx, cz), want)) same = 0;
+                    }
+                    if (same) {
+                        if (!dry && !(psides && bsd)) {
+                            static volatile LONG nlk;
+                            InterlockedIncrement(&g_dav_n_keep);
+                            if (InterlockedIncrement(&nlk) <= 200 || strcmp(who, "load"))
+                                logf("dav: %s: band axis %d from (%d,%d), %d row(s), unchanged: the straight avenue it %s at "
+                                     "(%d,%d) reads two-way before the other blocks wrote - kept, the post-AVL pass "
+                                     "decides (DAVKEEP)", who, axis, axis ? -x : x, z, rows,
+                                     (pend & 2) ? "crosses" : "bends into", pendx, pendz);
+                        }
+                    } else if (!strcmp(who, "edit") && dav_defer_on()) {   /* task avjunc: DAVDEFER, a changed band */
+                        if (!dry && !(psides && bsd)) {                     /* in an edit is written as it wants; */
+                            static volatile LONG nld;                        /* the post-AVL pass decides */
+                            InterlockedIncrement(&g_dav_n_defer);
+                            if (InterlockedIncrement(&nld) <= 200)
+                                logf("dav: %s: band axis %d from (%d,%d), %d row(s): the straight avenue it %s at (%d,%d) "
+                                     "reads two-way before the other blocks wrote - written one-way, the post-AVL pass "
+                                     "decides (DAVDEFER)", who, axis, axis ? -x : x, z, rows,
+                                     (pend & 2) ? "crosses" : "bends into", pendx, pendz);
+                        }
+                    } else {                                       /* the band changed: judged as before */
+                        DAV_SCRATCH_CLEAR();
+                        nokeep = 1;
+                        goto dav_retry;
+                    }
                 }
                 /* task davtouch: refused for a touching road -> judge the band again with those cells masked */
                 if (!ok && g_dav_touch && P.nbad && ntry < DAV_TOUCH_TRIES) {

@@ -1267,6 +1267,47 @@ def cmd_xbuild(a):
         x_manifest(a.pack, pieces, uniq)
 
 
+def cmd_xrepaint(a):
+    """task avjunc (round 2026-12-10): repaint the art of the crossing pieces already in recipe_crossings.json, in
+    place: each piece from the kind and cell it was first painted from, its frames turned by the state xbuild placed it
+    at (the single part's state, else 0). Ids, placement, lanes and templates are not touched. --check compares the
+    result with the pack's art instead of writing (run with DIAGAVE_PAVE_SMOOTH=0 to prove the method byte for byte)."""
+    from netmod import netart
+    from netmod import diagave_paint as P
+    import shutil
+    import tempfile
+    data = json.load(open(XJSON))
+    kinds = set(a.kinds.split(",")) if a.kinds else None
+    todo = [p for p in data["pieces"] if not kinds or p["kind"] in kinds]
+    same = diff = 0
+    for n, p in enumerate(todo, 1):
+        sc = x_scene(p["kind"])
+        s = p["parts"][0][1] if len(p["parts"]) == 1 else 0
+        d = tempfile.mkdtemp(prefix="xrepaint_")
+        anc = P.paint_cell(sc, tuple(p["cell"]), d)
+        out = os.path.join(a.pack, "art", str(p["id"]))
+        for z in range(netart.ZOOMS):
+            for r in range(netart.ROTS):
+                src = os.path.join(d, netart.frame_name(z, r))
+                dst = os.path.join(out, netart.frame_name(z, (r + s) % 4))
+                if a.check:
+                    ok = open(src, "rb").read() == open(dst, "rb").read()
+                    same, diff = same + ok, diff + (not ok)
+                else:
+                    shutil.copyfile(src, dst)
+        if not a.check:
+            old = json.load(open(os.path.join(out, "anchors.json")))
+            new = {netart.frame_name(z, (r + s) % 4): anc[netart.frame_name(z, r)]
+                   for z in range(netart.ZOOMS) for r in range(netart.ROTS)}
+            if any(new[k] != old.get(k) for k in new):
+                _write_anchors(out, new, "diagave.py xrepaint: %s cell %s placed at state %d" % (p["kind"], p["cell"], s))
+        shutil.rmtree(d, ignore_errors=True)
+        print("[%d/%d] %d %s cell %s state %d %s" % (n, len(todo), p["id"], p["kind"], p["cell"], s,
+                                                  "checked" if a.check else "REPAINTED"), flush=True)
+    if a.check:
+        print("frames identical %d, different %d" % (same, diff))
+
+
 def x_manifest(pack, pieces, templates):
     """crossing pieces into manifest.json: variants, lanes, auto_diagonal_avenues[0].crossing and save_43"""
     path = os.path.join(pack, "manifest.json")
@@ -1484,6 +1525,10 @@ def main(argv=None):
     s.add_argument("--no-manifest", action="store_true")
     s = sub.add_parser("xcheck")
     s.add_argument("--kinds")
+    s = sub.add_parser("xrepaint")                                 # task avjunc
+    s.add_argument("pack")
+    s.add_argument("--kinds")
+    s.add_argument("--check", action="store_true")
     s = sub.add_parser("xpreview")
     s.add_argument("out")
     s.add_argument("pack")
@@ -1495,7 +1540,7 @@ def main(argv=None):
     s.add_argument("--crop", help="W,H at zoom 4 (halved per zoom below)")
     a = ap.parse_args(argv)
     {"combos": cmd_combos, "build": cmd_build, "scan": cmd_scan, "plan": cmd_plan, "preview": cmd_preview,
-     "xbuild": cmd_xbuild, "xcheck": cmd_xcheck, "xpreview": cmd_xpreview}[a.cmd](a)
+     "xbuild": cmd_xbuild, "xcheck": cmd_xcheck, "xpreview": cmd_xpreview, "xrepaint": cmd_xrepaint}[a.cmd](a)
     return 0
 
 
