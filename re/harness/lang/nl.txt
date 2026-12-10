@@ -1855,3 +1855,31 @@ resize.tbp_title_zone=Zone
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Burnt for power
 graphs.burnt_for_power=Naar stroom
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: the bank at cell %ld,%ld slopes across the drag
+resize.wpreview_bank_slope=vak %ld,%ld helt dwars op de weg
+# en: a bridge needs 4 land cells before and after the water (%d and %d here)
+resize.wpreview_banks=een brug heeft 4 vakken land voor en na het water nodig (hier %d en %d)
+# en: Force bridge only crosses in a straight line
+resize.wpreview_bent=Brug forceren gaat alleen in een rechte lijn
+# en: ends on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_end_water=eindigt in het water (vak %ld,%ld): een brug heeft aan beide kanten land nodig
+# en: not enough money
+resize.wpreview_funds=niet genoeg geld
+# en: " (Force bridge builds it)"
+resize.wpreview_hint_force=" (kan met Brug forceren)"
+# en: Cannot build: %s%s
+resize.wpreview_none=Niet mogelijk: %s%s
+# en: something built on cell %ld,%ld
+resize.wpreview_occupant=er staat iets op vak %ld,%ld
+# en: The red cells are not built: %s%s
+resize.wpreview_part=De rode vakken worden niet gebouwd: %s%s
+# en: Cannot build: row %d: %s%s
+resize.wpreview_row=Niet mogelijk: rij %d: %s%s
+# en: Force bridge needs a drag of at least 9 cells
+resize.wpreview_short=Brug forceren heeft minstens 9 vakken nodig
+# en: slope across the drag at cell %ld,%ld: the road has to run along the slope
+resize.wpreview_side_slope=dwarshelling op vak %ld,%ld: de weg moet langs de helling lopen
+# en: starts on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_start_water=begint in het water (vak %ld,%ld): een brug heeft aan beide kanten land nodig

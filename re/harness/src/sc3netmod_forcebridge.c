@@ -1418,45 +1418,103 @@ static void fbw_say(LONG x0, LONG z0, LONG x1, LONG z1, const char *what, int a,
     logf("forcebridge water: drag (%ld,%ld)..(%ld,%ld): %s (%d, %d)", x0, z0, x1, z1, what, a, b);
 }
 
-static char __stdcall fbw_compute(BYTE *path, LONG *st, LONG *en, void **out, LONG *bounds) {
-    char r = ((PFN_FbCmp)g_fbw_tramp)(path, 0, st, en, out, bounds);
+/* WPREVIEW (stream wpreview 2026-12-09): the FBWATER test split from its compute detour, so the road preview can ask it
+   why a row stays red (export sc3_force_bridge_water_why, read-only). The detour's decision is unchanged: the same
+   tests in the same order. Codes (FBW_*); cx / cz = the cell the reason names (-1 = none). */
+#define FBW_NONE     0   /* nothing to lift: every cell valid already, or the line does not cross water */
+#define FBW_LIFT     1   /* the detour lifts it in mode 2 (all conditions hold) */
+#define FBW_NOTNET   2   /* not a road / rail path */
+#define FBW_BENT     3   /* start and end do not share a row / column, or the point vector is not that line */
+#define FBW_SHORT    4   /* fewer than FB_MINCELLS cells */
+#define FBW_OFFMAP   5
+#define FBW_ENDWATER 6   /* the first or last cell is water */
+#define FBW_OCCUPANT 7   /* an occupant the drag predicate refuses, or any occupant on a water cell */
+#define FBW_FUNDS    8   /* cells x path+0x94 > budget */
+#define FBW_FAULT    9
+static int fbw_check(BYTE *path, LONG *st, LONG *en, int say, LONG *cx, LONG *cz) {
     LONG x0, z0, x1, z1;
-    int net, i, n, L, dx, dz, red = 0, water = 0;
-    if (!g_fbw_on || sc3_force_span_get() != 2 || !st || !en || fb_mp_drag_off()) return r;
+    int i, n, L, dx, dz, red = 0, water = 0, wline = 0;
+    *cx = *cz = -1;
     __try {
         BYTE *b, *e, *hl, *terr, *lay, *pred;
-        if (!(net = fbw_net(path))) return r;
+        if (!fbw_net(path)) return FBW_NOTNET;
         x0 = st[0] >> 8; z0 = st[1] >> 8; x1 = en[0] >> 8; z1 = en[1] >> 8;
-        if (x0 != x1 && z0 != z1) return r;
-        L = (int)(labs(x1 - x0) + labs(z1 - z0)) + 1;
-        if (L < FB_MINCELLS) return r;
-        dx = x1 > x0 ? 1 : x1 < x0 ? -1 : 0; dz = z1 > z0 ? 1 : z1 < z0 ? -1 : 0;
         b = *(BYTE **)(path + 8); e = *(BYTE **)(path + 0xc);
         hl = *(BYTE **)(path + 0x50); terr = *(BYTE **)(path + 0x54); lay = *(BYTE **)(path + 0x3c); pred = *(BYTE **)(path + 0x40);
-        if (!b || !hl || !terr || !lay || !pred) return r;
+        if (!b || !hl || !terr || !lay || !pred) return FBW_NOTNET;
         n = (int)((e - b) / 12);
+        /* a red cell and a water cell in the vector: without both the detour keeps the stock answer (it tests both
+           after its loop; tested first here so a dry or valid drag gives no reason and no log line) */
+        for (i = 0; i < n; i++) {
+            LONG *p = (LONG *)(b + 12 * i);
+            DWORD k = 0;
+            int x = (int)(p[0] >> 8), z = (int)(p[1] >> 8);
+            if (((PFN_FbW)VT(terr, 0xd0))(terr, 0, x, z) && ((PFN_FbW)VT(terr, 0x54))(terr, 0, x, z)) wline++;
+            ((PFN_FbHlGet)VT(hl, 0x30))(hl, 0, p, &k);
+            if ((k & 0xff) != 0x23) red++;
+        }
+        if (!wline || !red) return FBW_NONE;
+        red = 0;
+        if (x0 != x1 && z0 != z1) return FBW_BENT;
+        L = (int)(labs(x1 - x0) + labs(z1 - z0)) + 1;
+        if (L < FB_MINCELLS) return FBW_SHORT;
+        dx = x1 > x0 ? 1 : x1 < x0 ? -1 : 0; dz = z1 > z0 ? 1 : z1 < z0 ? -1 : 0;
         for (i = 0; i < n; i++) {
             LONG *p = (LONG *)(b + 12 * i);
             DWORD k = 0;
             int x = (int)(p[0] >> 8), z = (int)(p[1] >> 8), w, cell[3];
             void *o = NULL;
-            if (n != L || x != x0 + dx * i || z != z0 + dz * i) { fbw_say(x0, z0, x1, z1, "path is not the straight line, stock", n, L); return r; }
-            if (!((PFN_FbW)VT(terr, 0xd0))(terr, 0, x, z)) return r;                      /* off the map */
+            if (n != L || x != x0 + dx * i || z != z0 + dz * i) {
+                if (say) fbw_say(x0, z0, x1, z1, "path is not the straight line, stock", n, L);
+                return FBW_BENT;
+            }
+            if (!((PFN_FbW)VT(terr, 0xd0))(terr, 0, x, z)) { *cx = x; *cz = z; return FBW_OFFMAP; }
             ((PFN_FbHlGet)VT(hl, 0x30))(hl, 0, p, &k);
             if ((k & 0xff) != 0x23) red++;
             w = ((PFN_FbW)VT(terr, 0x54))(terr, 0, x, z) != 0;
             water += w;
-            if (w && (i == 0 || i == n - 1)) { if (red) fbw_say(x0, z0, x1, z1, "an end cell is water, stock", x, z); return r; }
+            if (w && (i == 0 || i == n - 1)) {
+                if (say && red) fbw_say(x0, z0, x1, z1, "an end cell is water, stock", x, z);
+                *cx = x; *cz = z; return FBW_ENDWATER;
+            }
             cell[0] = x << 8; cell[1] = z << 8; cell[2] = 0;
             if (((PFN_FbGet)VT(lay, 0x78))(lay, 0, cell, &o) && o) {      /* the stock occupant rule of 0x10010731 */
                 char ok = !w && ((PFN_FbPred)VT(pred, 0xc))(pred, 0, o);
                 ((PFN_FbRel)VT(o, 8))(o, 0);
-                if (!ok) { if (red) fbw_say(x0, z0, x1, z1, "an occupant blocks a cell, stock", x, z); return r; }
+                if (!ok) {
+                    if (say && red) fbw_say(x0, z0, x1, z1, "an occupant blocks a cell, stock", x, z);
+                    *cx = x; *cz = z; return FBW_OCCUPANT;
+                }
             }
         }
-        if (!red || !water) return r;
+        if (!red || !water) return FBW_NONE;
         {   LONGLONG funds = ((PFN_FbFunds)VT(*(BYTE **)(path + 0x58), 0x10))(*(BYTE **)(path + 0x58), 0);
-            if ((LONGLONG)n * *(LONG *)(path + 0x94) > funds) { fbw_say(x0, z0, x1, z1, "funds short, stock", n, *(LONG *)(path + 0x94)); return r; } }
+            if ((LONGLONG)n * *(LONG *)(path + 0x94) > funds) {
+                if (say) fbw_say(x0, z0, x1, z1, "funds short, stock", n, *(LONG *)(path + 0x94));
+                return FBW_FUNDS;
+            } }
+        return FBW_LIFT;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge water: check fault 0x%08lX", GetExceptionCode()); }
+    return FBW_FAULT;
+}
+
+static char __stdcall fbw_compute(BYTE *path, LONG *st, LONG *en, void **out, LONG *bounds) {
+    char r = ((PFN_FbCmp)g_fbw_tramp)(path, 0, st, en, out, bounds);
+    LONG x0, z0, x1, z1, cx, cz;
+    int i, n, red = 0, water = 0;
+    if (!g_fbw_on || sc3_force_span_get() != 2 || !st || !en || fb_mp_drag_off()) return r;
+    if (fbw_check(path, st, en, 1, &cx, &cz) != FBW_LIFT) return r;
+    __try {
+        BYTE *b = *(BYTE **)(path + 8), *e = *(BYTE **)(path + 0xc), *hl = *(BYTE **)(path + 0x50), *terr = *(BYTE **)(path + 0x54);
+        x0 = st[0] >> 8; z0 = st[1] >> 8; x1 = en[0] >> 8; z1 = en[1] >> 8;
+        n = (int)((e - b) / 12);
+        for (i = 0; i < n; i++) {   /* the log line's counts, as before the split */
+            LONG *p = (LONG *)(b + 12 * i);
+            DWORD k = 0;
+            ((PFN_FbHlGet)VT(hl, 0x30))(hl, 0, p, &k);
+            if ((k & 0xff) != 0x23) red++;
+            water += ((PFN_FbW)VT(terr, 0x54))(terr, 0, (int)(p[0] >> 8), (int)(p[1] >> 8)) != 0;
+        }
         for (i = 0; i < n; i++) ((PFN_FbHl2)VT(hl, 0x2c))(hl, 0, b + 12 * i, 0x23);
         {   LONG rr[6];
             rr[0] = (x0 < x1 ? x0 : x1) << 8; rr[1] = (z0 < z1 ? z0 : z1) << 8; rr[2] = 0;
@@ -1467,6 +1525,19 @@ static char __stdcall fbw_compute(BYTE *path, LONG *st, LONG *en, void **out, LO
         r = 1;
     } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge water: compute fault 0x%08lX", GetExceptionCode()); }
     return r;
+}
+
+/* WPREVIEW: what the detour decides (or would decide in mode 2) for the path's current point vector, right after a
+   compute from st to en. -1: FBWATER off or not detoured, -2: a multiplayer session (Force bridge greyed, the detour
+   stays out). Read-only: paints nothing, logs nothing. Game thread (inside the road tool's compute). */
+__declspec(dllexport) int __cdecl sc3_force_bridge_water_why(void *path, const LONG *st, const LONG *en, LONG *cx, LONG *cz) {
+    LONG dx, dz;
+    if (!cx) cx = &dx;
+    if (!cz) cz = &dz;
+    *cx = *cz = -1;
+    if (!g_fbw_on || !g_fbw_tramp || !path || !st || !en) return -1;
+    if (fb_mp_drag_off()) return -2;
+    return fbw_check((BYTE *)path, (LONG *)st, (LONG *)en, 0, cx, cz);
 }
 
 static __declspec(naked) void fbw_thunk(void) {

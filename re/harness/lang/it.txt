@@ -1855,3 +1855,31 @@ resize.tbp_title_zone=Zona
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Burnt for power
 graphs.burnt_for_power=In energia
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: the bank at cell %ld,%ld slopes across the drag
+resize.wpreview_bank_slope=la casella %ld,%ld è inclinata di traverso
+# en: a bridge needs 4 land cells before and after the water (%d and %d here)
+resize.wpreview_banks=un ponte richiede 4 caselle di terra prima e dopo l'acqua (qui %d e %d)
+# en: Force bridge only crosses in a straight line
+resize.wpreview_bent=Forza ponte attraversa solo in linea retta
+# en: ends on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_end_water=finisce in acqua (casella %ld,%ld): un ponte ha bisogno di terra ai due capi
+# en: not enough money
+resize.wpreview_funds=soldi insufficienti
+# en: " (Force bridge builds it)"
+resize.wpreview_hint_force=" (possibile con Forza ponte)"
+# en: Cannot build: %s%s
+resize.wpreview_none=Impossibile: %s%s
+# en: something built on cell %ld,%ld
+resize.wpreview_occupant=c'è qualcosa costruito sulla casella %ld,%ld
+# en: The red cells are not built: %s%s
+resize.wpreview_part=Le caselle rosse non vengono costruite: %s%s
+# en: Cannot build: row %d: %s%s
+resize.wpreview_row=Impossibile: fila %d: %s%s
+# en: Force bridge needs a drag of at least 9 cells
+resize.wpreview_short=Forza ponte richiede almeno 9 caselle
+# en: slope across the drag at cell %ld,%ld: the road has to run along the slope
+resize.wpreview_side_slope=pendenza di traverso nella casella %ld,%ld: la strada deve seguire la pendenza
+# en: starts on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_start_water=inizia in acqua (casella %ld,%ld): un ponte ha bisogno di terra ai due capi

@@ -91,7 +91,7 @@ static int   rdm_tab_reopen(BYTE *t);
 static BYTE *g_rdm_path;                     /* path of the last multi-row layout (NULL = none) */
 static int   g_rdm_nrows, g_rdm_total;
 static int   g_rdm_rb[4], g_rdm_re[4];       /* point ranges per row in the vector (row 0 = dragged) */
-static char  g_rdm_why[160];                 /* refusal reason of the last layout, "" = none */
+static char  g_rdm_why[200];                 /* refusal reason of the last layout, "" = none */
 static int   g_rdm_refused;
 static LONG  g_rdm_ncells;                   /* 0x23 cells of the last layout */
 
@@ -226,6 +226,167 @@ static void rdm_reason(BYTE *path, int row, LONG x, LONG z, int es) {
                                "Cannot build: row %d, cell %ld,%ld (%s)"), row, x, z, what);
 }
 
+/* WPREVIEW (stream wpreview, round 2026-12-09 part 3; pendtests finding 7: "the Avenue / Boulevard preview over water is
+ * red until the mouse-up even when the commit will bridge it; an end on the water edge or a slope is refused with
+ * 'agua' / 'regla de la calle'"). Measured (verify/wpreview/RESULTS.md): the preview and the commit already use one rule.
+ * Each row is the stock compute FUN_1000488d (lifted by sc3netmod FBWATER in Force bridge mode), the band is refused
+ * when any row holds a 0x24 cell, and the commit then builds nothing (tool +0x38, refusal 0x1e); a valid band builds.
+ * The red seen mid-drag is the drag END over water or fewer than 4 land cells past it (stock rule a of FBWATER's
+ * header), or a side row that starts / ends on water where the shore runs at an angle. What misled was the reason:
+ * rdm_reason names the terrain of the FIRST red cell, so a water cell refused by the 4-land-cells rule read "agua" and a
+ * dry cell after a sideways-sloped first cell (rule b: the slope test sets the step direction, later cells are pushed
+ * refused) read "regla de la calle"; a single road showed no reason at all.
+ * This block states the rule that refused the row, from the row's own point vector right after its compute:
+ *   - the row crosses water: it starts / ends on water (a bridge needs land at both ends); an occupant on the line;
+ *     Force bridge on: fewer than 9 cells, not one straight line, funds short (sc3netmod sc3_force_bridge_water_why,
+ *     FBWATER's own test, read-only); otherwise the stock bank rule: fewer than 4 land cells before / after the water,
+ *     or a bank cell sloped across the drag, plus "Force bridge builds it" when FBWATER's test would lift that row;
+ *   - no water: the first cell, up to the first red one, sloped across the drag.
+ * Anything else keeps rdm_reason. A single road (Road width) gets the same reason on its cost label line when part of
+ * the drag is red: "the red cells are not built: ...". Codes and painting are untouched (preview = commit already).
+ * Multiplayer: the label is local; in a session Force bridge is greyed and the hint is not given (the export says -2).
+ * Off: SC3RESIZE_WPREVIEW=0 (rdm_reason only, no single-road line). */
+static int   g_wpv = 1;
+static char  g_wpv_why1[200];      /* Road width: the reason of the last compute with a red cell, "" = none */
+static BYTE *g_wpv_path1;          /* its path */
+typedef int (__cdecl *WPV_WHY)(void *, const LONG *, const LONG *, LONG *, LONG *);
+typedef int (__cdecl *WPV_GET)(void);
+/* sc3netmod FBWATER codes (sc3netmod_forcebridge.c, FBW_*) */
+#define WPV_LIFT 1
+#define WPV_BENT 3
+#define WPV_SHORT 4
+#define WPV_OCC 7
+#define WPV_FUNDS 8
+
+static int wpv_water(BYTE *dirt, LONG x, LONG z) {
+    return (ho_v(dirt, 0xd0, 2, (DWORD)x, (DWORD)z, 0, 0, 0) & 0xff) && (ho_v(dirt, 0x54, 2, (DWORD)x, (DWORD)z, 0, 0, 0) & 0xff);
+}
+static int wpv_alt(BYTE *dirt, LONG x, LONG z) {   /* vertex altitude, terrain vt+0x4c(x, z, &byte) */
+    BYTE b = 0;
+    ho_v(dirt, 0x4c, 3, (DWORD)x, (DWORD)z, (DWORD)&b, 0, 0);
+    return b;
+}
+/* a cell whose fall line is not along the drag: along x, a vertex pair across the row (z, z+1) differs */
+static int wpv_side_slope(BYTE *dirt, LONG x, LONG z, int alongx) {
+    int a = wpv_alt(dirt, x, z), b = wpv_alt(dirt, x + 1, z), c = wpv_alt(dirt, x, z + 1), d = wpv_alt(dirt, x + 1, z + 1);
+    return alongx ? (a != c || b != d) : (a != b || c != d);
+}
+
+/* the first dry cell of the vector the stock cell test 0x10010731 refuses (an occupant the drag may not cross), -1 none */
+static int wpv_blocked(BYTE *path, BYTE *dirt, BYTE *pb, int n, LONG *bx, LONG *bz) {
+    int i;
+    for (i = 0; i < n; i++) {
+        LONG *p = (LONG *)(pb + 12 * i);
+        DWORD a[2];
+        a[0] = (DWORD)(p[0] >> 8); a[1] = (DWORD)(p[1] >> 8);
+        if (wpv_water(dirt, p[0] >> 8, p[1] >> 8)) continue;
+        if (!(rz_thiscall_ret(path, g_rdm_nt + 0x10731, a, 2) & 0xff)) { *bx = p[0] >> 8; *bz = p[1] >> 8; return i; }
+    }
+    return -1;
+}
+
+/* the reason row `row` (of nrows) is red; the path vector holds that row's points s -> e. 1 = written to out */
+static int wpv_reason(BYTE *path, int row, int nrows, const LONG *s, const LONG *e, int es, char *out, int cap) {
+    BYTE *hl = *(BYTE **)(path + 0x50), *dirt = *(BYTE **)(path + 0x54), *pb = *(BYTE **)(path + 8), *pe = *(BYTE **)(path + 0xc);
+    int n, i, fr = -1, nw = 0, fw = -1, lw = -1, ok = 0, ss = -1, alongx, mode = 0, why = -1;
+    LONG cx = -1, cz = -1, wx = 0, wz = 0;
+    char what[180];
+    const char *hint = "";
+    HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+    if (!g_wpv || !hl || !dirt || !pb || pe <= pb) return 0;
+    n = (int)((pe - pb) / 12);
+    {   LONG dx = (e[0] >> 8) - (s[0] >> 8), dz = (e[1] >> 8) - (s[1] >> 8);
+        alongx = (dx < 0 ? -dx : dx) >= (dz < 0 ? -dz : dz); }
+    for (i = 0; i < n; i++) {
+        LONG *p = (LONG *)(pb + 12 * i), x = p[0] >> 8, z = p[1] >> 8;
+        if (rdm_code(hl, p) != 0x23) { if (fr < 0) fr = i; } else ok++;
+        if (wpv_water(dirt, x, z)) { nw++; if (fw < 0) fw = i; lw = i; }
+    }
+    if (fr < 0) return 0;
+    if (nm) {
+        WPV_GET g = (WPV_GET)GetProcAddress(nm, "sc3_force_span_get");
+        WPV_WHY w = (WPV_WHY)GetProcAddress(nm, "sc3_force_bridge_water_why");
+        mode = g ? g() : 0;
+        why = w ? w(path, s, e, &cx, &cz) : -1;
+    }
+    what[0] = 0;
+    if (nw) {
+        if (fw == 0 || lw == n - 1) {
+            LONG *p = (LONG *)(pb + 12 * (fw == 0 ? 0 : n - 1));
+            wx = p[0] >> 8; wz = p[1] >> 8;
+            wsprintfA(what, fw == 0 ? SC3TR(es, "resize.wpreview_start_water", "empieza en el agua (celda %ld,%ld): un puente necesita tierra en los dos extremos",
+                                            "starts on water (cell %ld,%ld): a bridge needs land at both ends")
+                                    : SC3TR(es, "resize.wpreview_end_water", "termina en el agua (celda %ld,%ld): un puente necesita tierra en los dos extremos",
+                                            "ends on water (cell %ld,%ld): a bridge needs land at both ends"), wx, wz);
+        } else if (why == WPV_OCC && cx >= 0) {
+            wsprintfA(what, SC3TR(es, "resize.wpreview_occupant", "algo construido en la celda %ld,%ld", "something built on cell %ld,%ld"), cx, cz);
+        } else if (mode == 2 && why == WPV_SHORT) {
+            lstrcpyA(what, SC3TR(es, "resize.wpreview_short", "Forzar puente necesita un arrastre de al menos 9 celdas", "Force bridge needs a drag of at least 9 cells"));
+        } else if (mode == 2 && why == WPV_BENT) {
+            lstrcpyA(what, SC3TR(es, "resize.wpreview_bent", "Forzar puente cruza solo en l\xednea recta", "Force bridge only crosses in a straight line"));
+        } else if (mode == 2 && why == WPV_FUNDS) {
+            lstrcpyA(what, SC3TR(es, "resize.wpreview_funds", "no alcanza el dinero", "not enough money"));
+        } else {
+            int before = fw, after = n - 1 - lw;
+            for (i = 0; i < n && ss < 0; i++) {
+                LONG *p = (LONG *)(pb + 12 * i), x = p[0] >> 8, z = p[1] >> 8;
+                if (!wpv_water(dirt, x, z) && wpv_side_slope(dirt, x, z, alongx)) { ss = i; wx = x; wz = z; }
+            }
+            if (before < 4 || after < 4)
+                wsprintfA(what, SC3TR(es, "resize.wpreview_banks", "un puente necesita 4 celdas de tierra antes y despu\xe9s del agua (hay %d y %d)",
+                                      "a bridge needs 4 land cells before and after the water (%d and %d here)"), before, after);
+            else if (ss >= 0)
+                wsprintfA(what, SC3TR(es, "resize.wpreview_bank_slope", "la celda %ld,%ld tiene pendiente de costado",
+                                      "cell %ld,%ld slopes across the drag"), wx, wz);
+            else if (wpv_blocked(path, dirt, pb, n, &wx, &wz) >= 0)
+                wsprintfA(what, SC3TR(es, "resize.wpreview_occupant", "algo construido en la celda %ld,%ld", "something built on cell %ld,%ld"), wx, wz);
+            else return 0;
+            if (mode != 2 && why == WPV_LIFT)
+                hint = SC3TR(es, "resize.wpreview_hint_force", " (se puede con Forzar puente)", " (Force bridge can build it)");
+        }
+    } else {
+        for (i = 0; i <= fr && i < n && ss < 0; i++) {
+            LONG *p = (LONG *)(pb + 12 * i), x = p[0] >> 8, z = p[1] >> 8;
+            if (wpv_side_slope(dirt, x, z, alongx)) { ss = i; wx = x; wz = z; }
+        }
+        if (ss < 0) {
+            if (wpv_blocked(path, dirt, pb, n, &wx, &wz) < 0) return 0;
+            wsprintfA(what, SC3TR(es, "resize.wpreview_occupant", "algo construido en la celda %ld,%ld", "something built on cell %ld,%ld"), wx, wz);
+        } else wsprintfA(what, SC3TR(es, "resize.wpreview_side_slope", "pendiente de costado en la celda %ld,%ld: la calle tiene que ir a lo largo de la pendiente",
+                              "slope across the drag at cell %ld,%ld: the road has to run along the slope"), wx, wz);
+    }
+    if (nrows > 1)
+        _snprintf(out, cap, SC3TR(es, "resize.wpreview_row", "No se puede: fila %d: %s%s", "Cannot build: row %d: %s%s"), row, what, hint);
+    else if (ok)
+        _snprintf(out, cap, SC3TR(es, "resize.wpreview_part", "Las celdas rojas no se construyen: %s%s", "The red cells are not built: %s%s"), what, hint);
+    else
+        _snprintf(out, cap, SC3TR(es, "resize.wpreview_none", "No se puede: %s%s", "Cannot build: %s%s"), what, hint);
+    out[cap - 1] = 0;
+    return 1;
+}
+
+/* the reason of a red row: WPREVIEW first, else rdm_reason (cell x, z = the row's first red cell) */
+static void rdm_why(BYTE *path, int row, int nrows, const LONG *s, const LONG *e, LONG x, LONG z, int es) {
+    int done = 0;
+    __try { done = wpv_reason(path, row, nrows, s, e, es, g_rdm_why, sizeof(g_rdm_why)); } __except (EXCEPTION_EXECUTE_HANDLER) { done = 0; }
+    if (!done) rdm_reason(path, row, x, z, es);
+}
+
+/* Road width: the stock compute, then the reason line when part of the drag is red */
+static DWORD wpv_road(BYTE *path, LONG *st, LONG *en, void **out, LONG *bounds) {
+    DWORD a[4], r;
+    char w[200];
+    a[0] = (DWORD)st; a[1] = (DWORD)en; a[2] = (DWORD)out; a[3] = (DWORD)bounds;
+    r = rz_thiscall_ret(path, (void *)g_rdm_cmp_orig, a, 4);
+    w[0] = 0;
+    __try { if (!wpv_reason(path, 1, 1, st, en, ho_spanish(), w, sizeof(w))) w[0] = 0; } __except (EXCEPTION_EXECUTE_HANDLER) { w[0] = 0; }
+    if (g_rdm_log && w[0] && lstrcmpA(w, g_wpv_why1))
+        logf("WPREVIEW> road drag (%ld,%ld)->(%ld,%ld): %s", st[0] >> 8, st[1] >> 8, en[0] >> 8, en[1] >> 8, w);
+    lstrcpyA(g_wpv_why1, w);
+    g_wpv_path1 = w[0] ? path : NULL;
+    return r;
+}
+
 /* path vt+0xc: the drag compute */
 static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, void **out, LONG *bounds) {
     DWORD a[4], r;
@@ -235,6 +396,8 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
     (void)edx;
     a[0] = (DWORD)st; a[1] = (DWORD)en; a[2] = (DWORD)out; a[3] = (DWORD)bounds;
     if (path == g_rdm_path) g_rdm_path = NULL;
+    if (g_rdm && !mode && g_wpv && st && en && rdm_is_road_path(path))   /* WPREVIEW: Road width, the reason line */
+        return wpv_road(path, st, en, out, bounds);
     if (!g_rdm || !mode || !st || !en || !rdm_is_road_path(path))
         return rz_thiscall_ret(path, (void *)g_rdm_cmp_orig, a, 4);
     es = ho_spanish();
@@ -270,7 +433,7 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
                 rdm_pt *q = &g_rdm_keep[k][n];
                 memcpy(q->p, pb, 12);
                 q->code = rdm_code(hl, q->p);
-                if (q->code != 0x23 && !refused) { refused = 1; rdm_reason(path, k + 2, q->p[0] >> 8, q->p[1] >> 8, es); }
+                if (q->code != 0x23 && !refused) { refused = 1; rdm_why(path, k + 2, nx + 1, s2, e2, q->p[0] >> 8, q->p[1] >> 8, es); }
                 if ((q->p[0] >> 8) < u[0]) u[0] = q->p[0] >> 8; if ((q->p[1] >> 8) < u[1]) u[1] = q->p[1] >> 8;
                 if ((q->p[0] >> 8) > u[3]) u[3] = q->p[0] >> 8; if ((q->p[1] >> 8) > u[4]) u[4] = q->p[1] >> 8;
             }
@@ -289,10 +452,11 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
         BYTE *pb = *(BYTE **)(path + 8), *pe = *(BYTE **)(path + 0xc);
         int n0 = pb && pe > pb ? (int)((pe - pb) / 12) : 0;
         LONG cnt = 0;
+        int r1 = 0;   /* WPREVIEW: a red dragged row names its own reason, over a side row's (the row the player aims) */
         g_rdm_rb[0] = 0; g_rdm_re[0] = n0;
         for (i = 0; i < n0; i++) {
             LONG *p = (LONG *)(pb + 12 * i);
-            if (rdm_code(hl, p) != 0x23 && !refused) { refused = 1; rdm_reason(path, 1, p[0] >> 8, p[1] >> 8, es); }
+            if (rdm_code(hl, p) != 0x23 && (!refused || (g_wpv && !r1))) { refused = 1; r1 = 1; rdm_why(path, 1, nx + 1, st, en, p[0] >> 8, p[1] >> 8, es); }
             if ((p[0] >> 8) < u[0]) u[0] = p[0] >> 8; if ((p[1] >> 8) < u[1]) u[1] = p[1] >> 8;
             if ((p[0] >> 8) > u[3]) u[3] = p[0] >> 8; if ((p[1] >> 8) > u[4]) u[4] = p[1] >> 8;
         }
@@ -518,7 +682,12 @@ static int rdm_label(BYTE *view, char *out, int cap) {
     __try {
         if (IsBadReadPtr(view, 0x22c)) return 0;
         t = *(BYTE **)(view + 0x228);
-        if (!t || IsBadReadPtr(t, 0x118) || *(DWORD *)t != (DWORD)g_rdm_nt + 0x2bef8 || !g_rdm_mode) return 0;
+        if (!t || IsBadReadPtr(t, 0x118) || *(DWORD *)t != (DWORD)g_rdm_nt + 0x2bef8) return 0;
+        if (!g_rdm_mode) {   /* WPREVIEW: Road width, the reason line when part of the drag is red */
+            if (!g_wpv || !g_wpv_why1[0] || g_wpv_path1 != *(BYTE **)(t + 0x114)) return 0;
+            lstrcpynA(out, g_wpv_why1, cap);
+            return out[0] != 0;
+        }
         if (g_rdm_refused && g_rdm_why[0] && g_rdm_path == *(BYTE **)(t + 0x114)) lstrcpynA(out, g_rdm_why, cap);
         else { lstrcpynA(out, rdm_mode_name(es, g_rdm_mode), cap - 8); if (g_rdm_tab) lstrcatA(out, " (TAB)"); }
     } __except (EXCEPTION_EXECUTE_HANDLER) { out[0] = 0; return 0; }
@@ -568,6 +737,7 @@ static void rdm_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_DOCK", v, sizeof(v))) g_rdm_dockon = atoi(v);     /* roadpanel2 */
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_UNTICK", v, sizeof(v))) g_rdm_untick = atoi(v);   /* roadpanel2 */
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_EMBED", v, sizeof(v))) g_rdm_embed = atoi(v);     /* roadpanel3 */
+    if (GetEnvironmentVariableA("SC3RESIZE_WPREVIEW", v, sizeof(v))) g_wpv = atoi(v);                   /* wpreview */
     tbp_ini();   /* TOOLPANEL: its switches (the panel runs for buildings with ROADMENU off too) */
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
     while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
@@ -607,6 +777,8 @@ static void rdm_install(void) {
         if (!rl_patch_slot(fs, (void *)rdm_drag_f0, &g_rdm_f0_orig)) { logf("ROADPANEL> +0xf0 not wrapped: boxes stay ticked"); g_rdm_untick = 0; }
         else logf("ROADPANEL> untick on: a build that returns 1 with force tunnel / bridge on unticks both boxes (SC3RESIZE_ROADPANEL_UNTICK=0 off)");
     }
+    logf("WPREVIEW> %s", g_wpv ? "on: refused rows name their rule, a single road names why its red cells are not built (SC3RESIZE_WPREVIEW=0 off)"
+                                : "off (SC3RESIZE_WPREVIEW=0): rdm_reason only");
     logf("ROADMENU> on: road width pick (path compute +0xc, road build +0x94), start mode %s, TAB %s, avenue side %s",
          rdm_mode_name(0, g_rdm_mode), g_rdm_tab ? "on" : "off (SC3RESIZE_ROADMENU_TAB=0)",
          g_rdm_centre ? "nearest cell edge to the press point (road tool vtable 0x1002bef8 +0x20 wrapped)" : "screen-right (SC3RESIZE_ROADMENU_SIDE=0)");

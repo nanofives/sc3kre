@@ -1855,3 +1855,31 @@ resize.tbp_title_zone=Zone
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Burnt for power
 graphs.burnt_for_power=En énergie
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: the bank at cell %ld,%ld slopes across the drag
+resize.wpreview_bank_slope=la case %ld,%ld penche en travers du tracé
+# en: a bridge needs 4 land cells before and after the water (%d and %d here)
+resize.wpreview_banks=un pont demande 4 cases de terre avant et après l'eau (ici %d et %d)
+# en: Force bridge only crosses in a straight line
+resize.wpreview_bent=Forcer un pont ne traverse qu'en ligne droite
+# en: ends on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_end_water=finit dans l'eau (case %ld,%ld) : un pont a besoin de terre aux deux bouts
+# en: not enough money
+resize.wpreview_funds=pas assez d'argent
+# en: " (Force bridge builds it)"
+resize.wpreview_hint_force=" (possible avec Forcer un pont)"
+# en: Cannot build: %s%s
+resize.wpreview_none=Impossible : %s%s
+# en: something built on cell %ld,%ld
+resize.wpreview_occupant=quelque chose est construit sur la case %ld,%ld
+# en: The red cells are not built: %s%s
+resize.wpreview_part=Les cases rouges ne sont pas construites : %s%s
+# en: Cannot build: row %d: %s%s
+resize.wpreview_row=Impossible : rangée %d : %s%s
+# en: Force bridge needs a drag of at least 9 cells
+resize.wpreview_short=Forcer un pont demande au moins 9 cases
+# en: slope across the drag at cell %ld,%ld: the road has to run along the slope
+resize.wpreview_side_slope=pente en travers en case %ld,%ld : la route doit suivre la pente
+# en: starts on water (cell %ld,%ld): a bridge needs land at both ends
+resize.wpreview_start_water=commence dans l'eau (case %ld,%ld) : un pont a besoin de terre aux deux bouts
