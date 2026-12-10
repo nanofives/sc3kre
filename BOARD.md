@@ -15,7 +15,11 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
-## Round 2026-12-10: owner tests of 12-09 (merged on main, NOT released)
+## Released 2026-12-10: `sc3mods-2026-12-10` (GitHub + LAN)
+
+GitHub https://github.com/nanofives/sc3kre/releases/tag/sc3mods-2026-12-10 (target 38d92751, zip 1,991,793,109 bytes, sha256 0205bc3d...677c82f3; 12-09 marked superseded). LAN label 2026-12-10, 268 of 268 files verified; `stage/release` = 12-10 (old: `stage/release_1209_old`). Record: `verify/mods_release_1210/RESULTS.md`. The zip is 156 MB under GitHub's 2 GiB asset limit: next release should ship `extras` as a second asset.
+
+## Round 2026-12-10: owner tests of 12-09 (released in sc3mods-2026-12-10)
 
 Brief: `re/sessions/ROUND_2026-12-10_owner_tests.md`. All six streams merged and pushed; main builds in `dev\mergecheck`.
 
