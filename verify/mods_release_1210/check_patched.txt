@@ -1,0 +1,11 @@
+SC3U.exe: patched (imports sc3mods.dll).
+SC3U.exe.orig: build 2.0.0.3
+
+Install check (<repo>\dev\rel1210\tree_x\Apps):
+  game DLLs: all 30 match the known build
+  WARNING: mod file(s) missing from Apps: sc3resize.dll, sc3bigcity.dll, sc3overscroll.dll, sc3simrun.dll, sc3perf.dll, sc3netmod.dll, sc3undo.dll, sc3autosave.dll, sc3landfill.dll, sc3dataview.dll, sc3restore.dll, sc3mp.dll
+  log lines (last start):
+    sc3mods.log: not found
+    sc3resize.log: not found
+    sc3bigcity.log: not found
+  1 warning(s) above.

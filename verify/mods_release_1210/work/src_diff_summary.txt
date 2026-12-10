@@ -1,0 +1,23 @@
+A 35804 packs/avenue_underpass
+A 12732 packs/bridge_underpass
+C 1473 packs/bridge_underpass
+C 516 packs/bridge_onepiece
+A 411 packs/tunnel_twin
+C 390 packs/diagonal_avenue
+C 133 overlay sprite containers
+A 98 overlay sprite containers
+C 72 packs/bridge_deco_obelisks
+C 72 packs/bridge_deco_statues
+C 72 packs/bridge_deco_towers
+C 57 packs/avenue_bridge
+C 48 packs/bridge_deco_lamps
+C 14 mods/netmod/overlay/Apps/Res/SSimData
+C 9 mods/netmod/bldimport/backup/mods/netmod
+C 9 mods/netmod/overlay/Apps/Res/TilingRules
+C 7 mods/netmod/overlay/Apps/Res/Text
+A 2 mods/netmod/tables
+C 1 mods/netmod/bldimport
+C 1 mods/netmod
+C 1 mods/netmod/overlay/Apps/Res/Occupant
+C 1 mods/netmod/overlay/langtwin/es/Apps
+C 1 mods/netmod/tables
