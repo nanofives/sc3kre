@@ -108,11 +108,48 @@ static int fbr_check_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const
     return res;
 }
 
+/* AVUNDER (stream avunder, round 2026-12-10 follow-up; switch SC3NETMOD_AVUNDER, sc3netmod_bv.c). Mode 0 (a plain
+   Avenue / Boulevard drag from the Road panel): the rows are built one by one through slot +0xf0, so a row that met a
+   bridge column was refused (r_pier) while the other rows were built (underbridge2 RESULTS 7), and a row's crossing could
+   be refused for its look or height after the first row stood. Now every row's UNDER checks (fbx_check: columns, look,
+   one deck height, a drop within UBADJ) run dry before row 1, later rows on the ground the earlier rows' cut / fill
+   leave; one refusal = nothing built, the reason shown (fb_refuse). The panel's row count also picks the crossing drop
+   (avu_rows_want). */
+static int avu_plan_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const int *rb, const int *re) {
+    FbxD deck[FB_UNDERMAX];
+    FbxM moved[4 * FB_UNDERMAX + 8];
+    int k, ok = 1, nd = 0, nm = 0, any = 0;
+    if (!g_fbx_on || (net != 1 && net != 2) || force_span_mp_off() || !avund_on()) return 1;
+    fbx_build();
+    g_fbx_dry = 1; g_fbx_nvo = 0;
+    __try {
+        for (k = 0; k < nrows && ok; k++) {
+            if (re[k] <= rb[k]) continue;
+            ok = fbx_check(mgr, (DWORD)net, (DWORD *)pts + 3 * rb[k], (DWORD)(re[k] - rb[k]), deck, &nd, moved, &nm,
+                           (int)(sizeof(moved) / sizeof(moved[0])));
+            if (nd) any = 1;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        logf("### avunder: fault 0x%08lX planning %d rows: built as before", GetExceptionCode(), nrows);
+        ok = 1;
+    }
+    g_fbx_dry = 0; g_fbx_nvo = 0;
+    if (any || !ok) {
+        InterlockedIncrement(ok ? &g_avu_n_plan : &g_avu_n_plan_ref);
+        logf("avunder: %d rows across a bridge: %s", nrows, ok ? "every row passes, build the rows" :
+             "a row is refused before row 1, NOTHING built");
+    }
+    return ok;
+}
+
 __declspec(dllexport) int __cdecl sc3_force_span_rows(void *mgr, int net, int nrows, const DWORD *pts, const int *rb,
                                                       const int *re, LONG cell_cost) {
     int mode, r = 1, k, total = 0;
+    if (!mgr || !pts || !rb || !re || nrows < 2) return 1;
+    InterlockedExchange(&g_avu_rows, avund_on() ? nrows : 0);              /* AVUNDER: cleared by sc3_force_bridge_batch(0) */
+    if (sc3_force_span_get() == 0) return avu_plan_rows((BYTE *)mgr, net, nrows, pts, rb, re);   /* AVUNDER */
     if (g_frows_on < 0) g_frows_on = !env_off("SC3NETMOD_FORCEROWS");
-    if (!g_frows_on || !mgr || !pts || !rb || !re || nrows < 2) return 1;
+    if (!g_frows_on) return 1;
     mode = sc3_force_span_get();
     if (mode != 1 && mode != 2) return 1;
     InterlockedIncrement(&g_frows_n_calls);

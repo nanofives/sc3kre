@@ -907,10 +907,16 @@ def compile_pack(stock, pack_dir, man):
                 raise NetpackError("%s avenue_lines %d: '%s' is not a davx / davxg / davxw / dbvx / dbvxg / dbvxw / davxr line" % (pname, n + 1, ln))
             out["avenue_lines"].append(ln)                           # (another package's piece in a davxw: checked
             continue                                                 #  against the composed set at install)
-        if not tok or tok[0] not in ("avls", "avlu", "avlk", "avlc", "avlq", "avlj", "avlt", "avlp", "avlm", "avlb", "avla", "davw", "davq") or \
+        if not tok or tok[0] not in ("avls", "avlu", "avlk", "avlc", "avlq", "avlj", "avlt", "avlp", "avlm", "avlb", "avla", "avlx", "davw", "davq") or \
                 len(tok) < 2 or not tok[1].isdigit():                # avlt / avlp: task avpaint, davw: avrbtchain, avlq: orthfix AVXART, davq: avsweep DAVSQEND, avlm: avsweep AVMERGE, avlb: roadmenu AVB (bridge ends), avla: bridgelanes ABT
-            raise NetpackError("%s avenue_lines %d: '%s' is not an avls / avlu / avlk / avlc / avlq / avlj / avlt / avlp / avlm / avlb / avla / davw / davq line" %
+            raise NetpackError("%s avenue_lines %d: '%s' is not an avls / avlu / avlk / avlc / avlq / avlj / avlt / avlp / avlm / avlb / avla / avlx / davw / davq line" %
                                (pname, n + 1, ln))
+        if tok[0] == "avlx" and (len(tok) != 5 or not all(t.isdigit() for t in tok[1:]) or int(tok[3]) > 3 or
+                                 int(tok[1]) not in vids or vids[int(tok[1])]["base"] != int(tok[2])):
+            # stream avunder: avlx <one-way twin> <its base> <side 0..3> <the two-way crossing (a variant of that base,
+            # usually of another package: sc3netmod checks g_base[crossing] == base when it reads the line)>
+            raise NetpackError("%s avenue_lines %d: '%s' is not `avlx <ROAD variant of this package> <its base> <0..3> "
+                               "<crossing>`" % (pname, n + 1, ln))
         nets = ("ROAD", "HWAY") if tok[0] == "avlj" else ("ROAD",)     # avlj: hwave's ground row is HWAY (avmisc)
         if int(tok[1]) not in vids or vids[int(tok[1])]["net"] not in nets:
             raise NetpackError("%s avenue_lines %d: %s names a piece that is not a %s variant of this package" %
@@ -950,6 +956,12 @@ def compile_pack(stock, pack_dir, man):
                                    "<pier look id> <1..7>`" % (pname, n + 1, ln))
             out["underpass_lines"].append(ln)
             continue
+        if len(tok) == 4 and tok[0] == "ubv":                        # stream avunder: ubv <twin> <two-way crossing> <t 0..4>
+            if not all(t.isdigit() for t in tok[1:]) or int(tok[1]) not in vids or vids[int(tok[1])]["net"] != "ROAD"                     or int(tok[3]) > 4 or not 0 < int(tok[2]) <= 0xFFFF:
+                raise NetpackError("%s underpass_lines %d: '%s' is not `ubv <ROAD variant of this package> <crossing id> "
+                                   "<0..4>`" % (pname, n + 1, ln))
+            out["underpass_lines"].append(ln)
+            continue
         # underbridge3: a rail under a rail deck is a RAIL variant (of the rail deck piece)
         if len(tok) != 6 or tok[0] != "ubx" or not all(t.isdigit() for t in tok[1:]) or int(tok[1]) not in vids or \
                 vids[int(tok[1])]["net"] not in ("ROAD", "RAIL") or int(tok[3]) > 3 or tok[4] not in ("1", "2") \
@@ -976,6 +988,12 @@ def compile_pack(stock, pack_dir, man):
                     any(int(t) not in vids or vids[int(t)]["net"] != "ROAD" for t in tok[2:]):
                 raise NetpackError("%s boulevard_slope_lines %d: '%s' is not `bvo <0|1> <9 ROAD variants of this package>`"
                                    " or `bvo <2|3> <12 ...>`" % (pname, n + 1, ln))
+            out["boulevard_slope_lines"].append(ln)
+            continue
+        if tok[:1] == ["bvu"]:                                       # stream avunder: bvu <twin> <base> <side 0..3 | 4> <crossing>
+            if len(tok) != 5 or not all(t.isdigit() for t in tok[1:]) or int(tok[3]) > 4 or int(tok[1]) not in vids or                     vids[int(tok[1])]["net"] != "ROAD" or vids[int(tok[1])]["base"] != int(tok[2]):
+                raise NetpackError("%s boulevard_slope_lines %d: '%s' is not `bvu <ROAD variant of this package> <its base> "
+                                   "<side 0..3 | 4> <crossing>`" % (pname, n + 1, ln))
             out["boulevard_slope_lines"].append(ln)
             continue
         if tok[:1] in (["bvr"], ["bvq"]):                            # task orthfix BVXING: bvr <piece> <base> <side 0..3 | 4 middle>; BVXART: bvq (own art)

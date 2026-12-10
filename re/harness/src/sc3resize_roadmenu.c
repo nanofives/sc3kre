@@ -458,6 +458,50 @@ static int dps_inner(const LONG *st, const LONG *en, LONG *ox, LONG *oz) {
     return 1;
 }
 
+/* AVUNDER (stream avunder, round 2026-12-10 follow-up; owner: "did you fix underneath bridges avenues textures?"). The
+ * stock drag compute FUN_1000488d marks a row that runs through a road bridge deck red (measured 2026-12-10, statues
+ * avenue bridge at z 45 / 46: an Avenida drag at x 129 / 130 from z 40 to 50 read "No se puede: fila 2, celda 130,40
+ * (regla de la calle)" on flat empty ground, a drag starting at x 130 the same for row 1). The single-road tool ignores
+ * that colour (its commit keeps the cells sc3netmod's UNDER block marks), so a road crossed under a bridge but an Avenue /
+ * Boulevard never could: this panel refuses the band on any red cell. Now a red row is asked to sc3netmod
+ * (sc3_under_row_ok: it crosses a bridge deck and passes UNDER's checks: columns, look, deck height, the drop within its
+ * cut / fill), and every other cell of the row must pass this panel's own cell tests (rdm_reason's: the slope test, no
+ * water, the stock cell test 0x10731); then the row's cells count as valid (0x23) and the commit builds the rows through
+ * slot +0xf0, where sc3netmod plans every row before row 1 and writes the crossings. Off: SC3RESIZE_AVUNDER=0. */
+static int g_rdm_avu = -1;
+typedef int (__cdecl *RDM_UNDEROK)(void *, int, const DWORD *, int, BYTE *);
+static int rdm_avu_row(BYTE *path, const LONG *pts, int stride, int n) {   /* pts: n points, stride LONGs apart */
+    static DWORD buf[3 * RDM_MAXP];
+    static BYTE dm[RDM_MAXP];
+    RDM_UNDEROK f;
+    HMODULE nm;
+    int i;
+    if (g_rdm_avu < 0) {
+        char v[8];
+        g_rdm_avu = GetEnvironmentVariableA("SC3RESIZE_AVUNDER", v, sizeof(v)) ? atoi(v) : 1;
+        logf("ROADMENU> AVUNDER (Avenue / Boulevard rows under a bridge deck) %s", g_rdm_avu ? "on" : "off (SC3RESIZE_AVUNDER=0)");
+    }
+    if (!g_rdm_avu || n < 3 || n > RDM_MAXP || !(nm = GetModuleHandleA("sc3netmod.dll")) ||
+        !(f = (RDM_UNDEROK)GetProcAddress(nm, "sc3_under_row_ok")))
+        return 0;
+    for (i = 0; i < n; i++) { buf[3 * i] = (DWORD)pts[stride * i]; buf[3 * i + 1] = (DWORD)pts[stride * i + 1]; buf[3 * i + 2] = 0; }
+    if (!f(NULL, 1, buf, n, dm)) return 0;
+    __try {
+        for (i = 0; i < n; i++) {
+            LONG pt[3], x = pts[stride * i] >> 8, z = pts[stride * i + 1] >> 8;
+            DWORD pa[1], a[2];
+            if (dm[i]) continue;                                          /* a deck cell: sc3netmod's answer */
+            pt[0] = x << 8; pt[1] = z << 8; pt[2] = 0; pa[0] = (DWORD)pt;
+            if (!path[0x65] && !(rz_thiscall_ret(path, g_rdm_nt + 0x108da, pa, 1) & 0xff)) return 0;   /* slope */
+            if (*(DWORD *)(path + 0x60) && (ho_v(*(void **)(path + 0x54), 0x54, 2, (DWORD)x, (DWORD)z, 0, 0, 0) & 0xff))
+                return 0;                                                 /* water */
+            a[0] = (DWORD)x; a[1] = (DWORD)z;
+            if (!(rz_thiscall_ret(path, g_rdm_nt + 0x10731, a, 2) & 0xff)) return 0;   /* something in the way */
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return 1;
+}
+
 /* path vt+0xc: the drag compute */
 static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, void **out, LONG *bounds) {
     DWORD a[4], r;
@@ -503,6 +547,15 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
             rz_thiscall_ret(path, (void *)g_rdm_cmp_orig, a, 4);
             if (o2) ho_v(o2, 0x08, 0, 0, 0, 0, 0, 0);   /* the QI's reference (the caller would release it) */
             pb = *(BYTE **)(path + 8); pe = *(BYTE **)(path + 0xc);
+            {   /* AVUNDER: a row red only because it runs under a bridge deck counts as valid */
+                BYTE *b0 = pb;
+                int red = 0, cnt = 0;
+                for (; b0 && b0 < pe && cnt < RDM_MAXP; b0 += 12, cnt++) if (rdm_code(hl, (LONG *)b0) != 0x23) red = 1;
+                if (red && rdm_avu_row(path, (const LONG *)pb, 3, cnt)) {
+                    for (b0 = pb; b0 < pe; b0 += 12) ho_v(hl, 0x2c, 2, (DWORD)b0, 0x23, 0, 0, 0);
+                    if (g_rdm_log) logf("ROADMENU> AVUNDER: row %d (%d cells) crosses under a bridge: valid", k + 2, cnt);
+                }
+            }
             for (; pb && pb < pe && n < RDM_MAXP; pb += 12, n++) {
                 rdm_pt *q = &g_rdm_keep[k][n];
                 memcpy(q->p, pb, 12);
@@ -528,6 +581,14 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
         LONG cnt = 0;
         int r1 = 0;   /* WPREVIEW: a red dragged row names its own reason, over a side row's (the row the player aims) */
         g_rdm_rb[0] = 0; g_rdm_re[0] = n0;
+        {   /* AVUNDER: the dragged row, as the side rows above */
+            int red = 0;
+            for (i = 0; i < n0; i++) if (rdm_code(hl, (LONG *)(pb + 12 * i)) != 0x23) red = 1;
+            if (red && rdm_avu_row(path, (const LONG *)pb, 3, n0)) {
+                for (i = 0; i < n0; i++) ho_v(hl, 0x2c, 2, (DWORD)(pb + 12 * i), 0x23, 0, 0, 0);
+                if (g_rdm_log) logf("ROADMENU> AVUNDER: row 1 (%d cells) crosses under a bridge: valid", n0);
+            }
+        }
         for (i = 0; i < n0; i++) {
             LONG *p = (LONG *)(pb + 12 * i);
             if (rdm_code(hl, p) != 0x23 && (!refused || (g_wpv && !r1))) { refused = 1; r1 = 1; rdm_why(path, 1, nx + 1, st, en, p[0] >> 8, p[1] >> 8, es); }

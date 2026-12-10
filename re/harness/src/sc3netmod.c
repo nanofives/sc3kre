@@ -160,11 +160,12 @@ static int table_read(const char *path) {
         if (!strncmp(p, "bvp ", 4) || !strncmp(p, "bvc ", 4) || !strncmp(p, "bvt ", 4) ||
             !strncmp(p, "bva ", 4) || !strncmp(p, "bvs ", 4) || !strncmp(p, "bvn ", 4) ||
             !strncmp(p, "bvr ", 4) || !strncmp(p, "bvo ", 4) ||
-            !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4)) continue;   /* task boulevard, avslope, avends F3, orthfix (BVXART: bvq), roadmenu r4 (BVB: bvb) */
+            !strncmp(p, "bvq ", 4) || !strncmp(p, "bvb ", 4) ||
+            !strncmp(p, "bvu ", 4)) continue;   /* task boulevard, avslope, avends F3, orthfix (BVXART: bvq), roadmenu r4 (BVB: bvb), avunder (bvu) */
         if (!strncmp(p, "sle ", 4)) continue;            /* task slopeend: SLE lines, read by rbt_install */
         if (!strncmp(p, "twt ", 4)) continue;            /* stream avtunnel: TWT lines, read by rbt_install */
         if (!strncmp(p, "spb ", 4)) continue;            /* stream spbridge: SPB lines, read by rbt_install */
-        if (!strncmp(p, "ubx ", 4) || !strncmp(p, "ubp ", 4)) continue;   /* stream underbridge2 / 3: UNDER lines, read by fbx_build */
+        if (!strncmp(p, "ubx ", 4) || !strncmp(p, "ubp ", 4) || !strncmp(p, "ubv ", 4)) continue;   /* stream underbridge2 / 3, avunder: UNDER lines, read by fbx_build */
         if (!strncmp(p, "rbt9 ", 5)) continue;           /* RBT9 lines, read by rbt_install (task bigrbt) */
         if (!strncmp(p, "bvxb ", 5) || !strncmp(p, "bvxa ", 5)) continue;   /* task bvx: read by rbt_install */
         if (!strncmp(p, "bvxc ", 5) || !strncmp(p, "bvj ", 4)) continue;   /* task bvlanes: read by rbt_install */

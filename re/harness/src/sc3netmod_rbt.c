@@ -424,6 +424,25 @@ static void pt_log(int x0, int z0, int x1, int z1) {
     logf("%s", buf);
 }
 
+/* the ROAD blocks of one edit pass over the box (cells), in their order. Caller holds g_rb_busy and sets g_rb_mgr.
+   stream avunder (2026-12-10): a function of its own (was the body of rb_pass) so FORCEBRIDGE UNDER can run the same
+   pass once it has written its crossings (fbx_avu_pass, who "edit" as a road edit there). */
+static void rb_road_blocks(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who) {
+    if (g_rb_piece) PT_DO(PT_RBT, rb_run(mgr, x0 - 3, z0 - 3, x1 + 2, z1 + 2, who));   /* blocks whose cells/ring/beyond touch the box */
+    if (g_hwy_np) PT_DO(PT_HWV1, hwave_road(mgr, x0, z0, x1, z1, "road", 1));            /* task hwave: before DAV, claims */
+    PT_DO(PT_DBV, dbv_run(mgr, x0, z0, x1, z1, who));                    /* task diagbv: first, its claims stop DAV / BV */
+    if (g_dav_on) PT_DO(PT_DAV, dav_run(mgr, x0, z0, x1, z1, who));                    /* task diagave */
+    if (g_avx_on) PT_DO(PT_AVX, avx_run(mgr, x0, z0, x1, z1, who));                    /* task avx */
+    if (g_bv_p[0]) PT_DO(PT_BV, bv_run(mgr, x0, z0, x1, z1, who));                    /* task boulevard */
+    if (g_r9_centre) PT_DO(PT_R9, r9_run(mgr, x0, z0, x1, z1, who));                  /* task bigrbt */
+    if (g_hwy_np) PT_DO(PT_HWV0, hwave_road(mgr, x0, z0, x1, z1, "road", 0));            /* task hwave: after DAV, builds */
+    if (g_sle_on) PT_DO(PT_SLE, sle_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, who));       /* task slopeend */
+    if (g_twt_on) twt_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, who);                    /* stream avtunnel: TWT */
+    if (g_avl_on) PT_DO(PT_AVL, avl_pass(mgr, x0, z0, x1, z1, who));                   /* task avcore: last (+ its post hooks) */
+    if (g_spb_n) spb_run(mgr, x0, z0, x1, z1, who);                                    /* stream spbridge: SPB, art only */
+    PT_DO(PT_AVF, avf_pass(mgr, x0 - 3, z0 - 3, x1 + 3, z1 + 3, who));                  /* task avflow: class grid, after all writers */
+}
+
 static void __fastcall rb_pass(BYTE *mgr, void *edx, DWORD list, int net, int *box) {
     int x0, z0, x1, z1;
     __int64 pt_t0 = pt_now();
@@ -492,19 +511,7 @@ static void __fastcall rb_pass(BYTE *mgr, void *edx, DWORD list, int net, int *b
     InterlockedIncrement(&g_rb_n_pass);
     InterlockedIncrement(&g_rb_busy);
     __try {
-        if (g_rb_piece) PT_DO(PT_RBT, rb_run(mgr, x0 - 3, z0 - 3, x1 + 2, z1 + 2, "edit"));   /* blocks whose cells/ring/beyond touch the box */
-        if (g_hwy_np) PT_DO(PT_HWV1, hwave_road(mgr, x0, z0, x1, z1, "road", 1));            /* task hwave: before DAV, claims */
-        PT_DO(PT_DBV, dbv_run(mgr, x0, z0, x1, z1, "edit"));                  /* task diagbv: first, its claims stop DAV / BV */
-        if (g_dav_on) PT_DO(PT_DAV, dav_run(mgr, x0, z0, x1, z1, "edit"));                  /* task diagave */
-        if (g_avx_on) PT_DO(PT_AVX, avx_run(mgr, x0, z0, x1, z1, "edit"));                  /* task avx */
-        if (g_bv_p[0]) PT_DO(PT_BV, bv_run(mgr, x0, z0, x1, z1, "edit"));                  /* task boulevard */
-        if (g_r9_centre) PT_DO(PT_R9, r9_run(mgr, x0, z0, x1, z1, "edit"));                /* task bigrbt */
-        if (g_hwy_np) PT_DO(PT_HWV0, hwave_road(mgr, x0, z0, x1, z1, "road", 0));            /* task hwave: after DAV, builds */
-        if (g_sle_on) PT_DO(PT_SLE, sle_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, "edit"));     /* task slopeend */
-        if (g_twt_on) twt_run(mgr, x0 - 1, z0 - 1, x1 + 1, z1 + 1, "edit");                  /* stream avtunnel: TWT */
-        if (g_avl_on) PT_DO(PT_AVL, avl_pass(mgr, x0, z0, x1, z1, "edit"));                 /* task avcore: last (+ its post hooks) */
-        if (g_spb_n) spb_run(mgr, x0, z0, x1, z1, "edit");                                  /* stream spbridge: SPB, art only */
-        PT_DO(PT_AVF, avf_pass(mgr, x0 - 3, z0 - 3, x1 + 3, z1 + 3, "edit"));                /* task avflow: class grid, after all writers */
+        rb_road_blocks(mgr, x0, z0, x1, z1, "edit");                       /* stream avunder: the body, also its pass */
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedIncrement(&g_rb_n_fault);
         logf("### rbt: exception 0x%08lX in the edit pass", GetExceptionCode());

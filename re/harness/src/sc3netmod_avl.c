@@ -36,14 +36,18 @@
  * Routing: LANEDENSITY enforces the variants' one-way matrices (default mode). Off: SC3NETMOD_AVL=0.
  */
 
-#define AVL_MAXC 48
+#define AVL_MAXC 2048                                       /* stream avunder: + the bridge crossing families (avlx) */
 #define AVL_MAXJ 4096                                       /* every package's avlj lines together */
 #define AVL_MAXLEN 4096                                     /* longest band walked, rows */
 
-typedef struct { WORD piece, base; BYTE side; WORD fam; BYTE art; } AvlC;   /* art: task orthfix AVXART */   /* fam: task avdiamond D4, 0 = the stock base's own */
+typedef struct { WORD piece, base; BYTE side; WORD fam; BYTE art, ux; } AvlC;   /* ux: stream avunder (avlx) */   /* art: task orthfix AVXART */   /* fam: task avdiamond D4, 0 = the stock base's own */
 typedef struct { WORD piece; char e[4]; } AvlJ;
 static WORD g_avl_uturn, g_avl_corner;                      /* g_avl_straight, g_avl_on: sc3netmod_rbt.c */
 static AvlC g_avl_c[AVL_MAXC];
+/* stream avunder (round 2026-12-10 follow-up): about 700 crossing entries now, so the per-id lookups are indexed.
+   g_avl_cix[id] = index + 1 of the entry whose piece is id; g_avl_famk[f] = index + 1 of the first entry of family f */
+static WORD g_avl_cix[65536], g_avl_famk[65536];
+static volatile LONG g_avl_n_avlx, g_avl_n_avlx_off;
 static AvlJ g_avl_j[AVL_MAXJ];
 static int g_avl_nc, g_avl_nj;
 static BYTE *g_avl_map;                                     /* 1 + travel side of a converted band cell, 0xff = U-turn cell */
@@ -209,11 +213,14 @@ static void avl_line(const char *path, const char *line) {
         logf("avl: %s: %s piece %lu", path, u ? "end U-turn" : kc ? "corner inner bend" : "one-way straight half", v);
         return;
     }
-    if (!strncmp(line, "avlc ", 5) || !strncmp(line, "avlq ", 5)) {
+    if (!strncmp(line, "avlc ", 5) || !strncmp(line, "avlq ", 5) || !strncmp(line, "avlx ", 5)) {
         unsigned long fam = 0;                     /* task avdiamond D4: avlc <piece> <base> <side> [<family>] */
         int nf = sscanf(line + 5, "%lu %lu %lu %lu", &v, &b, &s, &fam);
         int art = line[3] == 'q';                  /* task orthfix AVXART: avlq = the same twin with its own art */
+        int ux = line[3] == 'x';                   /* stream avunder: avlx = an avlc family line of a bridge crossing */
         if (art && nf == 4) nf = 0;
+        if (ux && nf != 4) nf = 0;
+        if (ux && nf == 4 && !avund_on()) { InterlockedIncrement(&g_avl_n_avlx_off); return; }
         if (nf < 3 || !v || v > 0xffff || !b || b > 0xffff || s > 3 || g_base[v] != (WORD)b || g_avl_nc >= AVL_MAXC ||
             (nf == 4 && (fam > 0xffff || g_base[fam] != (WORD)b))) {
             logf("### avl: %s: bad crossing line (or not a variant of its base, or too many): '%s'", path, line);
@@ -222,7 +229,11 @@ static void avl_line(const char *path, const char *line) {
         g_avl_c[g_avl_nc].piece = (WORD)v; g_avl_c[g_avl_nc].base = (WORD)b; g_avl_c[g_avl_nc].side = (BYTE)s;
         g_avl_c[g_avl_nc].fam = nf == 4 ? (WORD)fam : 0;
         g_avl_c[g_avl_nc].art = (BYTE)art;
+        g_avl_c[g_avl_nc].ux = (BYTE)ux;
+        if (!g_avl_cix[v]) g_avl_cix[v] = (WORD)(g_avl_nc + 1);                    /* stream avunder: indexes */
+        if (nf == 4 && !g_avl_famk[fam]) g_avl_famk[fam] = (WORD)(g_avl_nc + 1);
         g_avl_nc++;
+        if (ux) { InterlockedIncrement(&g_avl_n_avlx); return; }   /* about 700 lines: counted, logged by avu_stats */
         logf("avl: %s: one-way %lu on base %lu, lanes toward side %lu at state 0%s", path, v, b, s,
              nf == 4 ? " (family of a two-way crossing piece)" : "");
         return;
@@ -250,7 +261,8 @@ static int avl_own(WORD id) {
     if (!id) return 0;
     if (id == g_avl_straight || id == g_avl_uturn || (g_avl_corner && id == g_avl_corner)) return 1;
     if (avb_is(id)) return 1;                                       /* roadmenu round 3: AVB */
-    for (k = 0; k < g_avl_nc; k++) if (g_avl_c[k].piece == id) return 1;
+    if (g_avl_cix[id]) return 1;                                    /* stream avunder: indexed (was a loop) */
+    (void)k;
     if (avl_is_m(id)) return 1;                                     /* task avsweep: AVMERGE twins */
     return avl_is_t(id);
 }
@@ -290,10 +302,44 @@ static int avx_is_corner(WORD id);
    state whose median faces the inner bend) when: the 29 lies along a band axis, an 11203 bend is beside it across that
    axis, a T 39 / X 43 / AVX corner piece is next to it along the axis, and the cell beside that one on the bend's side
    is a straight half. Same reading in AVX's corner junctions (avx_corners). Off with SC3NETMOD_AVDIAMOND=0. */
+static int avl_cross_of(WORD id);                            /* below */
+/* stream avunder (AVUNDER, switch SC3NETMOD_AVUNDER): beside a bridge crossing row the stock tiler may join an avenue's two
+   halves with a T 39 each (measured: lamp viaduct, deck 88, crossing 30112 at (12,37) / (13,37): (12,36) 39.2 +
+   (13,36) 39.0, also after a retile with the crossings in place), so the band stopped there and the crossing row was a
+   band of its own, two-way. Read such a T as the straight half (11204 with its median toward the partner) when: its side
+   arm points at the partner cell, which is a T whose side arm points back (the mirror pair), and along the band the next
+   cell on one side and its partner both hold a bridge crossing family (avlx lines). -> 0 = not such a T */
+static DWORD avu_t_half(AvlPass *p, int x, int z, DWORD v) {
+    static const signed char D[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
+    int A, q, pd, e, B;
+    DWORD n;
+    if (!avund_on() || !g_avl_n_avlx) return 0;
+    A = avx_arms(v);
+    if (A <= 0) return 0;
+    for (q = 0; q < 4; q++) if (A == (0xf & ~(1 << q))) break;      /* a T: three arms, side q missing */
+    if (q == 4) return 0;
+    pd = (q + 2) & 3;                                               /* the side arm: toward the partner */
+    n = avl_raw(p, x + D[pd][0], z + D[pd][1]);
+    if ((n & 0xffff) != 39 || (B = avx_arms(n)) != (0xf & ~(1 << pd))) return 0;   /* the mirror T */
+    for (e = (pd + 1) & 3; ; e = (pd + 3) & 3) {                     /* along the band, either way */
+        DWORD c = avl_raw(p, x + D[e][0], z + D[e][1]),
+              c2 = avl_raw(p, x + D[e][0] + D[pd][0], z + D[e][1] + D[pd][1]);
+        int ci = c ? avl_cross_of((WORD)(c & 0xffff)) : -1, cj = c2 ? avl_cross_of((WORD)(c2 & 0xffff)) : -1;
+        if (ci >= 0 && cj >= 0 && g_avl_c[ci].ux && g_avl_c[cj].ux)
+            return (v & ~0x3ffffUL) | 11204UL | ((DWORD)pd << 16);
+        if (e == ((pd + 3) & 3)) break;
+    }
+    return 0;
+}
+
 static DWORD avl_at(AvlPass *p, int x, int z) {
     static const signed char D[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
     DWORD v = avl_raw(p, x, z);
     int t, s, a;
+    if ((v & 0xffff) == 39) {                                       /* stream avunder */
+        DWORD h = avu_t_half(p, x, z, v);
+        if (h) return h;
+    }
     if ((v & 0xffff) == 39 && avd_on()) {
         /* task avdiamond D2b (owner's Big One (604,119)): a T whose third arm points at the side of a ramp end that has
            no arm back (the stock tiler's dangling arm beside an on-ramp) is read without it: a straight half when the
@@ -349,10 +395,9 @@ static int avl_is_straight(WORD id) { return id == 11204 || (g_avl_straight && i
    AVL writes the family's one-way variants there, and gives the family piece back (not the base) when it reverts.
    -> the family of a cell id (the two-way piece), 0 none */
 static WORD avl_fam_of(WORD id) {
-    int k;
     if (!id) return 0;
-    for (k = 0; k < g_avl_nc; k++)
-        if (g_avl_c[k].fam && (g_avl_c[k].fam == id || g_avl_c[k].piece == id)) return g_avl_c[k].fam;
+    if (g_avl_famk[id]) return id;                                  /* stream avunder: indexed (was a loop) */
+    if (g_avl_cix[id]) return g_avl_c[g_avl_cix[id] - 1].fam;
     return 0;
 }
 
@@ -360,6 +405,10 @@ static WORD avl_fam_of(WORD id) {
 static int avl_cross_of(WORD id) {
     int k;
     WORD f = avl_fam_of(id);
+    if (f) {                                                        /* stream avunder: indexed */
+        if (id != f && g_avl_cix[id] && g_avl_c[g_avl_cix[id] - 1].fam == f) return g_avl_cix[id] - 1;
+        return g_avl_famk[f] ? g_avl_famk[f] - 1 : -1;
+    }
     for (k = 0; k < g_avl_nc; k++)
         if (g_avl_c[k].fam == f && (g_avl_c[k].piece == id || g_avl_c[k].base == id || (f && f == id))) return k;
     return -1;
@@ -407,7 +456,9 @@ static int avl_row(AvlPass *p, int axis, int ax, int az, int k) {
     if (!avl_free(p, x, z, a) || !avl_free(p, bx, bz, b)) return 0;
     if (avl_is_straight(AVL_ID(a)) && avl_is_straight(AVL_ID(b))) return AVL_ST(a) == sa && AVL_ST(b) == sb;
     ca = avl_cross_of(AVL_ID(a)); cb = avl_cross_of(AVL_ID(b));
-    if (ca < 0 || cb < 0 || g_avl_c[ca].base != g_avl_c[cb].base) return 0;
+    if (ca < 0 || cb < 0) return 0;
+    if (g_avl_c[ca].base != g_avl_c[cb].base && !(g_avl_c[ca].ux && g_avl_c[cb].ux)) return 0;   /* stream avunder: the
+        two crossing cells under a bridge whose deck cells are different pieces (stock arch, long suspension) */
     {   /* the base's road must run along the band at both cells: its lanes toward side (side + st) */
         int ra = (g_avl_c[ca].side + AVL_ST(a)) & 1, rb = (g_avl_c[cb].side + AVL_ST(b)) & 1;
         int along = axis ? 1 : 0;                 /* along z: sides N / S (0 / 2, even); along x: E / W (odd) */
@@ -850,7 +901,7 @@ static int avu_road_uturn(AvlPass *p, int axis, int fwd, int x, int z, int bx, i
                           int *ux, int *uz) {
     static const int USTATE[2][2][2] = { { { 3, 0 }, { 2, 1 } }, { { 3, 2 }, { 0, 1 } } };   /* as avl_end */
     int face = axis ? (fwd ? 3 : 1) : (fwd ? 0 : 2), toward = axis ? (fwd ? 1 : 3) : (fwd ? 2 : 0), c;
-    if (!avu_on() || !g_avl_uturn || !avl_ct_on()) return 0;
+    if (!avund_on() || !g_avl_uturn || !avl_ct_on()) return 0;
     for (c = 0; c < 2; c++) {                                  /* c = the cell holding the T (0: A, 1: B) */
         int tx = c ? bx : x, tz = c ? bz : z, ox = c ? x : bx, oz = c ? z : bz, r, extra, tr, oside, w;
         DWORD t = avl_at(p, tx, tz), o = avl_at(p, ox, oz), rd;
@@ -893,7 +944,7 @@ static int avu_uturn_past(AvlPass *p, int axis, int fwd, int x, int z, int bx, i
                           int *bz2) {
     static const int USTATE[2][2][2] = { { { 3, 0 }, { 2, 1 } }, { { 3, 2 }, { 0, 1 } } };   /* as avl_end */
     int dx = axis ? 1 : 0, dz = axis ? 0 : 1, end = fwd ? 1 : -1, face = axis ? (fwd ? 3 : 1) : (fwd ? 0 : 2), n;
-    if (!avu_on() || !g_avl_uturn) return 0;
+    if (!avund_on() || !g_avl_uturn) return 0;
     for (n = 1; n <= 7; n++) {
         int cx = x + dx * end * n, cz = z + dz * end * n, ex = bx + dx * end * n, ez = bz + dz * end * n;
         DWORD a = avl_at(p, cx, cz), b = avl_at(p, ex, ez);

@@ -87,10 +87,32 @@ static volatile LONG g_bv_n_runs, g_bv_n_cells, g_bv_n_rev;
    gets its base written back at its state. Line `bvr <piece> <base> <side>`: side 0..3 = an outer twin whose lanes run
    toward world side <side> at state 0 (as avlc), 4 = the middle twin. Off: SC3NETMOD_BVXING=0. */
 #define BV_XSPAN 4
-#define BV_XMAX 48
-typedef struct { WORD piece, base; BYTE side, art; } BvX;
+#define BV_XMAX 2048                                        /* stream avunder: + the bridge crossing families (bvu) */
+typedef struct { WORD piece, base; BYTE side, art; WORD fam; } BvX;   /* fam: stream avunder, 0 = the stock base's own */
 static BvX g_bv_x[BV_XMAX];
 static int g_bv_nx, g_bv_xing = -1;
+/* AVUNDER (stream avunder, round 2026-12-10 follow-up; owner: "did you fix underneath bridges avenues textures?").
+   An avenue / boulevard row under a bridge deck crosses it on a bridge_underpass crossing C: a variant of the deck piece
+   (road under a road deck) or of 69 (under a rail viaduct), drawn as road 29, two-way. Measured (dev\avunder, statues
+   deck, rows x 47 / 48): AVL read C as a foreign piece and refused the band on both sides ("[claimed] ... is not a
+   U-turn pair, corner or avlj join"), BV's crossing span (BVXING) took only the stock bases 69 / 67 / 11258 / 15098.
+   Package avenue_underpass (ubav_art.py) gives every C one-way twins with the avenue / boulevard surface under the deck
+   frames, declared as crossing FAMILIES: `avlx <twin> <base> <side> <C>` (AVL, as avlc with a family) and `bvu <twin>
+   <base> <side 0..3 | 4 middle> <C>` (BV, as bvr with a family): a cell holding C (or any twin of C) is a crossing
+   row / column of C's base, the twins of C's family are written there, and C itself comes back when the band no longer
+   converts. sc3netmod_forcebridge.c runs the road blocks again once its crossings are written (fbx_avu_pass). Off:
+   SC3NETMOD_AVUNDER=0 (the avlx / bvu lines are not read: the crossings stay two-way, as before). */
+static int g_avund_on = -1;
+static volatile LONG g_bv_n_bvu, g_bv_n_bvu_off;
+static int avund_on(void) {
+    if (g_avund_on < 0) {
+        g_avund_on = !env_off("SC3NETMOD_AVUNDER");
+        logf("avunder: avenue / boulevard rows under bridge decks %s", g_avund_on ? "on" : "off (SC3NETMOD_AVUNDER=0)");
+    }
+    return g_avund_on;
+}
+static WORD g_bv_xix[65536], g_bv_xfamk[65536];             /* piece -> index + 1; family -> first entry + 1 */
+static WORD avl_fam_of(WORD id);                            /* sc3netmod_avl.c (included later) */
 /* task orthfix BVXART (round 2026-11-15b, owner on 67 "the crossing is not following the 3 lane layout", on 71 "there
    shouldn't be 3 tunnels below the highway"): crossing twins WITH their own art (re/tools/netmod/bvxing_paint.py: the
    level crossing in the boulevard's 3 + 3 lanes, one underpass spanning the boulevard). Line `bvq <piece> <base>
@@ -134,20 +156,29 @@ static int bv_xing_on(void) {
     return g_bv_xing && g_bv_nx;
 }
 static int bv_x_is_piece(WORD id) {
-    int k;
-    for (k = 0; id && k < g_bv_nx; k++) if (g_bv_x[k].piece == id) return 1;
-    return 0;
+    return id && g_bv_xix[id] != 0;                          /* stream avunder: indexed (was a loop) */
 }
-/* the twin of base b for the outer row travelling toward world side `dir` at cell state st (dir 4 = middle), 0 none */
-static WORD bv_x_want(WORD b, int st, int dir) {
+/* stream avunder: the crossing family of a cell id: C itself, one of BV's twins of C, or one of AVL's (avlx) */
+static WORD bv_x_fam_of(WORD id) {
+    WORD f;
+    if (!id) return 0;
+    if (g_bv_xfamk[id]) return id;
+    if (g_bv_xix[id]) return g_bv_x[g_bv_xix[id] - 1].fam;
+    f = avl_fam_of(id);
+    return f && g_bv_xfamk[f] ? f : 0;
+}
+/* the twin of base b (of family f, 0 = the stock base's own) for the outer row travelling toward world side `dir` at cell
+   state st (dir 4 = middle), 0 none */
+static WORD bv_x_want_f(WORD b, int st, int dir, WORD f) {
     int k, pass;
-    for (pass = bv_xart_on() ? 1 : 0; pass >= 0; pass--)     /* task orthfix BVXART: art twins first, when on */
+    for (pass = (!f && bv_xart_on()) ? 1 : 0; pass >= 0; pass--)     /* task orthfix BVXART: art twins first, when on */
         for (k = 0; k < g_bv_nx; k++)
-            if (g_bv_x[k].art == pass && g_bv_x[k].base == b &&
+            if (g_bv_x[k].art == pass && g_bv_x[k].base == b && g_bv_x[k].fam == f &&
                 (dir == 4 ? g_bv_x[k].side == 4 : g_bv_x[k].side < 4 && ((g_bv_x[k].side + st) & 3) == dir))
                 return g_bv_x[k].piece;
     return 0;
 }
+#define bv_x_want(b, st, dir) bv_x_want_f((b), (st), (dir), 0)
 
 enum { BV_OUTER, BV_MIDDLE, BV_NOSE, BV_NOSE2, BV_JN, BV_JM, BV_JF };
 static int bv_post_avl(BYTE *mgr, int x0, int z0, int x1, int z1, const char *who, int *rbox);   /* task bvlanes */
@@ -233,16 +264,23 @@ static void bv_line(const char *path, const char *line) {
         logf("bv: %s: opening box %s = pieces %lu..%lu", path, ch ? "(mirror)" : "", q[0], q[8]);
         return;
     }
-    if (!strncmp(line, "bvr ", 4) || !strncmp(line, "bvq ", 4)) {                   /* task orthfix BVXING, BVXART */
-        int art = line[2] == 'q';
-        if (sscanf(line + 4, "%lu %lu %lu", &v[0], &v[1], &v[2]) != 3 || !bv_variant(v[0]) || g_base[v[0]] != v[1] ||
-            v[2] > 4 || g_bv_nx >= BV_XMAX) {
+    if (!strncmp(line, "bvr ", 4) || !strncmp(line, "bvq ", 4) || !strncmp(line, "bvu ", 4)) {   /* task orthfix BVXING, BVXART */
+        int art = line[2] == 'q', ux = line[2] == 'u';                              /* stream avunder: bvu */
+        v[3] = 0;
+        if (sscanf(line + 4, "%lu %lu %lu %lu", &v[0], &v[1], &v[2], &v[3]) != (ux ? 4 : 3) || !bv_variant(v[0]) ||
+            g_base[v[0]] != v[1] || v[2] > 4 || g_bv_nx >= BV_XMAX ||
+            (ux && (!v[3] || v[3] > 0xffff || g_base[v[3]] != v[1]))) {
             logf("### bv: %s: bad crossing twin line (or not a variant of its base, or too many): '%s'", path, line);
             return;
         }
+        if (ux && !avund_on()) { InterlockedIncrement(&g_bv_n_bvu_off); return; }
         g_bv_x[g_bv_nx].piece = (WORD)v[0]; g_bv_x[g_bv_nx].base = (WORD)v[1]; g_bv_x[g_bv_nx].side = (BYTE)v[2];
         g_bv_x[g_bv_nx].art = (BYTE)art;
+        g_bv_x[g_bv_nx].fam = (WORD)v[3];
+        if (!g_bv_xix[v[0]]) g_bv_xix[v[0]] = (WORD)(g_bv_nx + 1);
+        if (v[3] && !g_bv_xfamk[v[3]]) g_bv_xfamk[v[3]] = (WORD)(g_bv_nx + 1);
         g_bv_nx++;
+        if (ux) { InterlockedIncrement(&g_bv_n_bvu); return; }   /* about 1,000 lines: counted, not logged one by one */
         logf("bv: %s: crossing twin%s %lu on base %lu, %s", path, art ? " (own art)" : "", v[0], v[1], v[2] == 4 ? "middle row (two-way)" :
              v[2] == 0 ? "outer row, lanes toward N at state 0" : v[2] == 1 ? "outer row, lanes toward E at state 0" :
              v[2] == 2 ? "outer row, lanes toward S at state 0" : "outer row, lanes toward W at state 0");
@@ -554,12 +592,13 @@ static int bvb_mark(BYTE *mgr, void *lay, int W, int H, int axis, int kt, int rc
    along the run, and twins for both outer directions and the middle are declared. -> the base, 0 not */
 static int avl_own(WORD id);                                             /* sc3netmod_avl.c */
 static WORD bv_xcol(BvPass *p, int s, int w) {
-    WORD b = 0, b0;
-    int k, st = -1, t0, t2;
+    WORD b = 0, fam[3], bks[3];
+    int k, st = -1, t0, t2, mixed = 0;
     if (!bv_xing_on()) return 0;
     for (k = 0; k < 3; k++) {
         DWORD v = rb_at(&p->b, bv_rx(p->axis, s, w + k), bv_rz(p->axis, s, w + k));
         WORD id = (WORD)(v & 0xffff), bk;
+        fam[k] = 0;
         if (!v || bv_cl(p, s, w + k)) return 0;
         if (!bv_prot(p, s, w + k)) {
             static volatile LONG nwarn;
@@ -568,16 +607,36 @@ static WORD bv_xcol(BvPass *p, int s, int w) {
             return 0;
         }
         bk = id < 20000 ? id : g_base[id];
-        if (id >= 20000 && !bv_x_is_piece(id) && !avl_own(id)) return 0;
-        if (k && (bk != b || (int)((v >> 16) & 3) != st)) return 0;
-        b = bk; st = (int)((v >> 16) & 3);
+        fam[k] = bv_x_fam_of(id);                                         /* stream avunder: a bridge crossing family */
+        if (id >= 20000 && !bv_x_is_piece(id) && !avl_own(id) && !fam[k]) return 0;
+        if (k && (int)((v >> 16) & 3) != st) return 0;
+        if (k && bk != b) mixed = 1;
+        b = bk; st = (int)((v >> 16) & 3); bks[k] = bk;
     }
+    /* stream avunder: one base for the column, except under a bridge whose deck cells are different pieces (the stock
+       arch 18059..18070, the long suspension 11301..11304: measured, a Bulevar under the arch at x 125..127 crossed
+       18065 / 18063 / 18061 and the run stopped at the crossing column): there each cell is a bridge crossing family
+       and takes the twin of its own crossing */
+    if (mixed && !(fam[0] && fam[1] && fam[2])) return 0;
     /* rows w (canonical state 2) and w + 2 (state 0) run toward (state + axis + 3) & 3; both must have a twin. The
        base's road runs along the run when an outer twin's lanes point along it */
     t0 = (2 + p->axis + 3) & 3; t2 = (p->axis + 3) & 3;
-    b0 = b;
-    if (!bv_x_want(b0, st, t0) || !bv_x_want(b0, st, t2) || !bv_x_want(b0, st, 4)) return 0;
-    return b0;
+    if (!bv_x_want_f(bks[0], st, t0, fam[0]) || !bv_x_want_f(bks[1], st, 4, fam[1]) || !bv_x_want_f(bks[2], st, t2, fam[2]))
+        return 0;
+    return bks[0];
+}
+/* stream avunder: column s is a crossing column under a bridge (every cell a bridge crossing family). The deck goes on
+   beside it (road on both sides at w - 1 / w + 3), which the run classification read as junction arms: measured, a
+   Bulevar under the stock arch got BV's junction pieces 20710 / 20711 on the crossing cells, replacing the deck there.
+   Such a column is a crossing column (kind 8), never a junction. */
+static int bv_xbridge(BvPass *p, int s, int w) {
+    int k;
+    if (!bv_xing_on() || !g_bv_n_bvu) return 0;
+    for (k = 0; k < 3; k++) {
+        DWORD v = rb_at(&p->b, bv_rx(p->axis, s, w + k), bv_rz(p->axis, s, w + k));
+        if (!v || !bv_x_fam_of((WORD)(v & 0xffff))) return 0;
+    }
+    return bv_xcol(p, s, w) != 0;
 }
 /* the number of crossing columns from s on in direction dir (1 / -1), when a full boulevard column follows them;
    0 none (or not followed by one) */
@@ -907,6 +966,7 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
     for (s = sa; s <= sb; s++) {
         int no = bv_road(p, s, w0 - 1), so = bv_road(p, s, w0 + 3);
         if (kind[s - sa] & 4) continue;                  /* task bvx */
+        if (bv_xbridge(p, s, w0)) { kind[s - sa] = 8; continue; }   /* stream avunder: the deck beside is not an arm */
         kind[s - sa] = (BYTE)(no | (so << 1));
         /* task avx32 (owner img16, a 1x1 stub): about the run end nearer to the column (bv_run_fb may leave it stock) */
         if (no && !(bv_road(p, s, w0 - 2) && !bv_road(p, s - 1, w0 - 1) && !bv_road(p, s + 1, w0 - 1)))
@@ -1048,7 +1108,8 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
                  (s == sb + 1 && endtyp[0] == 9 && k >= 0 && k <= 2) ||               /* roadmenu round 4: BVB slopes / */
                  (s == sa - 1 && endtyp[1] == 9 && k >= 0 && k <= 2) ||               /* ramps past the transition */
                  (s == sb + 1 && endtyp[0] == 8 && k >= 0 && k <= 2 && p->dn[0][k] >= 1) ||   /* orthfix BVDIAG */
-                 (s == sa - 1 && endtyp[1] == 8 && k >= 0 && k <= 2 && p->dn[1][k] >= 1);
+                 (s == sa - 1 && endtyp[1] == 8 && k >= 0 && k <= 2 && p->dn[1][k] >= 1) ||
+                 (s >= sa && s <= sb && (k == -1 || k == 3) && kind[s - sa] == 8 && bv_xbridge(p, s, w0));   /* avunder: the deck */
             if (!ok) { *why = "touches road"; return 0; }
         }
     /* pieces */
@@ -1109,9 +1170,13 @@ static int bv_run1(BvPass *p, int sa, int w0, int *psb, const char **why, BYTE *
             DWORD v = rb_at(&p->b, bv_rx(p->axis, s, w0), bv_rz(p->axis, s, w0));
             WORD id = (WORD)(v & 0xffff), b = id < 20000 ? id : g_base[id];
             int st = (int)((v >> 16) & 3), cs = (st - p->axis) & 3;
-            bv_put(p, s, w0, bv_x_want(b, st, (2 + p->axis + 3) & 3), cs);
-            bv_put(p, s, w0 + 1, bv_x_want(b, st, 4), cs);
-            bv_put(p, s, w0 + 2, bv_x_want(b, st, (p->axis + 3) & 3), cs);
+            WORD i1 = (WORD)(rb_at(&p->b, bv_rx(p->axis, s, w0 + 1), bv_rz(p->axis, s, w0 + 1)) & 0xffff),
+                 i2 = (WORD)(rb_at(&p->b, bv_rx(p->axis, s, w0 + 2), bv_rz(p->axis, s, w0 + 2)) & 0xffff);
+            WORD f0 = bv_x_fam_of(id), f1 = bv_x_fam_of(i1), f2 = bv_x_fam_of(i2);   /* stream avunder: each cell's own */
+            WORD b1 = i1 < 20000 ? i1 : g_base[i1], b2 = i2 < 20000 ? i2 : g_base[i2];      /* family and base */
+            bv_put(p, s, w0, bv_x_want_f(b, st, (2 + p->axis + 3) & 3, f0), cs);
+            bv_put(p, s, w0 + 1, bv_x_want_f(b1, st, 4, f1), cs);
+            bv_put(p, s, w0 + 2, bv_x_want_f(b2, st, (p->axis + 3) & 3, f2), cs);
         } else {
             /* task bvlanes: a T's entry and middle rows carry their own one-way lanes; the T from +w is the T from -w
                turned half a circle */
@@ -1501,13 +1566,13 @@ static int bv_pass(BYTE *mgr, int x0, int z0, int x1, int z1, int W, int H, cons
                 if (!v || !bv_is_piece((WORD)(v & 0xffff)) || keep[(z - z0) * P.b.w + (x - x0)]) continue;
                 if (bv_x_is_piece((WORD)(v & 0xffff))) {     /* task orthfix BVXING: Protected, a retile keeps it */
                     int pos[3];
+                    WORD fb = g_bv_x[g_bv_xix[v & 0xffff] - 1].fam, back = fb ? fb : g_base[v & 0xffff];   /* stream avunder: C */
                     pos[0] = x << 8; pos[1] = z << 8; pos[2] = 0;
-                    ((PFN_Put)(g_rb_m + 0x8919))(mgr, 0, lay, pos, ((DWORD)g_base[v & 0xffff] << 8) | ((v >> 16) & 3),
-                                                 -1, 8, 0);
+                    ((PFN_Put)(g_rb_m + 0x8919))(mgr, 0, lay, pos, ((DWORD)back << 8) | ((v >> 16) & 3), -1, 8, 0);
                     nrev++;
                     bv_dirty(x, z);
-                    logf("bv: %s: (%d,%d) crossing twin %lu no longer in a run -> base %u", who, x, z, v & 0xffff,
-                         g_base[v & 0xffff]);
+                    logf("bv: %s: (%d,%d) crossing twin %lu no longer in a run -> %s %u", who, x, z, v & 0xffff,
+                         fb ? "two-way crossing" : "base", back);
                     continue;
                 }
                 rect[0] = x << 8; rect[1] = z << 8; rect[2] = 0; rect[3] = x << 8; rect[4] = z << 8; rect[5] = 0;
