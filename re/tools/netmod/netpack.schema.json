@@ -303,8 +303,8 @@
     },
     "tunnel_twin_lines": {
       "type": "array",
-      "items": {"type": "string", "pattern": "^twt (63|64) [0-9]+ [0-9]+ [0-9]+$"},
-      "description": "Stream avtunnel: raw sc3netmod table lines of the TWT block (sc3netmod_twt.c): `twt <road tunnel portal 63 | 64> <a> <b> <ab>`, ROAD variants of that portal from this package with the camera-facing side face (layer 1) left out in the first front-view slot (a), the second (b) or both (ab); written after every road retile and city load where the neighbour on that face's side holds a portal of the same axis, state and height."
+      "items": {"type": "string", "pattern": "^twt (63|64) [0-9]+ [0-9]+ [0-9]+( [0-9]+ [0-9]+)?$"},
+      "description": "Stream avtunnel: raw sc3netmod table lines of the TWT block (sc3netmod_twt.c): `twt <road tunnel portal 63 | 64> <a> <b> <ab>`, ROAD variants of that portal from this package with the camera-facing side face (layer 1) left out in the first front-view slot (a), the second (b) or both (ab); written after every road retile and city load where the neighbour on that face's side holds a portal of the same axis, state and height. Stream avtunnel2: two optional ids more, <wide a> <wide b>, are written instead of a / b on the end cells of a run of 3 or more portals (Boulevard), so a pair (Avenue) and the ends of a wider run can carry different art (tunnel_twin 2.0, re/tools/netmod/widetun_paint.py)."
     },
     "road_end_lines": {
       "type": "array",

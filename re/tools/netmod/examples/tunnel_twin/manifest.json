@@ -2,9 +2,9 @@
   "netpack": 1,
   "lang_twin": true,
   "name": "tunnel_twin",
-  "version": "1.0.0",
-  "author": "netmod (stream avtunnel, round 2026-12-10)",
-  "description": "Twin and triple road tunnel portals. Stock has one road tunnel portal per axis (64 along x, 63 along z, written by the tunnel builder FUN_1001c102 from the table at SIMNTWRK 0x10031fd8, no neighbour test), so two or three tunnels side by side (an Avenue or Boulevard tunnel, forced or stock, or two road tunnels built next to each other) show one single portal per row with each portal's side wing drawn over its neighbour's arch. In the two front-view rotation slots a portal's layer 1 is the side face that faces the camera, so it sits on one world side of the portal in one slot and on the other side in the other slot. This package adds three ROAD variants per portal: the stock portal with that layer-1 frame left out in the first front slot, in the second, or in both (every other frame is the stock frame). sc3netmod block TWT (tunnel_twin_lines) writes them after every road retile and after a city load: a front slot's face is left out when the neighbour on that face's side holds a portal of the same axis, state and height, so the row reads as one double (or triple) portal with shared piers and keeps its two outer side faces. Art: re/tools/netmod/twintun_paint.py build <this folder> (blank layer-1 frames only). Saves keep the stock portal id.",
+  "version": "2.0.0",
+  "author": "netmod (streams avtunnel and avtunnel2, round 2026-12-10)",
+  "description": "Wide road tunnel portals for Avenue (2 rows) and Boulevard (3 rows) tunnels. Stock has one road tunnel portal per axis (64 along x, 63 along z, written by the tunnel builder FUN_1001c102 from the table at SIMNTWRK 0x10031fd8, no neighbour test), so an Avenue or Boulevard tunnel showed one narrow arch per row. 2.0.0 (stream avtunnel2) paints ONE wide portal across the rows: a sandstone headwall with a single basket arch in grey voussoirs over all the lanes, the lit tunnel mouth (lamps along the side walls), the lane lines and the median running into it, stepped retaining walls on the outer sides; same box height and footprint as the stock portal. Five ROAD variants per portal: the two cells of a pair (Avenue, median at the inner edge), the middle of a run of 3 or more, and the two end cells of such a run (Boulevard lanes). sc3netmod block TWT (tunnel_twin_lines) writes them after every road retile and after a city load where neighbouring cells hold portals of the same axis, state and height; a single tunnel stays stock. Art: re/tools/netmod/widetun_paint.py build <this folder> (rendered at build time from a model and colours read from the stock portal and road 29; no game pixels in the repo). Saves keep the stock portal id, so a game without the mod loads stock portals. 1.0.0 (stream avtunnel) only left the stock side wing out.",
   "game": {
     "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
   },
@@ -14,8 +14,8 @@
       "base": 64,
       "network": "ROAD",
       "name": {
-        "*": "Road Tunnel Entrance (twin, first view)",
-        "ENGLISH": "Entrada Tunel de Carretera (doble, primera vista)"
+        "*": "Road Tunnel Entrance (avenue, first row)",
+        "ENGLISH": "Entrada Tunel de Carretera (avenida, primera fila)"
       },
       "art": {
         "from": 64,
@@ -28,8 +28,8 @@
       "base": 64,
       "network": "ROAD",
       "name": {
-        "*": "Road Tunnel Entrance (twin, second view)",
-        "ENGLISH": "Entrada Tunel de Carretera (doble, segunda vista)"
+        "*": "Road Tunnel Entrance (avenue, second row)",
+        "ENGLISH": "Entrada Tunel de Carretera (avenida, segunda fila)"
       },
       "art": {
         "from": 64,
@@ -42,8 +42,8 @@
       "base": 64,
       "network": "ROAD",
       "name": {
-        "*": "Road Tunnel Entrance (twin, middle)",
-        "ENGLISH": "Entrada Tunel de Carretera (doble, centro)"
+        "*": "Road Tunnel Entrance (wide, middle)",
+        "ENGLISH": "Entrada Tunel de Carretera (ancha, centro)"
       },
       "art": {
         "from": 64,
@@ -56,8 +56,8 @@
       "base": 63,
       "network": "ROAD",
       "name": {
-        "*": "Road Tunnel Entrance (twin, first view)",
-        "ENGLISH": "Entrada Tunel de Carretera (doble, primera vista)"
+        "*": "Road Tunnel Entrance (avenue, first row)",
+        "ENGLISH": "Entrada Tunel de Carretera (avenida, primera fila)"
       },
       "art": {
         "from": 63,
@@ -70,8 +70,8 @@
       "base": 63,
       "network": "ROAD",
       "name": {
-        "*": "Road Tunnel Entrance (twin, second view)",
-        "ENGLISH": "Entrada Tunel de Carretera (doble, segunda vista)"
+        "*": "Road Tunnel Entrance (avenue, second row)",
+        "ENGLISH": "Entrada Tunel de Carretera (avenida, segunda fila)"
       },
       "art": {
         "from": 63,
@@ -84,18 +84,74 @@
       "base": 63,
       "network": "ROAD",
       "name": {
-        "*": "Road Tunnel Entrance (twin, middle)",
-        "ENGLISH": "Entrada Tunel de Carretera (doble, centro)"
+        "*": "Road Tunnel Entrance (wide, middle)",
+        "ENGLISH": "Entrada Tunel de Carretera (ancha, centro)"
       },
       "art": {
         "from": 63,
         "png_dir": "art/33905"
       },
       "trblkatt": "copy_base"
+    },
+    {
+      "id": 33906,
+      "base": 64,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (wide, first side)",
+        "ENGLISH": "Entrada Tunel de Carretera (ancha, primer lado)"
+      },
+      "art": {
+        "from": 64,
+        "png_dir": "art/33906"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33907,
+      "base": 64,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (wide, second side)",
+        "ENGLISH": "Entrada Tunel de Carretera (ancha, segundo lado)"
+      },
+      "art": {
+        "from": 64,
+        "png_dir": "art/33907"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33908,
+      "base": 63,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (wide, first side)",
+        "ENGLISH": "Entrada Tunel de Carretera (ancha, primer lado)"
+      },
+      "art": {
+        "from": 63,
+        "png_dir": "art/33908"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33909,
+      "base": 63,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (wide, second side)",
+        "ENGLISH": "Entrada Tunel de Carretera (ancha, segundo lado)"
+      },
+      "art": {
+        "from": 63,
+        "png_dir": "art/33909"
+      },
+      "trblkatt": "copy_base"
     }
   ],
   "tunnel_twin_lines": [
-    "twt 64 33900 33901 33902",
-    "twt 63 33903 33904 33905"
+    "twt 64 33900 33901 33902 33906 33907",
+    "twt 63 33903 33904 33905 33908 33909"
   ]
 }
