@@ -259,6 +259,37 @@ with the control after 13 game months, watered buildings (+0x6c) unchanged aroun
 Not covered: FBWATER's multi-row levelling (fb_level_batch) and UNDER2's cut / fill (`r_udig`) still refuse over pipes;
 a cell with one raised corner keeps a flat pipe piece (the underground view shows a step there, the joins are the same).
 
+### 4g. Round 7 (stream zcross, 2026-12-09): crossings along z on a 1024 map
+
+pendtests case 4 (Big One, `verify/pendtests/RESULTS.md`): road / rail under the gate-tower and lamp-viaduct decks along
+z, 7 of 8 bridges not built and 1 crossing missing, while x, the obelisks along z and the small map passed. Measured
+(`verify/zcross/RESULTS.md`): not a coordinate limit and not the UNDER block. The lab city ran out of money. Big One
+starts at $43,615, the plan ran the x cases first, and every case cost its bridge plus a $1,000 cross drag:
+
+| case | funds before | what refused | where |
+|---|---|---|---|
+| 17, crossing missing | $2,435, then $875 at the cross drag | the cross drag (cost 1000): no message | FUN_10014a23 GetTotalFunds `call [eax+0x10]` 0x10014b50, `cmp [ebp+0x14],eax / ja 0x10014b41` 0x10014b5b, return 0 |
+| 18..24, not built | $875 | stock price GetCost(0x3e82) x L = $1,100 > funds | FUN_1000122a `cmp edi,eax / ja 0x1000150a` 0x100014e1, vt+0x140(0x2e0) at 0x10001515, [ebp-0x5d] = 1, return 1 (Frida probe: 0x1000150a hit with edx:eax 0:875, edi 1100; the question 0x100014fc not reached) |
+
+The lab showed no message because nb_drive's build job answers manager vt+0x140 itself during the build and returns
+its own `asked` list, which ub_lab dropped (the per-case `asked` list only saw messages posted after the build, such as
+the previous case's column refusal 0x285). Same 8 z cases on a fresh Big One: 8 of 8 pass; all 24 with the funds topped
+up: 24 of 24; Europolis 1024 along z over its pipe lines (FBPIPEMOVE re-seats them): towers road and rail under, lamp
+viaduct road under, all crossings written. ub_lab now tops the funds up to `--funds-floor` (default 250000, Deposit =
+budget vt+0x18) before each case, keeps the build's `asked` list and reports "NOT built (no funds)".
+
+Found on the way, not changed:
+
+- A real Road tool drag across a deck where a cell beside the deck is not planar (Big One x 792, ground 94 west and 92
+  east, the low corner is the deck cell's vertex) previews red and the tool never commits (no slot +0xf0 call, so the
+  UBADJ cut / fill never runs). The same drag stopping one cell before the deck previews blue. The stock road preview
+  cannot grade a vertex that touches the bridge occupant. On planar ground the real drag passes (crossing 34360 at
+  (717,925), Big One).
+- The approach trace on Europolis 1024 printed the approach rect as (255,255)..(305,480): its minimum reads 255 for
+  cells past 255 [UNCERTAIN: where the 255 comes from (SIMDIRT CanPrepareForRoad 0x1000add0 fills the rect) was not
+  traced]. The rect only grows, the vertices FUN_100077e7 checks are the ones terrain vt+0x144 marks, and towers and
+  lamps along z passed through it on the same map, so no refusal was traced to it.
+
 ## 5. Multiplayer
 
 Since stream mpforce (2026-12-09, MP_COMMANDS.md section 8): the `net` record carries the recording PC's mode, the bridge
