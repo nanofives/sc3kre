@@ -15,6 +15,22 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Round 2026-12-10: owner tests of 12-09 (merged on main, NOT released)
+
+Brief: `re/sessions/ROUND_2026-12-10_owner_tests.md`. All six streams merged and pushed; main builds in `dev\mergecheck`.
+
+| stream | owner items | change (off switch) | results |
+|---|---|---|---|
+| diagpanel | 1, 2 | DIAGSNAP in sc3resize_roadmenu.c (`SC3RESIZE_DIAGSNAP=0`); inner-side second row on bent avenues | `verify/diagpanel/RESULTS.md` |
+| avjunc | 3, 4 + diagpanel's two finds | DAVKEEP / DAVDEFER (dav.c), AVXTWICE (avx.c), diagonal_avenue 0.9.1 box asphalt | `verify/avjunc/RESULTS.md` |
+| bridgeends2 | 5, 7 | AVBSHORT / BVBSHORT / ABTSHORT, deck median at 0.2/0.8 (bridge_onepiece 0.4.0, avenue_bridge 0.4.1, derived mask-3 art rebuilt) | `verify/bridgeends2/RESULTS.md` |
+| undotrace | 6, 7 trace | TERRAINBATCH / RESEAT in sc3undo.c (`SC3UNDO_TERRAINBATCH=0`): trees re-seated after undo | `verify/undotrace/RESULTS.md` |
+| avtunnel | 8 | TWT + TWTRM, package `tunnel_twin` 33900..33905 | `verify/avtunnel/RESULTS.md` |
+| underbridge3 | 9, 10, 11 | UBRSAME, tier B arch / long crossings, UBTRIM trimmed piers (bridge_underpass 0.5.0, overlay 256 MB) | `verify/underbridge3/RESULTS.md` |
+
+Release steps: copy package art from MAIN examples into stage\src and remanifest (diagonal_avenue, bridge_* mask 3, bridge_underpass, tunnel_twin); bump derived bridge packages.
+Open owner calls: DIAGSNAP default + inner side; box asphalt look + diagonal x diagonal boxes; deck median hatch / dashed divider; twin portal painted facade; material-look crossings (~2,000 ids); tier B one-piece forms (~500 pieces).
+
 ## Released 2026-12-10: `sc3mods-2026-12-09` (GitHub + LAN)
 
 Target `c9acabe0`, one zip (985,322,418 bytes, SHA-256 bf2833d8...25cbbdcf, matches the asset digest), 12-08b marked
