@@ -586,6 +586,10 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
             for (i = 0; i < n0; i++) if (rdm_code(hl, (LONG *)(pb + 12 * i)) != 0x23) red = 1;
             if (red && rdm_avu_row(path, (const LONG *)pb, 3, n0)) {
                 for (i = 0; i < n0; i++) ho_v(hl, 0x2c, 2, (DWORD)(pb + 12 * i), 0x23, 0, 0, 0);
+                /* MPUNDER (stream mpunder 2026-12-11): the stock compute's low byte is "a cell of the row is 0x23" (SIMNTWRK
+                   0x1000488d tail), and the Apply builds only when it is 1. A dragged row red on EVERY cell (an Avenida at
+                   x 104 under the stock arch, measured) kept 0 after the repaint: the panel said ok, nothing was built */
+                if (n0 && !(r & 0xff)) r = (r & 0xffffff00) | 1;
                 if (g_rdm_log) logf("ROADMENU> AVUNDER: row 1 (%d cells) crosses under a bridge: valid", n0);
             }
         }

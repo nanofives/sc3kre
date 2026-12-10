@@ -344,3 +344,18 @@ Evidence: `verify/mpforce/RESULTS.md`. Code: `sc3mp_cmd.c` (h_net, sc3mp_net_gro
   `SC3NETMOD_FORCESPAN` (start mode) and `SC3NETMOD_BRIDGEPICK_AUTO` (test answer) are left out of the env compare.
 - **Protocol 2.** A v1 peer would apply the v2 records stock or not at all: HELLO refuses the mix ("protocol version").
 - Off: `SC3NETMOD_MPFORCE=0` (sc3netmod: the old rule, boxes greyed in a session).
+
+### 8.1 Avenue / Boulevard rows under a bridge (stream mpunder, 2026-12-11; no record change, protocol stays 2)
+
+AVUNDER (single player since 2026-12-10) had three session guards that kept the stock refusal in a session: the Road
+panel's red-row question `sc3_under_row_ok` (asked on the recording PC, at record time) answered 0, the all-rows plan
+`avu_plan_rows` ran only inside the apply, and the twin drop preference `avu_rows_want` was off. Now (`avu_mp_ok`,
+sc3netmod_forcebridge.c, switch `SC3NETMOD_MPUNDER=0`):
+- record time, recording PC only: the panel question and the dry plan run as in single player (a refusal shows there and
+  nothing is sent);
+- apply, every PC: `netrows_apply` already calls `sc3_force_span_rows(nrows)` before row 1, which sets the row count, so
+  the plan, the crossing writes, the twins (drop preference, only inside the apply) and the road pass after the crossings
+  run from the record's cells and row count on every PC. One record = one session undo entry, as for any netrows drag.
+- An older sc3netmod.dll is refused by the manifest's file check (`SC3NETMOD.DLL differs from the host's`).
+Checked: verify/mpunder/RESULTS.md (two games, cells and vertex heights equal to each other and to single player after
+each drag, the undo and the redo; saves byte-identical; each game reloads its own save).

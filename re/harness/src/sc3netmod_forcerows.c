@@ -119,7 +119,9 @@ static int avu_plan_rows(BYTE *mgr, int net, int nrows, const DWORD *pts, const 
     FbxD deck[FB_UNDERMAX];
     FbxM moved[4 * FB_UNDERMAX + 8];
     int k, ok = 1, nd = 0, nm = 0, any = 0;
-    if (!g_fbx_on || (net != 1 && net != 2) || force_span_mp_off() || !avund_on()) return 1;
+    /* MPUNDER: in a session the recording PC plans dry too (a refusal shows there and nothing is sent); sc3mp's apply
+       plans again on every PC, on the city of that boundary */
+    if (!g_fbx_on || (net != 1 && net != 2) || !avu_mp_ok() || !avund_on()) return 1;
     fbx_build();
     g_fbx_dry = 1; g_fbx_nvo = 0;
     __try {
