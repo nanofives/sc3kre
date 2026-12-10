@@ -1,0 +1,26 @@
+stage/sc3mods_2026-12-09.zip vs stage/sc3mods_2026-12-08b.zip: 1546 vs 1190 entries, 356 added, 667 changed, 0 removed
+  outside extras/: 60 added, 107 changed
+  extras/: 296 added, 560 changed
+  old entries keep their order: True
+  entries also in the stage: 326 byte-equal, 1 differ ['mods/netmod/overlay/Apps/Sys/SYS.PAK']
+  extras look files: 1211 byte-equal to stage/bridge_looks_1209, 0 differ
+  extras README = extras_readme.txt: True
+  ledger / packs / bldimport entries: 0 []
+  bridgeprice.ini in zip: True | bridgepick pictures: 16
+  changed outside extras:
+    M Apps/sc3lang/de.txt 69673 -> 76084
+    M Apps/sc3lang/en.txt 54327 -> 59778
+    M Apps/sc3lang/es.txt 39459 -> 43264
+    M Apps/sc3lang/fr.txt 70581 -> 77005
+    M Apps/sc3lang/it.txt 69295 -> 75747
+    M Apps/sc3lang/nl.txt 68716 -> 74964
+    M Apps/sc3lang/sv.txt 68135 -> 74281
+    M Apps/sc3netmod.dll 649728 -> 698368
+    M Apps/sc3resize.dll 1021440 -> 1077760
+    M Apps/sc3undo.dll 156672 -> 156672
+    M Apps/sc3mp.dll 506368 -> 511488
+    M README.txt 110338 -> 120819
+    M mods/netmod/overlay/Apps/Res/Occupant/OccupantAttribs_Korea.IXF 1136842 -> 1365460
+    M mods/netmod/overlay/Apps/Res/SSimData/DUTCH/TRBLKATT.IXF 2446392 -> 3472984
+    M mods/netmod/overlay/Apps/Res/SSimData/DUTCH/VPATHATT.IXF 1242516 -> 1249284
+    M mods/netmod/overla

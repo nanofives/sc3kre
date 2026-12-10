@@ -1,0 +1,11 @@
+SC3U.exe: stock build 2.0.0.3, NOT patched: the mods do not load. Run this script without -Check.
+
+Install check (stage/release_1209/Apps):
+  game DLLs: all 30 match the known build
+  mod DLLs: all 13 present, none from before 2026-10-27
+  community add-ons (community_patch.ps1, optional): SC3KCivicDeals.dll, SC3KExtraCheats.dll, SC3KUApacheFlyover.dll
+  log lines (last start):
+    sc3mods.log: not found
+    sc3resize.log: not found
+    sc3bigcity.log: not found
+  no warnings.

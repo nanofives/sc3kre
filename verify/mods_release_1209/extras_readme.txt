@@ -1,0 +1,48 @@
+sc3mods 2026-12-09, optional bridge looks
+
+The release builds every new road bridge with a decorated look, chosen by the length of water it crosses:
+  1 to 5 cells     stone bridge with obelisks
+  6 to 9 cells     memorial bridge with statues
+  10 to 17 cells   stone bridge with gate towers
+  18 and more      lamp-lined viaduct
+
+Each folder here replaces one of them (price, pick rule and traffic stay the game's own):
+  long_grey        long suspension bridge in grey steel           replaces the lamp-lined viaduct (18 and more)
+  long_green       long suspension bridge in green painted steel  replaces the lamp-lined viaduct (18 and more)
+  susp_concrete    suspension bridge with concrete towers         replaces the gate tower bridge (10 to 17)
+  susp_redbrick    suspension bridge with red brick towers        replaces the gate tower bridge (10 to 17)
+  arch_steel       arch bridge in grey painted steel              replaces the statues bridge (6 to 9)
+  arch_green       arch bridge in green painted iron              replaces the statues bridge (6 to 9)
+  viaduct          low viaduct on concrete piers                  replaces all four, every length
+
+Only one optional look at a time.
+
+To use one
+1. Close the game.
+2. In the game folder (the one that holds Apps, mods and this extras folder) delete these files:
+     mods\netmod\overlay\Apps\Res\Sprites\4E3D00*_netpack.DAT   (every file with that name pattern)
+     mods\netmod\tables\bridge_*.txt                             (every file with that name pattern)
+     mods\netmod\overlay\Apps\Res\TilingRules\ROAD_GRND_Bridges.txt
+3. Copy the mods folder from extras\bridge_looks\<look> into the game folder. Replace the files when asked.
+
+To switch to another look, do steps 1 to 3 with the other folder.
+To go back to the decorated bridges, do steps 1 and 2, then unzip the mods folder of sc3mods_2026-12-09.zip again.
+
+Back to the game's own bridge looks (no folder needed): close the game and delete
+     mods\netmod\tables\bridge_deco_lamps.txt
+     mods\netmod\tables\bridge_deco_towers.txt
+     mods\netmod\tables\bridge_deco_statues.txt
+     mods\netmod\tables\bridge_deco_obelisks.txt
+     mods\netmod\overlay\Apps\Res\TilingRules\ROAD_GRND_Bridges.txt
+Bridges side by side still draw as one deck unless "Parallel bridges as one" is off on the "Activar mods" page.
+
+Good to know
+- The Bridge window lists the look with its own picture and price when a span fits it.
+- A road or rail line dragged under one of these looks is refused with the reason in the Engineer's Report (no crossing
+  art for them yet). Under the decorated bridges it passes. The same holds for the game's own arch and
+  long suspension bridges after the way back to the game's own looks.
+- New bridges get the look. A bridge built with a look that is no longer installed shows the game's own look the next
+  time its city loads.
+- In a multiplayer session every player needs the same look: the session's mod check names the file that differs.
+- Unzipping a newer sc3mods release, or running the LAN updater (sc3_update.ps1), puts the release's own bridge files
+  back. Do steps 1 to 3 again after every update, before you start the game.

@@ -1,0 +1,193 @@
+Replaces sc3mods-2026-12-08b. Changed: `Apps\sc3resize.dll`, `Apps\sc3netmod.dll`, `Apps\sc3mp.dll`, `Apps\sc3undo.dll`, the seven `Apps\sc3lang` text files and road data in `mods\netmod` (95 files). Added: `mods\netmod\bridgeprice.ini`, 16 pictures in `mods\netmod\bridgepick` and 43 files of road data in `mods\netmod`. The optional looks in `extras\bridge_looks` were rebuilt. Nothing was removed, so unzipping over 2026-12-08b is fine. The other nine mod DLLs are the 2026-12-08b files.
+
+**Roads panel in the bottom bar**
+- The Roads panel now sits inside the bottom bar, left of the news ticker, at the bar's own height and scale: no title, no X, it does not move. It fits there at interface scale Auto on any 16:9 window (English and Spanish) and on wider windows at x1, 125% or 150%. In German it is 8 pixels too wide at Auto 16:9 and floats.
+- When the window is too narrow it is a floating window with a taller title bar to drag it by and an X to close it. Where you drag it is kept, also after a restart. TAB, or picking a tool again, shows it again after the X.
+- The Rail tool's panel now has the same scale as the Road tool's (it stayed small before).
+- Force tunnel and Force bridge untick after each build that went through, so the next drag is a normal one. A refused or declined build keeps them ticked. An avenue or boulevard unticks once, after its last row.
+- Off: `SC3RESIZE_ROADPANEL_EMBED=0` (the panel docked at the bottom left as a small window), `SC3RESIZE_ROADPANEL_DOCK=0` (always floating), `SC3RESIZE_ROADPANEL_UNTICK=0` (the boxes stay ticked), all in `sc3mods.ini [env]`. The whole panel: "Activar mods" page, or `sc3resize.ini [roads] widthmenu=0`.
+
+**Building panel**
+- The same spot in the bar now shows options for the building you are placing, so nothing needs a key any more: "Rotate N°" (the rotation the next placement gets, same as TAB), one box per look of a civic or reward building (or "<" and ">" with the look's name when there are more than 4), "Looks" (the look list window, same as Shift + the civic button) and "Details" (the placement hint and the land value halo, same as holding Shift, and it stays on until you untick it).
+- Landmarks and other single-look buildings get Rotate and Details. The Mover gets Rotate. Airport and seaport zones get Details.
+- Off: "Building panel in the bar" ("Panel de edificio en la barra") on the "Activar mods" page, or `sc3resize.ini [toolpanel] on=0`.
+
+**Force tunnel**
+- Fixed: in 2026-12-08b Force tunnel could switch itself off for the whole session at start-up (the box greyed with the "turned off" reason), on any map. It depended on which of two mods started first, so it happened on some starts and not others. This was the "always an error" in Berlin, the trees were never the cause. Forced tunnels now build over ground covered in trees too, and the trees on the moved ground are cleared, as the game's own tunnels do.
+- Fixed: after a forced avenue or boulevard tunnel, the tunnel cells kept the drag's highlight colour until the city was loaded again. Off: `SC3RESIZE_TUNHL=0`.
+
+**Bridge type window**
+- When a road bridge span fits two or more bridge types, the game's question is replaced by a "Bridge" window: every type that fits with its price, a picture of the selected one, Yes and No. The type the game would pick is ticked when the window opens, so Yes with no change builds what the game builds today. An avenue or boulevard asks once for every row. One type only (rail, or a short span with nothing else installed): the game's own question.
+- Bridges with more structure cost more. Each type costs the game's price per water cell times a factor measured from its art: 1.00 for the girder bridge and the low viaduct, up to 2.75 for the suspension bridges. The factors are in `mods\netmod\bridgeprice.ini`.
+- The window shows what is taken from the treasury: the bridge, the rest of the drag and the total ("Bridge $2,750 + road $180 = $2,930"). The game's own question shows the same parts.
+- The window no longer slows the city behind it (it redrew at 2 to 6 frames per second on some PCs).
+- Off: "Bridges: choose the type" and "Bridges: price by structure" on the "Activar mods" page (`SC3NETMOD_BRIDGEPICK=0`, `SC3NETMOD_BRIDGEPRICE=0`). The total line: `SC3NETMOD_BPTOTAL=0`. The faster drawing: `SC3RESIZE_BPFPS=0`.
+
+**Roads and rail under bridges**
+- A road or rail line now passes under every bridge look the release builds: the stone bridges with obelisks, statues and gate towers, the lamp-lined viaduct, the game's plain and suspension decks, the low viaduct, rail viaducts, and the one-piece avenue and boulevard decks, along both directions.
+- Ends of the bridge 2 or 3 levels apart, or a valley under it, now work: the ground at the crossing is cut or filled to the right height and the cells beside the bridge become slopes.
+- The Rail tool can drag a line under a road bridge.
+- What still cannot pass is refused before anything is built, with the reason in the Engineer's Report: a bridge column on the drag, ground more than 2 levels away from what the art covers, and a look with no crossing art (the game's own arch and long suspension when the decorated looks are removed, and the six optional material looks).
+- Package `bridge_underpass` 0.4.0 (544 crossing pieces, was 44).
+- Off: `SC3NETMOD_FBUNDER2=0` (back to the 2026-12-08b rules), `SC3NETMOD_UBRAIL=0` (the Rail tool part).
+
+**Force bridge over water pipes**
+- A forced bridge whose approach ramps sit on water pipes or subway lines now builds. The pipes stay where they are and keep supplying water: each one is laid again at the new ground height. It costs the pipe tool's price for those cells ($5 per pipe cell, $150 per subway cell). On Europolis 1024, 6 of the 7 sites that were refused build now.
+- Still refused: a protected pipe, more than 128 such cells, or not enough money for them.
+- Off: `SC3NETMOD_FBPIPEMOVE=0`.
+
+**Road drag preview**
+- When a drag over water is red, the line under the cost label now names the rule: an end on water ("a bridge needs land at both ends"), fewer than 4 land cells before or after the water (with the counts, and "(Force bridge can build it)" when it can), a cell sloped across the drag, or a building in the way. A single road whose drag is partly red says "The red cells are not built" and why. Before, it named the terrain of the first red cell ("water", "road rule"), which read like a different problem.
+- Off: `SC3RESIZE_WPREVIEW=0`.
+
+**Highway fork junctions**
+- The small highway T junctions that the shipped Berlin, Frankfurt and Moscow cities hold as "Highway Construction" hazard cells (10 of them, among them the one in Berlin at cells 215,89 and 215,90) are now drawn complete and carry traffic: in one year of Berlin, 0 trips used those cells before and 257 after. The save keeps the game's own cells, so the city opens without the mods as before.
+- Package `highway_fork` 1.0.0. Off: `SC3NETMOD_HWFORK=0`.
+
+**Multiplayer**
+- Force tunnel and Force bridge (on land and across water) now work in a session: the drag is replayed on every PC. The Bridge window opens on the PC of the player who dragged, and the pick and its price are the same for everybody.
+- Ctrl+Z on an avenue or boulevard undoes the whole drag, every row, on every PC.
+- The session protocol changed: every player needs this release. A player on 2026-12-08b is told so at the join.
+
+**Garbage graph**
+- Fixed: the "Recycled" line showed the garbage that waste-to-energy plants burnt. It now shows the recycled garbage. The burnt garbage has its own new line, "Burnt for power". A saved graph history from before moves its old "Recycled" history to the new line.
+- Off: `SC3RESIZE_GRAPHNEW=0` (all the mods' graph lines).
+
+**Checks on the shipped files**
+- Main menu: both added buttons animate, labels sharp at x1.5.
+- Berlin, saved with 2026-12-08b: loads, and the highway junction at cells 215,89 and 215,90 is drawn complete. Roads panel in the bar at 1600x900 (interface scale Auto), floating at 1200x900, TAB switches the width. A forced tunnel through the trees: asked $7,370, charged $7,370, and Force tunnel unticked after it. Building panel on a police station: a look picked, Rotate, the Looks window.
+- Berlin again (a second start): another forced tunnel through trees, then 10 minutes at the fastest speed (2067 to 2077), saved, loaded again with the game's own Load. No crash.
+- Roadless Paradise: an avenue across 9 water cells opened the Bridge window with 4 types, and the total it showed ($2,500) is what was taken. A forced bridge over land: $1,760 shown and taken. A road dragged under its gate-tower deck passes as one road.
+- Europolis 1024: a forced bridge over two water pipe lines built, $1,188 shown plus $30 for the 6 pipe cells taken, and the pipes laid again.
+- Madrid: in the garbage graph, "Recycled" and "Burnt for power" equal the game's own figures for 4 months.
+- An optional look (green arch) applied from the zip by the steps in its README: the Bridge window offers it with its picture, and it builds. The way back by the same steps brings the statues bridge back.
+- Saves made with this release (the soaked Berlin, the town with the new bridges) load in the game without the mods.
+- Jotti: the four changed DLLs 0 of 13 (sc3resize.dll 0 of 12).
+
+**Known issues**
+- A road dragged under a bridge where the ground beside the deck is not level shows a red preview and builds nothing. On level ground it passes.
+- A single road whose preview is partly red is charged for the whole drag, not only the cells built. The cost label shows that same amount.
+- When a road drag cannot be paid, the game refuses it with no message. This is the game's own behaviour.
+- Forced bridges over water pipes were not tried in a multiplayer session. An avenue or boulevard across a low bank, and a road cut under a bridge, are still refused over pipes.
+- While the Bridge window is open in a multiplayer session, the other players' games wait for the answer.
+- The pipe cost of a forced bridge over pipes is not in the Bridge window's total.
+- The new text in German, French, Italian, Dutch and Swedish is a machine translation. Corrections are welcome.
+- The mods' graph checkboxes (Graphs, Environment and the others) come back unticked each time the window opens.
+
+The 2026-12-08b notes follow.
+
+---
+
+Replaces sc3mods-2026-12-08. Changed: `Apps\sc3resize.dll`. Nothing was added or removed, so unzipping over 2026-12-08 is fine. Every other file is the 2026-12-08 file.
+
+**Main menu labels over other windows**
+- With the main menu scaled (a window bigger than 800x600), the sharp menu labels were drawn on top of New City Options and of the other windows the main menu opens (Load City, Starter Town, Play Scenario, Real City Terrain, the Exit box). The labels now follow the game's own window order: a label is drawn sharp only while no window covers it, and a window that covers part of the menu (Multiplayer) leaves the labels outside it sharp.
+- If you turned off "Sharp menu text" ("Textos del menú nítidos") on the "Activar mods" page because of this, you can turn it back on.
+
+**Checks on the shipped files**
+- Main menu at x1.5 (Spanish) and at 1829x1141 (English, interface scale Auto): New City Options, Load City, Preferences, Styles, Multiplayer and the Exit box open and close with no label drawn over them, the labels are sharp again at the menu, and the hover highlight works.
+- New City at Huge 512 starts a 512 city, which ran 2 game years at the fastest speed. A city saved with 2026-12-08 loads and runs.
+- Jotti: the new sc3resize.dll 0 of 13.
+
+The 2026-12-08 notes follow.
+
+---
+
+Replaces 2026-12-06 (a 2026-12-06b build was prepared but never published, everything in it is here). Changed: `Apps\sc3resize.dll`, `Apps\sc3bigcity.dll`, `Apps\sc3netmod.dll`, `Apps\sc3mp.dll`, `Apps\sc3mods.dll`, the seven `Apps\sc3lang` text files, `sc3mods_patch.ps1` and road data in `mods\netmod` (114 files). Added: `Apps\menubtn_mp.bmp`, `Apps\menubtn_styles.bmp`, `mods\styles\brick_lane.ini`, `mods\styles\brick_lane.bmp` and 32 files in `mods\netmod`. Nothing was removed, so unzipping over 2026-12-06 is fine. The other eight mod DLLs are the 2026-12-06 files.
+
+**Road panel**
+- Picking the Road tool opens a small "Roads" panel: Road, Avenue or Boulevard (3 wide), and two boxes, Force tunnel and Force bridge. TAB switches Road, Avenue and Boulevard while the Road tool is picked (Shift+TAB goes back), and the panel follows. TAB while you place a building still turns the building.
+- With Avenue or Boulevard one drag lays 2 or 3 rows, centred on the drag. The cost label covers every row. A boulevard keeps the dragged row in the middle. An avenue's middle line is the cell edge nearest to where you pressed.
+- The Rail tool shows the same panel with only the two boxes.
+- Off: "Activar mods" page, or `sc3resize.ini [roads] widthmenu=0`.
+
+**Force tunnel**
+- With Force tunnel ticked (or F9), a road or rail drag builds a tunnel between its two ends where the game would not, and moves the ground the tunnel needs. It picks the portal height that moves the fewest terrain points: on flat land that is a ridge over the tunnel or a cut at the portals. The game asks once, with the price, and charges it.
+- Where it cannot, the Engineer's Report says why (a building or another network where the ground would have to move, a tunnel already on that line, a drag shorter than 5 cells) and nothing is built.
+- An avenue or boulevard plans every row first. If one row cannot be built, no row is built and nothing is charged.
+- Highways are not forced.
+
+**Force bridge**
+- With Force bridge ticked, a road or rail drag builds a bridge over land, with the game's own bridges, cost question and pieces. The deck sits 2 levels below the lower end.
+- Refused before anything changes: ground under the span higher than both ends, a building or network under the span, a bridge column that would stand on a network, water pipes or a subway under one of the approaches (the game would have to dig them up). The Engineer's Report gives the reason.
+- Across water too, where the game itself offers no bridge (a sloped bank, or fewer than 4 land cells before or after the water): a straight road or rail drag that starts and ends on land becomes a bridge with its deck at the water surface. An avenue or boulevard first levels the ground at its approach ends so every row builds. Off: `SC3NETMOD_FBWATER=0` in `sc3mods.ini [env]`.
+- Still refused over water: a drag that starts or ends on a water cell, a building or network on the water cells, ground in the span more than 2 levels above the deck. The Engineer's Report gives the reason.
+- An avenue or boulevard asks once for all its rows.
+- Force bridge does nothing in a multiplayer session (the box is greyed there): forced bridges, on land or across water, are not sent to the other players.
+
+**Roads under bridges**
+- A road dragged across a rail bridge deck, a rail line across a road bridge, and a road across a road bridge now pass under the deck as one continuous network. Drags across a bridge column are refused.
+- Trips on a road under a road bridge stay on their level (no turn between the deck and the road under it).
+- Bulldozing the bridge removes the crossing too: the road under it is cut there.
+
+**One-piece bridges**
+- Two or three road bridges side by side (an avenue or a boulevard across water, or with Force bridge) are now drawn as one bridge: one deck with no railings or gap in the middle, towers, arch and cables across the full width, ramps included. All four bridge kinds, both directions, every view and zoom.
+- The lane lines run on from the land: an avenue keeps its white dashed lines from the road over the slope, the ramp and the deck, with no yellow line and no sidewalk at the joint. A boulevard's middle row shows its two-line median on the deck.
+- Two or three rail bridges side by side with the same ends are drawn as one deck too (rails and ballast across, girders on the outer edges only).
+- Highway bridges already draw as one structure in the game, so nothing changed there.
+- Older cities: pairs already built convert when the city loads. Saves keep the game's own pieces, so a city still opens without the mods.
+- Off: "Parallel bridges as one" ("Puentes paralelos en uno") on the "Activar mods" page: the bridges go back to separate decks.
+
+**Decorated bridges (installed)**
+- The game picks a bridge by the length of water it crosses. Each length now has its own look, made from the game's own art:
+  - 1 to 5 cells: stone bridge with obelisks (stone railings, street lamps, a pair of obelisks at both ends)
+  - 6 to 9 cells: memorial bridge with statues (bronze statues on white plinths over every pier, street lamps between)
+  - 10 to 17 cells: stone bridge with gate towers (brick piers, stone railings, street lamps, clock towers at both ends)
+  - 18 cells and more: lamp-lined viaduct (concrete piers, a light pole on both railings every third cell)
+- Price, pick rule and traffic are the game's own. Bridges built before keep their look.
+
+**Optional bridge looks (in the zip, not active)**
+- Seven more looks in `extras\bridge_looks`: long suspension bridge in grey steel or green painted steel, suspension bridge with concrete or red brick towers, arch bridge in grey painted steel or green painted iron, and a low viaduct on concrete piers for every bridge length. Each one replaces the decorated look of its length (the viaduct replaces all four). One optional look at a time.
+- To use one: close the game, delete `mods\netmod\overlay\Apps\Res\Sprites\4E3D00*_netpack.DAT`, `mods\netmod\tables\bridge_*.txt` and `mods\netmod\overlay\Apps\Res\TilingRules\ROAD_GRND_Bridges.txt`, then copy the mods folder from `extras\bridge_looks\<look>` into the game folder. `extras\bridge_looks\README.txt` has the steps. To go back to the decorated bridges, delete the same files and unzip the mods folder of this release again.
+- Back to the game's own bridge looks: delete `mods\netmod\tables\bridge_deco_lamps.txt`, `bridge_deco_towers.txt`, `bridge_deco_statues.txt`, `bridge_deco_obelisks.txt` and `mods\netmod\overlay\Apps\Res\TilingRules\ROAD_GRND_Bridges.txt`. Bridges side by side still draw as one deck unless "Parallel bridges as one" is off.
+- A bridge built with a look that is no longer installed shows the game's own look the next time its city loads. In a multiplayer session every player needs the same look.
+- Unzipping a newer release, or the LAN updater, puts the release's own bridge files back: apply the look again after every update, before you start the game. There is no in-game switch for the bridge looks yet.
+
+**Building styles**
+- New City and City Properties have one box per style, any combination, saved per city.
+- New "Styles" window, from the main menu or in a city: lists the styles, which ones new cities start with, and an editor to make your own style from any buildings (filters by zone, origin, class and size). Your styles are files in `mods\styles`. A multiplayer guest needs the host's styles.
+- New style: Brick Lane, 9 brick buildings (6 homes, 3 shops), ticked by default. The style and its buildings have names in all 7 languages.
+
+**Main menu**
+- Two new buttons in the empty top corners: Styles and Multiplayer, animated like the game's own, with a MAXIS stamp in the stock style. Off: the box "Botones Multijugador y Estilos en el menu" on the "Activar mods" page, or `sc3resize.ini [interface] menu_buttons=0`.
+- When the menu is scaled (a window bigger than 800x600), the button labels are drawn sharp with the game's own font at the final size, instead of a stretched 800x600 picture. Off: "Sharp menu text" ("Textos del menú nítidos") on the "Activar mods" page.
+- The "Activar mods" page now has two pages.
+
+**Placement hints**
+- Water pumps, desalination plants and water towers show before you click whether they will work there: next to fresh water, 2 cells away (20%), dry, salt water (needs a desalination plant), and how much pollution takes off.
+- A Rail-to-Subway station shows whether it is an interchange: yes (train and subway lead to other stations), valid but unused, or no (it does not touch the track or the subway). The query window of a placed one has the same line.
+
+**Avenues and boulevards at parallel bridges**
+- An avenue that ends at two parallel road bridges stays one-way on both banks, and each bridge carries one direction. A boulevard at three parallel bridges does the same, the middle bridge stays two-way. This works for forced bridges and for the game's bridges over water.
+- In an older city a bank converts when you drag a road there again.
+
+**Other packages**
+- Another package can add its own DLLs without replacing `sc3mods.dll`: a file `Apps\sc3mods.d\<package>.ini` with a [load] section, one DLL per line. They load after ours. Each package gets a box under "Otros paquetes" on the "Activar mods" page. Details for authors: `re/analysis/LOADER_CONTRACT.md` in the repository.
+
+**Multiplayer**
+- The session's mod check now compares the road packages too (every table in `mods\netmod\tables`). A player without the host's bridge packages is told which one at the join, instead of the cities drifting apart. Both players also need the same optional bridge look.
+
+**Languages**
+- The mods' German, French, Italian, Dutch and Swedish text was reviewed line by line against the game's own words in each language.
+
+**Fixes**
+- New City size option: on a PC that had been on for more than 24.9 days (Windows Fast Startup keeps that count over a shut down, only Restart resets it), the Huge 512 size and the size slider did not appear. Fixed.
+
+**Checks on the shipped files**
+- Main menu: both new buttons animate (an 8-step loop, like the stock ones) and open their windows. Labels sharp at x1.5. The Styles window lists Brick Lane. New City with Huge 512 and Brick Lane ticked starts a 512 city.
+- Berlin and Europolis 1024: 10 minutes at the fastest speed each (Berlin 2067 to 2075, Europolis 1024 2100 to 2105), saved, loaded again with the game's own Load, still running. No crash.
+- Road panel: TAB cycles Road, Avenue and Boulevard. Avenues dragged across water became one-piece bridges with the statues (arch) and obelisk (plain) looks, one question for both rows. Force bridge on land gave the gate tower and obelisk looks. Force tunnel on flat land: one question, built and charged.
+- Force bridge across water where the game offers no bridge: an avenue (2 of 2 rows, one deck), a road and a rail line built. Undo and redo of one, then a save and a reload: the same 171 cells. The save loads in the game without the mods.
+- An optional look copied from the zip's extras folder with the steps above: new bridges of its length use it, the game loads. The way back to the decorated bridges by the same steps. The way back to the stock looks: new bridges use the game's own pieces, decorated bridges load with the game's own look.
+- The mods pages in Spanish and English. A city saved with 2026-12-06 loads. Berlin and a town with the new bridges and a forced tunnel, saved with this release, load in the game without the mods.
+- Jotti: the five changed DLLs 0 of 13.
+
+**Known issues**
+- On a one-piece avenue bridge cars use one of the two painted lanes of their direction, the one on the curb side.
+- A road under a stone deck (the gate tower bridge) stops at the deck on both sides. Under the other bridges it passes.
+- A road under a bridge whose ends differ by 2 levels or more gets no crossing piece: the road stops at the deck on both sides.
+- The game refuses a rail line right next to a rail bridge at most places, so rail pairs over water are hard to get. Two rows over level ground, built before anything reshapes the banks, work.
+- A forced avenue or boulevard on land with the decorated or optional looks can be refused for its second row, because the first row's earthworks raise the ground the rows share. Over water, where the game itself offers a bridge, both rows build.
+- On Europolis 1024 most forced bridges are refused: the map has a water pipe line every 10 to 12 cells, and the game does not reshape the ground over a pipe at a bridge approach.
+- In a multiplayer session, Ctrl+Z on an avenue or boulevard drag undoes one row.
+- In the mods' garbage graph (Graphs, the garbage page), the "Recycled" line shows the garbage that waste-to-energy plants turned into power, not the garbage that was recycled.
