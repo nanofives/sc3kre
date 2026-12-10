@@ -1,0 +1,152 @@
+== c01_road_x_stock_off (68,70 -> 96,70) preview:
+48ac] WPREVIEW> road drag (68,70)->(91,70): Las celdas rojas no se construyen: termina en el agua (celda 91,70): un puente necesita tierra en los dos extremos
+48ac] WPREVIEW> road drag (68,70)->(94,70): Las celdas rojas no se construyen: un puente necesita 4 celdas de tierra antes y después del agua (hay 6 y 3) (se puede con Forzar puente)
+-- release:
+48ac] forcebridge under: 32 deck piece(s) (stock decks and their variants), 44 crossing(s) from the fixed 0.3.0 ids (no ubx lines: stock decks only)
+48ac] bridgepick: net 1, 18 water cells, axis 0, stock price 1800: 8 types fit: Viaducto con farolas [18 $1800 stock pick], Colgante largo (original) [18 $1800], Puente de piedra con torres [10 $1800], Colgante (original)
+48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Viaducto con farolas
+48ac] bridgepick: Yes, Viaducto con farolas (the stock pick, record minLen 18), $1800
+[1/14] c01_road_x_stock_off DONE
+== c02_road_x_shortbank_off (66,75 -> 91,75) preview:
+48ac] WPREVIEW> road drag (66,75)->(86,74): Las celdas rojas no se construyen: termina en el agua (celda 86,74): un puente necesita tierra en los dos extremos
+48ac] WPREVIEW> road drag (66,75)->(91,75): Las celdas rojas no se construyen: un puente necesita 4 celdas de tierra antes y después del agua (hay 7 y 2) (se puede con Forzar puente)
+-- release:
+[2/14] c02_road_x_shortbank_off DONE
+== c03_road_x_force (66,77 -> 91,77) preview:
+48ac] WPREVIEW> road drag (66,77)->(86,76): Las celdas rojas no se construyen: termina en el agua (celda 86,76): un puente necesita tierra en los dos extremos
+48ac] WPREVIEW> road drag (66,77)->(88,76): Las celdas rojas no se construyen: termina en el agua (celda 88,76): un puente necesita tierra en los dos extremos
+48ac] forcebridge water: drag (66,77)..(78,77): an end cell is water, stock (78, 77)
+48ac] forcebridge water: drag (66,77)..(84,77): an end cell is water, stock (84, 77)
+48ac] forcebridge water: drag (66,77)..(91,77): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (20, 18)
+-- release:
+48ac] forcebridge water: drag (66,77)..(91,77): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (20, 18)
+48ac] forcebridge: water under the span (surface 80): deck surface 78 -> 80
+48ac] forcebridge: ends 82 / 80, span ground max 82 -> deck surface 80 (lower end -2)
+48ac] forcebridge: net 1 drag (66..91) z = 77, span 70..87 (18 cells), deck surface 80: stock builder runs
+48ac] bridgepick: net 1, 18 water cells, axis 0, stock price 1800: 8 types fit: Viaducto con farolas [18 $1800 stock pick], Colgante largo (original) [18 $1800], Puente de piedra con torres [10 $1800], Colgante (original)
+48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Viaducto con farolas
+48ac] bridgepick: Yes, Viaducto con farolas (the stock pick, record minLen 18), $1800
+[3/14] c03_road_x_force DONE
+== c04_avenue_x_force (64,80 -> 91,80) preview:
+ 48ac] ROADMENU> Avenida drag (64,80)->(88,80) press 0x00,0x00 side (0,1): 2 rows, 50 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 88,80): un puente necesita tierra en los dos extremos
+ 48ac] ROADMENU> Avenida drag (64,80)->(91,80) press 0x00,0x00 side (0,1): 2 rows, 56 points, 56 valid, ok
+ 48ac] forcebridge water: drag (64,80)..(88,80): an end cell is water, stock (88, 80)
+ 48ac] forcebridge water: drag (64,81)..(91,81): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (22, 19)
+ 48ac] forcebridge water: drag (64,80)..(91,80): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (22, 20)
+-- release:
+ 48ac] forcebridge: ends 82 / 80, span ground max 82 -> deck surface 80 (lower end -2)
+ 48ac] forcebridge: net 1 drag (64..91) z = 80, span 68..87 (20 cells), deck surface 80: stock builder runs
+ 48ac] bridgepick: net 1, 20 water cells, axis 0, stock price 2000: 8 types fit: Viaducto con farolas [18 $2000 stock pick], Colgante largo (original) [18 $2000], Puente de piedra con torres [10 $2000], Colgante (original
+ 48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Viaducto con farolas
+ 48ac] bridgepick: Yes, Viaducto con farolas (the stock pick, record minLen 18), $2000, for every row of the drag
+ 48ac] forcebridge: batch row, deck surface 80 from the first row (z = 80)
+ 48ac] forcebridge: net 1 drag (64..91) z = 81, span 68..87 (20 cells), deck surface 80: stock builder runs
+ 48ac] bridgepick: later row (20 cells, axis 0): Viaducto con farolas, $2000
+ 48ac] ROADMENU> Avenida built: 2 of 2 rows, 56 points, cost 560
+[4/14] c04_avenue_x_force DONE
+== c05_avenue_x_waterend_force (64,84 -> 88,84) preview:
+ 48ac] ROADMENU> Avenida drag (64,84)->(86,84) press 0x00,0x00 side (0,1): 2 rows, 46 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 86,84): un puente necesita tierra en los dos extremos
+ 48ac] ROADMENU> Avenida drag (64,84)->(88,84) press 0x00,0x00 side (0,1): 2 rows, 50 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 88,84): un puente necesita tierra en los dos extremos
+ 48ac] forcebridge water: drag (64,84)..(86,84): an end cell is water, stock (86, 84)
+ 48ac] forcebridge water: drag (64,85)..(88,85): an end cell is water, stock (88, 85)
+ 48ac] forcebridge water: drag (64,84)..(88,84): an end cell is water, stock (88, 84)
+-- release:
+ 48ac] forcebridge water: drag (64,84)..(88,84): an end cell is water, stock (88, 84)
+ 48ac] forcebridge water: drag (64,85)..(88,85): an end cell is water, stock (88, 85)
+ 48ac] forcebridge water: drag (64,84)..(88,84): an end cell is water, stock (88, 84)
+ 48ac] forcebridge water: drag (64,85)..(88,85): an end cell is water, stock (88, 85)
+ 48ac] forcebridge water: drag (64,84)..(88,84): an end cell is water, stock (88, 84)
+ 48ac] ROADMENU> Avenida drag (64,84)->(88,84) press 0x00,0x00 side (0,1): 2 rows, 50 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 88,84): un puente necesita tierra en los do
+ 48ac] ROADMENU> Avenida drag (64,84)->(88,84) press 0x00,0x00 side (0,1): 2 rows, 50 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 88,84): un puente necesita tierra en los do
+ 48ac] ROADMENU> Avenida drag (88,84)->(88,84) press 0x00,0x00 side (0,1): 2 rows, 2 points, 0 valid, REFUSED No se puede: fila 1: empieza en el agua (celda 88,84): un puente necesita tierra en los dos
+[5/14] c05_avenue_x_waterend_force DONE
+== c06_blvd_x_stock_off (78,18 -> 102,18) preview:
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,18)->(98,18) press 0x00,0x00 side (0,1): 3 rows, 63 points, 63 valid, ok
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,18)->(100,18) press 0x00,0x00 side (0,1): 3 rows, 69 points, 69 valid, ok
+-- release:
+ 48ac] bridgepick: net 1, 10 water cells, axis 0, stock price 1000: 6 types fit: Puente de piedra con torres [10 $1000 stock pick], Colgante (original) [10 $1000], Puente monumental con estatuas [6 $1000], Arco (original)
+ 48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Puente de piedra con torres
+ 48ac] bridgepick: Yes, Puente de piedra con torres (the stock pick, record minLen 10), $1000, for every row of the drag
+ 48ac] bridgepick: later row (10 cells, axis 0): Puente de piedra con torres, $1000
+ 48ac] bridgepick: later row (10 cells, axis 0): Puente de piedra con torres, $1000
+ 48ac] ROADMENU> Bulevar (3 filas) built: 3 of 3 rows, 75 points, cost 750
+[6/14] c06_blvd_x_stock_off DONE
+== c07_blvd_x_shortbank_off (78,23 -> 96,23) preview:
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,23)->(94,23) press 0x00,0x00 side (0,1): 3 rows, 51 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 94,23): un puente necesita tierra en los dos extremos
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,23)->(96,23) press 0x00,0x00 side (0,1): 3 rows, 57 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del agua (hay 5 y 2) (se puede con Forzar pue
+-- release:
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,23)->(96,23) press 0x00,0x00 side (0,1): 3 rows, 57 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del a
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,23)->(96,23) press 0x00,0x00 side (0,1): 3 rows, 57 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del a
+ 48ac] ROADMENU> Bulevar (3 filas) drag (96,23)->(96,23) press 0x00,0x00 side (0,1): 3 rows, 3 points, 0 valid, REFUSED No se puede: fila 1: pendiente de costado en la celda 96,23: la calle tiene que i
+[7/14] c07_blvd_x_shortbank_off DONE
+== c08_blvd_x_force (78,28 -> 96,28) preview:
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,28)->(94,28) press 0x00,0x00 side (0,1): 3 rows, 51 points, 0 valid, REFUSED No se puede: fila 1: termina en el agua (celda 94,28): un puente necesita tierra en los dos extremos
+ 48ac] ROADMENU> Bulevar (3 filas) drag (78,28)->(96,28) press 0x00,0x00 side (0,1): 3 rows, 57 points, 57 valid, ok
+ 48ac] forcebridge water: drag (78,27)..(96,27): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (19, 12)
+ 48ac] forcebridge water: drag (78,29)..(96,29): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (14, 12)
+ 48ac] forcebridge water: drag (78,28)..(96,28): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (14, 12)
+-- release:
+ 48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Puente de piedra con torres
+ 48ac] bridgepick: Yes, Puente de piedra con torres (the stock pick, record minLen 10), $1100, for every row of the drag
+ 48ac] forcebridge: batch row, deck surface 80 from the first row (z = 28)
+ 48ac] forcebridge: net 1 drag (78..96) z = 27, span 82..92 (11 cells), deck surface 80: stock builder runs
+ 48ac] bridgepick: later row (11 cells, axis 0): Puente de piedra con torres, $1100
+ 48ac] forcebridge: batch row, deck surface 80 from the first row (z = 28)
+ 48ac] forcebridge: net 1 drag (78..96) z = 29, span 82..92 (11 cells), deck surface 80: stock builder runs
+ 48ac] bridgepick: later row (11 cells, axis 0): Puente de piedra con torres, $1100
+ 48ac] ROADMENU> Bulevar (3 filas) built: 3 of 3 rows, 57 points, cost 570
+[8/14] c08_blvd_x_force DONE
+== c09_road_z_stock_off (32,43 -> 32,58) preview:
+ 48ac] WPREVIEW> road drag (32,43)->(32,55): Las celdas rojas no se construyen: un puente necesita 4 celdas de tierra antes y después del agua (hay 4 y 1) (se puede con Forzar puente)
+ 48ac] WPREVIEW> road drag (32,43)->(32,57): Las celdas rojas no se construyen: un puente necesita 4 celdas de tierra antes y después del agua (hay 4 y 3) (se puede con Forzar puente)
+-- release:
+ 48ac] bridgepick: net 1, 8 water cells, axis 1, stock price 800: 4 types fit: Puente monumental con estatuas [6 $800 stock pick], Arco (original) [6 $800], Puente de piedra con obeliscos [1 $800], Vigas (original) [1 $80
+ 48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Puente monumental con estatuas
+ 48ac] bridgepick: Yes, Puente monumental con estatuas (the stock pick, record minLen 6), $800
+[9/14] c09_road_z_stock_off DONE
+== c10_avenue_z_force (32,44 -> 32,57) preview:
+ 48ac] ROADMENU> Avenida drag (33,45)->(33,56) press 0x00,0x00 side (1,0): 2 rows, 24 points, 0 valid, REFUSED No se puede: fila 2: empieza en el agua (celda 34,45): un puente necesita tierra en los dos extremos
+ 48ac] ROADMENU> Avenida drag (33,45)->(32,57) press 0x00,0x00 side (1,0): 2 rows, 27 points, 0 valid, REFUSED No se puede: fila 1: Forzar puente cruza solo en línea recta
+ 48ac] forcebridge water: drag (33,45)..(33,56): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (12, 8)
+ 48ac] forcebridge water: drag (34,45)..(34,56): an end cell is water, stock (34, 45)
+ 48ac] forcebridge water: drag (33,45)..(33,56): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (12, 8)
+-- release:
+ 48ac] forcebridge water: drag (33,45)..(33,56): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (12, 8)
+ 48ac] ROADMENU> Avenida drag (33,45)->(32,57) press 0x00,0x00 side (1,0): 2 rows, 27 points, 0 valid, REFUSED No se puede: fila 1: Forzar puente cruza solo en línea recta
+ 48ac] ROADMENU> Avenida drag (33,45)->(32,57) press 0x00,0x00 side (1,0): 2 rows, 27 points, 0 valid, REFUSED No se puede: fila 1: Forzar puente cruza solo en línea recta
+[10/14] c10_avenue_z_force DONE
+== c11_avenue_z_shortbank_off (61,66 -> 61,77) preview:
+ 48ac] ROADMENU> Avenida drag (61,66)->(61,76) press 0x00,0x00 side (1,0): 2 rows, 22 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del agua (hay 4 y 2) (se puede con Forzar puente)
+ 48ac] ROADMENU> Avenida drag (61,66)->(61,77) press 0x00,0x00 side (1,0): 2 rows, 24 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del agua (hay 4 y 3) (se puede con Forzar puente)
+-- release:
+ 48ac] ROADMENU> Avenida drag (61,66)->(61,77) press 0x00,0x00 side (1,0): 2 rows, 24 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del agua (hay 4
+ 48ac] ROADMENU> Avenida drag (61,66)->(61,77) press 0x00,0x00 side (1,0): 2 rows, 24 points, 0 valid, REFUSED No se puede: fila 1: un puente necesita 4 celdas de tierra antes y después del agua (hay 4
+[11/14] c11_avenue_z_shortbank_off DONE
+== c12_avenue_z_force (61,66 -> 61,77) preview:
+ 48ac] ROADMENU> Avenida drag (61,66)->(61,76) press 0x00,0x00 side (1,0): 2 rows, 22 points, 22 valid, ok
+ 48ac] ROADMENU> Avenida drag (61,66)->(61,77) press 0x00,0x00 side (1,0): 2 rows, 24 points, 24 valid, ok
+ 48ac] forcebridge water: drag (61,66)..(61,76): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (7, 5)
+ 48ac] forcebridge water: drag (62,66)..(62,77): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (7, 4)
+ 48ac] forcebridge water: drag (61,66)..(61,77): stock compute refused cells across water: all cells valid, the forced bridge plans it (red, water) (8, 5)
+-- release:
+ 48ac] forcebridge: ends 82 / 80, span ground max 81 -> deck surface 80 (lower end -2)
+ 48ac] forcebridge: net 1 drag (66..77) x = 61, span 70..73 (4 cells), deck surface 80: stock builder runs
+ 48ac] bridgepick: net 1, 4 water cells, axis 1, stock price 400: 2 types fit: Puente de piedra con obeliscos [1 $400 stock pick], Vigas (original) [1 $400]
+ 48ac] bridgepick: TEST auto answer (SC3NETMOD_BRIDGEPICK_AUTO=1): Puente de piedra con obeliscos
+ 48ac] bridgepick: Yes, Puente de piedra con obeliscos (the stock pick, record minLen 1), $400, for every row of the drag
+ 48ac] forcebridge: batch row, deck surface 80 from the first row (x = 61)
+ 48ac] forcebridge: net 1 drag (66..77) x = 62, span 70..73 (4 cells), deck surface 80: stock builder runs
+ 48ac] bridgepick: later row (4 cells, axis 1): Puente de piedra con obeliscos, $400
+ 48ac] ROADMENU> Avenida built: 2 of 2 rows, 24 points, cost 240
+[12/14] c12_avenue_z_force DONE
+== c13_avenue_slope_off (39,68 -> 43,68) preview:
+ 48ac] ROADMENU> Avenida drag (39,68)->(43,68) press 0x00,0x00 side (0,-1): 2 rows, 10 points, 0 valid, REFUSED No se puede: fila 1: pendiente de costado en la celda 39,68: la calle tiene que ir a lo largo de la pendiente
+ 48ac] ROADMENU> Avenida drag (39,68)->(43,68) press 0x00,0x00 side (0,-1): 2 rows, 10 points, 0 valid, REFUSED No se puede: fila 1: pendiente de costado en la celda 39,68: la calle tiene que ir a lo largo de la pendiente
+-- release:
+ 48ac] ROADMENU> Avenida drag (39,68)->(43,68) press 0x00,0x00 side (0,-1): 2 rows, 10 points, 0 valid, REFUSED No se puede: fila 1: pendiente de costado en la celda 39,68: la calle tiene que ir a lo l
+ 48ac] ROADMENU> Avenida drag (39,68)->(43,68) press 0x00,0x00 side (0,-1): 2 rows, 10 points, 0 valid, REFUSED No se puede: fila 1: pendiente de costado en la celda 39,68: la calle tiene que ir a lo l
+[13/14] c13_avenue_slope_off DONE
+== c14_road_slope_off (39,68 -> 43,68) preview:
+ 48ac] WPREVIEW> road drag (39,68)->(40,68): Las celdas rojas no se construyen: pendiente de costado en la celda 39,68: la calle tiene que ir a lo largo de la pendiente
+-- release:
+[14/14] c14_road_slope_off DONE
