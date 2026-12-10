@@ -114,7 +114,8 @@ static int fb_vmax(BYTE *mgr, int a, int b) { return fb_vext(mgr, a, b, 1); }
    the reason in the game's text language (force_span_dialog, sc3netmod_forcespan.c; the stock bridge refusal text if
    the text hook is not in place), the detail in sc3netmod.log */
 enum { FB_R_OCCUPIED = 1, FB_R_EDGE, FB_R_RIDGE, FB_R_COLUMN, FB_R_PIER, FB_R_UNDER, FB_R_PIPES, FB_R_BESIDE,
-       FB_R_ULOOK, FB_R_UHIGH, FB_R_ULOW, FB_R_UDIG };   /* round 4 (underbridge2): under a deck */
+       FB_R_ULOOK, FB_R_UHIGH, FB_R_ULOW, FB_R_UDIG,     /* round 4 (underbridge2): under a deck */
+       FB_R_PIPEFUNDS };                                 /* stream eu1024: no money to move the pipes / subway */
 static const char *fb_reason(int r) {
     int es = fb_es();
     switch (r) {
@@ -151,6 +152,9 @@ static const char *fb_reason(int r) {
     case FB_R_UDIG: return SC3TR(es, "forcebridge.r_udig",
         "No se puede pasar bajo el puente aqu\xed" ": algo junto al cruce impide mover el terreno",
         "Cannot pass under the bridge here: something beside the crossing blocks the earthworks");
+    case FB_R_PIPEFUNDS: return SC3TR(es, "forcebridge.r_pipefunds",
+        "No se puede forzar el puente: falta dinero para mover las tuber\xed" "as o el metro de un acceso",
+        "Cannot force the bridge: not enough money to move the pipes or subway under an approach");
     case FB_R_BESIDE: return SC3TR(es, "forcebridge.r_beside",
         "No se puede forzar el puente: algo junto a un acceso impide mover el terreno",
         "Cannot force the bridge: something beside an approach blocks the earthworks");
@@ -867,10 +871,411 @@ static int fb_layer_hit(BYTE *mgr, int off, int x, int z) {     /* an occupant o
     return 1;
 }
 
-/* 0 = the earthworks can be done, else FB_R_PIPES / FB_R_BESIDE with the vertex in *vx, *vz */
+/* ---------------------------------------------------------------- FBPIPEMOVE: pipes under an approach (stream eu1024, 2026-12-09)
+ * Owner (release 2026-12-08 known issue): "On Europolis 1024 most forced bridges are refused": the map has a water pipe
+ * line along z every 10 to 12 cells (96 lines across z 600..603) plus diagonal subway lines, and FBPIPES refused every
+ * approach vertex the stock builder must move over one. A drag along z on or beside a pipe line has the pipe under its
+ * whole approach, so no other ramp position or deck height avoids it.
+ * The stock tests: validate 0x1000986f (each vertex the builder moves) and the approach road FUN_100077e7 (each vertex
+ * its grade moves, terrain vt+0x144, which also reaches the vertex lines beside the road: measured, (395,516) for a road
+ * on z 517) look at the 4 cells of the vertex on the surface (+0x3c), pipe (+0x40) and subway (+0x44) layers and refuse
+ * any occupant there that is not a tree or an unprotected piece of the dragged network; validate only when the height
+ * changes (`if (local_6 != (char)param_3)` [CONFIRMED @ 0x1000986f], pipe lookup 0x100099ce, subway 0x10009a58;
+ * FUN_100077e7 pipe 0x100079b3, subway 0x10007a12; and place 0x10009613 tests the same 3 layers again with one lookup
+ * at 0x1000970e before it moves a vertex [CONFIRMED @ disassembly; measured: place(306,495) h=78 -> 0 with validate
+ * passing, a road along a pipe line]).
+ * Rule (the pipes stay where they are and keep working; the ground may move over them; measured step by step in game):
+ *   1. during a forced run of the stock builder (game thread), those five pipe / subway lookups answer "nothing" for a
+ *      pipe or subway piece that is not Protected for its own network (PIPE / SUBW_GRND_Protected.txt, FUN_1001a7f7) on a
+ *      cell near the drag, and the cell is recorded. Surface occupants keep the stock rule (r_beside / the stock 0x285).
+ *   2. the builder refuses: fb_forced_core puts the ground back, the pipes never moved, nothing to do.
+ *   3. the bridge is built: every recorded piece stays where it is, the SAME object with its id and state, so the water
+ *      and subway networks keep every cell and every join they had. A piece whose cell corner (x, z) changed height is
+ *      re-seated at the new height: a new occupant of the same id and state (manager vt+0x48) replaces it with the
+ *      layer's own calls (layer vt+0x48 remove, vt+0xec position {x, z, ground}, layer vt+0x3c insert, manager +0x34
+ *      vt+0x3c notify: the sequence fbx_make and the stock crossing switch FUN_100167d4 use), which sc3undo journals.
+ *      Charged: the pipe tool's price per cell whose ground changed (cost table vt+0x54(0x4394) = $5, subway 0x43f8 = $150, the prices register_layer_net5 0x100100bc
+ *      / net6 0x1000f2c7 give their tools), budget vt+0x14 WithdrawFunds as FUN_10014a23 does at 0x100151bc.
+ *      Then (FBPIPESLOPE, SC3NETMOD_FBPIPESLOPE=0 off) the pipe tool's commit FUN_10014a23 runs over each run of those
+ *      cells whose new ground is planar (tilted along one axis): it swaps in the stock slope pieces (11649 / 11647 along
+ *      the pipe, 11650 across it, measured at (306,493..496)) on the pieces in place. A cell with one raised corner keeps
+ *      its flat piece: the commit removes the piece there (measured (493,460)); a piece it drops anyway is put back.
+ *      Tried first and dropped (measured, Europolis 1024 (492..504, z 461)): lifting the pieces (the bulldozer's call)
+ *      and laying them again with the pipe commit FUN_10014a23 net 5. The commit lays nothing on a cell with one raised
+ *      corner, as the pipe tool would refuse it, so the approach edges (493,460) / (493,462) were left without pipe and
+ *      the water line was cut.
+ *   Before the builder (fb_prepare): the cells FBPIPES finds are priced; funds short of that -> r_pipefunds, nothing done.
+ * Off: SC3NETMOD_FBPIPEMOVE=0 (round 3: FBPIPES refuses). */
+#define FBPM_MAX 128
+#define FBPM_SNAP 8192
+typedef LONGLONG (__fastcall *PFN_FbFundsB)(void *b, void *edx);                             /* budget vt+0x10 */
+typedef void (__fastcall *PFN_FbWithdraw)(void *b, void *edx, int amount);                   /* budget vt+0x14 */
+typedef int (__fastcall *PFN_FbPrice)(void *b, void *edx, DWORD id);                         /* budget vt+0x54 */
+typedef BYTE (__stdcall *PFN_FbProt)(int net, int id);                                       /* FUN_1001a7f7 ret 8 */
+typedef char (__fastcall *PFN_FbCommit)(void *mgr, void *edx, void *layer, DWORD a2, DWORD net, DWORD cost, DWORD *box,
+                                         DWORD *cells, DWORD n, DWORD a8);                    /* FUN_10014a23 */
+static int g_fbpm_on, g_fbpm_slope;
+static volatile LONG g_fbpm_rec;                  /* 1 while a forced run of the stock builder records (fb_forced) */
+static DWORD g_fbpm_tid;
+static BYTE *g_fbpm_m, *g_fbpm_mgr;
+static struct { int x, z, sub; DWORD id; } g_fbpm_c[FBPM_MAX];   /* pipe (sub 0) / subway (sub 1) cells and their piece */
+static int g_fbpm_n, g_fbpm_over, g_fbpm_price;
+static int g_fbpm_b[4];                           /* the recording box (cells): x0, z0, x1, z1 */
+static BYTE g_fbpm_snap[FBPM_SNAP];
+static int g_fbpm_sv[4];                          /* the snapshot box (vertices) */
+static volatile LONG g_fbpm_n_moves, g_fbpm_n_cells, g_fbpm_n_fail, g_fbpm_n_hidden;
+
+static int fbpm_prot(int sub, DWORD id) {
+    int r = 1;
+    __try { r = ((PFN_FbProt)(g_fbpm_m + 0x1a7f7))(sub ? 6 : 5, (int)id) != 0; } __except (EXCEPTION_EXECUTE_HANDLER) { r = 1; }
+    return r;
+}
+
+/* the piece on the pipe (sub 0) or subway (sub 1) layer at (x, z): 1 and its id, else 0 */
+static int fbpm_piece(BYTE *mgr, int sub, int x, int z, DWORD *id) {
+    void *layer = *(void **)(mgr + (sub ? 0x44 : 0x40)), *o = NULL;
+    int cell[3], r = 0;
+    cell[0] = x << 8; cell[1] = z << 8; cell[2] = 0;
+    __try {
+        if (((PFN_FbGet)VT(layer, 0x78))(layer, 0, cell, &o) && o) {
+            if (id) *id = ((PFN_FbId)(g_fbpm_m + 0x1a93d))(o) & 0xffff;
+            ((PFN_FbRel)VT(o, 8))(o, 0);
+            r = 1;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { r = 0; }
+    return r;
+}
+
+/* validate refuses vertex (vx, vz) only because of pipe / subway pieces that may move: the surface rule (major type 5,
+   or the dragged network's unprotected piece: manager vt+0x14c and FUN_1001a7f7) holds on all 4 cells, and no pipe /
+   subway piece there is Protected for its own network */
+static int fbpm_movable(BYTE *mgr, DWORD net, int vx, int vz) {
+    int cx, cz, sub;
+    for (cx = vx - 1; cx <= vx; cx++) for (cz = vz - 1; cz <= vz; cz++) {
+        void *o = NULL;
+        long id = fbx_cell(mgr, cx, cz, &o);
+        if (id >= 0 && o) {
+            int ok = 0;
+            __try {
+                ok = ((PFN_FbMajor)VT(o, 0x54))(o, 0) == 5 ||
+                     (((PFN_Fb2)VT(mgr, 0x14c))(mgr, 0, net, o) && !((PFN_FbProt)(g_fbpm_m + 0x1a7f7))((int)net, (int)id));
+            } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 0; }
+            ((PFN_FbRel)VT(o, 8))(o, 0);
+            if (!ok) return 0;
+        }
+        for (sub = 0; sub < 2; sub++) {
+            DWORD pid = 0;
+            if (fbpm_piece(mgr, sub, cx, cz, &pid) && fbpm_prot(sub, pid)) return 0;
+        }
+    }
+    return 1;
+}
+
+static int fbpm_in(int x, int z, int sub) {
+    int i;
+    for (i = 0; i < g_fbpm_n; i++) if (g_fbpm_c[i].x == x && g_fbpm_c[i].z == z && g_fbpm_c[i].sub == sub) return 1;
+    return 0;
+}
+static int fbpm_add(int x, int z, int sub, DWORD id) {
+    if (fbpm_in(x, z, sub)) return 1;
+    if (g_fbpm_n >= FBPM_MAX) { g_fbpm_over = 1; return 0; }
+    g_fbpm_c[g_fbpm_n].x = x; g_fbpm_c[g_fbpm_n].z = z; g_fbpm_c[g_fbpm_n].sub = sub; g_fbpm_c[g_fbpm_n++].id = id;
+    return 1;
+}
+
+/* fb_approach_check: the pipe / subway cells of vertex (vx, vz), for the price check before the builder */
+static void fbpm_note(BYTE *mgr, int vx, int vz) {
+    int cx, cz, sub;
+    for (cx = vx - 1; cx <= vx; cx++) for (cz = vz - 1; cz <= vz; cz++) for (sub = 0; sub < 2; sub++) {
+        DWORD id = 0;
+        if (fbpm_piece(mgr, sub, cx, cz, &id)) fbpm_add(cx, cz, sub, id);
+    }
+}
+
+/* the lookups 0x100099ce / 0x10009a58 (validate), 0x100079b3 / 0x10007a12 (approach road) and 0x1000970e (place
+   0x10009613, one call for the surface, pipe and subway layers in turn; the surface layer is always the stock answer),
+   each `mov eax,[ecx]; push edx; call [eax+0x78]` (6 bytes) -> `push edx; call fbpm_look_thunk`. Stack at entry: [ret][cell*][obj**], ecx =
+   the layer, ret 8, al = found. While a forced run records (game thread), a movable pipe / subway piece on a cell of the
+   recording box reads as none and is recorded; anything else, or a full list, is the stock answer. */
+static char __stdcall fbpm_look_c(void *layer, int *cell, void **out) {
+    char hit = ((PFN_FbGet)VT(layer, 0x78))(layer, 0, cell, out);
+    if (hit && *out && g_fbpm_rec && g_fbpm_mgr && GetCurrentThreadId() == g_fbpm_tid) {
+        int x = cell[0] >> 8, z = cell[1] >> 8, sub = -1;
+        DWORD id = 0;
+        __try {
+            if (layer == *(void **)(g_fbpm_mgr + 0x40)) sub = 0;
+            else if (layer == *(void **)(g_fbpm_mgr + 0x44)) sub = 1;
+            if (sub >= 0) id = ((PFN_FbId)(g_fbpm_m + 0x1a93d))(*out) & 0xffff;
+        } __except (EXCEPTION_EXECUTE_HANDLER) { sub = -1; }
+        if (sub >= 0 && x >= g_fbpm_b[0] && x <= g_fbpm_b[2] && z >= g_fbpm_b[1] && z <= g_fbpm_b[3] && !fbpm_prot(sub, id)
+            && fbpm_add(x, z, sub, id)) {
+            ((PFN_FbRel)VT(*out, 8))(*out, 0);
+            *out = NULL;
+            InterlockedIncrement(&g_fbpm_n_hidden);
+            return 0;
+        }
+    }
+    return hit;
+}
+static __declspec(naked) void fbpm_look_thunk(void) {
+    __asm {
+        push dword ptr [esp + 8]
+        push dword ptr [esp + 8]
+        push ecx
+        call fbpm_look_c
+        ret 8
+    }
+}
+
+static int fbpm_prices(BYTE *mgr, int *pp, int *ps, LONGLONG *funds) {
+    void *bud = *(void **)(mgr + 0x38);
+    __try {
+        *pp = ((PFN_FbPrice)VT(bud, 0x54))(bud, 0, 0x4394);
+        *ps = ((PFN_FbPrice)VT(bud, 0x54))(bud, 0, 0x43f8);
+        if (funds) *funds = ((PFN_FbFundsB)VT(bud, 0x10))(bud, 0);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return 1;
+}
+
+/* fb_prepare, after FBPIPES passed: the cells it found are priced against the funds. 0 = go on (the list is cleared for
+   the recording), else FB_R_PIPEFUNDS / FB_R_PIPES. */
+static int fbpm_precheck(BYTE *mgr) {
+    int i, pp = 0, ps = 0, np = 0, ns = 0, price;
+    LONGLONG funds = 0;
+    if (g_fbpm_over) return FB_R_PIPES;
+    if (!g_fbpm_n) return 0;
+    for (i = 0; i < g_fbpm_n; i++) { if (g_fbpm_c[i].sub) ns++; else np++; }
+    if (!fbpm_prices(mgr, &pp, &ps, &funds)) return FB_R_PIPES;
+    price = np * pp + ns * ps;
+    logf("forcebridge pipemove: the approaches stand on %d pipe + %d subway cell(s): they move with the bridge, about $%d "
+         "(funds $%I64d)", np, ns, price, funds);
+    if (funds < (LONGLONG)price) return FB_R_PIPEFUNDS;
+    g_fbpm_n = 0;
+    return 0;
+}
+
+/* fb_forced, before the stock builder: the vertex heights of the box the earthworks can reach, and the recording box */
+static int fbpm_begin(BYTE *mgr) {
+    int a0 = g_fb_lo - FB_APPROACH - 2, a1 = g_fb_hi + FB_APPROACH + 3, c0 = g_fb_fixed - 3, c1 = g_fb_fixed + 4, a, c, ok;
+    g_fbpm_n = 0; g_fbpm_over = 0;
+    g_fbpm_mgr = mgr;
+    g_fbpm_b[0] = g_fb_axis ? c0 : a0; g_fbpm_b[2] = g_fb_axis ? c1 - 1 : a1 - 1;
+    g_fbpm_b[1] = g_fb_axis ? a0 : c0; g_fbpm_b[3] = g_fb_axis ? a1 - 1 : c1 - 1;
+    g_fbpm_sv[0] = g_fbpm_b[0]; g_fbpm_sv[1] = g_fbpm_b[1]; g_fbpm_sv[2] = g_fbpm_b[2] + 1; g_fbpm_sv[3] = g_fbpm_b[3] + 1;
+    ok = (a1 - a0 + 1) * (c1 - c0 + 1) <= FBPM_SNAP;
+    if (ok)
+        for (a = g_fbpm_sv[1]; a <= g_fbpm_sv[3]; a++) for (c = g_fbpm_sv[0]; c <= g_fbpm_sv[2]; c++) {
+            BYTE v = 0xff;
+            if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, c, a, &v)) v = 0xff;
+            g_fbpm_snap[(a - g_fbpm_sv[1]) * (g_fbpm_sv[2] - g_fbpm_sv[0] + 1) + (c - g_fbpm_sv[0])] = v;
+        }
+    g_fbpm_tid = GetCurrentThreadId();
+    InterlockedExchange(&g_fbpm_rec, 1);
+    return ok;
+}
+
+/* a corner of cell (x, z) differs from the snapshot (outside it, or no snapshot: counted as changed) */
+static int fbpm_moved(BYTE *mgr, int x, int z, int snap) {
+    int k, w = g_fbpm_sv[2] - g_fbpm_sv[0] + 1;
+    for (k = 0; k < 4; k++) {
+        int vx = x + (k & 1), vz = z + (k >> 1);
+        BYTE v = 0;
+        if (!snap || vx < g_fbpm_sv[0] || vx > g_fbpm_sv[2] || vz < g_fbpm_sv[1] || vz > g_fbpm_sv[3]) return 1;
+        if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, vx, vz, &v) || v != g_fbpm_snap[(vz - g_fbpm_sv[1]) * w + (vx - g_fbpm_sv[0])])
+            return 1;
+    }
+    return 0;
+}
+
+/* re-seat the piece of listed cell i at the height of its corner (x, z) now: a NEW occupant of the same piece id and
+   state (manager vt+0x48, class 0xc14f8955) takes the old one's place, as fbx_make does, so sc3undo's journal (layer
+   insert / remove) puts the untouched old object back on undo. Measured: moving the old object itself (vt+0xec on it)
+   left the re-seated height in the save after undo (2 records 75 -> 76). 1 = moved, 0 = already there, -1 = failed */
+static int fbpm_reseat(BYTE *mgr, int i) {
+    void *layer = *(void **)(mgr + (g_fbpm_c[i].sub ? 0x44 : 0x40)), *note = *(void **)(mgr + 0x34), *o = NULL, *nw = NULL;
+    int cell[3], pos[3], x = g_fbpm_c[i].x, z = g_fbpm_c[i].z, r = -1;
+    DWORD st;
+    BYTE alt = 0, f = 0, h;
+    cell[0] = x << 8; cell[1] = z << 8; cell[2] = 0;
+    __try {
+        if (!((PFN_FbGet)VT(layer, 0x78))(layer, 0, cell, &o) || !o) return -1;
+        if ((((PFN_FbId)(g_fbpm_m + 0x1a93d))(o) & 0xffff) != g_fbpm_c[i].id) { ((PFN_FbRel)VT(o, 8))(o, 0); return -1; }
+        h = (BYTE)(((PFN_FbV)VT(o, 0xc0))(o, 0) & 0xff);
+        st = *(DWORD *)((BYTE *)o + 0x10) >> 30;
+        if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, x, z, &alt)) alt = h;
+        if (alt == h) r = 0;
+        else if (!((PFN_FbMk)VT(mgr, 0x48))(mgr, 0, &nw, 0xc14f8955, g_fbpm_c[i].id, st) || !nw) r = -1;
+        else if (!((PFN_Fb0)VT(o, 0x74))(o, 0)) r = -1;
+        else {
+            ((PFN_Fb1)VT(layer, 0x48))(layer, 0, o);
+            pos[0] = x << 8; pos[1] = z << 8; pos[2] = alt << 8;
+            ((PFN_Fb1)VT(nw, 0xec))(nw, 0, pos);
+            r = ((PFN_Fb1)VT(layer, 0x3c))(layer, 0, nw) ? 1 : -1;
+            ((PFN_FbNote)VT(note, 0x3c))(note, 0, x, z, &f);
+        }
+        if (g_fb_trace && r != 0) logf("forcebridge pipemove: (%d,%d) %s %lu.%lu re-seated %u -> %u%s", x, z,
+                                       g_fbpm_c[i].sub ? "subway" : "pipe", g_fbpm_c[i].id, st, h, alt, r > 0 ? "" : " FAILED");
+        if (nw) ((PFN_FbRel)VT(nw, 8))(nw, 0);
+        ((PFN_FbRel)VT(o, 8))(o, 0);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { r = -1; logf("### forcebridge pipemove: (%d,%d) re-seat faulted", x, z); }
+    return r;
+}
+
+/* the cell's 4 corners form a plane tilted along one axis (or flat): c00 = c10 and c01 = c11, or c00 = c01 and c10 = c11.
+   Measured: the pipe commit run over a pipe in place swaps in the stock slope piece on such a cell (11649 / 11647 along
+   the pipe, 11650 across it) and keeps the cell; on a cell with one raised corner it removes the piece. */
+static int fbpm_planar(BYTE *mgr, int x, int z) {
+    BYTE c[4] = { 0, 0, 0, 0 };
+    int k;
+    for (k = 0; k < 4; k++) if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, x + (k & 1), z + (k >> 1), &c[k])) return 0;
+    return (c[0] == c[1] && c[2] == c[3]) || (c[0] == c[2] && c[1] == c[3]);
+}
+
+/* FBPIPESLOPE: the pipe tool's own commit FUN_10014a23 (layer +0x40 / +0x44, net 5 / 6, cost 0) run over each run of
+   consecutive listed cells whose ground moved and is planar, on the pieces in place (nothing lifted), the cells
+   highlighted 0x23 for the call as the tool's drag has them. Safety: every old piece is held, and a cell the commit left
+   empty gets its old piece back (layer vt+0x3c insert); a vertex the commit moved is put back (FUN_1001a581). */
+static void fbpm_slopes(BYTE *mgr, const BYTE *moved) {
+    void *g = NULL, *note = *(void **)(mgr + 0x34);
+    BYTE **rows = NULL;
+    DWORD code = 0;
+    int i, ax, back = 0, nrun = 0, vback = 0;
+    __try {
+        void *g0 = ((void *(__cdecl *)(void))(g_fbpm_m + 0x21b37))();
+        g = g0 ? ((void *(__fastcall *)(void *, void *))VT(g0, 0x8c))(g0, 0) : NULL;
+        if (g) { rows = *(BYTE ***)(*(BYTE **)(*(BYTE **)((BYTE *)g + 0x6c) + 0xc) + 0xc); code = *(DWORD *)((BYTE *)g + 0x2c); }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { rows = NULL; }
+    if (!rows) { logf("### forcebridge pipemove: highlight grid not reached: pipes stay flat"); return; }
+    for (ax = 0; ax < 2; ax++) for (i = 0; i < g_fbpm_n; i++) {
+        int x = g_fbpm_c[i].x, z = g_fbpm_c[i].z, sub = g_fbpm_c[i].sub, dx = ax ? 0 : 1, dz = ax ? 1 : 0, n = 0, k, j, nm = 0;
+        int run[32];
+        DWORD cells[3 * 32], box[6] = { 0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff };
+        void *old[32 * 5];
+        int ox[32 * 5], oz[32 * 5], no = 0;
+        BYTE *at[32], ob[32], vh[33][2];
+        char r = 0;
+        void *layer = *(void **)(mgr + (sub ? 0x44 : 0x40));
+#define FBPM_OK(J) (moved[J] && fbpm_planar(mgr, g_fbpm_c[J].x, g_fbpm_c[J].z))
+        if (!FBPM_OK(i)) continue;
+        /* the pipe runs along this axis here (a neighbour piece on it), or along x when it has none on either */
+        if (!(fbpm_piece(mgr, sub, x - dx, z - dz, NULL) || fbpm_piece(mgr, sub, x + dx, z + dz, NULL) ||
+              (ax == 0 && !fbpm_piece(mgr, sub, x, z - 1, NULL) && !fbpm_piece(mgr, sub, x, z + 1, NULL)))) continue;
+        for (j = 0; j < g_fbpm_n; j++)       /* the first cell of its run: no listed OK cell just before it */
+            if (g_fbpm_c[j].sub == sub && g_fbpm_c[j].x == x - dx && g_fbpm_c[j].z == z - dz && FBPM_OK(j)) break;
+        if (j < g_fbpm_n) continue;
+        run[n++] = i;
+        for (;;) {
+            int nx = x + n * dx, nz = z + n * dz;
+            for (j = 0; j < g_fbpm_n; j++)
+                if (g_fbpm_c[j].sub == sub && g_fbpm_c[j].x == nx && g_fbpm_c[j].z == nz && FBPM_OK(j)) break;
+            if (j >= g_fbpm_n || n >= 32) break;
+            run[n++] = j;
+        }
+#undef FBPM_OK
+        for (k = 0; k < n; k++) {
+            int cx = g_fbpm_c[run[k]].x, cz = g_fbpm_c[run[k]].z, q;
+            cells[3 * k] = (DWORD)(cx << 8); cells[3 * k + 1] = (DWORD)(cz << 8); cells[3 * k + 2] = 0;
+            for (q = 0; q < 5; q++) {      /* the cell and its 4 neighbours: the commit's retile can remove a neighbour */
+                int px = cx + (q == 1) - (q == 2), pz = cz + (q == 3) - (q == 4), cell[3], t;
+                for (t = 0; t < no; t++) if (ox[t] == px && oz[t] == pz) break;
+                if (t < no) continue;
+                cell[0] = px << 8; cell[1] = pz << 8; cell[2] = 0; old[no] = NULL;
+                __try { if (!((PFN_FbGet)VT(layer, 0x78))(layer, 0, cell, &old[no])) old[no] = NULL; }
+                __except (EXCEPTION_EXECUTE_HANDLER) { old[no] = NULL; }
+                if (old[no]) { ox[no] = px; oz[no] = pz; no++; }
+            }
+        }
+        for (k = 0; k <= n; k++) {
+            ((PFN_FbAlt)g_fb_alt)(mgr, 0, x + k * dx, z + k * dz, &vh[k][0]);
+            ((PFN_FbAlt)g_fb_alt)(mgr, 0, x + k * dx + dz, z + k * dz + dx, &vh[k][1]);
+        }
+        __try {
+            *(DWORD *)((BYTE *)g + 0x2c) = 0x23;
+            for (k = 0; k < n; k++) {
+                BYTE *a = rows[(int)cells[3 * k] >> 8] + ((int)cells[3 * k + 1] >> 8);
+                if ((*a & 0x0f) == 1) continue;
+                at[nm] = a; ob[nm++] = *a;
+                *a = (BYTE)((*a & 0xf0) | 1);
+            }
+            r = ((PFN_FbCommit)(g_fbpm_m + 0x14a23))(mgr, 0, layer, 0, sub ? 6 : 5, 0, box, cells, (DWORD)n, 0);
+        } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge pipemove: slope commit faulted"); }
+        for (k = nm - 1; k >= 0; k--) *at[k] = ob[k];
+        *(DWORD *)((BYTE *)g + 0x2c) = code;
+        for (k = 0; k <= n; k++) {           /* a vertex the commit moved goes back */
+            BYTE a = 0, b = 0;
+            ((PFN_FbAlt)g_fb_alt)(mgr, 0, x + k * dx, z + k * dz, &a);
+            ((PFN_FbAlt)g_fb_alt)(mgr, 0, x + k * dx + dz, z + k * dz + dx, &b);
+            if (a != vh[k][0]) { ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, x + k * dx, z + k * dz, vh[k][0]); vback++; }
+            if (b != vh[k][1]) { ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, x + k * dx + dz, z + k * dz + dx, vh[k][1]); vback++; }
+        }
+        for (k = 0; k < no; k++) {
+            int cx = ox[k], cz = oz[k];
+            DWORD id = 0;
+            if (!fbpm_piece(mgr, sub, cx, cz, &id)) {   /* the commit dropped it: the old piece goes back */
+                BYTE f = 0;
+                __try {
+                    ((PFN_Fb1)VT(layer, 0x3c))(layer, 0, old[k]);
+                    ((PFN_FbNote)VT(note, 0x3c))(note, 0, cx, cz, &f);
+                } __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge pipemove: (%d,%d) put back faulted", cx, cz); }
+                back++;
+                logf("forcebridge pipemove: (%d,%d) the slope commit left no piece there: the old piece is back%s", cx, cz,
+                     fbpm_piece(mgr, sub, cx, cz, NULL) ? "" : " (NOT)");
+            } else if (g_fb_trace) logf("forcebridge pipemove: (%d,%d) %s -> %lu (slope commit)", cx, cz, sub ? "subway" : "pipe", id);
+            ((PFN_FbRel)VT(old[k], 8))(old[k], 0);
+        }
+        nrun++;
+        logf("forcebridge pipemove: %s commit over (%d,%d)..(%d,%d), %d cell(s): %d", sub ? "subway" : "pipe", x, z,
+             x + (n - 1) * dx, z + (n - 1) * dz, n, (int)r);
+    }
+    if (vback) logf("### forcebridge pipemove: the slope commits moved %d vertex(es): put back", vback);
+    if (nrun || back) logf("forcebridge pipemove: slope pieces: %d run(s), %d piece(s) put back", nrun, back);
+}
+
+/* fb_forced, after the stock builder: built = the bridge stands. The recorded pieces stay; the ones whose cell's ground
+   changed are re-seated and charged. Not built: fb_forced_core put the ground back, nothing changed. */
+static void fbpm_end(BYTE *mgr, int built, int snap) {
+    int i, pp = 0, ps = 0, np = 0, ns = 0, seated = 0, failed = 0, same = 0;
+    BYTE moved[FBPM_MAX];
+    InterlockedExchange(&g_fbpm_rec, 0);
+    if (!g_fbpm_n) return;
+    if (!built) {
+        logf("forcebridge pipemove: no bridge built: the %d pipe / subway cell(s) the earthworks met are as they were",
+             g_fbpm_n);
+        g_fbpm_n = 0;
+        return;
+    }
+    for (i = 0; i < g_fbpm_n; i++) {
+        int r;
+        moved[i] = 0;
+        if (!fbpm_moved(mgr, g_fbpm_c[i].x, g_fbpm_c[i].z, snap)) { same++; continue; }
+        moved[i] = 1;
+        if (g_fbpm_c[i].sub) ns++; else np++;
+        r = fbpm_reseat(mgr, i);
+        if (r > 0) seated++;
+        else if (r < 0) { failed++; logf("### forcebridge pipemove: (%d,%d) %s %lu not re-seated", g_fbpm_c[i].x,
+                                         g_fbpm_c[i].z, g_fbpm_c[i].sub ? "subway" : "pipe", g_fbpm_c[i].id); }
+    }
+    if (failed) InterlockedIncrement(&g_fbpm_n_fail);
+    if (g_fbpm_slope && np + ns) fbpm_slopes(mgr, moved);   /* FBPIPESLOPE: the stock slope pieces where they fit */
+    fbpm_prices(mgr, &pp, &ps, NULL);
+    g_fbpm_price = np * pp + ns * ps;
+    if (g_fbpm_price) {
+        void *bud = *(void **)(mgr + 0x38);
+        __try { ((PFN_FbWithdraw)VT(bud, 0x14))(bud, 0, g_fbpm_price); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { logf("### forcebridge pipemove: WithdrawFunds faulted"); }
+    }
+    if (np + ns) { InterlockedIncrement(&g_fbpm_n_moves); InterlockedExchangeAdd(&g_fbpm_n_cells, np + ns); }
+    logf("forcebridge pipemove: bridge built over %d pipe + %d subway cell(s) whose ground moved ($%d; %d re-seated at the "
+         "new height, %d failed), %d more met with the ground unchanged", np, ns, g_fbpm_price, seated, failed, same);
+    g_fbpm_n = 0;
+}
+
+/* 0 = the earthworks can be done, else FB_R_PIPES / FB_R_BESIDE with the vertex in *vx, *vz. FBPIPEMOVE: a vertex
+   stopped only by movable pipe / subway pieces is noted in the plan (g_fbpm_*) instead, and the check goes on. */
 static int fb_approach_check(BYTE *mgr, DWORD net, int lo, int hi, int *vx, int *vz) {
     int side, line, j;
     int s5 = g_fb_surf + 5 > 255 ? 255 : g_fb_surf + 5, s3 = g_fb_surf + 3 > 255 ? 255 : g_fb_surf + 3;
+    g_fbpm_n = g_fbpm_over = 0;
     if (!g_fb_pipes_on) return 0;
     for (side = 0; side < 2; side++) for (line = 0; line < 2; line++) {
         int kend = side ? hi : lo + 1, dir = side ? -1 : 1;   /* end vertex, then toward the span */
@@ -895,6 +1300,11 @@ static int fb_approach_check(BYTE *mgr, DWORD net, int lo, int hi, int *vx, int 
             if (((PFN_FbVal)g_fb_val)(mgr, 0, x, z, (DWORD)hs[j], net)) continue;
             for (cx = x - 1; cx <= x; cx++) for (cz = z - 1; cz <= z; cz++)
                 pipes |= fb_layer_hit(mgr, 0x40, cx, cz) | fb_layer_hit(mgr, 0x44, cx, cz);
+            if (pipes && g_fbpm_on && fbpm_movable(mgr, net, x, z)) {   /* FBPIPEMOVE: noted, priced in fb_prepare */
+                if (g_fb_trace) logf("forcebridge trace: vertex (%d,%d) -> %d needs pipes / subway moved", x, z, hs[j]);
+                fbpm_note(mgr, x, z);
+                continue;
+            }
             *vx = x; *vz = z;
             return pipes ? FB_R_PIPES : FB_R_BESIDE;
         }
@@ -1231,6 +1641,11 @@ static int __stdcall fb_prepare(BYTE *mgr, int **path, int net) {
                                  "one of its 4 cells (validate 0x1000986f)" : "approach vertex (%d,%d) must move and an "
                                  "occupant on one of its 4 cells stops it (validate 0x1000986f)", vx, vz);
         }
+        if (g_fbpm_on && (r = fbpm_precheck(mgr)) != 0) {   /* FBPIPEMOVE (stream eu1024): the price of the move */
+            InterlockedIncrement(&g_fb_n_pipes);
+            return fb_refuse_row(mgr, r, r == FB_R_PIPEFUNDS ? "not enough money to move the pipes / subway under the "
+                                 "approaches (%d, %d)" : "too many pipe / subway cells under the approaches (%d, %d)", 0, 0);
+        }
     }
     InterlockedIncrement(&g_fb_n_forced);
     logf("forcebridge: net %d drag (%d..%d) %s %d, span %d..%d (%d cells), deck surface %d: stock builder runs",
@@ -1249,7 +1664,14 @@ typedef char (__fastcall *PFN_FbBuild)(void *mgr, void *edx, DWORD a1, DWORD a2,
 static BYTE g_fb_snap[FB_SNAPMAX];
 static volatile LONG g_fb_n_restored;
 
+static char fb_forced_core(BYTE *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
 static char __stdcall fb_forced(BYTE *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6) {
+    int snap = g_fbpm_on ? fbpm_begin(mgr) : 0;   /* FBPIPEMOVE: pipes / subway the earthworks meet are recorded */
+    char r = fb_forced_core(mgr, a1, a2, a3, a4, a5, a6);
+    if (g_fbpm_on) fbpm_end(mgr, r == 0, snap);     /* built (0): the cells whose ground moved get their pieces again */
+    return r;
+}
+static char fb_forced_core(BYTE *mgr, DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6) {
     int x0 = (g_fb_axis ? g_fb_fixed : g_fb_lo - FB_APPROACH) - 1, x1 = (g_fb_axis ? g_fb_fixed + 1 : g_fb_hi + FB_APPROACH + 1) + 1;
     int z0 = (g_fb_axis ? g_fb_lo - FB_APPROACH : g_fb_fixed) - 1, z1 = (g_fb_axis ? g_fb_hi + FB_APPROACH + 1 : g_fb_fixed + 1) + 1;
     int w = x1 - x0 + 1, n = w * (z1 - z0 + 1), x, z, k, changed = 0, snap = n <= FB_SNAPMAX;
@@ -1686,6 +2108,32 @@ static void forcebridge_install(BYTE *m) {
     g_fb_val = (DWORD)m + 0x986f;
     g_fb_pipes_on = !env_off("SC3NETMOD_FBPIPES") && fb_is_call(m, 0x177b, 0x986f) && fb_is_call(m, 0x1a83, 0x986f);
     logf("forcebridge: FBPIPES (approach earthworks pre-check) %s", g_fb_pipes_on ? "on" : "off");
+    g_fbpm_m = m;
+    {   /* the commit FUN_10014a23 as shipped: its WithdrawFunds call 0x100151b4 (mov ecx,[esi+0x38]; push [ebp-0x5c];
+           mov eax,[ecx]; call [eax+0x14]) */
+        static const BYTE wd[] = {0x8b, 0x4e, 0x38, 0xff, 0x75, 0xa4, 0x8b, 0x01, 0xff, 0x50, 0x14};
+        static const BYTE look[] = {0x8b, 0x01, 0x52, 0xff, 0x50, 0x78};   /* mov eax,[ecx]; push edx; call [eax+0x78] */
+        static const DWORD sites[5] = {0x99ce, 0x9a58, 0x79b3, 0x7a12,     /* validate pipe / subway, approach road */
+                                       0x970e};                            /* place 0x10009613: one lookup, 3 layers */
+        int i, ok;
+        g_fbpm_on = g_fb_pipes_on && !env_off("SC3NETMOD_FBPIPEMOVE") && bytes_are(m + 0x151b4, wd, sizeof(wd));
+        for (i = 0, ok = 1; i < 5; i++) ok = ok && bytes_are(m + sites[i], look, sizeof(look));
+        if (g_fbpm_on && !ok) { logf("### forcebridge: FBPIPEMOVE lookup sites differ from the shipped bytes: off"); g_fbpm_on = 0; }
+        for (i = 0; g_fbpm_on && i < 5; i++) {          /* push edx; call fbpm_look_thunk (6 bytes, all or nothing) */
+            BYTE b[6];
+            b[0] = 0x52; b[1] = 0xE8;
+            *(DWORD *)(b + 2) = (DWORD)fbpm_look_thunk - (DWORD)(m + sites[i] + 6);
+            if (!write_code(m + sites[i], b, 6)) {
+                int k;
+                for (k = 0; k < i; k++) write_code(m + sites[k], look, sizeof(look));
+                logf("### forcebridge: FBPIPEMOVE patch failed at 0x%08lX: off", 0x10000000 + sites[i]);
+                g_fbpm_on = 0;
+            }
+        }
+    }
+    g_fbpm_slope = g_fbpm_on && !env_off("SC3NETMOD_FBPIPESLOPE");
+    logf("forcebridge: FBPIPEMOVE (pipes / subway under an approach stay, re-seated on the new ground) %s, slope pieces %s",
+         g_fbpm_on ? "on" : "off", g_fbpm_slope ? "on" : "off (SC3NETMOD_FBPIPESLOPE=0)");
     logf("forcebridge: armed (slot +0x144 wrapped, walk calls 0x100012eb/0x10001302/0x10001368/0x100013b9, lowering loop 0x10001dbb/0x10001df4), deck = lower end %+d, mode %d",
          g_fb_raise, sc3_force_span_get());
     fb_trace_install(m);
@@ -1699,4 +2147,7 @@ static void forcebridge_stats(void) {
              " under-crossings=%ld under-failed=%ld pier-refusals=%ld approach-refusals=%ld water-drags-lifted=%ld",
              g_fb_n_forced, g_fb_n_refused, g_fb_n_stock, g_fb_n_water, g_fb_n_alt, g_fb_n_keep, g_fb_n_restored, g_fbx_n_made,
              g_fbx_n_fail, g_fbx_n_pier, g_fb_n_pipes, g_fbw_n_lift);
+    if (g_fbpm_n_moves || g_fbpm_n_fail)
+        logf("stats(forcebridge pipemove): bridges-with-moved-pipes=%ld cells-moved=%ld relay-incomplete=%ld",
+             g_fbpm_n_moves, g_fbpm_n_cells, g_fbpm_n_fail);
 }

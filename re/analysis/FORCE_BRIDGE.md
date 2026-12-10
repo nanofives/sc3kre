@@ -220,6 +220,45 @@ Art drops from the deck undersides (zoom-3 frames, units above the deck surface)
 4.9..5.0, rail 5.25, long suspension 3.4; a car needs about 1.4 (the 0.3.0 drop-3 case): drops 0..3, long 0..2. Tier A
 (release looks) is in 0.4.0; tier B (stock long / arch looks) and the material looks are refused with `r_ulook`.
 
+### 4f. Round 6 (stream eu1024, 2026-12-09): pipes and subway under an approach (FBPIPEMOVE)
+
+Release known issue (verify/mods_release_1208): on Europolis 1024 most forced bridges were refused (round 3 FBPIPES,
+`r_pipes`). Evidence and pictures: `verify/eu1024/RESULTS.md`.
+
+Cause, measured: the map has 96 pipe lines along z (one every 10 cells or so) and diagonal subway lines (layer scan of the
+whole map: 110,112 pipe cells, 106,800 subway cells). Three stock tests refuse an approach vertex move over a pipe or
+subway piece, each on the vertex's 4 cells and only when the height changes:
+
+| test | lookups (pipe / subway) | what moves |
+|---|---|---|
+| validate 0x1000986f | 0x100099ce / 0x10009a58 | lo+3 / hi-2 to deck + 5, lo+4 / hi-3 to deck + 3 |
+| place 0x10009613 | 0x1000970e (one call, the 3 layers in turn) | the same vertices (measured: place(306,495) h=78 -> 0 with validate passing) |
+| approach road FUN_100077e7 | 0x100079b3 / 0x10007a12 | its grade, which also reaches the vertex line beside the road (measured: (395,516) for a road on z 517) |
+
+A drag along z on or beside a pipe line has the pipe under the whole approach, so no other ramp position or deck height
+avoids it.
+
+Rule (`SC3NETMOD_FBPIPEMOVE=0` off: round 3, FBPIPES refuses): the pipes stay and keep working.
+
+| step | what |
+|---|---|
+| before the builder | fb_approach_check notes the pipe / subway cells of each vertex it finds, when the vertex fails only because of unprotected pipe / subway pieces (surface rule of validate holds; PIPE / SUBW_GRND_Protected.txt via FUN_1001a7f7). The pipe tool's price for them is checked against the funds: `r_pipefunds` if short |
+| during the builder | the 5 lookups (each `mov eax,[ecx]; push edx; call [eax+0x78]` -> `push edx; call fbpm_look_thunk`) answer "none" for such a piece on a cell near the drag, game thread, forced run only, and record the cell |
+| refused build | fb_forced_core puts the ground back; the pieces never moved |
+| built | each recorded piece whose cell corner (x, z) changed height is replaced by a new occupant of the same id and state at the new height (manager vt+0x48, layer vt+0x48 / vt+0xec / vt+0x3c, notify, as fbx_make), then (FBPIPESLOPE, `SC3NETMOD_FBPIPESLOPE=0` off) the pipe tool's commit FUN_10014a23 (net 5 / 6, cost 0) runs over runs of those cells whose new ground is planar: the stock slope pieces 11647 / 11649 (along) and 11650 (across). The commit removes a piece on a cell with one raised corner; every piece of the run and its 4 neighbours is held and put back if it went. Charged: pipe $5, subway $150 per cell whose ground moved (cost table vt+0x54(0x4394) / (0x43f8), WithdrawFunds vt+0x14) |
+
+Dropped on the way (measured): lifting the pieces and laying them again (the pipe commit lays nothing on a cell with one
+raised corner: the water line was cut at (493,460) / (493,462)); moving the old object itself for the new height (undo
+then kept the new height: the journal holds the object, not its position).
+
+Measured: 7 drags refused with the block off built with it on (road and rail, both axes, 2 with the pipe along the whole
+approach), pipe cells identical at every site, the pipe mask the water fill grows through (water layer +0x70) identical
+with the control after 13 game months, watered buildings (+0x6c) unchanged around the sites, undo / redo byte-identical
+(pipe and subway), the 256 Europolis save loads in the stock game with the same pipe pieces.
+
+Not covered: FBWATER's multi-row levelling (fb_level_batch) and UNDER2's cut / fill (`r_udig`) still refuse over pipes;
+a cell with one raised corner keeps a flat pipe piece (the underground view shows a step there, the joins are the same).
+
 ## 5. Multiplayer
 
 Since stream mpforce (2026-12-09, MP_COMMANDS.md section 8): the `net` record carries the recording PC's mode, the bridge
@@ -229,6 +268,7 @@ heights and refusals come from the cells and the terrain). The drag-shaping hook
 FBWATER compute) stay on in a session: on the recording PC they shape the cells and codes the record carries.
 `sc3_force_bridge_blocked` gives the `.mp` reason only when the session cannot replay (`SC3NETMOD_MPFORCE=0` or an
 sc3mp.dll without `sc3mp_net_group`).
+FBPIPEMOVE (stream eu1024) has no session check of its own: it runs inside any forced run, so after mpforce it runs on every PC of a session. It decides from cells, terrain and funds only, which a session keeps identical, so every PC makes the same choice. Not run in a session yet.
 
 ## 6. Panel export
 

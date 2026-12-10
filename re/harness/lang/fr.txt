@@ -1761,6 +1761,7 @@ resize.mt_extra_more=et %d autres (voir sc3mods.log)
 # ---- added by forcebridge round 3 (machine translation, needs native review)
 # en: Cannot force the bridge: water pipes or subway under an approach
 forcebridge.r_pipes=Impossible de forcer le pont : canalisations ou métro sous un accès
+forcebridge.r_pipefunds=Impossible de forcer le pont : pas assez d'argent pour déplacer les canalisations ou le métro sous un accès
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
 forcebridge.r_beside=Impossible de forcer le pont : un élément à côté d'un accès bloque le terrassement
 # ---- added by sc3lang.py merge (machine translation, needs native review)
