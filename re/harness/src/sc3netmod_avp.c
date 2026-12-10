@@ -120,6 +120,7 @@ static void avp_band(AvlPass *p, BYTE *mark, AvpW *w, int *nw, int cap, int axis
                 continue;
             }
             if (!v || avl_is_straight(AVL_ID(v)) || (ci = avl_cross_of(AVL_ID(v))) < 0) continue;
+            if (g_avl_c[ci].ux) continue;      /* stream avunder: a bridge crossing row keeps its two-way crossing here */
             avp_add(p, mark, w, nw, cap, cx, cz, avl_cross_want(g_avl_c[ci].base, AVL_ST(v), dir));
         }
     avp_end(p, mark, w, nw, cap, axis, ax, az, k0 - 1, -1);

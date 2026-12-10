@@ -314,6 +314,38 @@ trips (SimTransit type 4 nodes) take the ring scan, not the turn matrix, so a ra
 the under line at a rail-under-rail crossing as at a stock rail junction (LANEDENSITY honours road nodes only); the
 animated trains follow the straight lanes.
 
+### 4i. Round 9 (stream avunder, 2026-12-10 follow-up): avenue / boulevard rows under a bridge (AVUNDER)
+
+Owner: "did you fix underneath bridges avenues textures?". Evidence, lab cases and pictures: `verify/avunder/RESULTS.md`.
+
+Causes, measured in game (dev\avunder, Roadless Paradise):
+
+| # | cause | evidence |
+|---|---|---|
+| 1 | AVL `avl_free` treats an id >= 20000 that is not its own as foreign, so the bridge_underpass crossing C (a variant of the deck piece, or of 69 under a rail deck) ended the band, which then had no acceptable end: both sides stayed two-way. BV's crossing span `bv_xcol` took only the stock bases 69 / 67 / 11258 / 15098 | `avl: edit: band along z from (47,9) rows 0..1 stays two-way: ... forward end (47,11) 34392.0 [claimed] + (48,11) 32400.0 [claimed] is not a U-turn pair, corner or avlj join` |
+| 2 | `fbx_drag` writes the crossings after the stock drag's retile pass; nothing ran BV / AVL afterwards, and the stock tiler had already chosen the cells beside the crossing while the deck was a deck (a bend / T 39, AVL's "U-turn with a road") | lamp viaduct, deck 88: `(12,36) 39.2 + (13,36) 39.0` beside crossings 30112, also after a retile with the crossings in place |
+| 3 | the crossing art is road 29 with its yellow centre line; no one-way, avenue or boulevard art existed for it | ub_art.py |
+| 4 | the Road panel (sc3resize ROADMENU) refuses an Avenue / Boulevard band on any non-0x23 cell, and the stock compute FUN_1000488d marks a row that runs through a road deck red (the whole row, on flat empty ground; the deck pass slot +0x158 answered 0 on every cell, traced with Frida). The single-road tool ignores that colour (its commit keeps what fbx_mark marks), so a road crossed under a bridge but the panel never let an avenue / boulevard do it | `No se puede: fila 2, celda 130,40 (regla de la calle)` under a one-piece statues avenue bridge |
+| 5 | the deck cells of the stock arch (18059..18070) and long suspension (11301..11304) are different pieces per cell: AVL's band row and BV's crossing column asked one base | arch, avenue at x 55 / 56: crossings 35320 / 35288 (bases 18065 / 18063) |
+| 6 | BV read a crossing column whose deck goes on beside it as a junction column (road arms both sides) and wrote its junction pieces 20710 / 20711 over the crossing cells, removing those deck cells; then its "touches road" rule refused the run | arch, Bulevar at x 125..127 (found while fixing 5) |
+
+Fix (switch `SC3NETMOD_AVUNDER=0`, read once at start; panel part `SC3RESIZE_AVUNDER=0`):
+
+| part | what |
+|---|---|
+| package `avenue_underpass` (ids 38000..39839, grant 38000..39999) | per road-under crossing C of bridge_underpass (every look, drop, form) five one-way twins: t 0 / 1 the avenue halves (low / high cell across the band), t 2 / 3 the boulevard outer rows, t 4 the boulevard middle. Base = C's base (a game without the mod loads the stock deck / 69, as for C). Art = C's deck frames over a painted surface (bvxing_paint.Section: the avenue's 2 + 2 or the boulevard's 3 + 3 lanes, white dashes, a painted median, no median trees under a deck). Lanes = the deck's own straight lanes plus the row's one-way lanes 80 / 175 (boulevard middle 14 / 241), straight only, `uk_keep`; road under a rail deck: AVL's 21710 / 21711 and BV's 20769..20771 lanes. Curves 39840..39843 (W@80, W@175, E@14, W@14 and their rotations) |
+| table lines | `avlx <twin> <base> <side> <C>` (an avlc line with a family, AVL), `bvu <twin> <base> <side 0..3 / 4> <C>` (a bvr line with a family, BV), `ubv <twin> <C> <t>` (UNDER: a twin is a crossing like C; SPB counts it as C's deck look and state), `spb` for the twins' one-piece forms |
+| AVL | table to 2048 entries with per-id indexes; a family crossing row may hold two different bases when both are bridge crossings (arch, long); a T 39 whose side arm points at its mirrored partner, next to a bridge crossing row, reads as the straight half (`avu_t_half`); AVP leaves a bridge crossing row alone |
+| BV | `bvu` families, each cell of a crossing column with its own family and base; a column of bridge crossings is kind 8, never a junction (`bv_xbridge`), and the deck beside it does not count as touching road; a family twin no run keeps goes back to C (not to the deck base) |
+| UNDER | after the crossings of a drag are written: the cells on both sides of the run (2 across) are retiled with the crossings in place, then the road blocks run over the box (`fbx_avu_pass` -> `rb_road_blocks`, the body of rb_pass) |
+| rows | `sc3_force_span_rows` in mode 0 (a plain Avenue / Boulevard drag): every row's UNDER checks (`fbx_check`, the checks of fbx_drag, now one function) run dry before row 1, later rows on the ground the earlier rows' cut / fill leave; one refusal = nothing built, the reason shown. The row count picks the crossing drop whose twins are installed (`avu_rows_want`: avenue t 0 / 1, boulevard t 2..4), else any drop (logged: the row crosses two-way) |
+| panel | `sc3_under_row_ok(mgr, net, pts, n, deckmask)` (dry, quiet `fbx_check` of one row): sc3resize accepts a red row when it crosses a deck and passes, and every other cell passes the panel's own cell tests (slope, water, 0x10731) |
+| packages | `avenue_underpass` = tier A drops 2 and 3 with forms + tier B (920 pieces, 72.2 MB of sprite records, measured in the overlay); `avenue_underpass_more` (optional) = tier A drops 0 and 1 (720 pieces). Without the optional one a valley under a deck is filled to drop 2 for an avenue / boulevard drag (UBADJ) |
+
+Limits by layout (refused with the reason, not missing pieces): a boulevard needs three deck cells in a row (stock arch, long suspension; the decorated, lamp, plain and rail viaducts alternate columns, at most 2 in a row); the stock rail viaduct has single decks between piers and one pair beside its end ramp, where a cut would move the ramp's vertex (`r_udig`).
+
+Multiplayer: the AVL / BV pass after the crossings and the T reading decide from cells only, so every PC writes the same. The drop preference is off in a session (other PCs replay the rows without the panel). The panel's red-row check answers 0 in a session outside sc3mp's apply, so a session keeps the old panel refusal for rows under a bridge; single roads under a bridge cross as before.
+
 ## 5. Multiplayer
 
 Since stream mpforce (2026-12-09, MP_COMMANDS.md section 8): the `net` record carries the recording PC's mode, the bridge

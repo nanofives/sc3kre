@@ -181,6 +181,12 @@ be one-way; otherwise it leaves the whole band stock two-way (owner decision).
   boulevard outer art) and 21747 on the middle row: its third lanes (+x z 14, -x z 241) move to the ramp slots (+x z 80,
   -x z 175), same directions, so the middle bridge stays two-way. -s end = +s end turned half a circle. HOP marks the
   slope columns, ramps and every deck column of all three rows. Load rule as AVB. Off: `SC3NETMOD_BVBRIDGE=0`.
+- **Under a bridge deck (AVUNDER, stream avunder 2026-12-10, `SC3NETMOD_AVUNDER=0` off):** a band row may be a pair of
+  bridge_underpass crossings (FORCE_BRIDGE.md 4i). Package `avenue_underpass` declares their one-way twins as crossing
+  families, `avlx <twin> <base> <side> <crossing>` (avlc with a family, read only while AVUNDER is on); the two cells may
+  have different bases when both are bridge crossings (arch, long suspension decks). Beside such a row a stock T 39 whose
+  side arm points at its mirrored partner reads as the straight half (`avu_t_half`). Boulevards: `bvu` lines (bvr with a
+  family) in BV's crossing columns.
 - **Why a band stays two-way** (task avpaint): every refused band logs one line, `avl: <who>: band along <axis> from
   (x,z) rows k0..k1 stays two-way: <reason>`, the first check that failed (an end that is not a U-turn pair / corner /
   join, with the corner check stage reached; join letters that do not fit; a crossing row without a variant; corner

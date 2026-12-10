@@ -162,12 +162,14 @@ static const char *fb_reason(int r) {
     return "";
 }
 
+static int g_fbx_quiet;                /* AVUNDER: the Road panel's preview asks (sc3_under_row_ok): no dialog, no count */
 static int fb_refuse(BYTE *mgr, int reason, const char *detail, int a, int b) {
     char msg[256], body[400];
     int j = 0, k;
     const char *t = fb_reason(reason);
     _snprintf(msg, sizeof(msg), detail, a, b);
     msg[sizeof(msg) - 1] = 0;
+    if (g_fbx_quiet) return 1;
     InterlockedIncrement(&g_fb_n_refused);
     logf("forcebridge: REFUSED, %s", msg);
     for (k = 0; t[k] && j < (int)sizeof(body) - 3; k++) {   /* the body is a printf format: double every % */
@@ -254,6 +256,15 @@ static FbUbp g_ubp[UBP_MAX];
 static int g_ubp_n, g_ubtrim_on = -1;
 static WORD g_ubp_of[65536];             /* trimmed column id -> its column look */
 static volatile LONG g_fbx_n_trim;
+/* AVUNDER (stream avunder, round 2026-12-10 follow-up; the switch and the AVL / BV side: sc3netmod_bv.c, avu_on).
+   `ubv <twin> <crossing> <t>` lines (package avenue_underpass, ubav_art.py): twin t of a road-under crossing (t 0 / 1
+   avenue halves, 2 / 3 boulevard outer rows, 4 boulevard middle). A twin is a crossing like its two-way crossing (never
+   a deck of the deck table, SPB counts it as the same deck look and state). */
+static WORD g_ubv_of[65536];             /* twin -> its two-way crossing */
+static BYTE g_ubv_mask[65536];           /* crossing -> bits 1 << t of its twins */
+static int g_ubv_n;
+static volatile LONG g_avu_rows;         /* rows of the multi-row Road panel drag in progress (sc3_force_span_rows), 0 none */
+static volatile LONG g_avu_n_pass, g_avu_n_plan, g_avu_n_plan_ref, g_avu_n_drop2, g_avu_n_twoway;
 static const WORD g_fb_decks[][3] = {    /* the stock deck pieces of the Bridges records: id, axis, network */
     {88, 0, 1}, {11268, 0, 1}, {11269, 0, 1}, {82, 0, 1}, {81, 0, 1}, {11266, 0, 1}, {11301, 0, 1}, {11302, 0, 1},
     {11303, 0, 1}, {11304, 0, 1}, {18069, 0, 1}, {18059, 0, 1}, {18061, 0, 1}, {18063, 0, 1}, {18065, 0, 1},
@@ -305,6 +316,17 @@ static void fbx_read_ubx(void) {      /* the ubx lines of every table (table_rea
                 }
                 continue;
             }
+            if (!strncmp(q, "ubv ", 4)) {   /* AVUNDER: ubv <twin> <crossing> <t> */
+                if (sscanf(q + 4, "%lu %lu %lu", &x, &look, &drop) != 3 || !x || x > 0xffff || !look || look > 0xffff ||
+                    drop > 4 || g_base[x] != g_base[look] || !g_base[x])
+                    logf("### forcebridge under: %s: bad ubv line '%s'", fd.cFileName, q);
+                else if (avund_on()) {
+                    g_ubv_of[x] = (WORD)look;
+                    g_ubv_mask[look] |= (BYTE)(1 << drop);
+                    g_ubv_n++;
+                }
+                continue;
+            }
             if (strncmp(q, "ubx ", 4)) continue;
             if (sscanf(q + 4, "%lu %lu %lu %lu %lu", &x, &look, &dst, &unet, &drop) != 5 || dst > 3 ||
                 (unet != 1 && unet != 2) || drop > 7 || !x || x > 0xffff || !g_base[x])
@@ -336,6 +358,7 @@ static void fbx_build(void) {
         g_ubx_legacy = 1;
     }
     for (i = 0; i < g_ubx_n; i++) g_fbx_isx[g_ubx[i].x] = 1;
+    for (id = 1; id < 65536; id++) if (g_ubv_of[id]) g_fbx_isx[id] = 1;              /* AVUNDER: the twins too */
     for (id = 1; id < 65536; id++) if (g_spb_base[id] && g_fbx_isx[g_spb_base[id]]) g_fbx_isx[id] = 1;
     for (id = 1; id < 65536 && g_fbx_n < FBX_MAX; id++) {
         WORD root = g_base[id] ? g_base[id] : (WORD)id;
@@ -354,6 +377,15 @@ static void fbx_build(void) {
         g_spb_xst[g_ubx[i].x] = (BYTE)(g_ubx[i].unet != g_fbx[k].net ? g_ubx[i].dst + 1 : 0);
         if (g_fbx[k].net == 2 && g_ubx[i].unet == 2) g_fbx_rsame_on = 1;   /* round 5: rail-under-rail art present */
     }
+    for (id = 1; id < 65536; id++)                          /* AVUNDER: a twin = its crossing's look and state for SPB */
+        if (g_ubv_of[id] && g_spb_xdeck[g_ubv_of[id]]) {
+            g_spb_xdeck[id] = g_spb_xdeck[g_ubv_of[id]];
+            g_spb_xst[id] = g_spb_xst[g_ubv_of[id]];
+        }
+    if (g_ubv_n) logf("avunder: %d crossing twin(s) (ubv lines), %ld avlx / %ld bvu line(s) read", g_ubv_n, g_avl_n_avlx,
+                      g_bv_n_bvu);
+    else if (!avund_on()) logf("avunder: off (SC3NETMOD_AVUNDER=0): %ld avlx / %ld bvu line(s) not read", g_avl_n_avlx_off,
+                             g_bv_n_bvu_off);
     if (g_fbx_rsame_on && env_off("SC3NETMOD_UBRSAME")) g_fbx_rsame_on = 0;
     for (i = 0; i < g_ubp_n; i++) g_spb_xdeck[g_ubp[i].x] = g_ubp[i].look;   /* round 5: a trimmed column = its look */
     g_ubtrim_on = g_ubp_n && !env_off("SC3NETMOD_UBTRIM");
@@ -676,26 +708,44 @@ static int fbx_vtx_ok(BYTE *mgr, DWORD net, int vx, int vz) {
    (the rows of an avenue / boulevard bridge) is one crossing; before the stock drag every crossing is checked (the look
    has a crossing for this network, the ground fits a drop it has art for, after a cut / fill of at most
    SC3NETMOD_UBADJ units of the crossing cells' vertices) and the drag is refused with the reason when one fails. */
-static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5, DWORD *pts,
-                                DWORD cnt, DWORD a8) {
-    struct { int i, x, z, k, h, same, st, run; } deck[FB_UNDERMAX];
-    struct { int x, z; BYTE old; } moved[4 * FB_UNDERMAX + 8];
-    int nd = 0, nm = 0, j;
+/* AVUNDER: the checks of fbx_drag, also run DRY for every row of a multi-row drag before row 1 (avu_plan_rows): dry =
+   the vertex moves go to an overlay (g_fbx_vo) that later rows read, nothing in the city changes. */
+typedef struct { int i, x, z, k, h, same, st, run; } FbxD;
+typedef struct { int x, z; BYTE old; } FbxM;
+#define FBX_VO_MAX 1024
+static struct { int x, z; BYTE h; } g_fbx_vo[FBX_VO_MAX];
+static int g_fbx_nvo, g_fbx_dry;
+static int fbx_alt(BYTE *mgr, int x, int z, BYTE *b) {
+    int i;
+    if (g_fbx_dry)
+        for (i = g_fbx_nvo - 1; i >= 0; i--) if (g_fbx_vo[i].x == x && g_fbx_vo[i].z == z) { *b = g_fbx_vo[i].h; return 1; }
+    return ((PFN_FbAlt)g_fb_alt)(mgr, 0, x, z, b) != 0;
+}
+static void fbx_setalt(BYTE *mgr, int x, int z, int h) {
+    if (g_fbx_dry) {
+        if (g_fbx_nvo < FBX_VO_MAX) { g_fbx_vo[g_fbx_nvo].x = x; g_fbx_vo[g_fbx_nvo].z = z; g_fbx_vo[g_fbx_nvo].h = (BYTE)h; g_fbx_nvo++; }
+        return;
+    }
+    ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, x, z, (DWORD)h);
+}
+/* AVUNDER: the twins a Road panel drag of g_avu_rows rows needs on its crossings (avenue: t 0 / 1, boulevard: t 2..4),
+   0 = no preference. Not in a multiplayer session: the other PCs replay the rows without the panel, so every PC must
+   choose the drop from the cells alone. */
+static int avu_rows_want(void) {
+    if (!g_ubv_n || !avund_on() || sc3mp_running()) return 0;
+    return g_avu_rows == 2 ? 0x03 : g_avu_rows == 3 ? 0x1c : 0;
+}
+
+static int fbx_check(BYTE *mgr, DWORD net, DWORD *pts, DWORD cnt, FbxD *deck, int *pnd, FbxM *moved, int *pnm, int mcap) {
+    int nd = 0, nm = 0, j, want = avu_rows_want();
     DWORD i;
-    char r;
-    (void)edx;
-    if (!g_fbx_on || (net != 1 && net != 2) || !pts || !cnt || cnt > 4096 || force_span_mp_off())
-        return ((PFN_FtDrag)g_fbx_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
-    fbx_build();
-    if (g_fb_trace) logf("forcebridge trace: drag net %lu, %lu cells (%d,%d) .. (%d,%d)", net, cnt, (int)pts[0] >> 8,
-                         (int)pts[1] >> 8, (int)pts[3 * (cnt - 1)] >> 8, (int)pts[3 * (cnt - 1) + 1] >> 8);
     for (i = 0; i < cnt; i++) {
         int x = (int)pts[3 * i] >> 8, z = (int)pts[3 * i + 1] >> 8, k, cn;
         void *o = NULL;
         long id = fbx_cell(mgr, x, z, NULL);
         if (id < 0) continue;
         if ((cn = fb_col_net((DWORD)id)) != 0 && (cn != (int)net || fbx_col_across(mgr, net, pts, cnt, i))) {
-            InterlockedIncrement(&g_fbx_n_pier);
+            if (!g_fbx_quiet) InterlockedIncrement(&g_fbx_n_pier);
             fb_refuse(mgr, FB_R_PIER, "drag across a bridge column at (%d,%d)", x, z);
             return 0;
         }
@@ -715,9 +765,10 @@ static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD 
             nd++;
         }
     }
+    *pnd = nd;
     /* round 4: the checks, per run, before anything is built */
     for (j = 0; j < nd;) {
-        int j1 = j, q, lo = 255, hi = -1, t, best = -99, bcost = 99, h = deck[j].h, unet = (int)net, v, c;
+        int j1 = j, q, lo = 255, hi = -1, t, best = -99, bcost = 99, h = deck[j].h, unet = (int)net, v, c, pass;
         while (j1 + 1 < nd && deck[j1 + 1].run == deck[j].run) j1++;
         if (deck[j].i == 0 || deck[j1].i == (int)cnt - 1 || h < 0) {   /* the drag stops on the bridge: stock */
             for (q = j; q <= j1; q++) deck[q].run = -1;
@@ -727,57 +778,159 @@ static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD 
         for (q = j; q <= j1; q++) {
             int c0;
             if (!fbx_has_art(deck[q].k, deck[q].st, unet)) {
-                logf("forcebridge under: (%d,%d) deck piece %u (look %u, state %d) has no crossing for net %d",
+                if (!g_fbx_quiet) logf("forcebridge under: (%d,%d) deck piece %u (look %u, state %d) has no crossing for net %d",
                      deck[q].x, deck[q].z, g_fbx[deck[q].k].span, g_fbx[deck[q].k].look, deck[q].st, unet);
                 fb_refuse(mgr, FB_R_ULOOK, "no crossing art for the bridge look at (%d,%d)", deck[q].x, deck[q].z);
+                *pnm = nm;
                 return 0;
             }
             if (deck[q].h != h) {
                 fb_refuse(mgr, FB_R_UNDER, "decks of different heights in one crossing at (%d,%d)", deck[q].x, deck[q].z);
+                *pnm = nm;
                 return 0;
             }
             for (c0 = 0; c0 < 4; c0++) {
                 BYTE b = 0;
-                if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, deck[q].x + (c0 & 1), deck[q].z + (c0 >> 1), &b)) continue;
+                if (!fbx_alt(mgr, deck[q].x + (c0 & 1), deck[q].z + (c0 >> 1), &b)) continue;
                 if (b < lo) lo = b;
                 if (b > hi) hi = b;
             }
         }
         if (hi < 0) { j = j1 + 1; continue; }
-        for (t = 0; t < 8; t++) {   /* the drop every cell of the run has art for, moving the vertices least */
-            int ok = 1, c1 = lo - h - t, c2 = hi - h - t, cst;
-            c1 = c1 < 0 ? -c1 : c1; c2 = c2 < 0 ? -c2 : c2;
-            cst = c1 > c2 ? c1 : c2;
-            for (q = j; q <= j1 && ok; q++) if (!fbx_cross_id(deck[q].k, deck[q].st, unet, t)) ok = 0;
-            if (ok && cst < bcost) { bcost = cst; best = t; }
+        /* AVUNDER: a multi-row avenue / boulevard drag takes, when it can, a drop whose crossings have the twins it needs
+           (pass 0); else any drop as before (pass 1: the row crosses two-way, AVL / BV leave the band two-way) */
+        for (pass = want && unet == 1 ? 0 : 1; pass < 2; pass++) {
+            best = -99; bcost = 99;
+            for (t = 0; t < 8; t++) {   /* the drop every cell of the run has art for, moving the vertices least */
+                int ok = 1, c1 = lo - h - t, c2 = hi - h - t, cst;
+                c1 = c1 < 0 ? -c1 : c1; c2 = c2 < 0 ? -c2 : c2;
+                cst = c1 > c2 ? c1 : c2;
+                for (q = j; q <= j1 && ok; q++) {
+                    DWORD cid = fbx_cross_id(deck[q].k, deck[q].st, unet, t);
+                    if (!cid || (!pass && cid < 65536 && (g_ubv_mask[cid] & want) != want)) ok = 0;
+                }
+                if (ok && cst < bcost) { bcost = cst; best = t; }
+            }
+            if (best >= 0 && bcost <= g_fb_adj) break;
+        }
+        if (want && unet == 1 && !g_fbx_quiet) {
+            if (pass == 0) InterlockedIncrement(&g_avu_n_drop2);
+            else {
+                InterlockedIncrement(&g_avu_n_twoway);
+                logf("avunder: (%d,%d) ground %d..%d, deck %d: no drop within %d has the %s twins installed: this row "
+                     "crosses two-way", deck[j].x, deck[j].z, lo, hi, h, g_fb_adj, want == 0x03 ? "avenue" : "boulevard");
+            }
         }
         if (best < 0 || bcost > g_fb_adj) {
             int maxd = -1;
             for (t = 0; t < 8; t++) if (fbx_cross_id(deck[j].k, deck[j].st, unet, t)) maxd = t;
-            logf("forcebridge under: (%d,%d) ground %d..%d, deck %d: no crossing drop within %d (art drops up to %d)",
+            if (!g_fbx_quiet) logf("forcebridge under: (%d,%d) ground %d..%d, deck %d: no crossing drop within %d (art drops up to %d)",
                  deck[j].x, deck[j].z, lo, hi, h, g_fb_adj, maxd);
             fb_refuse(mgr, hi - h > maxd ? FB_R_UHIGH : FB_R_ULOW, "ground %d above the deck at a crossing (x %d)",
                       hi - h, deck[j].x);
+            *pnm = nm;
             return 0;
         }
         if (bcost) {   /* cut / fill: every vertex of the run's cells to deck + best */
             for (q = j; q <= j1; q++) for (c = 0; c < 4; c++) {
                 int vx = deck[q].x + (c & 1), vz = deck[q].z + (c >> 1);
                 BYTE b = 0;
-                if (!((PFN_FbAlt)g_fb_alt)(mgr, 0, vx, vz, &b) || (int)b == h + best) continue;
+                if (!fbx_alt(mgr, vx, vz, &b) || (int)b == h + best) continue;
                 if (!fbx_vtx_ok(mgr, net, vx, vz)) {
-                    for (v = nm - 1; v >= 0; v--) ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, moved[v].x, moved[v].z, moved[v].old);
+                    for (v = nm - 1; v >= 0; v--) fbx_setalt(mgr, moved[v].x, moved[v].z, moved[v].old);
                     fb_refuse(mgr, FB_R_UDIG, "crossing vertex (%d,%d) must move and something on its 4 cells stops it", vx, vz);
+                    *pnm = 0;
                     return 0;
                 }
-                if (nm >= (int)(sizeof(moved) / sizeof(moved[0]))) continue;
+                if (nm >= mcap) continue;
                 moved[nm].x = vx; moved[nm].z = vz; moved[nm].old = b; nm++;
-                ((PFN_FbSetAltU)g_fb_setalt)(mgr, 0, vx, vz, (DWORD)(h + best));
+                fbx_setalt(mgr, vx, vz, h + best);
             }
-            logf("forcebridge under: (%d,%d) ground %d..%d -> %d (deck %d + %d): crossing cell%s levelled", deck[j].x,
-                 deck[j].z, lo, hi, h + best, h, best, j1 > j ? "s" : "");
+            if (!g_fbx_quiet) logf("forcebridge under: %s(%d,%d) ground %d..%d -> %d (deck %d + %d): crossing cell%s levelled",
+                 g_fbx_dry ? "plan: " : "", deck[j].x, deck[j].z, lo, hi, h + best, h, best, j1 > j ? "s" : "");
         }
         j = j1 + 1;
+    }
+    *pnm = nm;
+    return 1;
+}
+
+/* AVUNDER: the road blocks again around crossings just written (ax, az / bx, bz = the drag's cells just before and just
+   after the run of deck cells). The stock drag tiled those cells while the deck was still a deck (the road ended there),
+   so the stock pieces beside a crossing can be a bend / T instead of the straight halves of an avenue (measured, lamp
+   viaduct, row 2 of an avenue: (12,36) / (13,36) became AVL's "U-turn with a road" ends and the crossing row stayed a
+   band of its own, two-way). Each side's cells, 2 across, are retiled now that the crossing stands (the ROAD retile
+   pass then runs the road blocks over them, rb_pass), then the road blocks run over the whole box once more. */
+static void fbx_avu_pass(BYTE *mgr, int ax, int az, int bx, int bz) {
+    int x0 = ax < bx ? ax : bx, z0 = az < bz ? az : bz, x1 = ax > bx ? ax : bx, z1 = az > bz ? az : bz, side;
+    int along_x = az == bz;                                     /* the drag runs along x: "across" = z */
+    if (!g_ubv_n || !avund_on() || g_rb_busy) return;
+    for (side = 0; side < 2; side++) {
+        int cx = side ? bx : ax, cz = side ? bz : az, rect[6];
+        rect[0] = (along_x ? cx : cx - 2) << 8; rect[1] = (along_x ? cz - 2 : cz) << 8; rect[2] = 0;
+        rect[3] = (along_x ? cx : cx + 2) << 8; rect[4] = (along_x ? cz + 2 : cz) << 8; rect[5] = 0;
+        __try { ((PFN_Retile)VT(mgr, 0xb0))(mgr, 0, rect, 3); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { logf("### avunder: exception 0x%08lX in a retile", GetExceptionCode()); }
+    }
+    g_rb_mgr = mgr;
+    InterlockedIncrement(&g_rb_busy);
+    logf("avunder: road pass over (%d,%d)-(%d,%d) after the crossings (both sides retiled)", x0 - 3, z0 - 3, x1 + 3, z1 + 3);
+    __try { rb_road_blocks(mgr, x0 - 3, z0 - 3, x1 + 3, z1 + 3, "edit"); }   /* "edit": the blocks' edit-pass rules */
+    __except (EXCEPTION_EXECUTE_HANDLER) { logf("### avunder: exception 0x%08lX in the road pass", GetExceptionCode()); }
+    InterlockedDecrement(&g_rb_busy);
+    InterlockedIncrement(&g_avu_n_pass);
+}
+
+/* AVUNDER: the Road panel (sc3resize ROADMENU, Avenue / Boulevard widths) refuses the whole band when any row's cell is
+   not valid in the stock drag compute FUN_1000488d. The compute marks a row that runs through a road deck red (measured
+   2026-12-10, statues avenue bridge at z 45 / 46, an Avenida drag at x 129 / 130 from z 40 to 50: "No se puede: fila 2,
+   celda 130,40 (regla de la calle)", the same for a drag starting at x 130, flat empty ground, the deck pass slot +0x158
+   answering 0 on every cell), while the single-road tool ignores that colour: its commit keeps the marked cells and
+   fbx_mark marks the cells past the deck. So an Avenue / Boulevard could never be dragged under a bridge with the panel.
+   The panel asks here, per red row: 1 = the row crosses at least one bridge deck and passes UNDER's checks (fbx_check,
+   dry and quiet: no ground moved, no dialog), deckmask[i] = 1 for the deck cells it crosses (the panel tests the other
+   cells with the stock single-cell tests); 0 = not a crossing, or refused (the panel keeps the stock refusal). mgr NULL =
+   the manager of the last road pass. */
+__declspec(dllexport) int __cdecl sc3_under_row_ok(void *mgr, int net, const DWORD *pts, int n, BYTE *deckmask) {
+    FbxD deck[FB_UNDERMAX];
+    FbxM moved[4 * FB_UNDERMAX + 8];
+    int nd = 0, nm = 0, ok = 0, q, live;
+    BYTE *m = (BYTE *)(mgr ? mgr : g_rb_mgr);
+    if (!m || !pts || n < 3 || n > 4096 || (net != 1 && net != 2) || !g_fbx_on || !avund_on() || force_span_mp_off())
+        return 0;
+    fbx_build();
+    live = g_fbx_dry;                            /* a row plan in progress keeps its overlay */
+    if (!live) { g_fbx_dry = 1; g_fbx_nvo = 0; }
+    g_fbx_quiet = 1;
+    __try {
+        ok = fbx_check(m, (DWORD)net, (DWORD *)pts, (DWORD)n, deck, &nd, moved, &nm, (int)(sizeof(moved) / sizeof(moved[0])));
+    } __except (EXCEPTION_EXECUTE_HANDLER) { ok = 0; }
+    g_fbx_quiet = 0;
+    if (!live) { g_fbx_dry = 0; g_fbx_nvo = 0; }
+    for (q = 0; q < nd; q++) if (deck[q].run < 0) ok = 0;            /* the row stops on the bridge: stock */
+    if (!nd) ok = 0;
+    if (deckmask) {
+        memset(deckmask, 0, (size_t)n);
+        for (q = 0; q < nd; q++) if (deck[q].i >= 0 && deck[q].i < n) deckmask[deck[q].i] = 1;
+    }
+    return ok;
+}
+
+static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD net, DWORD cost, DWORD a5, DWORD *pts,
+                                DWORD cnt, DWORD a8) {
+    FbxD deck[FB_UNDERMAX];
+    FbxM moved[4 * FB_UNDERMAX + 8];
+    int nd = 0, nm = 0, j;
+    char r;
+    (void)edx;
+    if (!g_fbx_on || (net != 1 && net != 2) || !pts || !cnt || cnt > 4096 || force_span_mp_off())
+        return ((PFN_FtDrag)g_fbx_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
+    fbx_build();
+    if (g_fb_trace) logf("forcebridge trace: drag net %lu, %lu cells (%d,%d) .. (%d,%d)", net, cnt, (int)pts[0] >> 8,
+                         (int)pts[1] >> 8, (int)pts[3 * (cnt - 1)] >> 8, (int)pts[3 * (cnt - 1) + 1] >> 8);
+    if (!fbx_check(mgr, net, pts, cnt, deck, &nd, moved, &nm, (int)(sizeof(moved) / sizeof(moved[0])))) {
+        for (j = nm - 1; j >= 0; j--) fbx_setalt(mgr, moved[j].x, moved[j].z, moved[j].old);   /* AVUNDER: an earlier run's cut */
+        return 0;
     }
     if (nd) fbx_mark(mgr, net, pts, cnt, 1);       /* the path counts as dragged past the bridge we cross under */
     r = ((PFN_FtDrag)g_fbx_orig_drag)(mgr, 0, a1, a2, net, cost, a5, pts, cnt, a8);
@@ -800,6 +953,7 @@ static char __fastcall fbx_drag(BYTE *mgr, void *edx, DWORD a1, DWORD a2, DWORD 
                was still a deck (road ends there): measured, 27007 / 27010 at (13,21) / (13,23) beside a road under a
                rail deck, SLE's load pass then laid 11201 (road both ends). The pass again now that the crossing is road */
             if (g_sle_on) sle_run(mgr, x0 < x1 ? x0 : x1, z0 < z1 ? z0 : z1, x0 > x1 ? x0 : x1, z0 > z1 ? z0 : z1, "under");
+            fbx_avu_pass(mgr, x0, z0, x1, z1);                                                         /* AVUNDER */
         } else logf("forcebridge under: (%d,%d) deck crossed but the network is not on both sides after the drag: no "
                     "crossing", deck[j].x, deck[j].z);
         j = j1 + 1;
@@ -2214,6 +2368,7 @@ static void forcebridge_xinstall(BYTE *m) {
 static void bp_batch(int begin);   /* BRIDGEPICK (sc3netmod_bridgepick.c): one bridge type for every row */
 __declspec(dllexport) void __cdecl sc3_force_bridge_batch(int begin) {
     g_fb_plan.on = 0;
+    if (!begin) InterlockedExchange(&g_avu_rows, 0);   /* AVUNDER: the Road panel's rows are over */
     bp_batch(begin);
     InterlockedExchange(&g_fb_batch, begin ? 1 : 0);
 }
@@ -2324,6 +2479,9 @@ static void forcebridge_stats(void) {
              g_fbx_n_fail, g_fbx_n_pier, g_fb_n_pipes, g_fbw_n_lift);
     if (g_fbx_n_trim)   /* round 5 (underbridge3) */
         logf("stats(forcebridge under): trimmed-columns=%ld", g_fbx_n_trim);
+    if (g_avu_n_pass || g_avu_n_plan || g_avu_n_plan_ref || g_avu_n_twoway)   /* AVUNDER */
+        logf("stats(avunder): road-passes=%ld rows-planned=%ld rows-refused=%ld twin-drops=%ld two-way-drops=%ld",
+             g_avu_n_pass, g_avu_n_plan, g_avu_n_plan_ref, g_avu_n_drop2, g_avu_n_twoway);
     if (g_fbpm_n_moves || g_fbpm_n_fail)
         logf("stats(forcebridge pipemove): bridges-with-moved-pipes=%ld cells-moved=%ld relay-incomplete=%ld",
              g_fbpm_n_moves, g_fbpm_n_cells, g_fbpm_n_fail);
