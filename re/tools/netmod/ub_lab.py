@@ -6,7 +6,7 @@ DispatchMessageA job hook, Frida exceptions 'propagate' on game actions.
 
   py -3.12 ub_lab.py plan OUT.json [--looks deco|stock|one] [--profiles level,up1,up2,up3,valley] [--axes x,z]
                                    [--nets road,rail] [--multirow]
-  py -3.12 ub_lab.py run PLAN.json RESULTS.json [--log <sc3netmod.log>]
+  py -3.12 ub_lab.py run PLAN.json RESULTS.json [--log <sc3netmod.log>] [--funds-floor N]
   py -3.12 ub_lab.py table RESULTS.json [--md]      # the inventory table
 
 A case = one forced bridge (Force bridge mode 2, manager slot +0xf0 with the full drag line, the cost question answered
@@ -24,6 +24,14 @@ Profiles (heights in altitude units; L = the base land height of the block):
   up1     lower end L, higher end and span ground L + 1 (drop 3)
   up2     ... L + 2 (drop 4), up3 ... L + 3 (drop 5)
   valley  both ends L, span ground L - 2                (drop 0)
+
+Money (stream zcross, 2026-12-09): every bridge and cross drag is charged, and a city that runs short refuses with no
+dialog in the lab (the drag commit FUN_10014a23 returns 0 at 0x10014b5b when funds < the drag cost; FUN_1000122a takes
+the no-funds branch 0x1000150a, message 0x2e0, which nb_drive's build answers). Before each case the lab tops the city's
+funds up to --funds-floor (default 250000, 0 = off) with the budget's Deposit (city vt+0x15c, budget vt+0x18, as sc3undo
+refunds) and records funds before / after, the deposit and the messages each build was asked (nb_drive's own list).
+A bridge refused for money reads "NOT built (no funds)" (the 0x2e0 message, or funds below the drag's own cost
+BRIDGE_COST, which the commit refuses before any builder runs), a cross drag "nofunds".
 """
 import json
 import os
@@ -109,6 +117,18 @@ function rows(j) {   /* sc3_force_span_rows(mgr, net, nrows, pts, rb, re, cell_c
   return {r: f(MGR, j.net, j.rows.length, pts, rb, re, 10)};
 }
 function asked() { var a = ASKED; ASKED = []; return {asked: a}; }
+function budget() { var c = city(); return vfn(c, 0x15c, 'pointer', [])(c); }
+function funds(j) {   /* cISC3BudgetLayer vt+0x10 GetTotalFunds; j.top > 0: Deposit vt+0x18(uint32) up to j.top first */
+  var b = budget(), f, dep = 0;
+  if (b.isNull()) return {funds: null};
+  f = vfn(b, 0x10, 'int64', [])(b).valueOf();
+  if (j.top > 0 && f < j.top) {
+    dep = j.top - f;
+    new NativeFunction(b.readPointer().add(0x18).readPointer(), 'void', ['pointer', 'uint32'], {abi: 'thiscall', exceptions: 'propagate'})(b, dep);
+    f = vfn(b, 0x10, 'int64', [])(b).valueOf();
+  }
+  return {funds: f, deposit: dep};
+}
 """
 
 DISPATCH = r"""
@@ -121,6 +141,7 @@ DISPATCH = r"""
   if (j.kind === 'batch') return batch(j);
   if (j.kind === 'rows') return rows(j);
   if (j.kind === 'asked') return asked();
+  if (j.kind === 'funds') return funds(j);
 """
 
 
@@ -270,7 +291,12 @@ def read_cells(lab, pts):
     return lab.job({"kind": "cellsa", "c": [list(p) for p in pts]})["cells"]
 
 
-def run_plan(plan, out, logp):
+NOFUNDS = 0x2e0      # the stock "not enough funds" message (FUN_1000122a 0x10001515)
+BRIDGE_COST = 100000  # the forced bridge drag's own cost (FUN_10014a23 arg 4: refused at 0x10014b5b above the funds)
+CROSS_COST = 1000
+
+
+def run_plan(plan, out, logp, floor=250000):
     lab = Lab()
     pos = os.path.getsize(logp) if logp and os.path.exists(logp) else 0
     L = plan["base_L"]
@@ -278,6 +304,7 @@ def run_plan(plan, out, logp):
     try:
         for c in plan["cases"]:
             t0 = time.time()
+            fb = lab.job({"kind": "funds", "top": floor})
             lab.job({"kind": "setv", "v": [list(v) for v in terrain(c, L)]}, timeout=120)
             lines = bridge_cells(c)
             net_b = 1 if c.get("bridge", "road") == "road" else 2      # c["net"] = the network UNDER the bridge
@@ -287,9 +314,10 @@ def run_plan(plan, out, logp):
                 i_b = c.get("cross_i", c["span"] // 2)
                 cl_b = cross_line(c, span_pos(c, i_b))
                 lab.job({"kind": "mode", "m": 0})
-                lab.job({"kind": "build", "net": under, "cost": 1000, "slot": True,
+                lab.job({"kind": "build", "net": under, "cost": CROSS_COST, "slot": True,
                          "cells": [[x, z, 0] for x, z in cl_b]}, timeout=300)
                 pre = (i_b, cl_b, read_cells(lab, cl_b))
+            basked = []          # what the bridge build(s) asked: nb_drive answers vt+0x140 itself during a build
             lab.job({"kind": "mode", "m": 2})
             if c["rows"] > 1:
                 lab.job({"kind": "batch", "b": 1})
@@ -297,20 +325,29 @@ def run_plan(plan, out, logp):
                 built = []
                 if rr.get("r"):
                     for ln in lines:
-                        built.append(lab.job({"kind": "build", "net": net_b, "cost": 100000, "slot": True,
-                                              "cells": [[x, z, 0] for x, z in ln]}, timeout=300).get("ret"))
+                        br = lab.job({"kind": "build", "net": net_b, "cost": BRIDGE_COST, "slot": True,
+                                      "cells": [[x, z, 0] for x, z in ln]}, timeout=300)
+                        built.append(br.get("ret"))
+                        basked += br.get("asked") or []
                 lab.job({"kind": "batch", "b": 0})
             else:
-                built = [lab.job({"kind": "build", "net": net_b, "cost": 100000, "slot": True,
-                                  "cells": [[x, z, 0] for x, z in lines[0]]}, timeout=300).get("ret")]
+                br = lab.job({"kind": "build", "net": net_b, "cost": BRIDGE_COST, "slot": True,
+                              "cells": [[x, z, 0] for x, z in lines[0]]}, timeout=300)
+                built = [br.get("ret")]
+                basked += br.get("asked") or []
             asked = lab.job({"kind": "asked"})["asked"]
+            fa = lab.job({"kind": "funds", "top": 0})
             pos, blog = log_tail(logp, pos)
             span = [span_pos(c, i) for i in range(c["span"])]
             sc = read_cells(lab, span)
-            res = {"case": c, "bridge_ret": built, "asked": asked, "bridge_log": [l for l in blog if "forcebridge" in l
-                                                                                  or "spb" in l or "forcerows" in l],
+            res = {"case": c, "bridge_ret": built, "asked": asked, "bridge_asked": basked,
+                   "funds": [fb.get("funds"), fa.get("funds")], "deposit": fb.get("deposit"),
+                   "bridge_log": [l for l in blog if "forcebridge" in l or "spb" in l or "forcerows" in l
+                                  or "bridgep" in l],
                    "span": [[s.get("id"), s.get("st"), s.get("alt")] for s in sc], "cross": []}
             res["bridge_ok"] = all(s.get("id", -1) > 0 for s in sc)
+            res["no_funds"] = not res["bridge_ok"] and (any(a[0] == NOFUNDS for a in basked) or
+                                                        (fb.get("funds") is not None and fb["funds"] < BRIDGE_COST))
             if pre:
                 i_b, cl_b, before = pre
                 after = read_cells(lab, cl_b)
@@ -341,17 +378,22 @@ def run_plan(plan, out, logp):
                     cl = cross_line(c, p)
                     before = read_cells(lab, cl)
                     gv = lab.job({"kind": "getv", "x0": p[0], "z0": p[1], "x1": p[0] + 1, "z1": p[1] + 1})["v"]
-                    r = lab.job({"kind": "build", "net": under, "cost": 1000, "slot": True,
+                    fc = lab.job({"kind": "funds", "top": 0}).get("funds")
+                    r = lab.job({"kind": "build", "net": under, "cost": CROSS_COST, "slot": True,
                                  "cells": [[x, z, 0] for x, z in cl]}, timeout=300)
                     after = read_cells(lab, cl)
                     pos, clog = log_tail(logp, pos)
                     res["cross"].append({"i": i, "kind": kind, "pos": p, "ret": r.get("ret"), "ground": gv,
+                                         "asked": r.get("asked") or [],
+                                         "funds_short": fc is not None and fc < CROSS_COST,
                                          "before": [[q.get("id"), q.get("st"), q.get("alt")] for q in before],
                                          "after": [[q.get("id"), q.get("st"), q.get("alt")] for q in after],
                                          "log": [l for l in clog if "forcebridge" in l or "spb" in l]})
             results.append(res)
-            print("[%d/%d] %s bridge %s %.1fs %s" % (len(results), len(plan["cases"]), c["id"],
-                                                     "built" if res["bridge_ok"] else "NOT built", time.time() - t0,
+            print("[%d/%d] %s funds %s->%s bridge %s %.1fs %s" % (len(results), len(plan["cases"]), c["id"], fb.get("funds"),
+                                                     fa.get("funds"), "built" if res["bridge_ok"] else
+                                                     "NOT built (no funds)" if res["no_funds"]
+                                                     else "NOT built", time.time() - t0,
                                                      " ".join("%s:%s" % (x["kind"], classify(res, x)) for x in res["cross"])),
                   flush=True)
             json.dump(results, open(out, "w"), indent=0)
@@ -396,6 +438,8 @@ def classify(res, x):
     side_ok = all(v not in (-1, 0, None) for v in sides)
     any_side = any(v not in (-1, 0, None) for v in sides)
     refused = any("REFUSED" in l for l in x["log"])
+    if x.get("ret") == 0 and not any_side and not refused and x.get("funds_short"):
+        return "nofunds"
     if all(v in under_ids for v in cells) and side_ok:
         return "pass"
     if refused and not any_side:
@@ -479,7 +523,8 @@ def main(argv):
         BASES.update(load_bases(argv[argv.index("--tables") + 1] if "--tables" in argv else
                                 os.path.join(os.environ.get("UB_TREE", ""), "mods", "netmod", "tables")))
         print("%d variant bases read" % len(BASES))
-        run_plan(plan, argv[3], logp)
+        floor = int(argv[argv.index("--funds-floor") + 1]) if "--funds-floor" in argv else 250000
+        run_plan(plan, argv[3], logp, floor)
     elif cmd == "dump":            # dump PLAN.json OUT.json: piece / state / height of every bridge and cross cell
         plan = json.load(open(argv[2]))
         pts = []
