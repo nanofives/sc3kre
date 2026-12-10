@@ -27,6 +27,8 @@ Brief: `re/sessions/ROUND_2026-12-10_owner_tests.md`. All six streams merged and
 | undotrace | 6, 7 trace | TERRAINBATCH / RESEAT in sc3undo.c (`SC3UNDO_TERRAINBATCH=0`): trees re-seated after undo | `verify/undotrace/RESULTS.md` |
 | avtunnel | 8 | TWT + TWTRM, package `tunnel_twin` 33900..33905 | `verify/avtunnel/RESULTS.md` |
 | underbridge3 | 9, 10, 11 | UBRSAME, tier B arch / long crossings, UBTRIM trimmed piers (bridge_underpass 0.5.0, overlay 256 MB) | `verify/underbridge3/RESULTS.md` |
+| avtunnel2 (follow-up) | wider avenue tunnels | tunnel_twin 2.0.0: one painted wide portal across 2 / 3 rows, TWT 5-id lines, TWTWIDE | `verify/avtunnel2/RESULTS.md` |
+| avunder (follow-up) | avenue textures under bridges | `avenue_underpass` 38000..39843 (+72 MB overlay), optional `avenue_underpass_more` (+56 MB), AVUNDER in sc3netmod + sc3resize, all-rows-or-nothing | `verify/avunder/RESULTS.md` |
 
 Release steps: copy package art from MAIN examples into stage\src and remanifest (diagonal_avenue, bridge_* mask 3, bridge_underpass, tunnel_twin); bump derived bridge packages.
 Open owner calls: DIAGSNAP default + inner side; box asphalt look + diagonal x diagonal boxes; deck median hatch / dashed divider; twin portal painted facade; material-look crossings (~2,000 ids); tier B one-piece forms (~500 pieces).
