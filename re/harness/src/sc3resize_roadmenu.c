@@ -901,6 +901,45 @@ static int rdm_key(UINT m, WPARAM wp, LPARAM lp) {
     return 1;
 }
 
+/* PARTCOST (stream panelcost, round 2026-12-11; known issue "a single road whose preview is partly red is charged for the
+ * whole drag"). [CONFIRMED @ SIMNTWRK disassembly] The network manager's cost slots (vtable 0x1002c7bc: +0x78 road
+ * FUN_10013e24 x GetCost(0x3e80), +0x80 rail FUN_100140a6 x 0x4268) read every point of the path, ask the highlighter for its
+ * code (vt+0x30, 0x10013ec7) and DO NOT TEST the answer: a point counts when it has no occupant of the network (0x10013f05) or
+ * an occupant that is not one. The same value is the label (tool vt+0x4c 0x1000e6f9 -> tool+0x34) and, through
+ * FUN_10014807 (0x10014820..0x10014910), the cost handed to the commit FUN_10014a23, which builds only the points marked 0x23
+ * and withdraws that cost whole. So the stock game charges the red cells (code 0x24) too. Here the slot runs the stock
+ * function on the path narrowed to its 0x23 points (path+8 / +0xc swapped for a compacted copy for the call, restored
+ * after, the cursor path+0x14 too), so the label, the funds test and the charge are the built cells' price. Deterministic:
+ * a function of the highlighter codes only, and a session's replay passes the recorded cost to the commit without calling it.
+ * SC3RESIZE_PARTCOST=0: the stock sum. Road and rail only (the other nets have the same shape in slots +0x7c, +0x84..+0x8c). */
+static int   g_pcost = 1;
+static DWORD g_pcost_orig[6];   /* slots +0x78 road, +0x7c highway, +0x80 rail, +0x84 subway, +0x88 pipe, +0x8c power line */
+static LONG  g_pcost_logs;
+static DWORD pcost_run(DWORD orig, BYTE *mgr, BYTE *sel, LONG *cost) {
+    DWORD a[2], r;
+    BYTE *path = sel ? sel - 4 : NULL, *hl, *b0, *e0, *cur;
+    static BYTE buf[12 * (3 * RDM_MAXP + 0x200)];
+    int n, i, k = 0;
+    a[0] = (DWORD)sel; a[1] = (DWORD)cost;
+    if (!g_pcost || !path || IsBadReadPtr(path, 0x98) || *(DWORD *)path < (DWORD)g_rdm_nt || *(DWORD *)path >= (DWORD)g_rdm_nt + 0x40000) return rz_thiscall_ret(mgr, (void *)orig, a, 2);
+    hl = *(BYTE **)(path + 0x50); b0 = *(BYTE **)(path + 8); e0 = *(BYTE **)(path + 0xc); cur = *(BYTE **)(path + 0x14);
+    n = b0 && e0 > b0 ? (int)((e0 - b0) / 12) : 0;
+    if (!hl || IsBadReadPtr(hl, 4) || n <= 0 || n > (int)(sizeof(buf) / 12)) return rz_thiscall_ret(mgr, (void *)orig, a, 2);
+    __try {
+        for (i = 0; i < n; i++) if (rdm_code(hl, (LONG *)(b0 + 12 * i)) == 0x23) { memcpy(buf + 12 * k, b0 + 12 * i, 12); k++; }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return rz_thiscall_ret(mgr, (void *)orig, a, 2); }
+    if (k == n) return rz_thiscall_ret(mgr, (void *)orig, a, 2);
+    *(BYTE **)(path + 8) = buf; *(BYTE **)(path + 0xc) = buf + 12 * k;
+    __try { r = rz_thiscall_ret(mgr, (void *)orig, a, 2); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { r = 0; logf("PARTCOST> fault 0x%08lX", GetExceptionCode()); }
+    *(BYTE **)(path + 8) = b0; *(BYTE **)(path + 0xc) = e0; *(BYTE **)(path + 0x14) = cur;
+    if (InterlockedIncrement(&g_pcost_logs) <= 60)
+        logf("PARTCOST> %d of %d path points are 0x23: cost $%ld (only the cells that get built; path vtable +0x%lx)", k, n, cost ? *cost : -1L, *(DWORD *)path - (DWORD)g_rdm_nt);
+    return r;
+}
+#define PCOST_FN(i) static DWORD __fastcall pcost_##i(BYTE *mgr, void *edx, BYTE *sel, LONG *cost) { (void)edx; return pcost_run(g_pcost_orig[i], mgr, sel, cost); }
+PCOST_FN(0) PCOST_FN(1) PCOST_FN(2) PCOST_FN(3) PCOST_FN(4) PCOST_FN(5)
+
 static void rdm_install(void) {
     char v[16];
     HMODULE n = NULL;
@@ -955,6 +994,18 @@ static void rdm_install(void) {
         if (!rl_patch_slot(fs, (void *)rdm_drag_f0, &g_rdm_f0_orig)) { logf("ROADPANEL> +0xf0 not wrapped: boxes stay ticked"); g_rdm_untick = 0; }
         else logf("ROADPANEL> untick on: a build that returns 1 with force tunnel / bridge on unticks both boxes (SC3RESIZE_ROADPANEL_UNTICK=0 off)");
     }
+    if (GetEnvironmentVariableA("SC3RESIZE_PARTCOST", v, sizeof(v))) g_pcost = atoi(v);                  /* panelcost */
+    if (g_pcost) {
+        static const DWORD sl[6] = { 0x78, 0x7c, 0x80, 0x84, 0x88, 0x8c }, st[6] = { 0x13e24, 0x13f65, 0x140a6, 0x141e7, 0x14328, 0x14469 };
+        void *fn[6]; int k, ok = 1;
+        fn[0] = (void *)pcost_0; fn[1] = (void *)pcost_1; fn[2] = (void *)pcost_2; fn[3] = (void *)pcost_3; fn[4] = (void *)pcost_4; fn[5] = (void *)pcost_5;
+        for (k = 0; k < 6; k++) {
+            if (*(DWORD *)(m + 0x2c7bc + sl[k]) != (DWORD)m + st[k]) logf("PARTCOST> cost slot +0x%lx holds 0x%08lX, not stock: chaining it", sl[k], *(DWORD *)(m + 0x2c7bc + sl[k]));
+            if (!rl_patch_slot((DWORD *)(m + 0x2c7bc + sl[k]), fn[k], &g_pcost_orig[k])) ok = 0;
+        }
+        if (!ok) { logf("PARTCOST> VirtualProtect failed: off"); g_pcost = 0; }
+        else logf("PARTCOST> on: the road / highway / rail / subway / pipe / power line drag cost (manager vtable 0x1002c7bc +0x78..+0x8c) counts only the cells the highlighter marks 0x23 (SC3RESIZE_PARTCOST=0 off)");
+    } else logf("PARTCOST> off (SC3RESIZE_PARTCOST=0): the stock sum over every drag cell");
     logf("WPREVIEW> %s", g_wpv ? "on: refused rows name their rule, a single road names why its red cells are not built (SC3RESIZE_WPREVIEW=0 off)"
                                 : "off (SC3RESIZE_WPREVIEW=0): rdm_reason only");
     logf("DIAGSNAP> %s", g_dps ? "on: an Avenue / Boulevard drag with a straight part under 4 / 6 cells or a diagonal part under 4 is laid "
@@ -1033,6 +1084,8 @@ static DWORD WINAPI rdm_thread(LPVOID p) { (void)p; rdm_install(); return 0; }
 #define RDM_TITLE    22                  /* docked title band */
 #define RDM_TITLEF   32                  /* floating title band (the drag grip) */
 #define RDM_GAP      6                   /* native px kept clear between the docked panel and the console art */
+#define RDM_XDX      4                   /* panelcost: the pill art is drawn this far right of its rect's left edge ... */
+#define RDM_XDY      4                   /* ... and this far below its rect's top (measured at HUD 1.5: pill 3 right / 6 low, shadow 4 more) */
 #define RDM_XW       46                  /* close box width (the pill art is ~46 px whatever the rect, measured: 24 / 36 clipped) */
 #define RDM_MINH     82                  /* DLGSCALE takes a dialog from 80 px tall */
 #define RDM_ID       0x52444D00   /* "RDM" */
@@ -1325,7 +1378,21 @@ static int rdm_emb_width(int kind, int why) {
     return (r1 > r2 ? r1 : r2) + RDM_EX;
     }
 }
-static int rdm_width(int kind, int why, int flt) { return rdm_emb(flt) ? rdm_emb_width(kind, why) : kind >= 3 ? tbp_width(0) : RDM_W; }
+/* panelcost: the FLOATING Road / Rail window takes its width from its labels too (German "Tunnel erzwingen" ran past the
+   edge at 236). Road: the force boxes start right of the longest width option; the window ends right of the widest box. */
+static int rdm_flt_xr(void) {
+    int es = ho_spanish(), i, m = 0, x;
+    for (i = 0; i < 3; i++) { int n = rdm_text_w(rdm_mode_name(es, i)); if (n > m) m = n; }
+    x = RDM_XL + m + 6;
+    return x > RDM_XR ? x : RDM_XR;
+}
+static int rdm_flt_w(int kind) {
+    int cb = g_rdm_cbw[0] > g_rdm_cbw[1] ? g_rdm_cbw[0] : g_rdm_cbw[1], w;
+    if (cb <= 0) return RDM_W;
+    w = (kind == 1 ? rdm_flt_xr() : RDM_XL) + cb + RDM_FRAME + 4;
+    return w > RDM_W ? w : RDM_W;
+}
+static int rdm_width(int kind, int why, int flt) { return rdm_emb(flt) ? rdm_emb_width(kind, why) : kind >= 3 ? tbp_width(0) : rdm_flt_w(kind); }
 
 /* EMBEDDED: the flow layout steps each new column by the WIDEST option so far (sc3_gzwin_flow_layout keeps local_10
    across columns), so a short option after a long one leaves a gap ("Allee" after "Strasse": 11 px). Put the options
@@ -1455,7 +1522,7 @@ static int rdm_build(void *rt) {
     g_rdm_why_t[0] = 0;
     rdm_label_win(fac, p, RDM_ID_TITLE, SC3TR(es, "resize.roadmenu_title", "Calles", "Roads"), RDM_FRAME + 8, RDM_FRAME + (RDM_TITLEF - 22) / 2,
                   RDM_W - 2 * RDM_FRAME - 16 - RDM_XW - 4, 22, rdm_col(0xde, 0xdf, 0xff), 0xd);
-    n += mp_button(fac, p, RDM_ID_CLOSE, "X", RDM_W - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (RDM_TITLEF - 24) / 2, RDM_XW, 24);
+    n += mp_button(fac, p, RDM_ID_CLOSE, "X", RDM_W - RDM_FRAME - 4 - RDM_XDX - RDM_XW, RDM_FRAME + (RDM_TITLEF - 24) / 2 - RDM_XDY, RDM_XW, 24);
     n += tbp_build(fac, p, txt);   /* TOOLPANEL: the building / zone controls, hidden */
     g_rdm_selid = ids[g_rdm_mode];
     g_rdm_tun_on = g_rdm_bri_on = -1; g_rdm_en[0] = g_rdm_en[1] = -1;
@@ -1681,21 +1748,21 @@ static void rdm_layout(void *rt, int kind, int why, int flt) {
             int k;
             for (k = 0; k < 2; k++) {   /* the floating / docked window width (the embedded one may have changed it) */
                 BYTE *cb = (BYTE *)mp_child(g_rdm_dlg, k_box[k]);
-                int bx = kind == 1 ? RDM_XR : RDM_XL, by = y + 18 * k;
+                int bx = kind == 1 ? rdm_flt_xr() : RDM_XL, by = y + 18 * k;
                 if (cb && !IsBadReadPtr(cb, 0xa4)) {
                     LONG *l = (LONG *)(cb + 0x80);
-                    ho_v(cb, 0xc8, 4, (DWORD)bx, (DWORD)by, (DWORD)(bx + RDM_WR), (DWORD)(by + (l[3] - l[1])), 0);
+                    ho_v(cb, 0xc8, 4, (DWORD)bx, (DWORD)by, (DWORD)(bx + (g_rdm_cbw[k] > 0 ? g_rdm_cbw[k] : RDM_WR)), (DWORD)(by + (l[3] - l[1])), 0);
                 }
             }
         }
         if (g_rdm_why_w) {
             BYTE *hw = (BYTE *)g_rdm_why_w;
             LONG yh = y + (kind == 1 ? 54 : 36) + 4;
-            ho_v(hw, 0xc8, 4, (DWORD)RDM_XL, (DWORD)yh, (DWORD)(RDM_W - RDM_FRAME - 4), (DWORD)(yh + 16), 0);
+            ho_v(hw, 0xc8, 4, (DWORD)RDM_XL, (DWORD)yh, (DWORD)(w - RDM_FRAME - 4), (DWORD)(yh + 16), 0);
         }
         mp_move(g_rdm_dlg, RDM_ID_TITLE, RDM_FRAME + 8, RDM_FRAME + (th - 22) / 2);
     }
-    mp_move(g_rdm_dlg, RDM_ID_CLOSE, w - RDM_FRAME - 4 - RDM_XW, RDM_FRAME + (th - 24) / 2);
+    mp_move(g_rdm_dlg, RDM_ID_CLOSE, w - RDM_FRAME - 4 - RDM_XDX - RDM_XW, RDM_FRAME + (th - 24) / 2 - RDM_XDY);
     if ((c = mp_child(g_rdm_dlg, RDM_ID_CLOSE)) != NULL) ho_v(c, 0xf4, 2, 1, flt ? 1 : 0, 0, 0, 0);
     ho_v(g_rdm_dlg, 0xf4, 2, 0x100, 0, 0, 0, 0);   /* not the game's drag (a press on the title lands on its label): rdm_mouse drags */
     {   LONG *l = (LONG *)(g_rdm_dlg + 0x80); ho_v(g_rdm_dlg, 0xc8, 4, (DWORD)l[0], (DWORD)l[1], (DWORD)(l[0] + w), (DWORD)(l[1] + h), 0); }
@@ -1749,7 +1816,7 @@ static int rdm_mouse(UINT m, WPARAM wp, LPARAM lp) {
     }
     if (m != WM_LBUTTONDOWN || !g_rdm_dlg || !g_rdm_shown || g_rdm_flt != 1 || g_rdm_dl < 0) return 0;
     if (qx < g_rdm_dl || qx >= g_rdm_dl + g_rdm_dw || qy < g_rdm_dt || qy >= g_rdm_dt + (LONG)((RDM_FRAME + RDM_TITLEF) * g_rdm_df)) return 0;
-    if (qx >= g_rdm_dl + (LONG)((g_rdm_fw - RDM_FRAME - 4 - RDM_XW) * g_rdm_df)) return 0;   /* the close box */
+    if (qx >= g_rdm_dl + (LONG)((g_rdm_fw - RDM_FRAME - 4 - RDM_XDX - RDM_XW) * g_rdm_df)) return 0;   /* the close box */
     g_rdm_drag = 1;
     g_rdm_dq[0] = qx; g_rdm_dq[1] = qy; g_rdm_d0[0] = g_rdm_dl; g_rdm_d0[1] = g_rdm_dt;
     if (g_hwnd) SetCapture(g_hwnd);

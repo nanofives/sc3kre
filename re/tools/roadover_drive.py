@@ -52,7 +52,7 @@ def main(a):
         st = hwcars_drag.safe_cam(x, z, int(a[3]) if len(a) > 3 else 2)
         print("cam", json.dumps(st))
     elif verb == "tool":
-        print(rb_lab.np("cmd", "0x%x" % CMDS[a[2]]).strip())
+        print(rb_lab.np("cmd", "0x%x" % (int(a[2], 0) if a[2].startswith("0x") else CMDS[a[2]])).strip())
         time.sleep(0.8)
     elif verb in ("hold", "drag"):
         p0, p1 = px(cell(a[2])), px(cell(a[3]))
