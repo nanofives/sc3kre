@@ -103,3 +103,19 @@ Owner: Force tunnel on flat ground with trees in Berlin always failed (sc3mods-2
 - Seen, not fixed (roadmenu row loop, `sc3resize_roadmenu.c`): after a forced Avenue the tunnel cells of both rows show
   the Road highlight colour until the city is reloaded (zoom does not clear it; the drag highlighter grid reads 0 there).
   Also in round 3's `r3/t_pass_after.jpg`. Single-row forced tunnels do not show it.
+
+## 5. Round 2026-12-10 (stream avtunnel): twin / triple portals
+
+Owner: "two tunnels together have a dedicated texture, avenue tunnels included". Results: `verify/avtunnel/RESULTS.md`.
+
+- **Stock has no twin portal.** Road portals are only 64 (along x) and 63 (along z); `FUN_1001c102` writes them from
+  `DAT_10031fd8[dir]` through `FUN_10008919`, which reads no neighbour; Protected keeps the tiler off them. Two side by
+  side are two single portals. Each portal's layer 1 in the two front-view slots (64: 0, 1; 63: 0, 3) is the side face
+  that faces the camera, drawn in a later pass over the neighbour's arch: the wedge in the owner's picture.
+- **Fix (block TWT, `sc3netmod_twt.c`, package `tunnel_twin`, ids 33900..33905):** three looks per portal with that
+  face left out in the first front slot, the other, or both. On every ROAD retile and city load, a portal whose
+  neighbour on a face's side holds a portal of the same piece, state and altitude gets that face off. The camera sees
+  +x / +z (view 0), +x / -z (1), -x / -z (2), -x / +z (3). Written with `FUN_10008919` keeping altitude, state and the
+  tunnel direction / length (piece +0x18 bits 17-27). Off `SC3NETMOD_TWT=0` (puts stock back).
+- **Removal (TWTRM):** manager vt+0x100 = `FUN_1001d761` finds the other portal only for ids in the tunnel tables; a
+  wrapper on the slot and a thunk at 0x1001d96d map the TWT looks to their portal. Off `SC3NETMOD_TWTRM=0`.

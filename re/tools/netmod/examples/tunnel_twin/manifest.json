@@ -1,0 +1,101 @@
+{
+  "netpack": 1,
+  "lang_twin": true,
+  "name": "tunnel_twin",
+  "version": "1.0.0",
+  "author": "netmod (stream avtunnel, round 2026-12-10)",
+  "description": "Twin and triple road tunnel portals. Stock has one road tunnel portal per axis (64 along x, 63 along z, written by the tunnel builder FUN_1001c102 from the table at SIMNTWRK 0x10031fd8, no neighbour test), so two or three tunnels side by side (an Avenue or Boulevard tunnel, forced or stock, or two road tunnels built next to each other) show one single portal per row with each portal's side wing drawn over its neighbour's arch. In the two front-view rotation slots a portal's layer 1 is the side face that faces the camera, so it sits on one world side of the portal in one slot and on the other side in the other slot. This package adds three ROAD variants per portal: the stock portal with that layer-1 frame left out in the first front slot, in the second, or in both (every other frame is the stock frame). sc3netmod block TWT (tunnel_twin_lines) writes them after every road retile and after a city load: a front slot's face is left out when the neighbour on that face's side holds a portal of the same axis, state and height, so the row reads as one double (or triple) portal with shared piers and keeps its two outer side faces. Art: re/tools/netmod/twintun_paint.py build <this folder> (blank layer-1 frames only). Saves keep the stock portal id.",
+  "game": {
+    "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
+  },
+  "variants": [
+    {
+      "id": 33900,
+      "base": 64,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (twin, first view)",
+        "ENGLISH": "Entrada Tunel de Carretera (doble, primera vista)"
+      },
+      "art": {
+        "from": 64,
+        "png_dir": "art/33900"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33901,
+      "base": 64,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (twin, second view)",
+        "ENGLISH": "Entrada Tunel de Carretera (doble, segunda vista)"
+      },
+      "art": {
+        "from": 64,
+        "png_dir": "art/33901"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33902,
+      "base": 64,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (twin, middle)",
+        "ENGLISH": "Entrada Tunel de Carretera (doble, centro)"
+      },
+      "art": {
+        "from": 64,
+        "png_dir": "art/33902"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33903,
+      "base": 63,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (twin, first view)",
+        "ENGLISH": "Entrada Tunel de Carretera (doble, primera vista)"
+      },
+      "art": {
+        "from": 63,
+        "png_dir": "art/33903"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33904,
+      "base": 63,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (twin, second view)",
+        "ENGLISH": "Entrada Tunel de Carretera (doble, segunda vista)"
+      },
+      "art": {
+        "from": 63,
+        "png_dir": "art/33904"
+      },
+      "trblkatt": "copy_base"
+    },
+    {
+      "id": 33905,
+      "base": 63,
+      "network": "ROAD",
+      "name": {
+        "*": "Road Tunnel Entrance (twin, middle)",
+        "ENGLISH": "Entrada Tunel de Carretera (doble, centro)"
+      },
+      "art": {
+        "from": 63,
+        "png_dir": "art/33905"
+      },
+      "trblkatt": "copy_base"
+    }
+  ],
+  "tunnel_twin_lines": [
+    "twt 64 33900 33901 33902",
+    "twt 63 33903 33904 33905"
+  ]
+}
