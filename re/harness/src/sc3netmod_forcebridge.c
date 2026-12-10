@@ -731,8 +731,31 @@ static void fbx_setalt(BYTE *mgr, int x, int z, int h) {
 /* AVUNDER: the twins a Road panel drag of g_avu_rows rows needs on its crossings (avenue: t 0 / 1, boulevard: t 2..4),
    0 = no preference. Not in a multiplayer session: the other PCs replay the rows without the panel, so every PC must
    choose the drop from the cells alone. */
+/* MPUNDER (stream mpunder, round 2026-12-11, switch SC3NETMOD_MPUNDER, default on): in a session the Road panel's rows
+   are ONE netrows record (sc3mp_cmd.c, class 32) and sc3mp's apply calls sc3_force_span_rows with the record's row count
+   on every PC before row 1 (netrows_apply), so g_avu_rows is the same on every PC inside the apply. The drop preference
+   then decides from the cells and the recorded row count alone, as in single player. Outside an apply nothing of a
+   session builds (sc3mp swallows the tool's vt+0xf0), so the record-time plan on the recording PC (dry) takes no
+   preference: pass 1 accepts every drop pass 0 accepts, so its yes / no is the apply's. Off (=0): the old rule, no
+   preference and the panel's red-row answer 0 in a session (rows under a bridge refused, as before). */
+static int g_avu_mp = -1;
+static int avu_mp_on(void) {
+    if (g_avu_mp < 0) {
+        g_avu_mp = !env_off("SC3NETMOD_MPUNDER");
+        logf("avunder: multiplayer rows under a bridge %s", g_avu_mp ? "on (MPUNDER: panel rows, plan and drop choice in "
+             "a session)" : "off (SC3NETMOD_MPUNDER=0: a session refuses rows under a bridge)");
+    }
+    return g_avu_mp;
+}
+/* 1 = AVUNDER's row checks may run now: not a session, or sc3mp's apply of a record, or (MPUNDER) a session that
+   replays the rows (MPFORCE on, sc3mp with the netrows group) asking at record time */
+static int avu_mp_ok(void) {
+    if (!sc3mp_running() || g_fs_mp_on) return 1;
+    return avu_mp_on() && !force_span_mp_unusable();
+}
 static int avu_rows_want(void) {
-    if (!g_ubv_n || !avund_on() || sc3mp_running()) return 0;
+    if (!g_ubv_n || !avund_on()) return 0;
+    if (sc3mp_running() && (!avu_mp_on() || !g_fs_mp_on)) return 0;   /* MPUNDER: only inside sc3mp's apply */
     return g_avu_rows == 2 ? 0x03 : g_avu_rows == 3 ? 0x1c : 0;
 }
 
@@ -896,8 +919,8 @@ __declspec(dllexport) int __cdecl sc3_under_row_ok(void *mgr, int net, const DWO
     FbxM moved[4 * FB_UNDERMAX + 8];
     int nd = 0, nm = 0, ok = 0, q, live;
     BYTE *m = (BYTE *)(mgr ? mgr : g_rb_mgr);
-    if (!m || !pts || n < 3 || n > 4096 || (net != 1 && net != 2) || !g_fbx_on || !avund_on() || force_span_mp_off())
-        return 0;
+    if (!m || !pts || n < 3 || n > 4096 || (net != 1 && net != 2) || !g_fbx_on || !avund_on() || !avu_mp_ok())
+        return 0;   /* MPUNDER: in a session the panel asks at record time; the rows replay as one netrows record */
     fbx_build();
     live = g_fbx_dry;                            /* a row plan in progress keeps its overlay */
     if (!live) { g_fbx_dry = 1; g_fbx_nvo = 0; }
