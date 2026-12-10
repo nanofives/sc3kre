@@ -1855,3 +1855,31 @@ resize.tbp_title_zone=Zone
 # ---- added by sc3lang.py merge (machine translation, needs native review)
 # en: Burnt for power
 graphs.burnt_for_power=Naar stroom
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Bridge $%s + %s $%s. Build it for %%s?
+bptotal.ask=Brug $%s + %s $%s. Bouwen voor %%s?
+# en: Bridge $%s (%d rows) + %s $%s. Build it for %%s?
+bptotal.ask_rows=Brug $%s (%d rijen) + %s $%s. Bouwen voor %%s?
+# en: avenue
+bptotal.part_avenue=laan
+# en: boulevard
+bptotal.part_blvd=boulevard
+# en: track
+bptotal.part_rail=spoor
+# en: road
+bptotal.part_road=weg
+# en: Build it for $%s?
+bridgepick.ask_total=Bouwen voor $%s?
+# en: Build it for $%s (%d rows)?
+bridgepick.ask_total_rows=Bouwen voor $%s (%d rijen)?
+# en: avenue
+bridgepick.part_avenue=laan
+# en: boulevard
+bridgepick.part_blvd=boulevard
+# en: track
+bridgepick.part_rail=spoor
+# en: road
+bridgepick.part_road=weg
+# en: Bridge $%s + %s $%s = $%s
+bridgepick.total_line=Brug $%s + %s $%s = $%s
