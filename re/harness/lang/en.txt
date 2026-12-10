@@ -305,6 +305,7 @@ forcebridge.r_occupied=Cannot force the bridge: a building or another network is
 forcebridge.r_pier=Cannot cross here: a bridge column stands in the way
 # sc3netmod_forcebridge.c
 forcebridge.r_pipes=Cannot force the bridge: water pipes or subway under an approach
+forcebridge.r_pipefunds=Cannot force the bridge: not enough money to move the pipes or subway under an approach
 # sc3netmod_forcebridge.c
 forcebridge.r_ridge=Cannot force the bridge: the ground is higher than both ends (Force tunnel)
 # sc3netmod_forcebridge.c

@@ -1761,6 +1761,7 @@ resize.mt_extra_more=en nog %d (zie sc3mods.log)
 # ---- added by forcebridge round 3 (machine translation, needs native review)
 # en: Cannot force the bridge: water pipes or subway under an approach
 forcebridge.r_pipes=Brug forceren kan niet: waterleidingen of metro onder een oprit
+forcebridge.r_pipefunds=Brug forceren kan niet: niet genoeg geld om de waterleidingen of metro onder een oprit te verleggen
 # en: Cannot force the bridge: something beside an approach blocks the earthworks
 forcebridge.r_beside=Brug forceren kan niet: iets naast een oprit blokkeert het grondverzet
 # ---- added by sc3lang.py merge (machine translation, needs native review)

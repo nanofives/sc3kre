@@ -161,6 +161,7 @@ forcebridge.r_edge=No se puede forzar el puente: el arrastre sale del mapa
 forcebridge.r_occupied=No se puede forzar el puente: hay un edificio u otra red bajo el tramo
 forcebridge.r_pier=No se puede cruzar aquí: una columna del puente está en el camino
 forcebridge.r_pipes=No se puede forzar el puente: hay tuberías o metro bajo un acceso
+forcebridge.r_pipefunds=No se puede forzar el puente: falta dinero para mover las tuberías o el metro de un acceso
 forcebridge.r_ridge=No se puede forzar el puente: el suelo supera a ambos extremos (Forzar túnel)
 forcebridge.r_udig=No se puede pasar bajo el puente aquí: algo junto al cruce impide mover el terreno
 forcebridge.r_uhigh=No se puede pasar bajo el puente aquí: el suelo está muy alto y la vía tocaría el tablero
