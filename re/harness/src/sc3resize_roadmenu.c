@@ -391,11 +391,78 @@ static DWORD wpv_road(BYTE *path, LONG *st, LONG *en, void **out, LONG *bounds) 
     return r;
 }
 
+/* DIAGSNAP (stream diagpanel, round 2026-12-10; owner: "try to create roads with avenues with diagonals, i ended up with
+ * this" / "or this", verify/round1210/owner_01 and owner_02). The stock drag compute FUN_1000488d lays a drag that is
+ * not along an axis as a straight part from the start (|major| - |minor| cells) and then a 45 degree staircase to the
+ * end: its step loop steps along the larger remaining difference, and alternates x / z steps once both are equal
+ * [CONFIRMED @ SIMNTWRK 0x1000488d, and every point list measured]. Each Avenue / Boulevard row is that same drag one
+ * cell over, so the rows are what a player lays by hand. sc3netmod converts the straight part (AVL / BV), the bend
+ * (DAV bend 1 / 2, DBV stamps bendbv / bendbvm) and the diagonal part (DAV / DBV) only when each part is long enough.
+ * Measured in game 2026-12-10 (verify/diagpanel/RESULTS.md section 1):
+ *   avenue     straight 2: DAV junction stub; 3: DAVTWO, the straight stays two-way (stock 11203 / 11204); 4..6 convert.
+ *              Diagonal 2, 3: the stock 43 / 11203 ladder beside an AVX box; 4 converts.
+ *   boulevard  straight 2: the whole band stays stock (DBV "junctions or ends too close together"); 3, 4: DBV "top
+ *              end: the roads past the band are not an end this package knows", the straight masked to stock
+ *              (DBVTOUCH); 5: BV converts part, stock 29 / 39 / 11204 left at the joint; 6, 8 convert. Diagonal 2, 3:
+ *              stock ladder; 4..6 convert.
+ * Those leftovers are the owner's pictures: two-way yellow lines, plain grey joints, stubs past the corner. So with
+ * Avenue / Boulevard picked, a drag whose straight part is shorter than k_dps_lmin (4 / 6) or whose diagonal part is
+ * shorter than k_dps_dmin (4) is laid as the nearer pure shape: the 45 degree drag through the cursor's projection
+ * ((|dx| + |dz| + 1) / 2 cells each way) when the straight part is not longer than the diagonal part, else the
+ * straight drag along the major axis. Preview, cost label, funds test and build all read the computed rows, so they
+ * follow. Road width, drags along an axis and exact 45 degree drags are unchanged. Multiplayer: the rows are recorded
+ * as built (one netrows record), the other PC replays the cells. Off: SC3RESIZE_DIAGSNAP=0. */
+static int g_dps = 1;
+static const int k_dps_lmin[3] = { 0, 4, 6 }, k_dps_dmin[3] = { 0, 4, 4 };
+static LONG g_dps_last[4] = { -1, -1, -1, -1 };
+static int dps_snap(BYTE *path, int mode, const LONG *st, const LONG *en, LONG *out) {
+    LONG sx = st[0] >> 8, sz = st[1] >> 8, dx = (en[0] >> 8) - sx, dz = (en[1] >> 8) - sz;
+    LONG ax = dx < 0 ? -dx : dx, az = dz < 0 ? -dz : dz, mj = ax > az ? ax : az, mn = ax > az ? az : ax;
+    LONG L = mj - mn, nx, nz, w = 0, h = 0;
+    BYTE *dirt = *(BYTE **)(path + 0x54);
+    if (!g_dps || mode < 1 || mode > 2 || !L || !mn) return 0;
+    if (L >= k_dps_lmin[mode] && mn >= k_dps_dmin[mode]) return 0;
+    if (L <= mn) {   /* the 45 degree drag, clamped to the map (dirt vt+0xa8 / +0xac: cells along x / z, as the stock compute reads them) */
+        LONG t = (ax + az + 1) / 2;
+        __try { w = (LONG)ho_v(dirt, 0xa8, 0, 0, 0, 0, 0, 0); h = (LONG)ho_v(dirt, 0xac, 0, 0, 0, 0, 0, 0); } __except (EXCEPTION_EXECUTE_HANDLER) { w = h = 0; }
+        if (w > 0 && t > (dx < 0 ? sx : w - 1 - sx)) t = dx < 0 ? sx : w - 1 - sx;
+        if (h > 0 && t > (dz < 0 ? sz : h - 1 - sz)) t = dz < 0 ? sz : h - 1 - sz;
+        if (t < 1) return 0;
+        nx = sx + (dx < 0 ? -t : t); nz = sz + (dz < 0 ? -t : t);
+    } else if (ax >= az) { nx = sx + dx; nz = sz; }
+    else { nx = sx; nz = sz + dz; }
+    out[0] = (nx << 8) | (en[0] & 0xff); out[1] = (nz << 8) | (en[1] & 0xff); out[2] = en[2];
+    if (g_rdm_log && (g_dps_last[0] != sx || g_dps_last[1] != sz || g_dps_last[2] != (en[0] >> 8) || g_dps_last[3] != (en[1] >> 8))) {
+        logf("DIAGSNAP> %s drag (%ld,%ld)->(%ld,%ld): straight %ld, diagonal %ld (needs %d / %d): laid as the %s (%ld,%ld)->(%ld,%ld)",
+             rdm_mode_name(0, mode), sx, sz, en[0] >> 8, en[1] >> 8, L, mn, k_dps_lmin[mode], k_dps_dmin[mode],
+             L <= mn ? "45 degree drag" : "straight drag", sx, sz, nx, nz);
+        g_dps_last[0] = sx; g_dps_last[1] = sz; g_dps_last[2] = en[0] >> 8; g_dps_last[3] = en[1] >> 8;
+    }
+    return 1;
+}
+
+/* DIAGSNAP, the avenue's side on a bent drag: the second row goes on the INNER side of the turn (the side the diagonal
+ * part goes to: sign of dz on an x-major drag, of dx on a z-major one). Measured 2026-12-10 (RESULTS.md section 1): with
+ * the second row on the outer side, the bend never converts (straight 4, 5, 6, 8, all four outer directions): DAV
+ * bend 1 / 2 is found at the band's far end, then AVL refuses the straight avenue ("forward end ... is not a U-turn
+ * pair, corner or avlj join", sc3netmod_avl.c avl_end) and DAV leaves the 43 / 11203 ladder ("the straight avenue it
+ * bends into stays two-way (post-AVL)"). On the inner side all four directions convert from straight 4. Straight and
+ * exact 45 degree drags keep the press-point side (round 4). SC3RESIZE_DIAGSNAP=0 turns this off too. */
+static int dps_inner(const LONG *st, const LONG *en, LONG *ox, LONG *oz) {
+    LONG dx = (en[0] >> 8) - (st[0] >> 8), dz = (en[1] >> 8) - (st[1] >> 8);
+    LONG ax = dx < 0 ? -dx : dx, az = dz < 0 ? -dz : dz, nx, nz;
+    if (!g_dps || !ax || !az || ax == az) return 0;
+    if (ax > az) { nx = 0; nz = dz > 0 ? 1 : -1; } else { nx = dx > 0 ? 1 : -1; nz = 0; }
+    if (nx == *ox && nz == *oz) return 0;
+    *ox = nx; *oz = nz;
+    return 1;
+}
+
 /* path vt+0xc: the drag compute */
 static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, void **out, LONG *bounds) {
     DWORD a[4], r;
     BYTE *hl, *dirt;
-    LONG sx, sz, ex, ez, ox, oz, u[6];
+    LONG sx, sz, ex, ez, ox, oz, u[6], dps_e[3];
     int mode = g_rdm_mode, nx = 0, k, i, es, off[2], refused = 0, nrow;
     (void)edx;
     a[0] = (DWORD)st; a[1] = (DWORD)en; a[2] = (DWORD)out; a[3] = (DWORD)bounds;
@@ -404,10 +471,13 @@ static DWORD __fastcall rdm_compute(BYTE *path, void *edx, LONG *st, LONG *en, v
         return wpv_road(path, st, en, out, bounds);
     if (!g_rdm || !mode || !st || !en || !rdm_is_road_path(path))
         return rz_thiscall_ret(path, (void *)g_rdm_cmp_orig, a, 4);
+    if (dps_snap(path, mode, st, en, dps_e)) en = dps_e;   /* DIAGSNAP: a too-short straight / diagonal part */
     es = ho_spanish();
     hl = *(BYTE **)(path + 0x50); dirt = *(BYTE **)(path + 0x54);
     sx = st[0] >> 8; sz = st[1] >> 8; ex = en[0] >> 8; ez = en[1] >> 8;
     rdm_side(st, en, &ox, &oz);
+    if (mode == 1 && dps_inner(st, en, &ox, &oz) && g_rdm_log)   /* DIAGSNAP: a bent avenue's row on the inner side */
+        logf("DIAGSNAP> Avenida drag (%ld,%ld)->(%ld,%ld) bends: second row on the inner side (%ld,%ld)", st[0] >> 8, st[1] >> 8, en[0] >> 8, en[1] >> 8, ox, oz);
     if (mode == 1) { off[0] = 1; nx = 1; } else { off[0] = -1; off[1] = 1; nx = 2; }
     g_rdm_why[0] = 0;
     u[0] = u[1] = 0x7fffffff; u[3] = u[4] = (LONG)0x80000000;
@@ -784,6 +854,7 @@ static void rdm_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_UNTICK", v, sizeof(v))) g_rdm_untick = atoi(v);   /* roadpanel2 */
     if (GetEnvironmentVariableA("SC3RESIZE_ROADPANEL_EMBED", v, sizeof(v))) g_rdm_embed = atoi(v);     /* roadpanel3 */
     if (GetEnvironmentVariableA("SC3RESIZE_WPREVIEW", v, sizeof(v))) g_wpv = atoi(v);                   /* wpreview */
+    if (GetEnvironmentVariableA("SC3RESIZE_DIAGSNAP", v, sizeof(v))) g_dps = atoi(v);                  /* diagpanel */
     tbp_ini();   /* TOOLPANEL: its switches (the panel runs for buildings with ROADMENU off too) */
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
     while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
@@ -825,6 +896,8 @@ static void rdm_install(void) {
     }
     logf("WPREVIEW> %s", g_wpv ? "on: refused rows name their rule, a single road names why its red cells are not built (SC3RESIZE_WPREVIEW=0 off)"
                                 : "off (SC3RESIZE_WPREVIEW=0): rdm_reason only");
+    logf("DIAGSNAP> %s", g_dps ? "on: an Avenue / Boulevard drag with a straight part under 4 / 6 cells or a diagonal part under 4 is laid "
+                                "as the nearer straight or 45 degree drag (SC3RESIZE_DIAGSNAP=0 off)" : "off (SC3RESIZE_DIAGSNAP=0)");
     logf("ROADMENU> on: road width pick (path compute +0xc, road build +0x94), start mode %s, TAB %s, avenue side %s",
          rdm_mode_name(0, g_rdm_mode), g_rdm_tab ? "on" : "off (SC3RESIZE_ROADMENU_TAB=0)",
          g_rdm_centre ? "nearest cell edge to the press point (road tool vtable 0x1002bef8 +0x20 wrapped)" : "screen-right (SC3RESIZE_ROADMENU_SIDE=0)");
