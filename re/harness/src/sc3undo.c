@@ -20,7 +20,11 @@
  *         SC3UNDO_TEST=1: test commands on WM_APP+0x5d0 (wParam 10 = post GZ command lParam, i.e. pick a tool;
  *         11 = log city, name, tool mode, journal; 12 = GZ-event drag from lParam (y << 16 | x); 13 = save the city to
  *         <tmp>	est_<lParam>.sc3) and a log line per paused left click. Driver: re/tools/undo/savecheck.py
- *         SC3UNDO_OPLOG=1: log every op of an entry when it is replayed
+ *         SC3UNDO_OPLOG=1: log every op of an entry when it is replayed (with the occupant's cell, alt and piece id), the
+ *         occupant writes and retiles the game makes during a replay and 15 s after it (SIDE>), and the DirtBag notifier
+ *         state on every vertex write (ALTDIAG>)
+ *         SC3UNDO_TERRAINBATCH=0: replay terrain vertex by vertex and do not re-seat the trees on restored corners (the
+ *         pre-2026-12-10 replay); =2 the LevelTerrain bracket without the re-seat ("TERRAINBATCH + RESEAT" below)
  *         SC3UNDO_TFIX=0: a network terrain fix inside an action clears the history again (the pre-2026-10-21 rule)
  * Build:  re/harness/build_undo.ps1. Ships via mods_launch.exe.
  * Multiplayer (stream mpundo 2026-12-03): in a session the journal is written at sc3mp's apply, per mayor, and undo / redo
@@ -729,6 +733,7 @@ static BYTE *g_jcity;
 static JEntry g_rec;                  /* the action being recorded */
 static volatile int g_recording, g_rec_barrier, g_replaying;
 static int g_oplog;                  /* SC3UNDO_OPLOG=1: log every op of an entry when it is replayed */
+static DWORD g_post_until;            /* UNDOTRACE diagnostic: side writes logged until this tick (SC3UNDO_OPLOG) */
 static int g_rec_tfix, g_tfix_ok = 1; /* network terrain fixes inside the scope; SC3UNDO_TFIX=0 restores the old barrier */
 static int g_pend = -1;              /* entry whose deferred writes are still being collected (tr_finalize) */
 
@@ -784,6 +789,9 @@ static DWORD __fastcall net_retile(void *mgr, void *edx, LONG *box, DWORD mask) 
         if (!fail) { JRetile *r = &e->rt[e->nrt++]; r->mgr = mgr; memcpy(r->box, box, 24); r->mask = mask; }
     }
     a[0] = (DWORD)box; a[1] = mask;
+    if (g_oplog && box && (g_replaying || (g_post_until && GetTickCount() < g_post_until)))
+        logf("SIDE> %s retile box (%ld,%ld)-(%ld,%ld) mask 0x%lX", g_replaying ? "in replay" : "after replay", box[0] >> 8,
+             box[1] >> 8, box[3] >> 8, box[4] >> 8, mask);
     return tc(mgr, g_retile_orig, a, 2);
 }
 
@@ -969,6 +977,23 @@ static void tr_finalize(void) {
     g_pend = -1;
 }
 
+/* UNDOTRACE diagnostic (SC3UNDO_OPLOG=1): occupant writes the GAME makes during a replay (nested inside a journal op or
+   outside one) and in the 15 s after it, i.e. writes no journal op asked for. */
+static int g_jop, g_hookdepth;
+
+static int side_time(void) { return g_oplog && (g_replaying || (g_post_until && GetTickCount() < g_post_until)); }
+static void side_log(const char *what, void *occ, DWORD r) {
+    DWORD cx = 0, cz = 0, alt = 0, id = 0;
+    if (!side_time() || (g_replaying && g_jop && g_hookdepth == 1)) return;
+    __try {
+        vc(occ, 0xbc, 2, (DWORD)&cx, (DWORD)&cz, 0, 0, 0);
+        alt = vc(occ, 0xc0, 0, 0, 0, 0, 0, 0) & 0xff;
+        id = *(DWORD *)((BYTE *)occ + 0x14) & 0xffff;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    logf("SIDE> %s %s occ 0x%08lX cell (%lu,%lu) alt %lu id %lu -> %lu (depth %d, jop %d)", g_replaying ? "in replay" : "after replay",
+         what, (DWORD)occ, cx, cz, alt, id, r & 0xff, g_hookdepth, g_jop);
+}
+
 /* --- recorder wrappers (pass-through unless an action is being recorded) */
 static void *g_occ_ins_orig, *g_occ_rem_orig, *g_zone_set_orig, *g_zone_iset_orig, *g_terrain_fix_orig;
 static void *g_alt_set_orig, *g_alt_rect_orig, *g_zone_rect_orig, *g_zone_irect_orig, *g_water_rect_orig, *g_block_orig;
@@ -977,7 +1002,10 @@ static DWORD __fastcall occ_insert(void *mgr, void *edx, void *occ) {
     DWORD a[1], r;
     (void)edx;
     a[0] = (DWORD)occ;
+    g_hookdepth++;
     r = tc(mgr, g_occ_ins_orig, a, 1);
+    if (occ && side_time()) side_log("Insert", occ, r);
+    g_hookdepth--;
     if (rec_target() && !g_replaying && occ && (r & 0xff)) rec_add(OP_INS, mgr, occ, 0, 0, 0, 0);
     return r;
 }
@@ -987,7 +1015,10 @@ static DWORD __fastcall occ_remove(void *mgr, void *edx, void *occ) {
     (void)edx;
     if (rec) vc(occ, 0x04, 0, 0, 0, 0, 0, 0);            /* keep it alive across the remove */
     a[0] = (DWORD)occ;
+    g_hookdepth++;
+    if (occ && side_time()) side_log("Remove", occ, 1);
     r = tc(mgr, g_occ_rem_orig, a, 1);
+    g_hookdepth--;
     if (rec) {
         if (r & 0xff) rec_add(OP_REM, mgr, occ, 0, 0, 0, 0);
         vc(occ, 0x08, 0, 0, 0, 0, 0, 0);
@@ -1010,6 +1041,12 @@ static DWORD __fastcall alt_set(void *d, void *edx, LONG x, LONG z, DWORD h) {
     int rec = rec_target() && !g_replaying && !g_in_alt_rect;
     (void)edx;
     if (rec) vc(d, 0x4c, 3, (DWORD)x, (DWORD)z, (DWORD)&old, 0, 0);
+    if (g_oplog && (rec || g_replaying)) {   /* UNDOTRACE diagnostic: DirtBag+4 vt+0x20 = terrain updates enabled */
+        DWORD en = 0xff;
+        __try { void *u = (BYTE *)d + 4; en = vc(u, 0x20, 0, 0, 0, 0, 0, 0) & 0xff; }   /* embedded subobject at +4 */ __except (EXCEPTION_EXECUTE_HANDLER) { }
+        logf("ALTDIAG> %s vertex (%ld,%ld) -> %lu, terrain updates %s", g_replaying ? "replay" : "record", x, z, h & 0xff,
+             en == 0xff ? "?" : en ? "enabled" : "LOCKED");
+    }
     a[0] = (DWORD)x; a[1] = (DWORD)z; a[2] = h;
     r = tc(d, g_alt_set_orig, a, 3);
     if (rec) { BYTE now = 0; vc(d, 0x4c, 3, (DWORD)x, (DWORD)z, (DWORD)&now, 0, 0);
@@ -1311,10 +1348,147 @@ static void journal_install(void) {
     }
 }
 
+/* TERRAINBATCH + RESEAT (stream undotrace, round 2026-12-10, verify/undotrace/RESULTS.md). Owner: "undo leave traces of
+ * bridges on the ground" / "same with 3 road". Measured in Berlin (forced Avenue / Boulevard bridge on wooded flat ground,
+ * statues look): after Undo the save is byte-identical to the one before the drag, but thin slivers of bridge art stay drawn
+ * at both ends until a zoom or rotation; the cell map's InvalidateEntireScreen (vt+0x144) and UpdateCitySurfaceAll (vt+0x14c)
+ * do not clear them. The cell records (+4 image offset / +6 image height) of 11 cells around the restored vertices kept the
+ * values of the changed ground; all 11 held trees. The cause and its fix are under RESEAT below (tb_reseat).
+ * TERRAINBATCH: the stock terrain edit SIMDIRT LevelTerrain 0x1000c5d0 (reached here from forcebridge's levelling) calls
+ * ResetChanges (vt+0x138), turns the DirtBag notifier off (object +4, vt+0x1c(0)), writes every vertex, recomputes the
+ * hillshade over the rect +-3 (0x10007010), turns the notifier on and sends one per-cell pass, FUN_10006370(rect, 1):
+ * message 0xE2E6C48E for each cell ChangedByLastOperation [CONFIRMED @ SIMDIRT 0x1000c5d0]. The replay wrote the vertices one
+ * by one with the notifier on (SetVertexAltitude 0x10005df0 refreshes the cells of each vertex at once; measured: 24 of 36
+ * build writes ran with the notifier off, all 36 replay writes with it on). The replay's terrain ops (OP_ALT, OP_WATER) now
+ * run inside the same bracket, then the one pass over the union rect, so the view sees the restored ground once, as after
+ * the stock edit. This alone did NOT clear the slivers (measured, SC3UNDO_TERRAINBATCH=2 = bracket without the re-seat).
+ * Only when the DirtBag vtable and both helpers' first bytes match the shipped SIMDIRT (else as before), and only when the
+ * notifier is on at the start. Off: SC3UNDO_TERRAINBATCH=0 (both parts), =2 (the bracket only, no re-seat). */
+static int g_tbatch = -1;
+typedef struct { BYTE *dirt; LONG x0, z0, x1, z1; int on; JEntry *e; } TBatch;
+static const BYTE k_tb_shade[8] = { 0x8b, 0x44, 0x24, 0x0c, 0x83, 0xec, 0x60, 0x55 };   /* SIMDIRT 0x10007010 */
+static const BYTE k_tb_send[8]  = { 0x83, 0xec, 0x20, 0x53, 0x55, 0x56, 0x57, 0x8b };   /* SIMDIRT 0x10006370 */
+static void tb_begin(JEntry *e, TBatch *b) {
+    HMODULE dm = GetModuleHandleA("SIMDIRT.DLL");
+    int k;
+    memset(b, 0, sizeof(*b));
+    b->e = e;
+    if (g_tbatch < 0) { char v[8]; g_tbatch = GetEnvironmentVariableA("SC3UNDO_TERRAINBATCH", v, sizeof(v)) ? atoi(v) : 1;
+                        logf("TERRAINBATCH> %s", g_tbatch ? "on (replayed terrain refreshed once, as SIMDIRT LevelTerrain)"
+                                                           : "off (SC3UNDO_TERRAINBATCH=0)"); }
+    if (!g_tbatch || !dm) return;
+    for (k = 0; k < e->n; k++) {
+        JOp *o = &e->ops[k];
+        if (o->op != OP_ALT && o->op != OP_WATER) continue;
+        if (!b->dirt) { b->dirt = (BYTE *)o->obj; b->x0 = b->x1 = o->x; b->z0 = b->z1 = o->z; }
+        if ((BYTE *)o->obj != b->dirt) continue;
+        if (o->x < b->x0) b->x0 = o->x; if (o->x > b->x1) b->x1 = o->x;
+        if (o->z < b->z0) b->z0 = o->z; if (o->z > b->z1) b->z1 = o->z;
+    }
+    if (!b->dirt) return;
+    __try {
+        if (*(DWORD *)b->dirt != (DWORD)dm + 0x2046c || memcmp((BYTE *)dm + 0x7010, k_tb_shade, 8) ||
+            memcmp((BYTE *)dm + 0x6370, k_tb_send, 8)) {
+            logf("TERRAINBATCH> SIMDIRT differs from the shipped DLL: terrain replayed vertex by vertex (as before)");
+            b->dirt = NULL; return;
+        }
+        if (!(vc(b->dirt + 4, 0x20, 0, 0, 0, 0, 0, 0) & 0xff)) { b->dirt = NULL; return; }   /* someone holds it off: leave it */
+        vc(b->dirt, 0x138, 0, 0, 0, 0, 0, 0);          /* ResetChanges, as LevelTerrain */
+        vc(b->dirt + 4, 0x1c, 1, 0, 0, 0, 0, 0);        /* notifier off */
+        b->on = 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { b->dirt = NULL; b->on = 0; }
+}
+/* the city view's sprite manager (cISC3CitySpriteManager, SIMSPR vtable 0x100630e4): the cISC3CityViewIso is
+   *(city view + 0xb8), vtable SIMSPR+0x63390 (sc3overscroll's Translate view, verified there 2026-10-06), and holds the
+   manager at +0x150 (+0x158 = the cell map, as sc3overscroll reads it) [measured 2026-12-10 with a pointer scan of the iso
+   object: +0x150 / +0x154 = the manager, +0x158 = the cell map]. Every vtable is checked before use. */
+static BYTE *tb_spritemgr(void) {
+    HMODULE spr = GetModuleHandleA("SIMSPR.DLL");
+    BYTE *v = city_view(), *iso, *sm;
+    if (!v || !spr) return NULL;
+    __try {
+        iso = *(BYTE **)(v + 0xb8);
+        if (!iso || *(DWORD *)iso != (DWORD)spr + 0x63390) return NULL;
+        sm = *(BYTE **)(iso + 0x150);
+        return sm && *(DWORD *)sm == (DWORD)spr + 0x630e4 ? sm : NULL;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return NULL; }
+}
+/* RESEAT (same block). The cells that still kept their raised-ground look after the one refresh (11 of 11 measured in
+   Berlin) all hold trees (SIMGEOM occupant vtable 0x10029bcc): sprites with flag 0x40 draw the ground under them into
+   their own image when they are inserted (SIMSPR ChangeCellAlignedSprite 0x10019899, sc3_spr_draw_terrain_under), and the
+   cell map keeps the image offset and height from that moment (cell record +4 / +6, written by Insert 0x10007b4d from sprite
+   vt+0x14). The build lowered or raised a corner and then cleared the tree on it; the reversed replay puts the tree back
+   first, on the changed ground, and restores the corner after it, so the tree keeps the image of the wrong ground (a tree
+   the action never touched, standing on a changed corner, too). A zoom or rotation rebuilds every sprite, which is why it
+   cleared the slivers. So every surface occupant on a cell touching a restored vertex is re-seated once at the end:
+   sprite manager vt+0x54 RemoveAndInsertCellAlignedSprites(occ, occ) (0x10019830: Remove vt+0x50 then Insert vt+0x4c of the
+   first argument, inside city vt+0x240 / +0x244), the view's own remove-and-insert. Nothing in the city changes. */
+static int tb_reseat(TBatch *b) {
+    BYTE *city = city_get(), *sm = tb_spritemgr();
+    void *om, *seen[512];
+    int ns = 0, n = 0, i, k, c;
+    LONG x, z;
+    if (!city || !sm) { logf("TERRAINBATCH> no city view sprite manager: sprites not re-seated"); return -1; }
+    __try { om = (void *)vc(city, 0x11c, 0, 0, 0, 0, 0, 0); } __except (EXCEPTION_EXECUTE_HANDLER) { om = NULL; }
+    if (!om) return -1;
+    for (k = 0; k < b->e->n; k++)                      /* the 4 cells around every restored vertex */
+        for (c = 0; c < 4; c++) {
+            JOp *o = &b->e->ops[k];
+            void *occ = NULL;
+            if ((o->op != OP_ALT && o->op != OP_WATER) || (BYTE *)o->obj != b->dirt) break;
+            x = o->x - 1 + (c & 1); z = o->z - 1 + (c >> 1);
+            if (x < 0 || z < 0) continue;
+            __try {
+                if (!(vc(om, 0x7c, 3, (DWORD)x, (DWORD)z, (DWORD)&occ, 0, 0) & 0xff) || !occ) continue;
+                for (i = 0; i < ns && seen[i] != occ; i++) ;
+                if (i == ns) {
+                    void *inst;
+                    if (ns < 512) seen[ns++] = occ;
+                    /* only sprites that bake the ground in (the 0x10019899 test: occupant vt+0xa4(view id, manager
+                       +0xd4), sprite vt+0x20 & 0x40); re-seating the bridge pieces as well redrew their railing parts in
+                       another order on Redo (measured: ~100 px off a rebuild at the start ramp) */
+                    inst = (void *)vc(occ, 0xa4, 1, *(DWORD *)(sm + 0xd4), 0, 0, 0, 0);
+                    if (inst && (vc(inst, 0x20, 0, 0, 0, 0, 0, 0) & 0x40)) {
+                        vc(sm, 0x54, 2, (DWORD)occ, (DWORD)occ, 0, 0, 0);
+                        n++;
+                    }
+                }
+                vc(occ, 0x08, 0, 0, 0, 0, 0, 0);            /* the lookup's reference */
+            } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        }
+    return n;
+}
+static void tb_end(TBatch *b) {
+    HMODULE dm = GetModuleHandleA("SIMDIRT.DLL");
+    LONG rx0, rz0, rx1, rz1, nx, nz;
+    DWORD a[5];
+    int nre = -2;
+    if (!b->on) return;
+    b->on = 0;
+    __try {
+        nx = (LONG)vc(b->dirt, 0xb0, 0, 0, 0, 0, 0, 0);   /* VertexCountX / Z */
+        nz = (LONG)vc(b->dirt, 0xb4, 0, 0, 0, 0, 0, 0);
+        rx0 = b->x0 < 3 ? 0 : b->x0 - 3; rz0 = b->z0 < 3 ? 0 : b->z0 - 3;
+        rx1 = b->x1 + 3 > nx - 1 ? nx - 1 : b->x1 + 3; rz1 = b->z1 + 3 > nz - 1 ? nz - 1 : b->z1 + 3;
+        a[0] = (DWORD)rx0; a[1] = (DWORD)rz0; a[2] = (DWORD)rx1; a[3] = (DWORD)rz1;
+        tc(b->dirt, (BYTE *)dm + 0x7010, a, 4);                   /* hillshade over the rect */
+        vc(b->dirt + 4, 0x1c, 1, 1, 0, 0, 0, 0);                  /* notifier on */
+        a[0] = (DWORD)rx0; a[1] = (DWORD)rz0; a[2] = (DWORD)(rx1 - 1); a[3] = (DWORD)(rz1 - 1); a[4] = 1;
+        tc(b->dirt, (BYTE *)dm + 0x6370, a, 5);                   /* one per-cell pass: 0xE2E6C48E per changed cell */
+        if (g_tbatch != 2) nre = tb_reseat(b);                     /* RESEAT; SC3UNDO_TERRAINBATCH=2: refresh only */
+        logf("TERRAINBATCH> vertices (%ld,%ld)-(%ld,%ld) refreshed once over (%ld,%ld)-(%ld,%ld), %d sprite(s) re-seated",
+             b->x0, b->z0, b->x1, b->z1, rx0, rz0, rx1, rz1, nre);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        logf("TERRAINBATCH> fault 0x%08lX in the refresh", GetExceptionCode());
+        __try { vc(b->dirt + 4, 0x1c, 1, 1, 0, 0, 0, 0); } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    }
+}
+
 /* replay entry i backwards (undo) or forwards (redo) */
 static int j_apply(int i, int forward) {
     JEntry *e = &g_j[i];
     int k, bad = 0;
+    TBatch tb;
     DWORD t0 = GetTickCount();
     if (forward && e->money && !(vc(e->budget, 0x14, 1, e->money, 0, 0, 0, 0) & 0xff)) {
         logf("REDO> not enough funds for $%lu", e->money);
@@ -1322,9 +1496,17 @@ static int j_apply(int i, int forward) {
     }
     g_replaying = 1;
     city_hold(1);
-    if (g_oplog) for (k = 0; k < e->n; k++)
-        logf("OPLOG> %d op %d obj 0x%08lX occ 0x%08lX (%d,%d) %02X -> %02X", k, e->ops[k].op, (DWORD)e->ops[k].obj,
-             (DWORD)e->ops[k].occ, e->ops[k].x, e->ops[k].z, e->ops[k].old, e->ops[k].neu);
+    if (g_oplog) for (k = 0; k < e->n; k++) {
+        DWORD cx = 0, cz = 0, alt = 0, id = 0;
+        if (e->ops[k].occ) __try {   /* occupant cell (vt+0xbc GetLocationInCellCoords), alt (vt+0xc0), piece id (+0x14) */
+            vc(e->ops[k].occ, 0xbc, 2, (DWORD)&cx, (DWORD)&cz, 0, 0, 0);
+            alt = vc(e->ops[k].occ, 0xc0, 0, 0, 0, 0, 0, 0) & 0xff;
+            id = *(DWORD *)((BYTE *)e->ops[k].occ + 0x14) & 0xffff;
+        } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        logf("OPLOG> %d op %d obj 0x%08lX occ 0x%08lX (%d,%d) %02X -> %02X  cell (%lu,%lu) alt %lu id %lu", k, e->ops[k].op,
+             (DWORD)e->ops[k].obj, (DWORD)e->ops[k].occ, e->ops[k].x, e->ops[k].z, e->ops[k].old, e->ops[k].neu, cx, cz, alt, id);
+    }
+    tb_begin(e, &tb);                                   /* TERRAINBATCH */
     for (k = 0; k < e->n; k++) {
         JOp *o = &e->ops[forward ? k : e->n - 1 - k];
         __try {
@@ -1348,10 +1530,13 @@ static int j_apply(int i, int forward) {
                     void *inst = (void *)vc(o->occ, 0xa0, 0, 0, 0, 0, 0, 0);
                     if (inst && !IsBadReadPtr(inst, 8)) vc(inst, 0x28, 1, 0, 0, 0, 0, 0);
                 }
+                g_jop = 1;
                 if (!(vc(o->obj, insert ? 0x3c : 0x48, 1, (DWORD)o->occ, 0, 0, 0, 0) & 0xff)) bad++;
+                g_jop = 0;
             }
         } __except (EXCEPTION_EXECUTE_HANDLER) { bad++; }
     }
+    tb_end(&tb);                                        /* TERRAINBATCH: the one refresh, after every op */
     /* after every piece is back (or gone again): retile what the action retiled, then the traffic grid bytes */
     for (k = 0; k < e->nrt && g_retile_replay; k++) {
         __try { vc(e->rt[k].mgr, 0xb0, 2, (DWORD)e->rt[k].box, e->rt[k].mask, 0, 0, 0); }
@@ -1363,6 +1548,8 @@ static int j_apply(int i, int forward) {
     if (e->ncache) logf("CACHE> %d of %d lookup-cache key(s) %s", cache_apply(e, forward), e->ncache, forward ? "put back" : "erased");
     city_hold(0);
     g_replaying = 0;
+    g_jop = 0;
+    if (g_oplog) g_post_until = GetTickCount() + 15000;
     if (!forward && e->money) vc(e->budget, 0x18, 1, e->money, 0, 0, 0, 0);
     logf("%s> entry %d (%s): %d op(s), %d failed, $%lu %s, %lu ms", forward ? "REDO" : "UNDO", i + 1, e->tool, e->n, bad,
          e->money, forward ? "charged" : "refunded", GetTickCount() - t0);
