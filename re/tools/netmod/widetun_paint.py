@@ -66,11 +66,19 @@ BAR_H = 7.0          # median barrier height (Boulevard middle)
 # slot 0 at zoom 4, crown of the mouth e ~ 20..22, ring crown ~ 31), a thick ring standing in front of the wall, and
 # every surface textured from the stock frames of the same zoom (see Look), then quantised to the stock palette.
 GEOM = {
-    "clean": dict(H_WALL=39.0, H_COPE=2.0, A_END=0.13, H_OPEN=27.0, E_SPRING=10.0, BAND_V=0.085, BAND_E=4.0,
+    "clean": dict(H_WALL=39.0, H_COPE=2.0, COPE_OUT=0.03, A_END=0.13, H_OPEN=27.0, E_SPRING=10.0, BAND_V=0.085, BAND_E=4.0,
                   RING_OUT=0.0),
-    "stock": dict(H_WALL=33.0, H_COPE=1.5, A_END=0.22, H_OPEN=24.0, E_SPRING=8.0, BAND_V=0.16, BAND_E=7.5,
-                  RING_OUT=0.035),
+    "stock21": dict(H_WALL=33.0, H_COPE=1.5, COPE_OUT=0.03, A_END=0.22, H_OPEN=24.0, E_SPRING=8.0, BAND_V=0.16,
+                    BAND_E=7.5, RING_OUT=0.035, STRIP=False),
+    # tunnel_twin 2.2 (stream tunstrip, owner 2026-12-11): the 2.1 look without the light grey ledge: the headwall ends
+    # at the box top and the game's light strip is painted on the top surface (stock 64: a cream line along v at
+    # u 0.56 .. 0.61, 0.06 .. 0.11 behind the front edge, v 0.075 .. 0.925 of the cell)
+    "stock": dict(H_WALL=31.5, H_COPE=0.0, COPE_OUT=0.0, A_END=0.22, H_OPEN=24.0, E_SPRING=8.0, BAND_V=0.16,
+                  BAND_E=7.5, RING_OUT=0.035, STRIP=True),
 }
+STOCK_LOOKS = ("stock", "stock21")
+STRIP_U0, STRIP_U1 = 0.06, 0.11     # strip distance behind the headwall front edge (stock 64: 0.56..0.61 over 0.5)
+STRIP_V_END = 0.075                 # the strip stops this far from each end of the run
 LOOK = None
 
 
@@ -81,6 +89,8 @@ def use_look(look):
         raise SystemExit("unknown look %r (stock | clean)" % look)
     LOOK = look
     globals().update(GEOM[look])
+    globals().setdefault("STRIP", False)
+    globals()["STRIP"] = GEOM[look].get("STRIP", False)
 
 
 use_look("stock")
@@ -173,6 +183,27 @@ class Tex:
         vv = 0.03 + 0.94 * np.mod(v, 1.0)
         c, a = self._sample(self.p64, z, uu, vv, np.full_like(uu, H_TOP))
         return c
+
+    def top_profile(self, z):
+        """-> (us, colours per u, strip colour): stock 64 slot 0's top at zoom z, u 0.5 .. 1, median over v 0.25 .. 0.75
+        with the stock strip rows (u 0.55 .. 0.625) bridged; the strip colour is read at zoom 4 (lit pixels of the
+        strip)"""
+        k = ("topprof", z)
+        if k not in self.cache:
+            us = np.linspace(0.5, 1.0, 51)
+            vs = np.linspace(0.25, 0.75, 11)
+            U, V = np.meshgrid(us, vs)
+            c, a = self._sample(self.p64, z, U, V, np.full_like(U, H_TOP))
+            prof = np.median(c, axis=0)
+            bad = (us >= 0.545) & (us <= 0.625)
+            for ch in range(3):
+                prof[bad, ch] = np.interp(us[bad], us[~bad], prof[~bad, ch])
+            U, V = np.meshgrid(np.linspace(0.565, 0.605, 9), np.linspace(0.2, 0.8, 25))
+            c, a = self._sample(self.p64, 4, U, V, np.full_like(U, H_TOP))
+            c = c.reshape(-1, 3)
+            lit = c[c.mean(-1) > 185]
+            self.cache[k] = (us, prof, lit.mean(0) if len(lit) else np.array([213.0, 210.0, 180.0]))
+        return self.cache[k]
 
     def road(self, z, u, vp):
         """road 29 at across-position vp (0..1 of its own profile) and along-position u"""
@@ -384,17 +415,20 @@ def scene(N, style="single"):
     # headwall: front face with the opening, back face above the box top, top, coping
     P.append(Prim("u", UF, lambda v, e: (v >= 0) & (v <= N) & (e >= 0) & (e <= H_WALL) & ~om(v, e, N), "facade",
                   (-1, 0, 0)))
-    P.append(Prim("u", UF - COPE_OUT, lambda v, e: (v >= 0) & (v <= N) & (e >= H_WALL - H_COPE) & (e <= H_WALL),
-                  "cope", (-1, 0, 0)))
+    if H_COPE > 0:
+        P.append(Prim("u", UF - COPE_OUT, lambda v, e: (v >= 0) & (v <= N) & (e >= H_WALL - H_COPE) & (e <= H_WALL),
+                      "cope", (-1, 0, 0)))
     P.append(Prim("h", H_WALL, lambda u, v: (u >= UF - COPE_OUT) & (u <= UB) & (v >= 0) & (v <= N), "copetop",
                   (0, 0, 1)))
-    P.append(Prim("u", UB, lambda v, e: (v >= 0) & (v <= N) & (e >= H_TOP) & (e <= H_WALL), "facade", (1, 0, 0)))
+    if H_WALL > H_TOP:
+        P.append(Prim("u", UB, lambda v, e: (v >= 0) & (v <= N) & (e >= H_TOP) & (e <= H_WALL), "facade", (1, 0, 0)))
     # box top behind the headwall, outer end walls, the back (buried in the hill: transparent from behind)
     P.append(Prim("h", H_TOP, lambda u, v: (u >= UB) & (u <= 1) & (v >= 0) & (v <= N), "top", (0, 0, 1)))
     for c, n in ((0.0, (0, -1, 0)), (float(N), (0, 1, 0))):
         P.append(Prim("v", c, lambda u, e: (u >= UF) & (u <= 1) & (e >= 0) & (e <= H_TOP), "endwall", n))
-        P.append(Prim("v", c, lambda u, e: (u >= UF - COPE_OUT) & (u <= UB) & (e >= H_TOP) & (e <= H_WALL),
-                      "endwall", n))
+        if H_WALL > H_TOP:
+            P.append(Prim("v", c, lambda u, e: (u >= UF - COPE_OUT) & (u <= UB) & (e >= H_TOP) & (e <= H_WALL),
+                          "endwall", n))
     P.append(Prim("u", 1.0, lambda v, e: (v >= 0) & (v <= N) & (e >= 0) & (e <= H_TOP), "back", (1, 0, 0)))
     # the stone ring standing RING_OUT in front of the headwall (stock look; the stock ring is a deep barrel)
     u_in = UF - RING_OUT
@@ -483,7 +517,7 @@ def render_cell(N, k, z, r, style="single", tex=None, white=None):
     tex = tex or Tex()
     white = white if white is not None else _paint_white(tex, z)
     fp = floor_plan(N)
-    look = _look_for(tex) if LOOK == "stock" else None
+    look = _look_for(tex) if LOOK in STOCK_LOOKS else None
     drop = np.zeros(X.shape, bool)
     # view-space facing of each prim, for a simple screen-fixed shade (stock portals are lit the same in both
     # front slots: 64 slot 0 and slot 1 are mirror images)
@@ -497,7 +531,7 @@ def render_cell(N, k, z, r, style="single", tex=None, white=None):
             nu, nvv = nvv, -nu
         shade = 1.0 if p.normal[2] else (1.04 if nu < 0 else 0.9)
         m = p.mat
-        if LOOK == "stock":
+        if LOOK in STOCK_LOOKS:
             c, cv, dr = _stock_mat(look, tex, z, p, u, v, e, front, N, fp, style)
             if dr is not None:
                 d_ = np.zeros(X.shape, bool)
@@ -641,7 +675,9 @@ def _stock_mat(look, tex, z, p, u, v, e, front, N, fp, style):
         return _ring_colour(look, z, v, e, N, np.zeros((n, 3)), style, gate=False), 2, None
     if m == "cope":
         return look.ring_body[None, :] * 1.05 * look.grain_at(z, v, e, 0.6)[:, None], 2, None
-    if m in ("copetop", "wingtop"):
+    if m in ("copetop", "top") and STRIP:
+        return _strip_top(look, tex, z, u, v, N), 2, None
+    if m == "wingtop" or (m == "copetop"):
         return look.ring_light[None, :] * look.grain_at(z, v + u, u * 32.0, 0.6)[:, None], 2, None
     if m == "top":
         return tex.top(z, u, v), 2, None
@@ -660,6 +696,16 @@ def _stock_mat(look, tex, z, p, u, v, e, front, N, fp, style):
         c = np.tile(look.ring_light if m == "bartop" else look.ring_body, (n, 1))
         return _dim_inside_stock(look, c, u), 1, None
     return np.tile(np.array([255.0, 0.0, 0.0]), (n, 1)), 0, None
+
+
+def _strip_top(look, tex, z, u, v, N):
+    """the box top as one surface from the headwall front edge back (no ledge): the stock top's colour profile along
+    u (median over v, the stock strip rows bridged), then the stock light strip along the whole run"""
+    us, prof, scol = tex.top_profile(z)
+    uu = 0.5 + 0.5 * np.clip((u - UF) / (1.0 - UF), 0, 1)
+    c = np.stack([np.interp(uu, us, prof[:, k]) for k in range(3)], -1)
+    on = (u >= UF + STRIP_U0) & (u <= UF + STRIP_U1) & (v >= STRIP_V_END) & (v <= N - STRIP_V_END)
+    return np.where(on[:, None], scol[None, :], c)
 
 
 def _dim_inside_stock(look, c, u):
