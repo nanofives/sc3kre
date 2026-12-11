@@ -584,7 +584,9 @@ static int bvbs_capped(BvPass *p, int c, int w0) {
     return 1;
 }
 /* stream bvdeck: OWB, the one-way decision for the end whose ramp column is rc (st = the step toward the bridge) */
-static int bvb_ow(BvPass *p, int rc, int st, int w0) {
+static int owload_on(void);                                 /* stream owload (sc3netmod_spbridge.c) */
+static void owload_note(const char *what, int x, int z);
+static int bvb_ow(BvPass *p, int rc, int st, int w0, int conv) {
     BYTE *mgr = (BYTE *)g_rb_mgr;
     void *lay;
     int W, H, n, k, c, ok, sax = p->axis ? 2 : 1;
@@ -593,8 +595,9 @@ static int bvb_ow(BvPass *p, int rc, int st, int w0) {
     W = (*(int *)(mgr + 0x5c) >> 8) + 1; H = (*(int *)(mgr + 0x60) >> 8) + 1;
     if (g_bv_inload) {
         for (k = 0; k < 3; k++)
-            if (!owb_ramp_holds(mgr, bv_rx(p->axis, rc, w0 + k), bv_rz(p->axis, rc, w0 + k))) return 0;
-        return 1;
+            if (!owb_ramp_holds(mgr, bv_rx(p->axis, rc, w0 + k), bv_rz(p->axis, rc, w0 + k))) break;
+        if (k == 3) return 1;
+        if (!conv || !owload_on()) return 0;                   /* stream owload: an end accepted in merge mode: edit rule */
     }
     if (!owb_capable(mgr, bv_rx(p->axis, rc, w0), bv_rz(p->axis, rc, w0), sax, 3)) return 0;
     for (n = 1; n <= AVB_MAXSPAN; n++) {                       /* the far ramp column */
@@ -619,6 +622,8 @@ static int bvb_ow(BvPass *p, int rc, int st, int w0) {
     g_owb_depth++;
     ok = bv_takes(mgr, bv_rx(p->axis, c, w0 + 1), bv_rz(p->axis, c, w0 + 1));
     g_owb_depth--;
+    if (ok && g_bv_inload)                                     /* stream owload */
+        owload_note("boulevard", bv_rx(p->axis, rc, w0), bv_rz(p->axis, rc, w0));
     return ok;
 }
 static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
@@ -631,7 +636,7 @@ static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
         return 0;
     }
     if (bv_road(p, c, w0 - 1) || bv_road(p, c, w0 + 3)) return 0;      /* a junction on the transition column */
-    p->bvow[e] = bvb_ow(p, se + st, st, w0);                            /* stream bvdeck: OWB */
+    p->bvow[e] = bvb_ow(p, se + st, st, w0, 0);                         /* stream bvdeck: OWB */
     if (g_bv_inload && !(bvb_id(p, c, w0) == g_bvb[e ? 1 : 0] && bvb_id(p, c, w0 + 2) == g_bvb[e ? 0 : 1] &&
                          bvb_id(p, c, w0 + 1) == g_bvb[2]) &&
         !bvbs_capped(p, c, w0) && !p->bvow[e]) {                   /* stream bridgeends2: BVBSHORT's cap column */
@@ -641,6 +646,7 @@ static int bvb_end(BvPass *p, int se, int st, int w0, int e, int *ktr) {
                  "road edit there converts it)", p->axis, w0, se + st);
         return 0;
     }
+    if (g_bv_inload && !p->bvow[e] && bvb_ow(p, se + st, st, w0, 1)) p->bvow[e] = 1;   /* stream owload */
     *ktr = c;
     return 1;
 }
