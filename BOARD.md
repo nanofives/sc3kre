@@ -15,6 +15,21 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Round 2026-12-11: owner review of 12-10 (merged on main, NOT released)
+
+Brief: `re/sessions/ROUND_2026-12-11_owner_review.md`. All merged and pushed; main builds in `dev\mergecheck`.
+
+| stream | items | change (off switch) | results |
+|---|---|---|---|
+| postfix | post 1, 6, 7 | `verify/postfix/simtropolis_post_1210b.html` (one What's new section, picture 01 remade, 11 dropped); local only | `verify/postfix/RESULTS.md` |
+| panelcost | 2, partly red cost | X centred, floating width per language, PARTCOST on all 6 cost slots (`SC3RESIZE_PARTCOST=0`) | `verify/panelcost/RESULTS.md` |
+| mpunder | MP avenue under bridges | MPUNDER (`SC3NETMOD_MPUNDER=0`), all-red row under a deck builds | `verify/mpunder/RESULTS.md` |
+| tunart | 5 | tunnel_twin 2.1.0 art from the stock portal's textures | `verify/tunart/RESULTS.md` |
+| bvdeck | 3, 4, one-piece lanes | OWDECK one-way forms 43000..44412, slope twins 33612..33615 with trees, derived packages 0.2.0 (+29 MB) | `verify/bvdeck/RESULTS.md` |
+| matunder | material looks, arch / long forms | 7 `*_under` packages 40000..42973 (6 into extras per look, `bridge_underpass_forms` +52 MB), MUBVX, SPBXB | `verify/matunder/RESULTS.md` |
+
+Release: ship `extras` as a second GitHub asset (the 12-10 zip was 156 MB under the 2 GiB limit). Open owner calls: deck trees, rollout on next edit, crossings under one-way decks (new grant), boulevard_slopes 27108..27111 lanes, `bridge_underpass_forms` main or add-on, matunder cuts, tunnel ledge, white lines in tunnels.
+
 ## Released 2026-12-10: `sc3mods-2026-12-10` (GitHub + LAN)
 
 GitHub https://github.com/nanofives/sc3kre/releases/tag/sc3mods-2026-12-10 (target 38d92751, zip 1,991,793,109 bytes, sha256 0205bc3d...677c82f3; 12-09 marked superseded). LAN label 2026-12-10, 268 of 268 files verified; `stage/release` = 12-10 (old: `stage/release_1209_old`). Record: `verify/mods_release_1210/RESULTS.md`. The zip is 156 MB under GitHub's 2 GiB asset limit: next release should ship `extras` as a second asset.
