@@ -690,11 +690,12 @@ def write_manifest(pack_name, pack, variants, lines):
     }
     if OW_LANES.get(pack_name):                                    # stream bvdeck
         man["lanes"] = OW_LANES[pack_name]
-        man["version"] = "0.2.0"
+        man["version"] = "0.2.1"                                  # 0.2.1: stream decknotree
         man["author"] += "; stream bvdeck (round 2026-12-11)"
         man["description"] += (" 0.2.0 (stream bvdeck): one-way forms %d.. (2 lanes each way on an avenue bridge, 3 on a "
                                "boulevard bridge, with the flat boulevard's markings and median) where the land ends "
                                "convert one-way." % OW_ID0[P["block"]])
+        man["description"] += " 0.2.1 (stream decknotree, round 2026-12-11, owner: \"don't put trees on avenues on bridges\"): the boulevard middle deck forms are grass only, no trees (the slope cells on land before a bridge keep theirs)."
     json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%s: %d variants, %d spb lines, %d bridge edits -> %s" % (pack_name, len(variants), len(lines),
                                                                     len(bridges), pack), flush=True)
