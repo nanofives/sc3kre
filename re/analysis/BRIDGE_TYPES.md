@@ -196,8 +196,9 @@ row) and AVB / BVB merged the land lanes into those slots.
 - ONE-WAY forms, 5 per one-piece piece (grant 43000..44499; bridge_onepiece 43000 + 5 slot + kind, derived packages in
   their own blocks): avenue row A / B (masks 4 / 5, art of masks 1 / 2), boulevard outer row A / B (6 / 7:
   `bvdeck_art.outer`, 20700's divider sampled at the same deck point), boulevard middle (8: `bvdeck_art.middle` /
-  `trees`, 20701's lines and grass at deck height, its trees in layer 1 raised to the deck; grass only on the tower
-  cells and arch spans). Lanes `owlanes.py`: masks 4..7 both lanes one way (curb slot = the stock lane, median slot =
+  `trees`, 20701's lines and grass at deck height; since decknotree (2026-12-11, owner "don't put trees on avenues on
+  bridges") grass only on every piece, `bvdeck_art.TREES = [False]`; bvdeck's raised trees stay available behind that
+  switch). The land slope twins 33612..33615 keep their trees. Lanes `owlanes.py`: masks 4..7 both lanes one way (curb slot = the stock lane, median slot =
   it reversed), mask 8 the third lanes at z 14 / 241; curve shapes 44400..44412. Offline: 1,638 compiles in 7
   languages, 60 + 32 seam checks (`owlanes_seams.py`) with 0 problems.
 - AVB end kind 12 / BVB `bvow`: chosen on an edit when `owb_capable` (2 / 3 twin runs, every cell with its one-way

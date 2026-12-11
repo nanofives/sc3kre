@@ -46,7 +46,7 @@ from PIL import Image  # noqa: E402
 import netart  # noqa: E402
 
 PACKAGE = "bridge_viaduct"
-VERSION = "0.2.0"                  # 0.2.0: stream bvdeck one-way forms
+VERSION = "0.2.1"                  # 0.2.0: stream bvdeck one-way forms; 0.2.1: decknotree, no deck trees
 ID0 = 31800
 FORM0 = 31810
 # id slot order: NEVER reorder (31800 + index); the one-piece forms follow at FORM0 + 3 * index + mask - 1
@@ -314,6 +314,7 @@ def build(pack, zooms=range(5)):
     man["description"] += (" 0.2.0 (stream bvdeck): one-way forms %d.. (2 lanes each way on an avenue viaduct, 3 on a "
                            "boulevard viaduct, with the flat boulevard's markings and median) where the land ends of "
                            "the parallel viaducts convert one-way." % OW_ID0)
+    man["description"] += " 0.2.1 (stream decknotree, round 2026-12-11, owner: \"don't put trees on avenues on bridges\"): the boulevard middle deck forms are grass only, no trees (the slope cells on land before a bridge keep theirs)."
     json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%d variants, %d spb lines, %d bridge edits -> %s" % (len(variants), len(lines), len(bridges), pack))
 

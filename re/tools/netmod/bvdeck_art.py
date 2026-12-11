@@ -15,7 +15,8 @@ between solid lines with two trees in layer 1. This module takes those from the 
       the land line (lanelines.white): same footprint, same dash phase (the land's dashes are world-phased).
   middle(img, LT, pid, axis, z, r, hfn, land)  the middle row: the deck's two median lines go (lane asphalt), then every
       deck-surface pixel whose 20701 point is NOT lane asphalt (the two solid lines, the grass) takes 20701's pixel.
-  trees(...) 20701's layer 1 (the median trees), each tree raised by the deck height under its foot.
+  trees(...) 20701's layer 1 (the median trees), each tree raised by the deck height under its foot. Not used since
+      decknotree (2026-12-11, owner: no trees on avenues on bridges): TREES = [False], the deck median is grass only.
 
 Sampling: a deck pixel shows the deck point (lu, lv) of slot r at height e (spbridge_art.deck_point). The land piece's
 frame f = (r + k) & 3 shows its local point rot_back((lu, lv), k) at the same tile position (su, sv) at height 0, so
@@ -244,7 +245,7 @@ def trees(axis, z, r, hfn, base=None):
 
 # ------------------------------------------------------------------------------------------ forms and preview
 
-TREES = [True]                     # False: grass median without trees (owner call)
+TREES = [False]                    # owner 2026-12-11 "don't put trees on avenues on bridges": deck middle row = grass only
 # pieces whose middle form gets grass but no trees (offline sheets 2026-12-10, zoom 3 / 4, 4 views): the towers (the
 # trees stood between the legs, in front of the arches) and the arch spans and pylons (the trees grew into the trusses)
 NO_TREES = {83, 11275, 11300, 16049, 18057, 18058, 18059, 18060, 18061, 18062, 18063, 18064, 18065, 18066, 18067, 18068}

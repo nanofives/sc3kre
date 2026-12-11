@@ -1217,7 +1217,7 @@ def build_piece(pid, axis, mask, frames0, frames1):
 # --------------------------------------------------------------------------------------------- package build
 
 PACKAGE = "bridge_onepiece"
-VERSION = "0.5.0"
+VERSION = "0.5.1"                  # 0.5.1: stream decknotree, no trees on the boulevard middle deck
 NAME = {"*": "Bridge deck, one piece with its twin", "ENGLISH": "Tablero de puente unido al de al lado"}
 OW_NAME = {"av": {"*": "Bridge deck, one piece, one way", "ENGLISH": "Tablero de puente unido, sentido único"},
            "bv": {"*": "Boulevard bridge deck, one piece", "ENGLISH": "Tablero de puente de bulevar unido"}}
@@ -1256,6 +1256,7 @@ OW_PACKAGE_NOTE = (" 0.5.0 (stream bvdeck, round 2026-12-11): one-way forms 4300
                    "with its grass median and trees), lanes 2 each way on avenue rows, 3 on a boulevard (owlanes.py); "
                    "SPB writes them only on bridges whose land ends both convert one-way (AVB / BVB one-way mode), else "
                    "the forms above, unchanged.")
+DNT_NOTE = " 0.5.1 (stream decknotree, round 2026-12-11, owner: \"don't put trees on avenues on bridges\"): the boulevard middle deck forms are grass only, no trees (the slope cells on land before a bridge keep theirs)."
 
 
 def ow_variant_id(index, kind):
@@ -1381,7 +1382,7 @@ def build(pack, only=None, zooms=range(5), ow=True):
     }
     if ow_lanes:
         man["lanes"] = ow_lanes
-        man["description"] += OW_PACKAGE_NOTE
+        man["description"] += OW_PACKAGE_NOTE + DNT_NOTE
         man["author"] += "; stream bvdeck (round 2026-12-11)"
     json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%d variants, %d lines -> %s" % (len(variants), len(lines), pack))

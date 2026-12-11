@@ -250,7 +250,7 @@ def onepiece_entries(family):
 
 
 OW_ID0 = 43300                     # stream bvdeck: grant 43000..44499, block 43300 + 100 slot (NETPACK.md 11)
-OW_VERSION = "0.2.0"
+OW_VERSION = "0.2.1"               # 0.2.1: stream decknotree, no trees on the boulevard middle deck
 
 
 def ow_id(variant, k, kind):
@@ -382,6 +382,7 @@ def build(variant, out_root, zooms=range(5), art=True):
                            "boulevard's dashed divider, boulevard middle with its median), 2 lanes each way on an avenue "
                            "bridge and 3 on a boulevard bridge whose land ends convert one-way; others keep the forms above."
                            % (OW_ID0 + BLOCK * variant["slot"]))
+    man["description"] += " 0.2.1 (stream decknotree, round 2026-12-11, owner: \"don't put trees on avenues on bridges\"): the boulevard middle deck forms are grass only, no trees (the slope cells on land before a bridge keep theirs)."
     json.dump(man, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
     print("%s: %d variants, %d spb lines -> %s" % (variant["key"], len(variants), len(lines), pack), flush=True)
     return pack
