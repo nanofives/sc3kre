@@ -15,7 +15,11 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
-## Round 2026-12-11: owner review of 12-10 (merged on main, NOT released)
+## Released 2026-12-11: `sc3mods-2026-12-11` (GitHub + LAN)
+
+GitHub https://github.com/nanofives/sc3kre/releases/tag/sc3mods-2026-12-11 (target 55473c73), THREE assets: main zip 331,240,130 bytes, extras_1 1,249,756,567 (long / suspension material looks), extras_2 1,214,540,389 (arch looks, viaduct, avenue_underpass_more); digests match. 12-10 marked superseded. LAN label 2026-12-11, 357 of 357 files verified; `stage/release` = 12-11 (old: `stage/release_1210_old`). Record: `verify/mods_release_1211/RESULTS.md`. Also merged after the brief table: tunstrip (tunnel_twin 2.2.0), owload (OWLOAD convert at load), decknotree (grass-only decks).
+
+## Round 2026-12-11: owner review of 12-10 (released in sc3mods-2026-12-11)
 
 Brief: `re/sessions/ROUND_2026-12-11_owner_review.md`. All merged and pushed; main builds in `dev\mergecheck`.
 
