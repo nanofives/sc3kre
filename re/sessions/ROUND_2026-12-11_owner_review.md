@@ -15,3 +15,13 @@ Pictures: `verify/round1210b/owner_0N_*.png` (local only, never commit). Rules: 
 | 8 | "can you work on the known issues?" (the post's Known issues list) | matunder (material looks + arch / long one-piece forms), mpunder (multiplayer avenue under bridge), bvdeck (one-piece avenue bridge lanes), panelcost (partly red road charged for the whole drag) |
 
 The machine-translation known issue needs native speakers and is not a stream.
+
+## Owner calls answered 2026-12-11
+
+- `bridge_underpass_forms` ships in the main zip.
+- matunder's cuts accepted.
+- Boulevard decks keep the median trees.
+- **Convert at load:** existing cities' qualifying bridges switch to the one-way forms when the city loads (stream owload).
+- boulevard_slopes 27108..27111 lanes: not now.
+- Wide tunnel portal: the game's light strip on top of the headwall instead of the grey ledge (stream tunstrip).
+- Prepare the next release, `extras` as a second GitHub asset (after owload and tunstrip merge).
