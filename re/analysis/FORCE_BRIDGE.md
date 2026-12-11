@@ -346,6 +346,20 @@ Limits by layout (refused with the reason, not missing pieces): a boulevard need
 
 Multiplayer: the AVL / BV pass after the crossings and the T reading decide from cells only, so every PC writes the same. The drop preference is off in a session (other PCs replay the rows without the panel). The panel's red-row check answers 0 in a session outside sc3mp's apply, so a session keeps the old panel refusal for rows under a bridge; single roads under a bridge cross as before.
 
+### 4j. Round 10 (stream matunder, round 2026-12-11): the material looks and the arch / long one-piece forms
+
+Owner item 8 (the post's known issues). Evidence, lab data and pictures: `verify/matunder/RESULTS.md`.
+
+| issue | cause | change |
+|---|---|---|
+| the six `bridge_mat_*` looks refuse a road / avenue under them | data only: `fbx_build` already takes a material deck (a variant of a stock deck, look = itself), but no `ubx` line names that look, so `fbx_cross_id` finds nothing and `fbx_check` refuses `r_ulook` | one package per look, `bridge_mat_<look>_under` (`mu_art.py`, ids 40000..42371): road / rail under every deck piece at the family's tier B drops (suspension / arch 2, 3; long 1, 2) with the look's one-piece forms, the 5 avenue / boulevard twins at drop 2 with forms, the look's columns trimmed (`ubp`, cut 1..3, no forms). Installed into that look's extras tree after its bridge_mat_* package |
+| a one-piece arch / long avenue bridge shows the plain deck over a crossing | tier B of bridge_underpass 0.5.0 has no `spb` forms | package `bridge_underpass_forms` (42380..42973): the tier B crossings' forms (both drops) and their twins at drop 2; its `spb` lines name bridge_underpass / avenue_underpass crossings as their looks (netpack accepts another package's look since this round; the game's `spb_line` only asks for the same base) |
+| found: a boulevard under ANY one-piece avenue bridge stays two-way | `bvx_spans` (sc3netmod_bvx.c) read the two deck rows beside the boulevard's two crossing columns as a 2-wide avenue arm and refused the run before avunder's crossing-column rule (`bv_xbridge`, kind 8); a single-row bridge is a 1-wide span, skipped there | MUBVX (`SC3NETMOD_MUBVX=0` off): a crossing column under a bridge is never an arm column in `bvx_spans` |
+| found: a one-piece road bridge with RAIL under it reverts to plain pieces on every reload | SPB's load pass (and any edit pass before the first drag of a session) ran before `fbx_build` filled `g_spb_xdeck` / `g_spb_xst`, so a rail-under crossing (variant of 69) read as no bridge piece, the run ended there with no ramp and the whole bridge was put back (`spb: load pass ... 36 put back`); road-under crossings have the deck as base and hid it | SPBXB (`SC3NETMOD_SPBXB=0` off, sc3netmod_spbridge.c): every SPB pass builds the crossing table first (once, tables only) |
+
+No UNDER rule changed. Multiplayer: the new pieces are decided from cells as before (the tables are data); MUBVX and
+SPBXB decide from cells and the tables only, so every PC of a session writes the same.
+
 ## 5. Multiplayer
 
 Since stream mpforce (2026-12-09, MP_COMMANDS.md section 8): the `net` record carries the recording PC's mode, the bridge

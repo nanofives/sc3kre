@@ -370,11 +370,29 @@ static int spb_put(SpbPass *p, int x, int z, WORD id, int st) {
     return 1;
 }
 
+/* stream matunder (round 2026-12-11, SPBXB; off: SC3NETMOD_SPBXB=0). g_spb_xdeck / g_spb_xst (a crossing counts as its
+   deck look and deck state) are filled by sc3netmod_forcebridge.c fbx_build, which ran at the first drag of a session
+   only. The city-load pass (rb_load_pass) and any edit pass before that drag walked the runs without them: a RAIL-under
+   crossing (a variant of 69) then read as no bridge piece (spb_axis_n(1, 69) = 0), the run ended at it with no ramp, and
+   the whole one-piece bridge was put back to its plain pieces. Measured on reload (dev\matunder, stock long one-piece
+   avenue bridge with rail under it at x 111 / 113): "spb: load pass ... 36 put back", forms 31087.. -> 11304..; road-
+   under crossings have the deck as base and passed, so it showed only with rail under. Every pass builds the table
+   first (once, tables only, no game call). */
+static void fbx_build(void);
+static int g_spbxb = -1;
+static void spb_xb(void) {
+    if (g_spbxb < 0) {
+        g_spbxb = !env_off("SC3NETMOD_SPBXB");
+        logf("spb: crossing table before every pass (SPBXB) %s", g_spbxb ? "on" : "off (SC3NETMOD_SPBXB=0)");
+    }
+    if (g_spbxb) fbx_build();
+}
 static void spb_run_net(BYTE *mgr, int net, int x0, int z0, int x1, int z1, const char *who) {
     SpbPass P;
     BYTE *seen;
     int x, z, n = 0, nrev = 0, nruns = 0, npairs = 0, on, ow, glo, nheal = 0, heal[4][4];
     LARGE_INTEGER t0, t1;
+    spb_xb();                                                  /* stream matunder: SPBXB */
     if (!g_spb_n) return;
     QueryPerformanceCounter(&t0);
     on = net == 2 ? spb_rail_on() : spb_on();

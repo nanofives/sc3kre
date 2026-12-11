@@ -120,14 +120,31 @@ static DWORD bvx_cell_of(int w, int h, const char *e, int i, int j) {
    task avx32 (owner img16): a BAD ARM (too short, road beside it) sets *bad_e = the run end nearer to the span
    (0 +s, 1 -s), so bv_run_fb can leave that end stock, and p->bja / bjb = the span (bv_parts splits there);
    any other refusal leaves *bad_e as it is */
+/* stream matunder (round 2026-12-11, MUBVX; off: SC3NETMOD_MUBVX=0). A boulevard dragged under a ONE-PIECE avenue
+   bridge (two deck rows) crosses two crossing columns in a row, and the deck rows beside them on both sides were read
+   here as a 2-wide avenue arm: the run was refused ("an avenue arm that would stay two-way" / "avenue / boulevard arm
+   has road beside it") before the crossing-column rule of stream avunder (bv_xbridge, kind 8) was reached, so the
+   boulevard stayed two-way on the stock tiler. Measured on the one-piece long and suspension avenue bridges
+   (dev\matunder, x 119..121 under rows z 152 / 153). A single-row bridge is a 1-wide span, which this loop skips, so
+   it passed. A crossing column under a bridge is never an arm column. */
+static int g_mubvx = -1;
+static int bvx_xbridge_col(BvPass *p, int s, int w0) {
+    if (g_mubvx < 0) {
+        g_mubvx = !env_off("SC3NETMOD_MUBVX");
+        logf("bvx: crossing columns under a 2-row bridge are not avenue arms (MUBVX) %s",
+             g_mubvx ? "on" : "off (SC3NETMOD_MUBVX=0)");
+    }
+    return g_mubvx && bv_xbridge(p, s, w0);
+}
 static int bvx_spans(BvPass *p, int sa, int sb, int w0, BYTE *kind, const char **why, int *bad_e) {
     int s = sa, ja, jb, m, c, k, side, got[2], lo[2], hi[2], arm[2], ok;
     for (c = sa; c <= sb; c++) kind[c - sa] = 0;
     if (!g_bvx_nbox) return 1;
     while (s <= sb) {
-        if (!bv_road(p, s, w0 - 1) && !bv_road(p, s, w0 + 3)) { s++; continue; }
+        if ((!bv_road(p, s, w0 - 1) && !bv_road(p, s, w0 + 3)) || bvx_xbridge_col(p, s, w0)) { s++; continue; }
         ja = s;
-        while (s + 1 <= sb && (bv_road(p, s + 1, w0 - 1) || bv_road(p, s + 1, w0 + 3))) s++;
+        while (s + 1 <= sb && (bv_road(p, s + 1, w0 - 1) || bv_road(p, s + 1, w0 + 3)) && !bvx_xbridge_col(p, s + 1, w0))
+            s++;
         jb = s++;
         m = jb - ja + 1;
         if (m < 2) continue;
