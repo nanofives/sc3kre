@@ -1,0 +1,26 @@
+A 23286 packs/bridge_underpass_forms
+A 5300 packs/bridge_onepiece
+A 758 packs/bridge_deco_obelisks
+A 758 packs/bridge_deco_statues
+A 758 packs/bridge_deco_towers
+A 512 packs/bridge_deco_lamps
+C 391 packs/tunnel_twin
+C 243 overlay sprite containers
+A 213 packs/avenue_bridge
+A 75 overlay sprite containers
+C 14 mods/netmod/overlay/Apps/Res/SSimData
+C 9 mods/netmod/bldimport/backup/mods/netmod
+C 8 mods/netmod/overlay/Apps/Res/TilingRules
+C 7 mods/netmod/overlay/Apps/Res/Text
+C 6 mods/netmod/tables
+A 1 mods/netmod/tables
+C 1 mods/netmod/bldimport
+C 1 mods/netmod
+C 1 mods/netmod/overlay/Apps/Res/Occupant
+C 1 mods/netmod/overlay/langtwin/es/Apps
+C 1 packs/avenue_bridge
+C 1 packs/bridge_deco_lamps
+C 1 packs/bridge_deco_obelisks
+C 1 packs/bridge_deco_statues
+C 1 packs/bridge_deco_towers
+C 1 packs/bridge_onepiece

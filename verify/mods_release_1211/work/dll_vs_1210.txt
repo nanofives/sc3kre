@@ -1,0 +1,13 @@
+sc3resize.dll: size differs: 1080320 vs 1082368
+sc3bigcity.dll: 6 bytes differ {'.rsrc': 6}
+sc3overscroll.dll: 6 bytes differ {'.rsrc': 6}
+sc3simrun.dll: 6 bytes differ {'.rsrc': 6}
+sc3perf.dll: 6 bytes differ {'.rsrc': 6}
+sc3netmod.dll: size differs: 719360 vs 728576
+sc3undo.dll: 4 bytes differ {'.rsrc': 4}
+sc3autosave.dll: 6 bytes differ {'.rsrc': 6}
+sc3landfill.dll: 6 bytes differ {'.rsrc': 6}
+sc3dataview.dll: 6 bytes differ {'.rsrc': 6}
+sc3restore.dll: 6 bytes differ {'.rsrc': 6}
+sc3mp.dll: 6 bytes differ {'.rsrc': 6}
+sc3mods.dll: 6 bytes differ {'.rsrc': 6}

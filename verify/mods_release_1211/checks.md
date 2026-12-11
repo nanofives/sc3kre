@@ -1,0 +1,8 @@
+- The bridge lab city saved by 2026-12-08 (29 parallel bridges of every family) loads with this release: 16 bridge ends switch to the one-way decks at load, and all 1,211 road cells equal the stream's tested result. Saved and loaded again: 856 of 856 road pieces restored, 0 cells differ.
+- A city with roads, rail, avenues and boulevards under the game's arch and long one-piece bridges (saved by the stream's build) loads: the crossings keep their one-piece pieces (22 cells).
+- A Berlin saved with 2026-12-10 loads: 4,712 of 4,712 road pieces restored, the wide portals at both ends of its forced avenue tunnel.
+- Roadless Paradise: a road drag across the river with 2 lit cells of 26 cost $20 (the game alone: $260).
+- The saves made with this release load in the game without the mods.
+- `extras\bridge_looks\arch_green` applied by its README: roads, avenues and boulevards under the green arch keep their crossing pieces at load (27 and 31 cells in two saves). The add-on and the way back by their READMEs give exactly the intended files.
+- `extras`: 58 of 58 switches by the README steps (release to each look and back, look to look, release to the add-on and back) give exactly the intended files.
+- Jotti: the two changed DLLs 0 of 13.

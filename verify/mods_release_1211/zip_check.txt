@@ -1,0 +1,371 @@
+stage/sc3mods_2026-12-11.zip: 510 entries. Against stage/sc3mods_2026-12-10.zip without extras/ (434 entries): 76 added, 282 changed, 0 removed
+  extras/ entries in the main zip: 0
+  old entries keep their order: True
+  entries also in the stage: 502 byte-equal, 1 differ ['mods/netmod/overlay/Apps/Sys/SYS.PAK']
+  ledger / packs / bldimport entries: 0
+  bridgeprice.ini: True | bridgepick pictures: 16
+  README.txt header: Release 2026-12-11 (replaces 2026-12-10)
+stage/sc3mods_2026-12-11_extras_1.zip: 1563 entries, 1563 byte-equal to their source, 0 differ, folders ['long_green', 'long_grey', 'susp_concrete', 'susp_redbrick'], size 1,249,756,567 = 1.164 GiB
+stage/sc3mods_2026-12-11_extras_2.zip: 1512 entries, 1512 byte-equal to their source, 0 differ, folders ['arch_green', 'arch_steel', 'avenue_underpass_more', 'viaduct'], size 1,214,540,389 = 1.131 GiB
+extras zips together: 3074 distinct entries, in both: ['extras/bridge_looks/README.txt']; source files 3072 + 2 READMEs
+main size 331,240,130 = 0.308 GiB
+  changed outside extras:
+    M Apps/sc3netmod.dll 719360 -> 728576
+    M Apps/sc3resize.dll 1080320 -> 1082368
+    M README.txt 130104 -> 138634
+    M mods/netmod/overlay/Apps/Res/Occupant/OccupantAttribs_Korea.IXF 1921102 -> 2333226
+    M mods/netmod/overlay/Apps/Res/SSimData/DUTCH/TRBLKATT.IXF 5715034 -> 7210210
+    M mods/netmod/overlay/Apps/Res/SSimData/DUTCH/VPATHATT.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/SSimData/ENGLISH/TRBLKATT.IXF 5715034 -> 7210210
+    M mods/netmod/overlay/Apps/Res/SSimData/ENGLISH/VPATHATT.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/SSimData/English-UK/TrBlkAtt.IXF 5717810 -> 7212986
+    M mods/netmod/overlay/Apps/Res/SSimData/English-UK/VPathAtt.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/SSimData/FRENCH/TRBLKATT.IXF 5715034 -> 7210210
+    M mods/netmod/overlay/Apps/Res/SSimData/FRENCH/VPATHATT.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/SSimData/GERMAN/TRBLKATT.IXF 5715034 -> 7210210
+    M mods/netmod/overlay/Apps/Res/SSimData/GERMAN/VPATHATT.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/SSimData/ITALIAN/TRBLKATT.IXF 5715034 -> 7210210
+    M mods/netmod/overlay/Apps/Res/SSimData/ITALIAN/VPATHATT.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/SSimData/SWEDISH/TRBLKATT.IXF 5715034 -> 7210210
+    M mods/netmod/overlay/Apps/Res/SSimData/SWEDISH/VPATHATT.IXF 1252148 -> 1254124
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0001_netpack.DAT 676367 -> 757239
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0002_netpack.DAT 634811 -> 640566
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0003_netpack.DAT 651040 -> 644066
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0004_netpack.DAT 589740 -> 590956
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0005_netpack.DAT 622410 -> 621516
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0006_netpack.DAT 578355 -> 605540
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0007_netpack.DAT 773587 -> 740537
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0008_netpack.DAT 703061 -> 693809
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0009_netpack.DAT 659438 -> 682525
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D000A_netpack.DAT 624584 -> 620034
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D000B_netpack.DAT 634715 -> 616214
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D000C_netpack.DAT 722107 -> 677644
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D000D_netpack.DAT 1044431 -> 1018897
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D000E_netpack.DAT 939285 -> 900564
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D000F_netpack.DAT 759256 -> 836995
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0010_netpack.DAT 841653 -> 798058
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0011_netpack.DAT 749318 -> 732859
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0012_netpack.DAT 860035 -> 867876
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0013_netpack.DAT 791890 -> 768415
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0014_netpack.DAT 747586 -> 827299
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0015_netpack.DAT 993123 -> 910513
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0016_netpack.DAT 854367 -> 836497
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0017_netpack.DAT 998914 -> 1014648
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0018_netpack.DAT 1018988 -> 928289
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0019_netpack.DAT 969989 -> 1121349
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D001A_netpack.DAT 1142389 -> 1055253
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D001B_netpack.DAT 961022 -> 929948
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D001C_netpack.DAT 1161727 -> 1183659
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D001D_netpack.DAT 1054055 -> 1001521
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D001E_netpack.DAT 965815 -> 1114539
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D001F_netpack.DAT 1006140 -> 948629
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0020_netpack.DAT 851750 -> 833796
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0021_netpack.DAT 995734 -> 1011088
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0022_netpack.DAT 912529 -> 869935
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0023_netpack.DAT 854612 -> 972831
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0024_netpack.DAT 983165 -> 913623
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0025_netpack.DAT 883066 -> 819738
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0026_netpack.DAT 1165184 -> 1187149
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0027_netpack.DAT 1048163 -> 990767
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0028_netpack.DAT 952823 -> 1115182
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0029_netpack.DAT 1151736 -> 1053129
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D002A_netpack.DAT 955142 -> 926728
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D002B_netpack.DAT 1149678 -> 1175808
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D002C_netpack.DAT 934659 -> 923661
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D002D_netpack.DAT 851316 -> 969965
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D002E_netpack.DAT 980946 -> 911431
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D002F_netpack.DAT 766418 -> 816851
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0030_netpack.DAT 686038 -> 695969
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0031_netpack.DAT 638690 -> 627407
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0032_netpack.DAT 612801 -> 659537
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0033_netpack.DAT 738137 -> 696205
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0034_netpack.DAT 652424 -> 642442
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0035_netpack.DAT 736855 -> 743684
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0036_netpack.DAT 670098 -> 652530
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0037_netpack.DAT 651505 -> 711883
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0038_netpack.DAT 710450 -> 675418
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0039_netpack.DAT 652941 -> 628360
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D003A_netpack.DAT 783208 -> 789437
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D003B_netpack.DAT 711431 -> 689004
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D003C_netpack.DAT 671097 -> 750712
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D003D_netpack.DAT 675663 -> 644028
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D003E_netpack.DAT 617676 -> 612079
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D003F_netpack.DAT 675723 -> 678619
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0040_netpack.DAT 685707 -> 648554
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0041_netpack.DAT 657190 -> 726354
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0042_netpack.DAT 729771 -> 691036
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0043_netpack.DAT 805004 -> 632758
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0044_netpack.DAT 1545014 -> 1456571
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0045_netpack.DAT 1542424 -> 1545349
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0046_netpack.DAT 1544984 -> 1548844
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0047_netpack.DAT 1073260 -> 1130832
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0048_netpack.DAT 1629528 -> 1648126
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0049_netpack.DAT 1240471 -> 1312006
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D004A_netpack.DAT 1050776 -> 1072345
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D004B_netpack.DAT 968991 -> 986815
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D004C_netpack.DAT 1714428 -> 1575211
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D004D_netpack.DAT 1309470 -> 1396683
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D004E_netpack.DAT 1080527 -> 1114378
+    M mods/netmod/overlay/Apps/Res/Sprites/CSAttrib_Korea.IXF 2162244 -> 2739916
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D004F_netpack.DAT 1251570 -> 1095715
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0050_netpack.DAT 1730348 -> 1674441
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0051_netpack.DAT 1879181 -> 1880345
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0052_netpack.DAT 1700779 -> 1754489
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0053_netpack.DAT 1437888 -> 1450737
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0054_netpack.DAT 1764968 -> 1702499
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0055_netpack.DAT 1846410 -> 1848128
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0056_netpack.DAT 1481542 -> 1675932
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0057_netpack.DAT 688605 -> 766801
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0058_netpack.DAT 534568 -> 597905
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0059_netpack.DAT 525807 -> 474005
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D005A_netpack.DAT 594897 -> 543651
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D005B_netpack.DAT 1152540 -> 982379
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D005C_netpack.DAT 802979 -> 973164
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D005D_netpack.DAT 628086 -> 632208
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D005E_netpack.DAT 802481 -> 739229
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D005F_netpack.DAT 805112 -> 804936
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0060_netpack.DAT 810485 -> 808254
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0061_netpack.DAT 935503 -> 800601
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0062_netpack.DAT 842745 -> 1062484
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0063_netpack.DAT 726377 -> 921012
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0064_netpack.DAT 901886 -> 758587
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0065_netpack.DAT 704146 -> 726377
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0066_netpack.DAT 839460 -> 901886
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0067_netpack.DAT 754587 -> 535093
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0068_netpack.DAT 915257 -> 1009056
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0069_netpack.DAT 766316 -> 866143
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D006A_netpack.DAT 744186 -> 756618
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D006B_netpack.DAT 1084451 -> 520689
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D006C_netpack.DAT 1099414 -> 905210
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D006D_netpack.DAT 1069978 -> 690114
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D006E_netpack.DAT 1110410 -> 754587
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D006F_netpack.DAT 1057733 -> 915257
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0070_netpack.DAT 631979 -> 535093
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0071_netpack.DAT 1043850 -> 1022718
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0072_netpack.DAT 1127107 -> 696653
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0073_netpack.DAT 1107687 -> 868806
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0074_netpack.DAT 1563006 -> 1111800
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0075_netpack.DAT 1431763 -> 1077463
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0076_netpack.DAT 1529697 -> 879375
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0077_netpack.DAT 1325635 -> 1075570
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0078_netpack.DAT 856684 -> 1062667
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0079_netpack.DAT 1054260 -> 840355
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D007A_netpack.DAT 922164 -> 1090901
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D007B_netpack.DAT 995769 -> 637435
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D007C_netpack.DAT 1036297 -> 1168947
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D007D_netpack.DAT 1019676 -> 766367
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D007E_netpack.DAT 1175939 -> 897682
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D007F_netpack.DAT 1085079 -> 851844
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0080_netpack.DAT 1278545 -> 1451631
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0081_netpack.DAT 1169268 -> 706940
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0082_netpack.DAT 1241765 -> 1433049
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0083_netpack.DAT 1143511 -> 844208
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0084_netpack.DAT 1016776 -> 1118722
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0085_netpack.DAT 1154584 -> 1017478
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0086_netpack.DAT 960719 -> 1340639
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0087_netpack.DAT 1155833 -> 1027069
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0088_netpack.DAT 1137358 -> 1071229
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0089_netpack.DAT 1233712 -> 643415
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D008A_netpack.DAT 1196075 -> 983138
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D008B_netpack.DAT 1128170 -> 1160918
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D008C_netpack.DAT 1244358 -> 713446
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D008D_netpack.DAT 958553 -> 1531253
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D008E_netpack.DAT 1153782 -> 939015
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D008F_netpack.DAT 843891 -> 1541750
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0090_netpack.DAT 823516 -> 1518587
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0091_netpack.DAT 929500 -> 1448397
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0092_netpack.DAT 789997 -> 1391117
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0093_netpack.DAT 940344 -> 1029998
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0094_netpack.DAT 893873 -> 997389
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0095_netpack.DAT 790354 -> 977404
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0096_netpack.DAT 978743 -> 907301
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0097_netpack.DAT 858753 -> 1065522
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0098_netpack.DAT 899330 -> 967525
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D0099_netpack.DAT 984211 -> 1162507
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D009A_netpack.DAT 742204 -> 1140321
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D009B_netpack.DAT 892785 -> 1237811
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D009C_netpack.DAT 878221 -> 1205531
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D009D_netpack.DAT 803203 -> 1141560
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D009E_netpack.DAT 991537 -> 1259602
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D009F_netpack.DAT 1799698 -> 964508
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A0_netpack.DAT 1963006 -> 1159632
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A1_netpack.DAT 1519443 -> 1035738
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A2_netpack.DAT 1598821 -> 1107647
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A3_netpack.DAT 1438128 -> 1146668
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A4_netpack.DAT 1371624 -> 1130481
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A5_netpack.DAT 1619550 -> 1266728
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A6_netpack.DAT 1604946 -> 1076803
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A7_netpack.DAT 2041935 -> 1269330
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A8_netpack.DAT 1981766 -> 1057015
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00A9_netpack.DAT 1409587 -> 1105789
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00AA_netpack.DAT 975778 -> 953853
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00AB_netpack.DAT 1785882 -> 755464
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00AC_netpack.DAT 2326080 -> 944051
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00AD_netpack.DAT 1996623 -> 829292
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00AE_netpack.DAT 1283438 -> 871150
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00AF_netpack.DAT 921665 -> 965310
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B0_netpack.DAT 903748 -> 777033
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B1_netpack.DAT 890872 -> 927573
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B2_netpack.DAT 928490 -> 909826
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B3_netpack.DAT 950664 -> 831491
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B4_netpack.DAT 908519 -> 1019548
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B5_netpack.DAT 890872 -> 801783
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B6_netpack.DAT 898385 -> 823516
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B7_netpack.DAT 896127 -> 929500
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B8_netpack.DAT 2306528 -> 789997
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00B9_netpack.DAT 1441558 -> 940344
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00BA_netpack.DAT 483189 -> 1495517
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00BB_netpack.DAT 584142 -> 1911189
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00BC_netpack.DAT 575736 -> 1830707
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00BD_netpack.DAT 519173 -> 1538222
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00BE_netpack.DAT 318692 -> 1217921
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00BF_netpack.DAT 414498 -> 1619718
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C0_netpack.DAT 556868 -> 1473045
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C1_netpack.DAT 516730 -> 1550895
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C2_netpack.DAT 507242 -> 1983458
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C3_netpack.DAT 453901 -> 1791437
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C4_netpack.DAT 369592 -> 1834957
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C5_netpack.DAT 363143 -> 986256
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C6_netpack.DAT 379593 -> 1219521
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C7_netpack.DAT 373105 -> 2325699
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C8_netpack.DAT 351300 -> 2267674
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00C9_netpack.DAT 449685 -> 1622013
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00CA_netpack.DAT 436133 -> 930007
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00CB_netpack.DAT 489026 -> 910804
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00CC_netpack.DAT 491887 -> 887603
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00CD_netpack.DAT 532448 -> 911800
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00CE_netpack.DAT 692045 -> 947413
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00CF_netpack.DAT 1295012 -> 931729
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D0_netpack.DAT 1227370 -> 887603
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D1_netpack.DAT 1281413 -> 894881
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D2_netpack.DAT 1153810 -> 904332
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D3_netpack.DAT 1289628 -> 1496617
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D4_netpack.DAT 927072 -> 2098339
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D5_netpack.DAT 1303045 -> 1100869
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D6_netpack.DAT 1091327 -> 1194248
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D7_netpack.DAT 1483345 -> 1164969
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D8_netpack.DAT 988828 -> 1055320
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00D9_netpack.DAT 1113299 -> 1002882
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00DA_netpack.DAT 1869286 -> 978162
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00DB_netpack.DAT 1545582 -> 1198646
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00DC_netpack.DAT 1009481 -> 1168149
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00DD_netpack.DAT 1076432 -> 1059506
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00DE_netpack.DAT 1662690 -> 1005774
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00DF_netpack.DAT 1854233 -> 1305104
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E0_netpack.DAT 1789568 -> 1270146
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E1_netpack.DAT 948444 -> 1446563
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E2_netpack.DAT 1131142 -> 1389316
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E3_netpack.DAT 1492516 -> 1332899
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E4_netpack.DAT 1834358 -> 1342803
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E5_netpack.DAT 1683019 -> 1379319
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E6_netpack.DAT 1745176 -> 1427352
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E7_netpack.DAT 1641535 -> 1231691
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E8_netpack.DAT 1713670 -> 1311203
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00E9_netpack.DAT 1929048 -> 1130700
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00EA_netpack.DAT 1213308 -> 1191344
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00EB_netpack.DAT 1930499 -> 1214651
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00EC_netpack.DAT 1247743 -> 1005650
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00ED_netpack.DAT 1286162 -> 792001
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00EE_netpack.DAT 1717178 -> 1129985
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00EF_netpack.DAT 696263 -> 995269
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00F0_netpack.DAT 667067 -> 818627
+    M mods/netmod/overlay/Apps/Res/Sprites/4E3D00F1_netpack.DAT 1259753 -> 803988
+    M mods/netmod/overlay/Apps/Res/Text/DUTCH/SC3StringsNetpack.IXF 213301 -> 263699
+    M mods/netmod/overlay/Apps/Res/Text/ENGLISH/SC3StringsNetpack.IXF 222505 -> 272903
+    M mods/netmod/overlay/Apps/Res/Text/English-UK/SC3StringsNetpack.IXF 222505 -> 272903
+    M mods/netmod/overlay/Apps/Res/Text/FRENCH/SC3StringsNetpack.IXF 220501 -> 270899
+    M mods/netmod/overlay/Apps/Res/Text/GERMAN/SC3StringsNetpack.IXF 221757 -> 272155
+    M mods/netmod/overlay/Apps/Res/Text/ITALIAN/SC3StringsNetpack.IXF 219747 -> 270145
+    M mods/netmod/overlay/Apps/Res/Text/SWEDISH/SC3StringsNetpack.IXF 215246 -> 265644
+    M mods/netmod/overlay/Apps/Res/TilingRules/RAIL_GRND_Complex_Convert.txt 32662 -> 43798
+    M mods/netmod/overlay/Apps/Res/TilingRules/RAIL_GRND_Convert.txt 32662 -> 43798
+    M mods/netmod/overlay/Apps/Res/TilingRules/RAIL_GRND_Protected.txt 3742 -> 4960
+    M mods/netmod/overlay/Apps/Res/TilingRules/RAIL_GRND_Set.txt 3899 -> 5117
+    M mods/netmod/overlay/Apps/Res/TilingRules/ROAD_GRND_Complex_Convert.txt 188119 -> 249883
+    M mods/netmod/overlay/Apps/Res/TilingRules/ROAD_GRND_Convert.txt 187791 -> 249555
+    M mods/netmod/overlay/Apps/Res/TilingRules/ROAD_GRND_Protected.txt 15154 -> 21692
+    M mods/netmod/overlay/Apps/Res/TilingRules/ROAD_GRND_Set.txt 22724 -> 29290
+    M mods/netmod/overlay/langtwin/es/Apps/Res/Text/ENGLISH/SC3StringsNetpack.IXF 226395 -> 283217
+    M mods/netmod/tables/avenue_bridge.txt 535 -> 647
+    M mods/netmod/tables/bridge_deco_lamps.txt 524 -> 1189
+    M mods/netmod/tables/bridge_deco_obelisks.txt 745 -> 1735
+    M mods/netmod/tables/bridge_deco_statues.txt 744 -> 1734
+    M mods/netmod/tables/bridge_deco_towers.txt 743 -> 1733
+    M mods/netmod/tables/bridge_onepiece.txt 4676 -> 12346
+  added:
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F2_netpack.DAT 778989
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F3_netpack.DAT 794733
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F4_netpack.DAT 1181236
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F5_netpack.DAT 904903
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F6_netpack.DAT 861702
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F7_netpack.DAT 812071
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F8_netpack.DAT 820543
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00F9_netpack.DAT 1117131
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00FA_netpack.DAT 980312
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00FB_netpack.DAT 1336890
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00FC_netpack.DAT 1300612
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00FD_netpack.DAT 1096595
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00FE_netpack.DAT 1028952
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D00FF_netpack.DAT 1140671
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0100_netpack.DAT 1051445
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0101_netpack.DAT 1196590
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0102_netpack.DAT 1241594
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0103_netpack.DAT 1095688
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0104_netpack.DAT 600069
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0105_netpack.DAT 510063
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0106_netpack.DAT 574620
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0107_netpack.DAT 532155
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0108_netpack.DAT 460636
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0109_netpack.DAT 321218
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D010A_netpack.DAT 500021
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D010B_netpack.DAT 556090
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D010C_netpack.DAT 489598
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D010D_netpack.DAT 468300
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D010E_netpack.DAT 431187
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D010F_netpack.DAT 354195
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0110_netpack.DAT 382732
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0111_netpack.DAT 389089
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0112_netpack.DAT 404986
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0113_netpack.DAT 358691
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0114_netpack.DAT 392822
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0115_netpack.DAT 492471
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0116_netpack.DAT 499997
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0117_netpack.DAT 511898
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0118_netpack.DAT 519909
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0119_netpack.DAT 1083231
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D011A_netpack.DAT 1286991
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D011B_netpack.DAT 1172631
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D011C_netpack.DAT 1225508
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D011D_netpack.DAT 1261907
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D011E_netpack.DAT 1195048
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D011F_netpack.DAT 961078
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0120_netpack.DAT 1223721
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0121_netpack.DAT 1288331
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0122_netpack.DAT 1419112
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0123_netpack.DAT 722107
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0124_netpack.DAT 1653768
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0125_netpack.DAT 1883386
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0126_netpack.DAT 1080101
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0127_netpack.DAT 1129728
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0128_netpack.DAT 1238161
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0129_netpack.DAT 1826106
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D012A_netpack.DAT 1883335
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D012B_netpack.DAT 1311528
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D012C_netpack.DAT 1144859
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D012D_netpack.DAT 1082830
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D012E_netpack.DAT 1813340
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D012F_netpack.DAT 1690924
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0130_netpack.DAT 1690263
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0131_netpack.DAT 1780126
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0132_netpack.DAT 1707040
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0133_netpack.DAT 1768807
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0134_netpack.DAT 1523151
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0135_netpack.DAT 1527365
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0136_netpack.DAT 1843620
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0137_netpack.DAT 1232246
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0138_netpack.DAT 1453435
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D0139_netpack.DAT 1279605
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D013A_netpack.DAT 454061
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D013B_netpack.DAT 671431
+    A mods/netmod/overlay/Apps/Res/Sprites/4E3D013C_netpack.DAT 812700
+    A mods/netmod/tables/bridge_underpass_forms.txt 33075
