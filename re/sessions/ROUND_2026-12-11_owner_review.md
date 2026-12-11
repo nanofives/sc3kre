@@ -25,3 +25,4 @@ The machine-translation known issue needs native speakers and is not a stream.
 - boulevard_slopes 27108..27111 lanes: not now.
 - Wide tunnel portal: the game's light strip on top of the headwall instead of the grey ledge (stream tunstrip).
 - Prepare the next release, `extras` as a second GitHub asset (after owload and tunstrip merge).
+- 2026-12-11 later, owner: "don't put trees on avenues on bridges": the boulevard deck middle row (OWDECK forms, every look) is grass only, no trees (stream decknotree). Slope cells on land before the bridge keep their trees.
