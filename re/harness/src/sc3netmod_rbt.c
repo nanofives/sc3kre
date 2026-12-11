@@ -522,12 +522,14 @@ static void __fastcall rb_pass(BYTE *mgr, void *edx, DWORD list, int net, int *b
 }
 
 /* ---------------------------------------------------------------- after a load */
+static void owload_begin(void);                              /* stream owload (sc3netmod_spbridge.c) */
 static void rb_load_pass(void) {
     BYTE *mgr = (BYTE *)g_rb_mgr;
     if (!mgr || !InterlockedExchange(&g_rb_load_pending, 0)) return;
     InterlockedIncrement(&g_rb_n_load);
     InterlockedIncrement(&g_rb_busy);
     __try {
+        if (g_spb_n) owload_begin();                           /* stream owload: marks start empty per city */
         if (g_rb_piece) rb_run(mgr, 0, 0, 0x7fffffff, 0x7fffffff, "load");
         if (g_hwy_np) hwave_road(mgr, 0, 0, 0x7fffff, 0x7fffff, "load", 1);  /* task hwave: before DAV, claims */
         dbv_run(mgr, 0, 0, 0x7fffff, 0x7fffff, "load");        /* task diagbv: first, its claims stop DAV / BV */

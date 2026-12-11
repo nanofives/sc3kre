@@ -252,6 +252,25 @@ static int owb_on(void) {
     }
     return g_owb_on;
 }
+/* stream owload (round 2026-12-11): convert at load. AVB / BVB ask the edit rule for a bridge end the load rule accepted
+   in merge mode (sc3netmod_avl.c avb_ow, sc3netmod_bv.c bvb_ow), so a qualifying bridge of an existing city switches to
+   the one-way forms when the city loads. The mark bitmap starts empty at each city load (owload_begin: a mark left by the
+   previous city in the session is not read; the load pass marks every bridge end it accepts). Needs OWB on. Off:
+   SC3NETMOD_OWLOAD=0 (the bvdeck rule: a bridge saved in merge mode converts on the next road edit near either end) */
+static int g_owl_on = -1;
+static volatile LONG g_owl_n;
+static int owload_on(void) {
+    if (g_owl_on < 0) {
+        g_owl_on = owb_on() && !env_off("SC3NETMOD_OWLOAD");
+        logf("spb: OWLOAD (bridges saved in merge mode switch to one-way decks at city load) %s",
+             g_owl_on ? "on" : owb_on() ? "off (SC3NETMOD_OWLOAD=0)" : "off (OWB off)");
+    }
+    return g_owl_on;
+}
+static void owload_note(const char *what, int x, int z) {
+    if (InterlockedIncrement(&g_owl_n) <= 200)
+        logf("spb: OWLOAD: %s bridge end at ramp (%d,%d) accepted in merge mode at load: one-way (edit rule)", what, x, z);
+}
 static int owb_marked(int x, int z) {
     unsigned i;
     if (x < 0 || z < 0 || x >= 1024 || z >= 1024) return 0;
@@ -277,6 +296,12 @@ static void owb_set(int x, int z, int on) {
     }
 }
 static int owb_is_form(WORD id) { return g_spb_owm[id] != 0; }
+static void owload_begin(void) {
+    if (!owload_on()) return;
+    ZeroMemory(g_owb_mark, sizeof(g_owb_mark));
+    g_owb_tbox[0] = g_owb_tbox[1] = 0x7fffffff; g_owb_tbox[2] = g_owb_tbox[3] = -1;
+    InterlockedExchange(&g_owl_n, 0);
+}
 
 /* the rows of the bridge group through the run in row `cross` (k0..k1): lo..hi; -> the number of rows (cap 5) */
 static int spb_group(SpbPass *p, int axis, int cross, int k0, int k1, int *lo, int *hi) {

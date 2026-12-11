@@ -1001,10 +1001,19 @@ static void owb_set(int x, int z, int on);
 static int g_owb_depth;
 static int avl_band_ok(int x, int z, int away);
 static volatile LONG g_avb_n_ow;
-static int avb_ow(AvlPass *p, int axis, int end, int x, int z, int bx, int bz) {
+/* stream owload (round 2026-12-11, owner call "convert at load"; off: SC3NETMOD_OWLOAD=0). conv = 1: the end was accepted
+   by the load rule in MERGE mode (a city saved before one-way decks, or saved before an edit reached the bridge); the
+   load pass then asks the edit rule below (owb_capable + the far band converts too), so a qualifying bridge switches at
+   load instead of at the next nearby edit. Only ends the load rule already accepts: a band refused at load stays refused */
+static int owload_on(void);
+static void owload_note(const char *what, int x, int z);
+static int avb_ow(AvlPass *p, int axis, int end, int x, int z, int bx, int bz, int conv) {
     int dx = axis ? 1 : 0, dz = axis ? 0 : 1, n, ok;
     if (!owb_on() || g_owb_depth) return 0;
-    if (g_avl_inload) return owb_ramp_holds(p->mgr, x, z) && owb_ramp_holds(p->mgr, bx, bz);
+    if (g_avl_inload) {
+        if (owb_ramp_holds(p->mgr, x, z) && owb_ramp_holds(p->mgr, bx, bz)) return 1;
+        if (!conv || !owload_on()) return 0;                       /* stream owload: else the edit rule */
+    }
     if (!owb_capable(p->mgr, x, z, axis ? 1 : 2, 2)) return 0;
     for (n = 1; n <= AVB_MAXSPAN; n++) {                          /* the far ramp row */
         DWORD a = avl_at(p, x + dx * end * n, z + dz * end * n), b = avl_at(p, bx + dx * end * n, bz + dz * end * n);
@@ -1015,6 +1024,7 @@ static int avb_ow(AvlPass *p, int axis, int end, int x, int z, int bx, int bz) {
     g_owb_depth++;
     ok = avl_band_ok(x + dx * end * (n + 1), z + dz * end * (n + 1), axis ? (end > 0 ? 1 : 3) : (end > 0 ? 2 : 0));
     g_owb_depth--;
+    if (ok && g_avl_inload) owload_note("avenue", x, z);          /* stream owload */
     return ok;
 }
 
@@ -1123,7 +1133,7 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
                 return 0;
             }
             InterlockedIncrement(&g_avbs_n);
-            *u = avb_ow(p, axis, end, x, z, bx, bz) ? 12 : 11;              /* stream bvdeck: OWB */
+            *u = avb_ow(p, axis, end, x, z, bx, bz, 1) ? 12 : 11;           /* stream bvdeck: OWB (owload: conv) */
             if (*u == 12) InterlockedIncrement(&g_avb_n_ow);
             return 1;
         }
@@ -1135,13 +1145,14 @@ static int avl_end(AvlPass *p, int axis, int ax, int az, int k, int end, int *u,
         }
         {   /* stream bvdeck: a city saved in one-way mode holds straight halves on the transition row and one-way forms
                on the ramps; the load rule accepts that too */
-            int owl = g_avl_inload && !avb_is(AVL_ID(l1)) && !avb_is(AVL_ID(l2)) && avb_ow(p, axis, end, x, z, bx, bz);
+            int owl = g_avl_inload && !avb_is(AVL_ID(l1)) && !avb_is(AVL_ID(l2)) && avb_ow(p, axis, end, x, z, bx, bz, 0);
             if (g_avl_inload && !owl && (!avb_is(AVL_ID(l1)) || !avb_is(AVL_ID(l2)))) {
                 avl_why(stk, "band along %s at (%d,%d): %s end bridge ramps (%d,%d)/(%d,%d): not converted before this save "
                         "(AVB load rule: a road edit there converts it)", axis ? "x" : "z", ax, az, en, x, z, bx, bz);
                 return 0;
             }
-            *u = (owl || (!g_avl_inload && avb_ow(p, axis, end, x, z, bx, bz))) ? 12 : 11;
+            *u = (owl || (!g_avl_inload && avb_ow(p, axis, end, x, z, bx, bz, 0))) ? 12 : 11;
+            if (*u == 11 && g_avl_inload && avb_ow(p, axis, end, x, z, bx, bz, 1)) *u = 12;   /* stream owload */
             if (*u == 12) InterlockedIncrement(&g_avb_n_ow);
         }
         return 1;
