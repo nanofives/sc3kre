@@ -237,6 +237,8 @@ class Frames:
                 continue
             for ln in json.load(open(mp, encoding="utf-8")).get("onepiece_lines", []):
                 t = ln.split()
+                if int(t[3]) not in (1, 2, 3):   # matunder: bvdeck's one-way forms (masks 4..8) get no crossing forms
+                    continue
                 self.forms.setdefault(int(t[2]), {})[int(t[3])] = int(t[1])
                 self.form_axis[int(t[2])] = t[4]
 

@@ -455,7 +455,7 @@ def load_bases(tables_dir):
 
 
 def classify(res, x):
-    under_ids = set(range(30100, 30150)) | set(range(34000, 36000))
+    under_ids = set(range(30100, 30150)) | set(range(34000, 36000)) | set(range(40000, 43000))   # matunder: + 40000..42999
     mid = len(x["after"]) // 2 - (res["case"]["rows"] - 1) // 2
     c = res["case"]
     a = x["after"]

@@ -974,11 +974,16 @@ def compile_pack(stock, pack_dir, man):
         if len(tok) != 5 or tok[0] != "spb" or not tok[1].isdigit() or not tok[2].isdigit() or \
                 tok[3] not in ("1", "2", "3", "4", "5", "6", "7", "8") or tok[4] not in ("x", "z") or int(tok[1]) not in vids or \
                 vids[int(tok[1])]["net"] not in ("ROAD", "RAIL") or (vids[int(tok[1])]["base"] != int(tok[2]) and   # stream bridgemat:
-                (int(tok[2]) not in vids or vids[int(tok[2])]["base"] != vids[int(tok[1])]["base"])):  # look = a variant
+                (int(tok[2]) not in vids or vids[int(tok[2])]["base"] != vids[int(tok[1])]["base"]) and  # look = a variant
+                (int(tok[2]) in vids or not 20000 <= int(tok[2]) <= 0xFFFF)):
+            # stream matunder: the look may be another package's variant (bridge_underpass_forms: forms of
+            # bridge_underpass / avenue_underpass crossings); merge() checks its base once every package is known
             # stream hwrail1: RAIL variants too (the rail bridge pieces, package bridge_onepiece_rail)
             raise NetpackError("%s onepiece_lines %d: '%s' is not `spb <ROAD or RAIL variant of this package> <its base, or a "
                                "variant of this package with the same base (the look)> <1..8> <x|z>`" % (pname, n + 1, ln))
         out["onepiece_lines"].append(ln)
+        if int(tok[2]) not in vids and int(tok[2]) >= 20000:          # stream matunder: checked by merge()
+            out.setdefault("spb_foreign", []).append((int(tok[1]), vids[int(tok[1])]["base"], int(tok[2]), ln))
     for n, ln in enumerate(man.get("boulevard_slope_lines", [])):    # task avslope: sc3netmod BVS (BV) lines, raw
         tok = ln.split()                                             # bvs o <piece> <slope piece> <side>, bvs m <piece> <slope piece>
         if tok[:1] == ["bvo"]:                                       # task orthfix: bvo <0|1> <9 box pieces> (opening box)
@@ -1118,6 +1123,13 @@ def merge(stock, packs):
                 if nid in seen:
                     raise NetpackError("id %d is declared by both %s and %s" % (nid, seen[nid], c["name"]))
                 seen[nid] = c["name"]
+    allbase = {v["id"]: v["base"] for c in comp for v in c["variants"]}   # stream matunder: spb looks of another package
+    for c in comp:
+        for vid, vb, look, ln in c.get("spb_foreign", []):
+            if allbase.get(look) != vb:
+                raise NetpackError("%s onepiece_lines: '%s': look %d is %s" % (
+                    c["name"], ln, look, "not installed" if look not in allbase else
+                    "a variant of %d, not of %d" % (allbase[look], vb)))
     rs = {}
     for c in comp:
         for r in c["reskins"]:

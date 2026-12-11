@@ -1,0 +1,7445 @@
+{
+ "netpack": 1,
+ "lang_twin": true,
+ "name": "bridge_mat_arch_green_under",
+ "version": "0.1.0",
+ "author": "netmod (stream matunder)",
+ "description": "Roads, rail lines, avenues and boulevards under the optional bridge look 'Arch bridge, green iron' (package bridge_mat_arch_green): crossing pieces on its deck cells (road and rail under, drops 2 and 3, with the look's one-piece forms), the avenue / boulevard one-way twins of the road-under crossings at drop 2 (with the forms), and its columns trimmed at the ground beside a crossing. Variants of the stock deck / level crossing 69 / stock column: without the mod the stock piece. Install after bridge_mat_arch_green, bridge_underpass 0.5.0 and avenue_underpass 0.1.0. sc3netmod FORCEBRIDGE UNDER and AVL / BV write them (no code change: ubx / ubp / ubv / spb / avlx / bvu lines). Art built by `py -3.12 mu_art.py <examples> --game <tree>` (not shipped).",
+ "game": {
+  "Apps/SIMNTWRK.DLL": "693f65724a08f1bbc920c4ede1b6c1d5c78c8b95fce0164da10b03fbfe526f61"
+ },
+ "variants": [
+  {
+   "id": 42000,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42000",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42001,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42001",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42002,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42002",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42003,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42003",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42004,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42004",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42005,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42005",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42006,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42006",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42007,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42007",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42008,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42008",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42009,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42009",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42010,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42010",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42011,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42011",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42012,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42012",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42013,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42013",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42014,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42014",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42015,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42015",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42016,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42016",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42017,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42017",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42018,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42018",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42019,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42019",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42020,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42020",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42021,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42021",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42022,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42022",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42023,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42023",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42024,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42024",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42025,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42025",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42026,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42026",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42027,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42027",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42028,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42028",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42029,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42029",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42030,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42030",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42031,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42031",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42032,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42032",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42033,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42033",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42034,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42034",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42035,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42035",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42036,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42036",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42037,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42037",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42038,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42038",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42039,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42039",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42040,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42040",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42041,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42041",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42042,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42042",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42043,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42043",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42044,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42044",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42045,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42045",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42046,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42046",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42047,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42047",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42048,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42048",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42049,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42049",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42050,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42050",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42051,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42051",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42052,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42052",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42053,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42053",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42054,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42054",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42055,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42055",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42056,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42056",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42057,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42057",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42058,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42058",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42059,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42059",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42060,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42060",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42061,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42061",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42062,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42062",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42063,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42063",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42064,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42064",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42065,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42065",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42066,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42066",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42067,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42067",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42068,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42068",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42069,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42069",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42070,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42070",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42071,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42071",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42072,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42072",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42073,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42073",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42074,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42074",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42075,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42075",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42076,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42076",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42077,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42077",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42078,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42078",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42079,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42079",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42080,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42080",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42081,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42081",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42082,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42082",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42083,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42083",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42084,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42084",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42085,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42085",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42086,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42086",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42087,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42087",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42088,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42088",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42089,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42089",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42090,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42090",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42091,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42091",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42092,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42092",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42093,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42093",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42094,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42094",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42095,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42095",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42096,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42096",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42097,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42097",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42098,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42098",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42099,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42099",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42100,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42100",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42101,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42101",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42102,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42102",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42103,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42103",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42104,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42104",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42105,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42105",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42106,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42106",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42107,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42107",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42108,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42108",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42109,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42109",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42110,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42110",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42111,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42111",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42112,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42112",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42113,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42113",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42114,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42114",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42115,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42115",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42116,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42116",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42117,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42117",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42118,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42118",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42119,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42119",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42120,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42120",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42121,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42121",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42122,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42122",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42123,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42123",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42124,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42124",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42125,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42125",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42126,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42126",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42127,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42127",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42128,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42128",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42129,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42129",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42130,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42130",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42131,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42131",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42132,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42132",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42133,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42133",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42134,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42134",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42135,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42135",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42136,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42136",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42137,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42137",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42138,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42138",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42139,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42139",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42140,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42140",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42141,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42141",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42142,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42142",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42143,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42143",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42144,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42144",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42145,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42145",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42146,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42146",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42147,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42147",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42148,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42148",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42149,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42149",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42150,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42150",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42151,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Road under a road bridge (arch)",
+    "ENGLISH": "Carretera bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42151",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42152,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42152",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42153,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42153",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42154,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42154",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42155,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42155",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42156,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42156",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42157,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42157",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42158,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42158",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42159,
+   "base": 69,
+   "network": "ROAD",
+   "name": {
+    "*": "Rail under a road bridge (arch)",
+    "ENGLISH": "Tren bajo un puente de carretera (puente de arco)"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42159",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42160,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42160",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42161,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42161",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42162,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42162",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42163,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42163",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42164,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42164",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42165,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42165",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42166,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42166",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42167,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42167",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42168,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42168",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42169,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42169",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42170,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42170",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42171,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42171",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42172,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42172",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42173,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42173",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42174,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42174",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42175,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42175",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42176,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42176",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42177,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42177",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42178,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42178",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42179,
+   "base": 18069,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18069,
+    "png_dir": "art/42179",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42180,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42180",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42181,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42181",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42182,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42182",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42183,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42183",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42184,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42184",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42185,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42185",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42186,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42186",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42187,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42187",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42188,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42188",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42189,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42189",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42190,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42190",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42191,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42191",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42192,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42192",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42193,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42193",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42194,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42194",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42195,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42195",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42196,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42196",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42197,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42197",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42198,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42198",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42199,
+   "base": 18059,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18059,
+    "png_dir": "art/42199",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42200,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42200",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42201,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42201",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42202,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42202",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42203,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42203",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42204,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42204",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42205,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42205",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42206,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42206",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42207,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42207",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42208,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42208",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42209,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42209",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42210,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42210",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42211,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42211",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42212,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42212",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42213,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42213",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42214,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42214",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42215,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42215",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42216,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42216",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42217,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42217",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42218,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42218",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42219,
+   "base": 18061,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18061,
+    "png_dir": "art/42219",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42220,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42220",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42221,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42221",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42222,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42222",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42223,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42223",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42224,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42224",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42225,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42225",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42226,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42226",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42227,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42227",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42228,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42228",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42229,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42229",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42230,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42230",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42231,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42231",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42232,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42232",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42233,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42233",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42234,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42234",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42235,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42235",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42236,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42236",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42237,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42237",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42238,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42238",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42239,
+   "base": 18063,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18063,
+    "png_dir": "art/42239",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42240,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42240",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42241,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42241",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42242,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42242",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42243,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42243",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42244,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42244",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42245,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42245",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42246,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42246",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42247,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42247",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42248,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42248",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42249,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42249",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42250,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42250",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42251,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42251",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42252,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42252",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42253,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42253",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42254,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42254",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42255,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42255",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42256,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42256",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42257,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42257",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42258,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42258",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42259,
+   "base": 18065,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18065,
+    "png_dir": "art/42259",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42260,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42260",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42261,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42261",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42262,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42262",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42263,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42263",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42264,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42264",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42265,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42265",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42266,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42266",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42267,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42267",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42268,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42268",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42269,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42269",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42270,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42270",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42271,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42271",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42272,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42272",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42273,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42273",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42274,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42274",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42275,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42275",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42276,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42276",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42277,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42277",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42278,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42278",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42279,
+   "base": 18070,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18070,
+    "png_dir": "art/42279",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42280,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42280",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42281,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42281",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42282,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42282",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42283,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42283",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42284,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42284",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42285,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42285",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42286,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42286",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42287,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42287",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42288,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42288",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42289,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42289",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42290,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42290",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42291,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42291",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42292,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42292",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42293,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42293",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42294,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42294",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42295,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42295",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42296,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42296",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42297,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42297",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42298,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42298",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42299,
+   "base": 18060,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18060,
+    "png_dir": "art/42299",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42300,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42300",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42301,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42301",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42302,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42302",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42303,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42303",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42304,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42304",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42305,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42305",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42306,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42306",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42307,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42307",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42308,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42308",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42309,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42309",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42310,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42310",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42311,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42311",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42312,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42312",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42313,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42313",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42314,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42314",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42315,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42315",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42316,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42316",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42317,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42317",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42318,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42318",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42319,
+   "base": 18062,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18062,
+    "png_dir": "art/42319",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42320,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42320",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42321,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42321",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42322,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42322",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42323,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42323",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42324,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42324",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42325,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42325",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42326,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42326",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42327,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42327",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42328,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42328",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42329,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42329",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42330,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42330",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42331,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42331",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42332,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42332",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42333,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42333",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42334,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42334",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42335,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42335",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42336,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42336",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42337,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42337",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42338,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42338",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42339,
+   "base": 18064,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18064,
+    "png_dir": "art/42339",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42340,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42340",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42341,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42341",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42342,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42342",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42343,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42343",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42344,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42344",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42345,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42345",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42346,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42346",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42347,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42347",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42348,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42348",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42349,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42349",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42350,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42350",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42351,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42351",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42352,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42352",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42353,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42353",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42354,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42354",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42355,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42355",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42356,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Avenue under a road bridge",
+    "ENGLISH": "Avenida bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42356",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42357,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42357",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42358,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42358",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42359,
+   "base": 18066,
+   "network": "ROAD",
+   "name": {
+    "*": "Boulevard under a road bridge",
+    "ENGLISH": "Bulevar bajo un puente de carretera"
+   },
+   "art": {
+    "from": 18066,
+    "png_dir": "art/42359",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42360,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18057,
+    "png_dir": "art/42360",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42361,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18057,
+    "png_dir": "art/42361",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42362,
+   "base": 18057,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18057,
+    "png_dir": "art/42362",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42363,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18067,
+    "png_dir": "art/42363",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42364,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18067,
+    "png_dir": "art/42364",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42365,
+   "base": 18067,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18067,
+    "png_dir": "art/42365",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42366,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18058,
+    "png_dir": "art/42366",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42367,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18058,
+    "png_dir": "art/42367",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42368,
+   "base": 18058,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18058,
+    "png_dir": "art/42368",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42369,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18068,
+    "png_dir": "art/42369",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42370,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18068,
+    "png_dir": "art/42370",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  },
+  {
+   "id": 42371,
+   "base": 18068,
+   "network": "ROAD",
+   "name": {
+    "*": "Bridge column over raised ground",
+    "ENGLISH": "Columna de puente sobre terreno elevado"
+   },
+   "art": {
+    "from": 18068,
+    "png_dir": "art/42371",
+    "first_pass": false
+   },
+   "trblkatt": "copy_base"
+  }
+ ],
+ "lanes": [
+  {
+   "piece": 42000,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42001,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42002,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42003,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42004,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42005,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42006,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42007,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42016,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42017,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42018,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42019,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42020,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42021,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42022,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42023,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42032,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42033,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42034,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42035,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42036,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42037,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42038,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42039,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42048,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42049,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42050,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42051,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42052,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42053,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42054,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42055,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42064,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42065,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42066,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42067,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42068,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42069,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42070,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42071,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42080,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42081,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42082,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42083,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42084,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42085,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42086,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42087,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42096,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42097,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42098,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42099,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42100,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42101,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42102,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42103,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42112,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42113,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42114,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42115,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42116,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42117,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42118,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42119,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42128,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42129,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42130,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42131,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42132,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42133,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42134,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42135,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42144,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42145,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42146,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42147,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42148,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42149,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42150,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42151,
+   "spec": "mu_under_road.lanes.json"
+  },
+  {
+   "piece": 42160,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42161,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42162,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42163,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42164,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42165,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42166,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42167,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42168,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42169,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42170,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42171,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42172,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42173,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42174,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42175,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42176,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42177,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42178,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42179,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42180,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42181,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42182,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42183,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42184,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42185,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42186,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42187,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42188,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42189,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42190,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42191,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42192,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42193,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42194,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42195,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42196,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42197,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42198,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42199,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42200,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42201,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42202,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42203,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42204,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42205,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42206,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42207,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42208,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42209,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42210,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42211,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42212,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42213,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42214,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42215,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42216,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42217,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42218,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42219,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42220,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42221,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42222,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42223,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42224,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42225,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42226,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42227,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42228,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42229,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42230,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42231,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42232,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42233,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42234,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42235,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42236,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42237,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42238,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42239,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42240,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42241,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42242,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42243,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42244,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42245,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42246,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42247,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42248,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42249,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42250,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42251,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42252,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42253,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42254,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42255,
+   "spec": "mu_road_deck_x_av_d0.lanes.json"
+  },
+  {
+   "piece": 42256,
+   "spec": "mu_road_deck_x_av_d2.lanes.json"
+  },
+  {
+   "piece": 42257,
+   "spec": "mu_road_deck_x_bvo_d0.lanes.json"
+  },
+  {
+   "piece": 42258,
+   "spec": "mu_road_deck_x_bvo_d2.lanes.json"
+  },
+  {
+   "piece": 42259,
+   "spec": "mu_road_deck_x_bvm.lanes.json"
+  },
+  {
+   "piece": 42260,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42261,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42262,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42263,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42264,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42265,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42266,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42267,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42268,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42269,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42270,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42271,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42272,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42273,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42274,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42275,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42276,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42277,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42278,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42279,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42280,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42281,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42282,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42283,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42284,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42285,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42286,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42287,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42288,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42289,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42290,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42291,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42292,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42293,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42294,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42295,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42296,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42297,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42298,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42299,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42300,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42301,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42302,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42303,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42304,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42305,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42306,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42307,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42308,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42309,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42310,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42311,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42312,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42313,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42314,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42315,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42316,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42317,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42318,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42319,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42320,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42321,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42322,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42323,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42324,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42325,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42326,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42327,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42328,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42329,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42330,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42331,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42332,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42333,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42334,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42335,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42336,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42337,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42338,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42339,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42340,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42341,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42342,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42343,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42344,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42345,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42346,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42347,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42348,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42349,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42350,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42351,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42352,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42353,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42354,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  },
+  {
+   "piece": 42355,
+   "spec": "mu_road_deck_z_av_d1.lanes.json"
+  },
+  {
+   "piece": 42356,
+   "spec": "mu_road_deck_z_av_d3.lanes.json"
+  },
+  {
+   "piece": 42357,
+   "spec": "mu_road_deck_z_bvo_d1.lanes.json"
+  },
+  {
+   "piece": 42358,
+   "spec": "mu_road_deck_z_bvo_d3.lanes.json"
+  },
+  {
+   "piece": 42359,
+   "spec": "mu_road_deck_z_bvm.lanes.json"
+  }
+ ],
+ "avenue_lines": [
+  "avlx 42160 18069 0 42000",
+  "avlx 42161 18069 2 42000",
+  "avlx 42165 18069 0 42001",
+  "avlx 42166 18069 2 42001",
+  "avlx 42170 18069 0 42002",
+  "avlx 42171 18069 2 42002",
+  "avlx 42175 18069 0 42003",
+  "avlx 42176 18069 2 42003",
+  "avlx 42180 18059 0 42016",
+  "avlx 42181 18059 2 42016",
+  "avlx 42185 18059 0 42017",
+  "avlx 42186 18059 2 42017",
+  "avlx 42190 18059 0 42018",
+  "avlx 42191 18059 2 42018",
+  "avlx 42195 18059 0 42019",
+  "avlx 42196 18059 2 42019",
+  "avlx 42200 18061 0 42032",
+  "avlx 42201 18061 2 42032",
+  "avlx 42205 18061 0 42033",
+  "avlx 42206 18061 2 42033",
+  "avlx 42210 18061 0 42034",
+  "avlx 42211 18061 2 42034",
+  "avlx 42215 18061 0 42035",
+  "avlx 42216 18061 2 42035",
+  "avlx 42220 18063 0 42048",
+  "avlx 42221 18063 2 42048",
+  "avlx 42225 18063 0 42049",
+  "avlx 42226 18063 2 42049",
+  "avlx 42230 18063 0 42050",
+  "avlx 42231 18063 2 42050",
+  "avlx 42235 18063 0 42051",
+  "avlx 42236 18063 2 42051",
+  "avlx 42240 18065 0 42064",
+  "avlx 42241 18065 2 42064",
+  "avlx 42245 18065 0 42065",
+  "avlx 42246 18065 2 42065",
+  "avlx 42250 18065 0 42066",
+  "avlx 42251 18065 2 42066",
+  "avlx 42255 18065 0 42067",
+  "avlx 42256 18065 2 42067",
+  "avlx 42260 18070 1 42080",
+  "avlx 42261 18070 3 42080",
+  "avlx 42265 18070 1 42081",
+  "avlx 42266 18070 3 42081",
+  "avlx 42270 18070 1 42082",
+  "avlx 42271 18070 3 42082",
+  "avlx 42275 18070 1 42083",
+  "avlx 42276 18070 3 42083",
+  "avlx 42280 18060 1 42096",
+  "avlx 42281 18060 3 42096",
+  "avlx 42285 18060 1 42097",
+  "avlx 42286 18060 3 42097",
+  "avlx 42290 18060 1 42098",
+  "avlx 42291 18060 3 42098",
+  "avlx 42295 18060 1 42099",
+  "avlx 42296 18060 3 42099",
+  "avlx 42300 18062 1 42112",
+  "avlx 42301 18062 3 42112",
+  "avlx 42305 18062 1 42113",
+  "avlx 42306 18062 3 42113",
+  "avlx 42310 18062 1 42114",
+  "avlx 42311 18062 3 42114",
+  "avlx 42315 18062 1 42115",
+  "avlx 42316 18062 3 42115",
+  "avlx 42320 18064 1 42128",
+  "avlx 42321 18064 3 42128",
+  "avlx 42325 18064 1 42129",
+  "avlx 42326 18064 3 42129",
+  "avlx 42330 18064 1 42130",
+  "avlx 42331 18064 3 42130",
+  "avlx 42335 18064 1 42131",
+  "avlx 42336 18064 3 42131",
+  "avlx 42340 18066 1 42144",
+  "avlx 42341 18066 3 42144",
+  "avlx 42345 18066 1 42145",
+  "avlx 42346 18066 3 42145",
+  "avlx 42350 18066 1 42146",
+  "avlx 42351 18066 3 42146",
+  "avlx 42355 18066 1 42147",
+  "avlx 42356 18066 3 42147"
+ ],
+ "boulevard_slope_lines": [
+  "bvu 42162 18069 0 42000",
+  "bvu 42163 18069 2 42000",
+  "bvu 42164 18069 4 42000",
+  "bvu 42167 18069 0 42001",
+  "bvu 42168 18069 2 42001",
+  "bvu 42169 18069 4 42001",
+  "bvu 42172 18069 0 42002",
+  "bvu 42173 18069 2 42002",
+  "bvu 42174 18069 4 42002",
+  "bvu 42177 18069 0 42003",
+  "bvu 42178 18069 2 42003",
+  "bvu 42179 18069 4 42003",
+  "bvu 42182 18059 0 42016",
+  "bvu 42183 18059 2 42016",
+  "bvu 42184 18059 4 42016",
+  "bvu 42187 18059 0 42017",
+  "bvu 42188 18059 2 42017",
+  "bvu 42189 18059 4 42017",
+  "bvu 42192 18059 0 42018",
+  "bvu 42193 18059 2 42018",
+  "bvu 42194 18059 4 42018",
+  "bvu 42197 18059 0 42019",
+  "bvu 42198 18059 2 42019",
+  "bvu 42199 18059 4 42019",
+  "bvu 42202 18061 0 42032",
+  "bvu 42203 18061 2 42032",
+  "bvu 42204 18061 4 42032",
+  "bvu 42207 18061 0 42033",
+  "bvu 42208 18061 2 42033",
+  "bvu 42209 18061 4 42033",
+  "bvu 42212 18061 0 42034",
+  "bvu 42213 18061 2 42034",
+  "bvu 42214 18061 4 42034",
+  "bvu 42217 18061 0 42035",
+  "bvu 42218 18061 2 42035",
+  "bvu 42219 18061 4 42035",
+  "bvu 42222 18063 0 42048",
+  "bvu 42223 18063 2 42048",
+  "bvu 42224 18063 4 42048",
+  "bvu 42227 18063 0 42049",
+  "bvu 42228 18063 2 42049",
+  "bvu 42229 18063 4 42049",
+  "bvu 42232 18063 0 42050",
+  "bvu 42233 18063 2 42050",
+  "bvu 42234 18063 4 42050",
+  "bvu 42237 18063 0 42051",
+  "bvu 42238 18063 2 42051",
+  "bvu 42239 18063 4 42051",
+  "bvu 42242 18065 0 42064",
+  "bvu 42243 18065 2 42064",
+  "bvu 42244 18065 4 42064",
+  "bvu 42247 18065 0 42065",
+  "bvu 42248 18065 2 42065",
+  "bvu 42249 18065 4 42065",
+  "bvu 42252 18065 0 42066",
+  "bvu 42253 18065 2 42066",
+  "bvu 42254 18065 4 42066",
+  "bvu 42257 18065 0 42067",
+  "bvu 42258 18065 2 42067",
+  "bvu 42259 18065 4 42067",
+  "bvu 42262 18070 1 42080",
+  "bvu 42263 18070 3 42080",
+  "bvu 42264 18070 4 42080",
+  "bvu 42267 18070 1 42081",
+  "bvu 42268 18070 3 42081",
+  "bvu 42269 18070 4 42081",
+  "bvu 42272 18070 1 42082",
+  "bvu 42273 18070 3 42082",
+  "bvu 42274 18070 4 42082",
+  "bvu 42277 18070 1 42083",
+  "bvu 42278 18070 3 42083",
+  "bvu 42279 18070 4 42083",
+  "bvu 42282 18060 1 42096",
+  "bvu 42283 18060 3 42096",
+  "bvu 42284 18060 4 42096",
+  "bvu 42287 18060 1 42097",
+  "bvu 42288 18060 3 42097",
+  "bvu 42289 18060 4 42097",
+  "bvu 42292 18060 1 42098",
+  "bvu 42293 18060 3 42098",
+  "bvu 42294 18060 4 42098",
+  "bvu 42297 18060 1 42099",
+  "bvu 42298 18060 3 42099",
+  "bvu 42299 18060 4 42099",
+  "bvu 42302 18062 1 42112",
+  "bvu 42303 18062 3 42112",
+  "bvu 42304 18062 4 42112",
+  "bvu 42307 18062 1 42113",
+  "bvu 42308 18062 3 42113",
+  "bvu 42309 18062 4 42113",
+  "bvu 42312 18062 1 42114",
+  "bvu 42313 18062 3 42114",
+  "bvu 42314 18062 4 42114",
+  "bvu 42317 18062 1 42115",
+  "bvu 42318 18062 3 42115",
+  "bvu 42319 18062 4 42115",
+  "bvu 42322 18064 1 42128",
+  "bvu 42323 18064 3 42128",
+  "bvu 42324 18064 4 42128",
+  "bvu 42327 18064 1 42129",
+  "bvu 42328 18064 3 42129",
+  "bvu 42329 18064 4 42129",
+  "bvu 42332 18064 1 42130",
+  "bvu 42333 18064 3 42130",
+  "bvu 42334 18064 4 42130",
+  "bvu 42337 18064 1 42131",
+  "bvu 42338 18064 3 42131",
+  "bvu 42339 18064 4 42131",
+  "bvu 42342 18066 1 42144",
+  "bvu 42343 18066 3 42144",
+  "bvu 42344 18066 4 42144",
+  "bvu 42347 18066 1 42145",
+  "bvu 42348 18066 3 42145",
+  "bvu 42349 18066 4 42145",
+  "bvu 42352 18066 1 42146",
+  "bvu 42353 18066 3 42146",
+  "bvu 42354 18066 4 42146",
+  "bvu 42357 18066 1 42147",
+  "bvu 42358 18066 3 42147",
+  "bvu 42359 18066 4 42147"
+ ],
+ "onepiece_lines": [
+  "spb 42001 42000 1 x",
+  "spb 42002 42000 2 x",
+  "spb 42003 42000 3 x",
+  "spb 42005 42004 1 x",
+  "spb 42006 42004 2 x",
+  "spb 42007 42004 3 x",
+  "spb 42009 42008 1 x",
+  "spb 42010 42008 2 x",
+  "spb 42011 42008 3 x",
+  "spb 42013 42012 1 x",
+  "spb 42014 42012 2 x",
+  "spb 42015 42012 3 x",
+  "spb 42165 42160 1 x",
+  "spb 42166 42161 1 x",
+  "spb 42167 42162 1 x",
+  "spb 42168 42163 1 x",
+  "spb 42169 42164 1 x",
+  "spb 42170 42160 2 x",
+  "spb 42171 42161 2 x",
+  "spb 42172 42162 2 x",
+  "spb 42173 42163 2 x",
+  "spb 42174 42164 2 x",
+  "spb 42175 42160 3 x",
+  "spb 42176 42161 3 x",
+  "spb 42177 42162 3 x",
+  "spb 42178 42163 3 x",
+  "spb 42179 42164 3 x",
+  "spb 42017 42016 1 x",
+  "spb 42018 42016 2 x",
+  "spb 42019 42016 3 x",
+  "spb 42021 42020 1 x",
+  "spb 42022 42020 2 x",
+  "spb 42023 42020 3 x",
+  "spb 42025 42024 1 x",
+  "spb 42026 42024 2 x",
+  "spb 42027 42024 3 x",
+  "spb 42029 42028 1 x",
+  "spb 42030 42028 2 x",
+  "spb 42031 42028 3 x",
+  "spb 42185 42180 1 x",
+  "spb 42186 42181 1 x",
+  "spb 42187 42182 1 x",
+  "spb 42188 42183 1 x",
+  "spb 42189 42184 1 x",
+  "spb 42190 42180 2 x",
+  "spb 42191 42181 2 x",
+  "spb 42192 42182 2 x",
+  "spb 42193 42183 2 x",
+  "spb 42194 42184 2 x",
+  "spb 42195 42180 3 x",
+  "spb 42196 42181 3 x",
+  "spb 42197 42182 3 x",
+  "spb 42198 42183 3 x",
+  "spb 42199 42184 3 x",
+  "spb 42033 42032 1 x",
+  "spb 42034 42032 2 x",
+  "spb 42035 42032 3 x",
+  "spb 42037 42036 1 x",
+  "spb 42038 42036 2 x",
+  "spb 42039 42036 3 x",
+  "spb 42041 42040 1 x",
+  "spb 42042 42040 2 x",
+  "spb 42043 42040 3 x",
+  "spb 42045 42044 1 x",
+  "spb 42046 42044 2 x",
+  "spb 42047 42044 3 x",
+  "spb 42205 42200 1 x",
+  "spb 42206 42201 1 x",
+  "spb 42207 42202 1 x",
+  "spb 42208 42203 1 x",
+  "spb 42209 42204 1 x",
+  "spb 42210 42200 2 x",
+  "spb 42211 42201 2 x",
+  "spb 42212 42202 2 x",
+  "spb 42213 42203 2 x",
+  "spb 42214 42204 2 x",
+  "spb 42215 42200 3 x",
+  "spb 42216 42201 3 x",
+  "spb 42217 42202 3 x",
+  "spb 42218 42203 3 x",
+  "spb 42219 42204 3 x",
+  "spb 42049 42048 1 x",
+  "spb 42050 42048 2 x",
+  "spb 42051 42048 3 x",
+  "spb 42053 42052 1 x",
+  "spb 42054 42052 2 x",
+  "spb 42055 42052 3 x",
+  "spb 42057 42056 1 x",
+  "spb 42058 42056 2 x",
+  "spb 42059 42056 3 x",
+  "spb 42061 42060 1 x",
+  "spb 42062 42060 2 x",
+  "spb 42063 42060 3 x",
+  "spb 42225 42220 1 x",
+  "spb 42226 42221 1 x",
+  "spb 42227 42222 1 x",
+  "spb 42228 42223 1 x",
+  "spb 42229 42224 1 x",
+  "spb 42230 42220 2 x",
+  "spb 42231 42221 2 x",
+  "spb 42232 42222 2 x",
+  "spb 42233 42223 2 x",
+  "spb 42234 42224 2 x",
+  "spb 42235 42220 3 x",
+  "spb 42236 42221 3 x",
+  "spb 42237 42222 3 x",
+  "spb 42238 42223 3 x",
+  "spb 42239 42224 3 x",
+  "spb 42065 42064 1 x",
+  "spb 42066 42064 2 x",
+  "spb 42067 42064 3 x",
+  "spb 42069 42068 1 x",
+  "spb 42070 42068 2 x",
+  "spb 42071 42068 3 x",
+  "spb 42073 42072 1 x",
+  "spb 42074 42072 2 x",
+  "spb 42075 42072 3 x",
+  "spb 42077 42076 1 x",
+  "spb 42078 42076 2 x",
+  "spb 42079 42076 3 x",
+  "spb 42245 42240 1 x",
+  "spb 42246 42241 1 x",
+  "spb 42247 42242 1 x",
+  "spb 42248 42243 1 x",
+  "spb 42249 42244 1 x",
+  "spb 42250 42240 2 x",
+  "spb 42251 42241 2 x",
+  "spb 42252 42242 2 x",
+  "spb 42253 42243 2 x",
+  "spb 42254 42244 2 x",
+  "spb 42255 42240 3 x",
+  "spb 42256 42241 3 x",
+  "spb 42257 42242 3 x",
+  "spb 42258 42243 3 x",
+  "spb 42259 42244 3 x",
+  "spb 42081 42080 1 z",
+  "spb 42082 42080 2 z",
+  "spb 42083 42080 3 z",
+  "spb 42085 42084 1 z",
+  "spb 42086 42084 2 z",
+  "spb 42087 42084 3 z",
+  "spb 42089 42088 1 z",
+  "spb 42090 42088 2 z",
+  "spb 42091 42088 3 z",
+  "spb 42093 42092 1 z",
+  "spb 42094 42092 2 z",
+  "spb 42095 42092 3 z",
+  "spb 42265 42260 1 z",
+  "spb 42266 42261 1 z",
+  "spb 42267 42262 1 z",
+  "spb 42268 42263 1 z",
+  "spb 42269 42264 1 z",
+  "spb 42270 42260 2 z",
+  "spb 42271 42261 2 z",
+  "spb 42272 42262 2 z",
+  "spb 42273 42263 2 z",
+  "spb 42274 42264 2 z",
+  "spb 42275 42260 3 z",
+  "spb 42276 42261 3 z",
+  "spb 42277 42262 3 z",
+  "spb 42278 42263 3 z",
+  "spb 42279 42264 3 z",
+  "spb 42097 42096 1 z",
+  "spb 42098 42096 2 z",
+  "spb 42099 42096 3 z",
+  "spb 42101 42100 1 z",
+  "spb 42102 42100 2 z",
+  "spb 42103 42100 3 z",
+  "spb 42105 42104 1 z",
+  "spb 42106 42104 2 z",
+  "spb 42107 42104 3 z",
+  "spb 42109 42108 1 z",
+  "spb 42110 42108 2 z",
+  "spb 42111 42108 3 z",
+  "spb 42285 42280 1 z",
+  "spb 42286 42281 1 z",
+  "spb 42287 42282 1 z",
+  "spb 42288 42283 1 z",
+  "spb 42289 42284 1 z",
+  "spb 42290 42280 2 z",
+  "spb 42291 42281 2 z",
+  "spb 42292 42282 2 z",
+  "spb 42293 42283 2 z",
+  "spb 42294 42284 2 z",
+  "spb 42295 42280 3 z",
+  "spb 42296 42281 3 z",
+  "spb 42297 42282 3 z",
+  "spb 42298 42283 3 z",
+  "spb 42299 42284 3 z",
+  "spb 42113 42112 1 z",
+  "spb 42114 42112 2 z",
+  "spb 42115 42112 3 z",
+  "spb 42117 42116 1 z",
+  "spb 42118 42116 2 z",
+  "spb 42119 42116 3 z",
+  "spb 42121 42120 1 z",
+  "spb 42122 42120 2 z",
+  "spb 42123 42120 3 z",
+  "spb 42125 42124 1 z",
+  "spb 42126 42124 2 z",
+  "spb 42127 42124 3 z",
+  "spb 42305 42300 1 z",
+  "spb 42306 42301 1 z",
+  "spb 42307 42302 1 z",
+  "spb 42308 42303 1 z",
+  "spb 42309 42304 1 z",
+  "spb 42310 42300 2 z",
+  "spb 42311 42301 2 z",
+  "spb 42312 42302 2 z",
+  "spb 42313 42303 2 z",
+  "spb 42314 42304 2 z",
+  "spb 42315 42300 3 z",
+  "spb 42316 42301 3 z",
+  "spb 42317 42302 3 z",
+  "spb 42318 42303 3 z",
+  "spb 42319 42304 3 z",
+  "spb 42129 42128 1 z",
+  "spb 42130 42128 2 z",
+  "spb 42131 42128 3 z",
+  "spb 42133 42132 1 z",
+  "spb 42134 42132 2 z",
+  "spb 42135 42132 3 z",
+  "spb 42137 42136 1 z",
+  "spb 42138 42136 2 z",
+  "spb 42139 42136 3 z",
+  "spb 42141 42140 1 z",
+  "spb 42142 42140 2 z",
+  "spb 42143 42140 3 z",
+  "spb 42325 42320 1 z",
+  "spb 42326 42321 1 z",
+  "spb 42327 42322 1 z",
+  "spb 42328 42323 1 z",
+  "spb 42329 42324 1 z",
+  "spb 42330 42320 2 z",
+  "spb 42331 42321 2 z",
+  "spb 42332 42322 2 z",
+  "spb 42333 42323 2 z",
+  "spb 42334 42324 2 z",
+  "spb 42335 42320 3 z",
+  "spb 42336 42321 3 z",
+  "spb 42337 42322 3 z",
+  "spb 42338 42323 3 z",
+  "spb 42339 42324 3 z",
+  "spb 42145 42144 1 z",
+  "spb 42146 42144 2 z",
+  "spb 42147 42144 3 z",
+  "spb 42149 42148 1 z",
+  "spb 42150 42148 2 z",
+  "spb 42151 42148 3 z",
+  "spb 42153 42152 1 z",
+  "spb 42154 42152 2 z",
+  "spb 42155 42152 3 z",
+  "spb 42157 42156 1 z",
+  "spb 42158 42156 2 z",
+  "spb 42159 42156 3 z",
+  "spb 42345 42340 1 z",
+  "spb 42346 42341 1 z",
+  "spb 42347 42342 1 z",
+  "spb 42348 42343 1 z",
+  "spb 42349 42344 1 z",
+  "spb 42350 42340 2 z",
+  "spb 42351 42341 2 z",
+  "spb 42352 42342 2 z",
+  "spb 42353 42343 2 z",
+  "spb 42354 42344 2 z",
+  "spb 42355 42340 3 z",
+  "spb 42356 42341 3 z",
+  "spb 42357 42342 3 z",
+  "spb 42358 42343 3 z",
+  "spb 42359 42344 3 z"
+ ],
+ "underpass_lines": [
+  "ubx 42000 31701 0 1 2",
+  "ubx 42004 31701 0 1 3",
+  "ubx 42008 31701 0 2 2",
+  "ubx 42012 31701 0 2 3",
+  "ubv 42160 42000 0",
+  "ubv 42161 42000 1",
+  "ubv 42162 42000 2",
+  "ubv 42163 42000 3",
+  "ubv 42164 42000 4",
+  "ubv 42165 42001 0",
+  "ubv 42166 42001 1",
+  "ubv 42167 42001 2",
+  "ubv 42168 42001 3",
+  "ubv 42169 42001 4",
+  "ubv 42170 42002 0",
+  "ubv 42171 42002 1",
+  "ubv 42172 42002 2",
+  "ubv 42173 42002 3",
+  "ubv 42174 42002 4",
+  "ubv 42175 42003 0",
+  "ubv 42176 42003 1",
+  "ubv 42177 42003 2",
+  "ubv 42178 42003 3",
+  "ubv 42179 42003 4",
+  "ubx 42016 31706 0 1 2",
+  "ubx 42020 31706 0 1 3",
+  "ubx 42024 31706 0 2 2",
+  "ubx 42028 31706 0 2 3",
+  "ubv 42180 42016 0",
+  "ubv 42181 42016 1",
+  "ubv 42182 42016 2",
+  "ubv 42183 42016 3",
+  "ubv 42184 42016 4",
+  "ubv 42185 42017 0",
+  "ubv 42186 42017 1",
+  "ubv 42187 42017 2",
+  "ubv 42188 42017 3",
+  "ubv 42189 42017 4",
+  "ubv 42190 42018 0",
+  "ubv 42191 42018 1",
+  "ubv 42192 42018 2",
+  "ubv 42193 42018 3",
+  "ubv 42194 42018 4",
+  "ubv 42195 42019 0",
+  "ubv 42196 42019 1",
+  "ubv 42197 42019 2",
+  "ubv 42198 42019 3",
+  "ubv 42199 42019 4",
+  "ubx 42032 31705 0 1 2",
+  "ubx 42036 31705 0 1 3",
+  "ubx 42040 31705 0 2 2",
+  "ubx 42044 31705 0 2 3",
+  "ubv 42200 42032 0",
+  "ubv 42201 42032 1",
+  "ubv 42202 42032 2",
+  "ubv 42203 42032 3",
+  "ubv 42204 42032 4",
+  "ubv 42205 42033 0",
+  "ubv 42206 42033 1",
+  "ubv 42207 42033 2",
+  "ubv 42208 42033 3",
+  "ubv 42209 42033 4",
+  "ubv 42210 42034 0",
+  "ubv 42211 42034 1",
+  "ubv 42212 42034 2",
+  "ubv 42213 42034 3",
+  "ubv 42214 42034 4",
+  "ubv 42215 42035 0",
+  "ubv 42216 42035 1",
+  "ubv 42217 42035 2",
+  "ubv 42218 42035 3",
+  "ubv 42219 42035 4",
+  "ubx 42048 31704 0 1 2",
+  "ubx 42052 31704 0 1 3",
+  "ubx 42056 31704 0 2 2",
+  "ubx 42060 31704 0 2 3",
+  "ubv 42220 42048 0",
+  "ubv 42221 42048 1",
+  "ubv 42222 42048 2",
+  "ubv 42223 42048 3",
+  "ubv 42224 42048 4",
+  "ubv 42225 42049 0",
+  "ubv 42226 42049 1",
+  "ubv 42227 42049 2",
+  "ubv 42228 42049 3",
+  "ubv 42229 42049 4",
+  "ubv 42230 42050 0",
+  "ubv 42231 42050 1",
+  "ubv 42232 42050 2",
+  "ubv 42233 42050 3",
+  "ubv 42234 42050 4",
+  "ubv 42235 42051 0",
+  "ubv 42236 42051 1",
+  "ubv 42237 42051 2",
+  "ubv 42238 42051 3",
+  "ubv 42239 42051 4",
+  "ubx 42064 31703 0 1 2",
+  "ubx 42068 31703 0 1 3",
+  "ubx 42072 31703 0 2 2",
+  "ubx 42076 31703 0 2 3",
+  "ubv 42240 42064 0",
+  "ubv 42241 42064 1",
+  "ubv 42242 42064 2",
+  "ubv 42243 42064 3",
+  "ubv 42244 42064 4",
+  "ubv 42245 42065 0",
+  "ubv 42246 42065 1",
+  "ubv 42247 42065 2",
+  "ubv 42248 42065 3",
+  "ubv 42249 42065 4",
+  "ubv 42250 42066 0",
+  "ubv 42251 42066 1",
+  "ubv 42252 42066 2",
+  "ubv 42253 42066 3",
+  "ubv 42254 42066 4",
+  "ubv 42255 42067 0",
+  "ubv 42256 42067 1",
+  "ubv 42257 42067 2",
+  "ubv 42258 42067 3",
+  "ubv 42259 42067 4",
+  "ubx 42080 31709 0 1 2",
+  "ubx 42084 31709 0 1 3",
+  "ubx 42088 31709 0 2 2",
+  "ubx 42092 31709 0 2 3",
+  "ubv 42260 42080 0",
+  "ubv 42261 42080 1",
+  "ubv 42262 42080 2",
+  "ubv 42263 42080 3",
+  "ubv 42264 42080 4",
+  "ubv 42265 42081 0",
+  "ubv 42266 42081 1",
+  "ubv 42267 42081 2",
+  "ubv 42268 42081 3",
+  "ubv 42269 42081 4",
+  "ubv 42270 42082 0",
+  "ubv 42271 42082 1",
+  "ubv 42272 42082 2",
+  "ubv 42273 42082 3",
+  "ubv 42274 42082 4",
+  "ubv 42275 42083 0",
+  "ubv 42276 42083 1",
+  "ubv 42277 42083 2",
+  "ubv 42278 42083 3",
+  "ubv 42279 42083 4",
+  "ubx 42096 31711 0 1 2",
+  "ubx 42100 31711 0 1 3",
+  "ubx 42104 31711 0 2 2",
+  "ubx 42108 31711 0 2 3",
+  "ubv 42280 42096 0",
+  "ubv 42281 42096 1",
+  "ubv 42282 42096 2",
+  "ubv 42283 42096 3",
+  "ubv 42284 42096 4",
+  "ubv 42285 42097 0",
+  "ubv 42286 42097 1",
+  "ubv 42287 42097 2",
+  "ubv 42288 42097 3",
+  "ubv 42289 42097 4",
+  "ubv 42290 42098 0",
+  "ubv 42291 42098 1",
+  "ubv 42292 42098 2",
+  "ubv 42293 42098 3",
+  "ubv 42294 42098 4",
+  "ubv 42295 42099 0",
+  "ubv 42296 42099 1",
+  "ubv 42297 42099 2",
+  "ubv 42298 42099 3",
+  "ubv 42299 42099 4",
+  "ubx 42112 31712 0 1 2",
+  "ubx 42116 31712 0 1 3",
+  "ubx 42120 31712 0 2 2",
+  "ubx 42124 31712 0 2 3",
+  "ubv 42300 42112 0",
+  "ubv 42301 42112 1",
+  "ubv 42302 42112 2",
+  "ubv 42303 42112 3",
+  "ubv 42304 42112 4",
+  "ubv 42305 42113 0",
+  "ubv 42306 42113 1",
+  "ubv 42307 42113 2",
+  "ubv 42308 42113 3",
+  "ubv 42309 42113 4",
+  "ubv 42310 42114 0",
+  "ubv 42311 42114 1",
+  "ubv 42312 42114 2",
+  "ubv 42313 42114 3",
+  "ubv 42314 42114 4",
+  "ubv 42315 42115 0",
+  "ubv 42316 42115 1",
+  "ubv 42317 42115 2",
+  "ubv 42318 42115 3",
+  "ubv 42319 42115 4",
+  "ubx 42128 31713 0 1 2",
+  "ubx 42132 31713 0 1 3",
+  "ubx 42136 31713 0 2 2",
+  "ubx 42140 31713 0 2 3",
+  "ubv 42320 42128 0",
+  "ubv 42321 42128 1",
+  "ubv 42322 42128 2",
+  "ubv 42323 42128 3",
+  "ubv 42324 42128 4",
+  "ubv 42325 42129 0",
+  "ubv 42326 42129 1",
+  "ubv 42327 42129 2",
+  "ubv 42328 42129 3",
+  "ubv 42329 42129 4",
+  "ubv 42330 42130 0",
+  "ubv 42331 42130 1",
+  "ubv 42332 42130 2",
+  "ubv 42333 42130 3",
+  "ubv 42334 42130 4",
+  "ubv 42335 42131 0",
+  "ubv 42336 42131 1",
+  "ubv 42337 42131 2",
+  "ubv 42338 42131 3",
+  "ubv 42339 42131 4",
+  "ubx 42144 31714 0 1 2",
+  "ubx 42148 31714 0 1 3",
+  "ubx 42152 31714 0 2 2",
+  "ubx 42156 31714 0 2 3",
+  "ubv 42340 42144 0",
+  "ubv 42341 42144 1",
+  "ubv 42342 42144 2",
+  "ubv 42343 42144 3",
+  "ubv 42344 42144 4",
+  "ubv 42345 42145 0",
+  "ubv 42346 42145 1",
+  "ubv 42347 42145 2",
+  "ubv 42348 42145 3",
+  "ubv 42349 42145 4",
+  "ubv 42350 42146 0",
+  "ubv 42351 42146 1",
+  "ubv 42352 42146 2",
+  "ubv 42353 42146 3",
+  "ubv 42354 42146 4",
+  "ubv 42355 42147 0",
+  "ubv 42356 42147 1",
+  "ubv 42357 42147 2",
+  "ubv 42358 42147 3",
+  "ubv 42359 42147 4",
+  "ubp 42360 31707 1",
+  "ubp 42361 31707 2",
+  "ubp 42362 31707 3",
+  "ubp 42363 31702 1",
+  "ubp 42364 31702 2",
+  "ubp 42365 31702 3",
+  "ubp 42366 31710 1",
+  "ubp 42367 31710 2",
+  "ubp 42368 31710 3",
+  "ubp 42369 31715 1",
+  "ubp 42370 31715 2",
+  "ubp 42371 31715 3"
+ ]
+}
