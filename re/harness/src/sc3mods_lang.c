@@ -36,7 +36,36 @@ static int  g_lang_tries;
 static const struct { const char *title; const char *code; } k_lang_titles[] = {
     { "Preferencias", "es" }, { "Preferences", "en" }, { "Pr\xe9" "f\xe9rences", "fr" }, { "Einstellungen", "de" },
     { "Preferenze", "it" }, { "Instellingen", "nl" }, { "Egenskaper", "sv" } };
-static const char *k_lang_codes[] = { "es", "en", "fr", "de", "it", "nl", "sv", "pt", "da", "no", "fi", "pl" };
+static const char *k_lang_codes[] = { "es", "en", "fr", "de", "it", "nl", "sv", "pt", "da", "no", "fi", "pl",
+    "ja", "zh-cn", "zh-tw", "ko", "th", "ru", "he" };
+/* langany 2026-12-17: languages the title probe does not know (any folder LANGSEL lists, CJK packs included) are named
+ * by the game's own language number, cIGZLanguageManager::GetCurrentLanguage (LM vt+0x20) [CONFIRMED @ GZServiceD
+ * vtable 0x10014b5c, slot 0x1000aaf5], numbers from GetLanguageEnglishName 0x1000b450. Tables are converted to that
+ * language's ANSI code page: the CJK fonts are DBCS (.fon, code page in the font trailer, GZServiceD FUN_100089b7), so a
+ * 1252 byte >= 0x81 there would be read as a lead byte and eat the next character. No <code>.txt = en.txt, same code page. */
+static const struct { int id; const char *code; UINT cp; } k_lang_gameids[] = {
+    { 8, "da", 1252 }, { 10, "no", 1252 }, { 11, "fi", 1252 }, { 12, "he", 1255 }, { 13, "ru", 1251 }, { 14, "pt", 1252 },
+    { 15, "ja", 932 }, { 16, "pl", 1250 }, { 17, "zh-cn", 936 }, { 18, "zh-tw", 950 }, { 19, "th", 874 }, { 20, "ko", 949 } };
+static UINT g_lang_cp = 1252;                   /* code page the tables are converted to */
+static UINT lang_cp_of_code(const char *c) {
+    int i;
+    for (i = 0; i < (int)(sizeof(k_lang_gameids) / sizeof(k_lang_gameids[0])); i++)
+        if (!strcmp(c, k_lang_gameids[i].code)) return k_lang_gameids[i].cp;
+    return 1252;
+}
+/* the game's language number, 0 = unknown. RZ::LM 0x0047048f (cdecl, cached at DAT_004faca0), checked byte for byte. */
+static int lang_game_id(void) {
+    static const BYTE k_lm[11] = { 0x55, 0x8b, 0xec, 0x51, 0x83, 0x3d, 0xa0, 0xac, 0x4f, 0x00, 0x00 };
+    BYTE *f = (BYTE *)GetModuleHandleA(NULL) + 0x7048f;
+    int id = 0;
+    if (IsBadReadPtr(f, sizeof(k_lm)) || memcmp(f, k_lm, sizeof(k_lm))) return 0;
+    __try {
+        DWORD *lm = ((DWORD *(__cdecl *)(void))f)();
+        if (lm && !IsBadReadPtr(lm, 0x30) && !IsBadReadPtr((void *)lm[0], 0x24))
+            id = ((int (__fastcall *)(void *, void *))((DWORD *)lm[0])[0x20 / 4])(lm, NULL);   /* __thiscall, no args */
+    } __except (EXCEPTION_EXECUTE_HANDLER) { id = 0; }
+    return id > 0 && id < 0x2c ? id : 0;
+}
 
 static unsigned lang_hash(const char *s) {
     unsigned h = 2166136261u;
@@ -51,7 +80,8 @@ static LANG_ENT *lang_slot(LANG_TAB *t, const char *key) {
     return NULL;
 }
 
-/* UTF-8 -> code page 1252, malloc'd. Characters 1252 lacks become '?' (WideCharToMultiByte default). */
+/* UTF-8 -> the game's code page (g_lang_cp, 1252 unless a DBCS / non-Latin language runs), malloc'd. Characters it
+   lacks become '?' (WideCharToMultiByte default). */
 static char *lang_to1252(const char *u, int n) {
     int wn = MultiByteToWideChar(CP_UTF8, 0, u, n, NULL, 0), an;
     WCHAR *w;
@@ -60,9 +90,9 @@ static char *lang_to1252(const char *u, int n) {
     w = (WCHAR *)malloc((wn + 1) * sizeof(WCHAR));
     if (!w) return NULL;
     MultiByteToWideChar(CP_UTF8, 0, u, n, w, wn);
-    an = WideCharToMultiByte(1252, 0, w, wn, NULL, 0, NULL, NULL);
+    an = WideCharToMultiByte(g_lang_cp, 0, w, wn, NULL, 0, NULL, NULL);
     a = (char *)malloc(an + 1);
-    if (a) { WideCharToMultiByte(1252, 0, w, wn, a, an, NULL, NULL); a[an] = 0; }
+    if (a) { WideCharToMultiByte(g_lang_cp, 0, w, wn, a, an, NULL, NULL); a[an] = 0; }
     free(w);
     return a;
 }
@@ -218,13 +248,30 @@ static void lang_decide(void) {
             code = NULL;
         }
         if (!code) {
+            int gid, k;
             if (!t) { if (g_lang_tries++ < 3) logf("LANG> Preferences title not loaded yet: inline text for now"); return; }
-            logf("LANG> Preferences title \"%.24s\" is no language I know: English", t ? t : "(none)");
-            code = "en";
+            gid = lang_game_id();   /* langany: name it by the game's language number */
+            for (k = 0; k < (int)(sizeof(k_lang_gameids) / sizeof(k_lang_gameids[0])) && !code; k++)
+                if (k_lang_gameids[k].id == gid) code = k_lang_gameids[k].code;
+            if (code) logf("LANG> Preferences title is no language I know; the game runs language %d -> %s (code page %u)",
+                           gid, code, lang_cp_of_code(code));
+            else {
+                logf("LANG> Preferences title \"%.24s\" is no language I know (game language %d): English", t, gid);
+                code = "en";
+            }
         } else logf("LANG> game text language: \"%.24s\" -> %s", t, code);
         lstrcpynA(v, code, sizeof(v));
     } else logf("LANG> language %s from %s", v, how);
     lstrcpynA(g_lang_code, v, sizeof(g_lang_code));
+    g_lang_cp = lang_cp_of_code(g_lang_code);
+    {   /* a DBCS language whose Preferences title is still untranslated (a pack missing the Unlimited strings) */
+        int gid = lang_game_id(), k;
+        for (k = 0; k < (int)(sizeof(k_lang_gameids) / sizeof(k_lang_gameids[0])); k++)
+            if (k_lang_gameids[k].id == gid && k_lang_gameids[k].cp >= 874 && k_lang_gameids[k].cp <= 950 && k_lang_gameids[k].cp != g_lang_cp) {
+                logf("LANG> the game runs language %d: tables converted to code page %u", gid, k_lang_gameids[k].cp);
+                g_lang_cp = k_lang_gameids[k].cp;
+            }
+    }
     g_lang_en = lang_load("en");
     g_lang_tab = strcmp(g_lang_code, "en") ? lang_load(g_lang_code) : g_lang_en;
     g_lang_state = 1;
