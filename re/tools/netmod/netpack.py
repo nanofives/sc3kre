@@ -16,6 +16,7 @@ NAME order (so install order does not change a byte):
   Apps\Res\Sprites\4E3D00nn_netpack.DAT         new pixel + anchor records (Res\Sprites\*.DAT is enumerated, SC3U 0x0040b761)
   Apps\Res\Sprites\<group>_netpack_set.DAT     style_sets: a building set's pixels, verbatim (netpack_stylesets.py)
   Apps\Res\BUILDFAM.IXF                        growables / style_sets: Key lines inserted into the families
+  Apps\Res\Sprites\<group>_netpack_flora.DAT   flora_sets: a tree style's pixels, verbatim (netpack_florasets.py)
   Apps\Res\Sprites\CSATTRIB*.IXF                copy with reskinned pieces' frames pointed at the new records
   Apps\Res\SSimData\<lang>\TrBlkAtt.IXF         copy + the variants' traffic records (base records re-keyed)
   Apps\Res\TilingRules\*.txt                    copies with the variant ids in the Set and the packages' rule edits
@@ -75,6 +76,7 @@ import netpack_lanes as NL  # noqa: E402  task lanekit: lanes (TrBlkAtt) and con
 import netpack_templates as TPL  # noqa: E402  task multitile: multi-cell templates (MULTITILE.md)
 import netpack_growables as GROW  # noqa: E402  task growable: custom zoned buildings added to BUILDFAM families
 import netpack_stylesets as STY  # noqa: E402  task stylemix: building-set styles grown side by side (new ids)
+import netpack_florasets as FLO  # noqa: E402  task treemix: tree styles (flora sets) side by side (new ids)
 
 SCHEMA_VERSION = 1
 SCHEMA_FILE = os.path.join(HERE, "netpack.schema.json")
@@ -1071,6 +1073,10 @@ def compile_pack(stock, pack_dir, man):
         out["style_sets"] = STY.compile_entries(sys.modules[__name__], stock, man, GROW.BUILDFAM, GROW.buildings(stock))
     except STY.StyleError as e:
         raise NetpackError(str(e))
+    try:                                                 # task treemix (netpack_florasets.py)
+        out["flora_sets"] = FLO.compile_entries(sys.modules[__name__], stock, man)
+    except FLO.FloraError as e:
+        raise NetpackError(str(e))
     if not man.get("lang_twin"):                         # task lmlang: twins only for packages that ask for them
         for v in out["variants"] + out.get("growables", []):
             if v.get("names"):
@@ -1123,6 +1129,17 @@ def merge(stock, packs):
                 if nid in seen:
                     raise NetpackError("id %d is declared by both %s and %s" % (nid, seen[nid], c["name"]))
                 seen[nid] = c["name"]
+    floras = {}                             # task treemix: one package per tree style, ids in the flora key space
+    fl_ids = {}
+    for c in comp:
+        for fs in c.get("flora_sets", []):
+            if fs["set"] in floras:
+                raise NetpackError("tree style %08x is mixed in by both %s and %s" % (fs["set"], floras[fs["set"]], c["name"]))
+            floras[fs["set"]] = c["name"]
+            for nid, _ in fs["exemplars"]:
+                if nid in fl_ids:
+                    raise NetpackError("tree id %d is declared by both %s and %s" % (nid, fl_ids[nid], c["name"]))
+                fl_ids[nid] = c["name"]
     allbase = {v["id"]: v["base"] for c in comp for v in c["variants"]}   # stream matunder: spb looks of another package
     for c in comp:
         for vid, vb, look, ln in c.get("spb_foreign", []):
@@ -1166,18 +1183,25 @@ def merge(stock, packs):
         raise NetpackError(str(e))
     growables = sorted((g for c in comp for g in c["growables"]), key=lambda g: g["id"])   # task growable
     styles = [st for c in comp for st in c["style_sets"]]                                  # task stylemix
-    if variants or growables or styles:
+    flsets = [fs for c in comp for fs in c.get("flora_sets", [])]                         # task treemix
+    if variants or growables or styles or flsets:
         files[OCC_KOREA] = ixf_insert.new_container([(EX_GROUP, v["id"], EX_TYPE, v["exemplar"]) for v in variants] +
                                                     [(GROW.BLD_GROUP, g["id"], GROW.BLD_TYPE, g["exemplar"])
                                                      for g in growables] +
                                                     [(STY.BLD_GROUP, nid, STY.BLD_TYPE, ex)
-                                                     for st in styles for nid, ex in st["exemplars"]])
+                                                     for st in styles for nid, ex in st["exemplars"]] +
+                                                    [(FLO.FLORA_GROUP, nid, FLO.FLORA_TYPE, ex)
+                                                     for fs in flsets for nid, ex in fs["exemplars"]])
         files[CS_KOREA] = ixf_insert.new_container([(KOREA_CS_GROUP, v["id"], CS_TYPE, v["table"]) for v in variants] +
                                                    [(KOREA_CS_GROUP, g["id"], CS_TYPE, g["table"]) for g in growables] +
-                                                   [t for st in styles for t in st["tables"]])
+                                                   [t for st in styles for t in st["tables"]] +
+                                                   [t for fs in flsets for t in fs["tables"]])
     for st in styles:                       # task stylemix: the set's pixels, verbatim, one DAT per set pixel group
         if st["pix_group"] is not None:     # task stylepick: the North American copies ("00000000") add no pixels
             files[STY.PIX_FILE % st["pix_group"]] = ixf_insert.new_container(st["pixels"])
+    for fs in flsets:                       # task treemix: the tree style's pixels, verbatim, one DAT per pixel group
+        if fs["pix_group"] is not None:     # the base trees ("00000000") add no pixels
+            files[FLO.PIX_FILE % fs["pix_group"]] = ixf_insert.new_container(fs["pixels"])
     if growables or styles:                 # task growable / stylemix: Key lines inserted into BUILDFAM families
         gl = [g for c in comp for g in sorted(c["growables"], key=lambda g: g["id"])]   # package name order, then id
         gl += [ln for c in comp for st in c["style_sets"] for ln in st["lines"]]
@@ -1550,6 +1574,9 @@ def merge(stock, packs):
                              "rewards": st.get("rewards", []),                                   # task rewardlook
                              "lot_colour": st.get("lot_colour")}                                 # task stylepal
                             for st in styles]
+    report["flora_sets"] = [{"set": fs["set"], "offset": fs["offset"], "trees": len(fs["exemplars"]),   # task treemix
+                             "own": fs["own"], "tables": len(fs["tables"]), "pixel_records": len(fs["pixels"])}
+                            for fs in flsets]
     report["ramps"] = [{"table": r["table"], "slot": r["slot"], "from": r["from"], "to": r["to"]} for r in ramps]
     report["auto_roundabouts"] = [{"piece": a["piece"], "min_arms": a["min_arms"], "closed": a.get("closed", 0)}
                                   for a in autos]
@@ -2034,6 +2061,9 @@ def _print_report(report):
         if lc and lc.get("mode"):
             print("    lot colour %s: %d buildings, %d pixel records recoloured, %d already match, %d skipped %s"
                   % (lc["mode"], lc["buildings"], lc["records"], lc["unchanged"], len(lc["skipped"]), lc["skipped"][:12]))
+    for fs in report.get("flora_sets", []):                                    # task treemix
+        print("  tree style %08x  ids +%d  %d trees (%d the set's own art), %d frame tables, %d pixel records"
+              % (fs["set"], fs["offset"], fs["trees"], fs["own"], fs["tables"], fs["pixel_records"]))
     for w in report["warnings"]:
         print("  WARNING " + w)
     for w in report.get("info", []):

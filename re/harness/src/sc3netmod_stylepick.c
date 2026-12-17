@@ -200,12 +200,17 @@ static void sp_refresh(BYTE *scheme, const char *why) {
     logf("stylepick: families re-read (%s), %ld family parse(s) so far, %ld member(s) left out", why, g_sp_nfilt, g_sp_ndrop);
 }
 
+/* TREEMIX (task treemix 2026-12-17, sc3netmod_treemix.c): tree styles mix; City Properties keeps the tree skin */
+static DWORD tx_scheme_call(BYTE *self, DWORD flora, int kind);
+static void tx_city_reset(void);
+
 /* ---- SetCityScheme, scheme vt+0x18 ---- */
 static char __fastcall sp_scs(BYTE *self, void *edx, DWORD land, DWORD flora, DWORD set, DWORD prog) {
     DWORD ra = (DWORD)_ReturnAddress(), skin = (self[0x58] ? *(DWORD *)(self + 0x50) : 0), pass = set;
     const char *who = "other";
     char r;
     LONG pend;
+    int tmkind = 0;                                               /* TREEMIX: 1 City Properties, 2 New City */
     if (g_sp_on) {
         if (g_sp_loading) {                                       /* a city load: the saved skin, stock */
             DWORD lmode;
@@ -222,8 +227,8 @@ static char __fastcall sp_scs(BYTE *self, void *edx, DWORD land, DWORD flora, DW
             if (pm) sp_set_mask((DWORD)g_ss_pend_mask);                /* the boxes (sc3resize SPMIX, sc3mp apply) */
             else if (pend >= 0) sp_set_mask(ss_mode_mask(pend, set));  /* an old-style mode (an older sc3resize / sc3mp) */
             else if (!(prog & 0xff)) sp_set_mask(ss_default_mask());   /* New City without our row: the Styles defaults */
-            if (prog & 0xff) { who = "City Properties"; pass = skin; }   /* in game: keep the skin, no re-skin */
-            else { who = "New City"; pass = g_sp_newskin ? set : 0; } /* SPNEWSKIN: the picked set (stock); old rule 0 */
+            if (prog & 0xff) { who = "City Properties"; pass = skin; tmkind = 1; }   /* in game: keep the skin, no re-skin */
+            else { who = "New City"; pass = g_sp_newskin ? set : 0; tmkind = 2; } /* SPNEWSKIN: the picked set (stock); old rule 0 */
         }
         {   char mt[256];
             ss_mask_text((DWORD)g_ss_mask, mt, sizeof(mt));
@@ -231,6 +236,7 @@ static char __fastcall sp_scs(BYTE *self, void *edx, DWORD land, DWORD flora, DW
                  who, ra, set, skin, pass, sp_name((DWORD)g_sp_set), sp_mode(g_sp_mix), (DWORD)g_ss_mask, mt);
         }
     }
+    if (g_sp_on) flora = tx_scheme_call(self, flora, tmkind);     /* TREEMIX */
     r = ((char (__fastcall *)(void *, void *, DWORD, DWORD, DWORD, DWORD))g_sp_o_scs)(self, edx, land, flora, pass, prog);
     if (g_sp_on) sp_refresh(self, who);
     return r;
@@ -355,6 +361,7 @@ static char __fastcall sp_load(void *cmd, void *edx, void *seg) {        /* repl
     }
     if (g_sp_on) logf("stylepick: load: %s%s", g_sp_lhave ? "the city has a saved style" : "no saved style (style = the city's set, mix on)",
                       g_sp_lhave ? (g_sp_lv2 ? " with boxes (stylesets)" : ", no boxes (every added style ticked)") : "");
+    tx_city_reset();                    /* TREEMIX: the flora layer's load reads the tree styles of this city */
     g_sp_loading = 1;
     r = ((SP_V1)g_sp_o_load)(cmd, edx, seg);
     g_sp_loading = 0;
@@ -450,6 +457,8 @@ static int sp_vt_swap(DWORD *slot, void *to, DWORD want, DWORD *orig) {
     InterlockedExchange((volatile LONG *)slot, (LONG)to);
     return 1;
 }
+#include "sc3netmod_treemix.c"     /* TREEMIX (task treemix 2026-12-17): tree styles mix (SC3NETMOD_TREEMIX=0) */
+
 static DWORD WINAPI stylepick_thread(LPVOID param) {
     BYTE *geom, *city;
     DWORD a = 0, b = 0, c = 0, d = 0, e = 0;
@@ -493,6 +502,7 @@ static DWORD WINAPI stylepick_thread(LPVOID param) {
          "scheme vt+0x18 / vt+0x64");
     logf("stylepick: SPNEWSKIN %s", g_sp_newskin ? "on (a New City takes the picked set as its skin)"
                                                  : "off (SC3NETMOD_SPNEWSKIN=0: a New City gets skin 0)");
+    tx_arm(geom);                                                       /* TREEMIX */
     for (;;) {                                                          /* stats, like the other blocks */
         LONG n0 = g_sp_nfilt;
         Sleep(30000);
@@ -500,5 +510,6 @@ static DWORD WINAPI stylepick_thread(LPVOID param) {
             logf("stylepick: stats: %ld family parse(s), %ld member(s) left out, %ld family(ies) kept whole; style %s%s, skin %08lX",
                  g_sp_nfilt, g_sp_ndrop, g_sp_nkeep_all, sp_name((DWORD)g_sp_set), sp_mode(g_sp_mix), sp_skin());
         if (g_sp_nfilt != n0) logf("stylepick: stats: boxes %08lX", (DWORD)g_ss_mask);
+        tx_stats();                                                     /* TREEMIX */
     }
 }
