@@ -24,7 +24,12 @@ Brief `re/sessions/ROUND_2026-12-17_simtropolis.md`. Reply on the thread waits u
 - **waterlook** (thronekidd, nicer water): investigation merged ae2860e0, `re/analysis/WATER_LOOK.md`. **Owner: PARKED.**
   Options on file: A palette pack (PALWATER.BMP, hours), B water-draw mod (days), C sprite water (weeks). Tracker names
   applied (10 SIMDIRT rows).
-- **treemix** (NicoMT, mix tree styles): building.
+- **treemix** (NicoMT, mix tree styles): merged 17a39dee. Checkbox under each Arboles icon (New City + City Properties),
+  new trees pick among ticked styles by cell hash, standing trees keep their look (City Properties no longer re-skins
+  trees; `SC3NETMOD_TREEMIX=0` = stock), record 0x54524545, sc3mp join check. 13 in-game checks, `verify/treemix/RESULTS.md`.
+  Not run: 2-player session, New City with boxes. **Release step:** `py -3.12 re/tools/netmod/netpack.py install
+  re/tools/netmod/examples/tree_mix stage/src`, then re-stage (no package = no boxes, stock trees).
+- Main builds all 13 mods after both merges (fresh sc3dev tree, 2026-12-17).
 - **iPad art** (Koodu offer): owner wants it shipped in releases. Waits for Koodu's rip; ask in the post-round reply.
 
 ## Released 2026-12-11: `sc3mods-2026-12-11` (GitHub + LAN)
