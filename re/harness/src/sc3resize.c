@@ -9066,23 +9066,44 @@ static int mp_btn_y(void *win, int h) {
 static const struct { const char *folder; int id; } k_lang_ids[] = {
     { "English", 1 }, { "English-UK", 2 }, { "French", 3 }, { "German", 4 }, { "Italian", 5 }, { "Spanish", 6 },
     { "Dutch", 7 }, { "Danish", 8 }, { "Swedish", 9 }, { "Norwegian", 10 }, { "Finnish", 11 }, { "Hebrew", 12 },
-    { "Russian", 13 }, { "Portuguese", 14 }, { "Japanese", 15 }, { "Polish", 16 } };
+    { "Russian", 13 }, { "Portuguese", 14 }, { "Japanese", 15 }, { "Polish", 16 }, { "SimplifiedChinese", 17 },
+    { "TraditionalChinese", 18 }, { "Thai", 19 }, { "Korean", 20 } };
 /* "Load City" in each language's SC3StringsMenu.IXF (read from the shipped folders 2026-11-02); NULL name = English,
  * labelled by folder (US / UK). German before Dutch: "Stad laden" is not inside "Stadt laden", but keep the order safe. */
-static const struct { const char *marker; const char *name; } k_lang_marks[] = {
-    { "Cargar Ciudad", "Espa\xf1ol" }, { "Charger une ville", "Fran\xe7" "ais" }, { "Stadt laden", "Deutsch" },
-    { "Carica Citt", "Italiano" }, { "Stad laden", "Nederlands" }, { "Ladda stad", "Svenska" }, { "Load City", NULL } };
-#define LANG_MAX 16
+static const struct { const char *marker; const char *name; int id; } k_lang_marks[] = {
+    { "Cargar Ciudad", "Espa\xf1ol", 6 }, { "Charger une ville", "Fran\xe7" "ais", 3 }, { "Stadt laden", "Deutsch", 4 },
+    { "Carica Citt", "Italiano", 5 }, { "Stad laden", "Nederlands", 7 }, { "Ladda stad", "Svenska", 9 }, { "Load City", NULL, 1 } };
+/* LANGANY (2026-12-17, Simtropolis: recovered Traditional Chinese + Japanese packs; owner: picker support only, no EA
+ * files shipped). The game itself handles every language 1..20 [CONFIRMED @ GZServiceD 0x1000b450]: a language is
+ * available when Res\Text\<its name>\SC3StringsApp.IXF exists [CONFIRMED @ cSC3App::FindAndRegisterAllAvailableLanguages
+ * 0x00405de7], and for 15/17/18/19/20 cSC3App::ctrlmgr_setup 0x0040efd8 loads these DBCS bitmap fonts from the same
+ * folder instead of the .fbf set (GZServiceD DBCS font class, vtable 0x1001499c, code pages 932/936/950/874/949). So a
+ * folder is listed when it holds SC3StringsApp.IXF (whatever its name) and its number comes from, in order: its name,
+ * the .fon files in it, the "Load City" marker, else 1. A folder whose name is not the game's name for that number is
+ * served by patching LM vt+0x38 GetLanguageDirectoryName (GZServiceD 0x1000b3ec) for that number only, plus
+ * AddAvailableLanguage (LM vt+0x14) so CanSwitchToLanguage (vt+0x28) accepts it. SC3RESIZE_LANGANY=0: only the names
+ * the game knows, as before (markers still required). */
+static const struct { const char *file; int id; } k_lang_fonts[] = {
+    { "font12j.fon", 15 }, { "font16j.fon", 15 }, { "font16gh.fon", 17 }, { "font16b5.fon", 18 }, { "font20th.fon", 19 },
+    { "font12k.fon", 20 }, { "font16k.fon", 20 } };
+static const char *k_lang_names[21] = { NULL, "English (US)", "English (UK)", "Fran\xe7" "ais", "Deutsch", "Italiano",
+    "Espa\xf1ol", "Nederlands", "Dansk", "Svenska", "Norsk", "Suomi", "Hebrew", "Russian", "Portugu\xeas", "Japanese",
+    "Polski", "Chinese (Simplified)", "Chinese (Traditional)", "Thai", "Korean" };
+#define LANG_MAX 24
 static int  g_langsel = 1;
+static int  g_langany = 1;                      /* SC3RESIZE_LANGANY */
 static int  g_lang_n;                           /* installed language folders found */
-static char g_lang_folder[LANG_MAX][32];        /* real folder name on disk */
-static char g_lang_label[LANG_MAX][32];         /* what the button shows */
+static char g_lang_folder[LANG_MAX][MAX_PATH];  /* real folder name on disk */
+static char g_lang_label[LANG_MAX][64];         /* what the button shows */
 static int  g_lang_gid[LANG_MAX];               /* the game's language number */
+static int  g_lang_custom[LANG_MAX];            /* 1 = the game's name for gid is not this folder: LM vt+0x38 is patched */
 static int  g_lang_ini = -1;                    /* index in effect from the ini at this start, -1 = the game decides */
 static int  g_lang_pick = -1;                   /* index on the page, -1 = the game decides ("Auto") */
 static int  g_lang_page0 = -1;                  /* g_lang_pick when the page was built */
 static int  g_lang_over;                        /* number the hook returns, 0 = pass through */
 static BYTE *g_lang_tramp;
+typedef char (__fastcall *LANG_DIRNAME)(void *lm, void *edx, void *out, int n);   /* __thiscall (cIGZString *, n) */
+static LANG_DIRNAME g_lang_dirname_orig;
 
 static const char *lang_find(const BYTE *b, DWORD n, const char *m) {
     DWORD k = (DWORD)lstrlenA(m), i;
@@ -9090,7 +9111,12 @@ static const char *lang_find(const BYTE *b, DWORD n, const char *m) {
     return NULL;
 }
 
-/* fill g_lang_* from <exe dir>\Res\Text\*: only folders the game can name (k_lang_ids) */
+static int lang_file_exists(const char *p) {
+    DWORD a = GetFileAttributesA(p);
+    return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+/* fill g_lang_* from <exe dir>\Res\Text\* */
 static void lang_scan(void) {
     char base[MAX_PATH], pat[MAX_PATH], *sl;
     WIN32_FIND_DATAA fd;
@@ -9102,31 +9128,113 @@ static void lang_scan(void) {
     h = FindFirstFileA(pat, &fd);
     if (h == INVALID_HANDLE_VALUE) { logf("LANGSEL> no %s", pat); return; }
     do {
-        int i, id = 0;
+        int i, id_name = 0, id_font = 0, id_mark = 0, id, hit = 0;
+        char mp[MAX_PATH], fonts[96] = "";
+        DWORD len = 0;
+        BYTE *b;
+        const char *name = NULL;
         if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+        if (g_lang_n >= LANG_MAX) { logf("LANGSEL> more than %d language folders: Res\\Text\\%s not listed", LANG_MAX, fd.cFileName); continue; }
         for (i = 0; i < (int)(sizeof(k_lang_ids) / sizeof(k_lang_ids[0])); i++)
-            if (!lstrcmpiA(fd.cFileName, k_lang_ids[i].folder)) id = k_lang_ids[i].id;
-        if (!id || g_lang_n >= LANG_MAX) continue;
-        {   char mp[MAX_PATH];
-            DWORD len = 0;
-            BYTE *b;
-            const char *name = NULL;
-            int hit = 0;
-            _snprintf(mp, sizeof(mp), "%s%s\\SC3StringsMenu.IXF", base, fd.cFileName);   /* the file system ignores case */
-            b = rz_mb_readfile(mp, &len);
-            for (i = 0; b && !hit && i < (int)(sizeof(k_lang_marks) / sizeof(k_lang_marks[0])); i++)
-                if (lang_find(b, len, k_lang_marks[i].marker)) { hit = 1; name = k_lang_marks[i].name; }
-            free(b);   /* rz_mb_readfile mallocs */
-            if (!hit) continue;   /* no menu text: the game could not run in it either */
-            if (!name) name = id == 2 ? "English (UK)" : id == 1 ? "English (US)" : fd.cFileName;
-            lstrcpynA(g_lang_folder[g_lang_n], fd.cFileName, 32);
-            lstrcpynA(g_lang_label[g_lang_n], name, 32);
-            g_lang_gid[g_lang_n] = id;
-            logf("LANGSEL> Res\\Text\\%s = language %d, contains %s", fd.cFileName, id, name);
-            g_lang_n++;
+            if (!lstrcmpiA(fd.cFileName, k_lang_ids[i].folder)) id_name = k_lang_ids[i].id;
+        if (!id_name && !g_langany) continue;
+        _snprintf(mp, sizeof(mp), "%s%s\\SC3StringsApp.IXF", base, fd.cFileName); mp[sizeof(mp) - 1] = 0;
+        if (g_langany && !lang_file_exists(mp)) {   /* the game's own availability test (0x00405de7) */
+            logf("LANGSEL> Res\\Text\\%s has no SC3StringsApp.IXF: not a language folder", fd.cFileName);
+            continue;
         }
+        _snprintf(mp, sizeof(mp), "%s%s\\SC3StringsMenu.IXF", base, fd.cFileName); mp[sizeof(mp) - 1] = 0;   /* the file system ignores case */
+        b = rz_mb_readfile(mp, &len);
+        for (i = 0; b && !hit && i < (int)(sizeof(k_lang_marks) / sizeof(k_lang_marks[0])); i++)
+            if (lang_find(b, len, k_lang_marks[i].marker)) { hit = 1; name = k_lang_marks[i].name; id_mark = k_lang_marks[i].id; }
+        free(b);   /* rz_mb_readfile mallocs */
+        if (!hit && !g_langany) continue;   /* old rule: no menu text the picker knows */
+        for (i = 0; i < (int)(sizeof(k_lang_fonts) / sizeof(k_lang_fonts[0])); i++) {
+            _snprintf(mp, sizeof(mp), "%s%s\\%s", base, fd.cFileName, k_lang_fonts[i].file); mp[sizeof(mp) - 1] = 0;
+            if (lang_file_exists(mp)) {
+                if (!id_font) id_font = k_lang_fonts[i].id;
+                if (lstrlenA(fonts) + lstrlenA(k_lang_fonts[i].file) + 2 < (int)sizeof(fonts)) {
+                    if (fonts[0]) lstrcatA(fonts, " ");
+                    lstrcatA(fonts, k_lang_fonts[i].file);
+                }
+            }
+        }
+        id = id_name ? id_name : id_font ? id_font : id_mark ? id_mark : 1;
+        if (id_font && id_font != id)
+            logf("LANGSEL> Res\\Text\\%s: named for language %d but holds the fonts of %d (%s): kept %d", fd.cFileName, id,
+                 id_font, fonts, id);
+        if (!name || id_font) name = k_lang_names[id];   /* a CJK folder can still say "Load City" (untranslated menu) */
+        if (!name) name = fd.cFileName;
+        lstrcpynA(g_lang_folder[g_lang_n], fd.cFileName, MAX_PATH);
+        if (!id_name) _snprintf(g_lang_label[g_lang_n], 64, "%s (%s)", name, fd.cFileName);
+        else lstrcpynA(g_lang_label[g_lang_n], name, 64);
+        g_lang_label[g_lang_n][63] = 0;
+        g_lang_gid[g_lang_n] = id;
+        g_lang_custom[g_lang_n] = !id_name;
+        logf("LANGSEL> Res\\Text\\%s = language %d (%s%s%s), label %s", fd.cFileName, id,
+             id_name ? "by name" : id_font ? "by its fonts" : id_mark ? "by its menu text" : "unknown: 1",
+             fonts[0] ? ", fonts " : "", fonts, g_lang_label[g_lang_n]);
+        g_lang_n++;
     } while (FindNextFileA(h, &fd));
     FindClose(h);
+}
+
+/* the game's language manager (RZ::LM 0x0047048f, cdecl), checked byte for byte; NULL if the code differs */
+static DWORD *lang_lm(void) {
+    static const BYTE k_lm[11] = { 0x55, 0x8b, 0xec, 0x51, 0x83, 0x3d, 0xa0, 0xac, 0x4f, 0x00, 0x00 };
+    BYTE *f = (BYTE *)GetModuleHandleA(NULL) + 0x7048f;
+    DWORD *lm = NULL;
+    if (IsBadReadPtr(f, sizeof(k_lm)) || memcmp(f, k_lm, sizeof(k_lm))) return NULL;
+    __try { lm = ((DWORD *(__cdecl *)(void))f)(); } __except (EXCEPTION_EXECUTE_HANDLER) { lm = NULL; }
+    if (!lm || IsBadReadPtr(lm, 0x30) || IsBadReadPtr((void *)lm[0], 0x40)) return NULL;
+    return lm;
+}
+
+/* the language the game runs now (LM vt+0x20 GetCurrentLanguage), 0 = unknown */
+static int lang_cur_id(void) {
+    DWORD *lm = lang_lm();
+    int id = 0;
+    if (!lm) return 0;
+    __try { id = ((int (__fastcall *)(void *, void *))((DWORD *)lm[0])[0x20 / 4])(lm, NULL); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { id = 0; }
+    return id;
+}
+static int lang_is_dbcs(int id) { return id == 15 || id == 17 || id == 18 || id == 19 || id == 20; }
+
+/* LM vt+0x38 GetLanguageDirectoryName: the picked folder for its number, the game's own name for everything else */
+static char __fastcall lang_dirname(void *lm, void *edx, void *out, int n) {
+    int want = n ? n : (!IsBadReadPtr((BYTE *)lm + 0x2c, 4) ? *(int *)((BYTE *)lm + 0x2c) : 0);   /* 0 = current, as 0x1000b450 */
+    if (g_lang_ini >= 0 && g_lang_custom[g_lang_ini] && want == g_lang_over && out && !IsBadReadPtr(out, 4)) {
+        static int said;
+        ((void (__fastcall *)(void *, void *, const char *))((DWORD *)*(DWORD *)out)[0x10 / 4])(out, NULL, g_lang_folder[g_lang_ini]);
+        if (!said++) logf("LANGSEL> language %d's folder is Res\\Text\\%s (LM vt+0x38 patched)", want, g_lang_folder[g_lang_ini]);
+        return 1;
+    }
+    return g_lang_dirname_orig(lm, edx, out, n);
+}
+
+/* at the Language read (GZServiceD is mapped, ReadPreferences just took RZ::LM): register the picked number and, for a
+   folder the game cannot name, patch the directory-name slot of the LM vtable */
+static void lang_prepare_lm(void) {
+    static int done;
+    DWORD *lm, *vt, old;
+    BYTE *gz = (BYTE *)GetModuleHandleA("GZServiceD.dll");
+    if (done++ || g_lang_ini < 0) return;
+    lm = lang_lm();
+    if (!lm || !gz) { logf("LANGSEL> language manager not found (lm %p, GZServiceD %p): folder %s may not load", lm, gz, g_lang_folder[g_lang_ini]); return; }
+    vt = (DWORD *)lm[0];
+    if (vt[0x38 / 4] != (DWORD)(gz + 0xb3ec) || vt[0x14 / 4] != (DWORD)(gz + 0xaab8)) {
+        logf("LANGSEL> LM vtable %p differs from GZServiceD 2.0 (vt+0x38 %08lX, +0x14 %08lX): not patched", vt, vt[0x38 / 4], vt[0x14 / 4]);
+        return;
+    }
+    if (g_lang_custom[g_lang_ini] && VirtualProtect(&vt[0x38 / 4], 4, PAGE_READWRITE, &old)) {
+        g_lang_dirname_orig = (LANG_DIRNAME)(void *)vt[0x38 / 4];
+        vt[0x38 / 4] = (DWORD)lang_dirname;
+        VirtualProtect(&vt[0x38 / 4], 4, old, &old);
+        logf("LANGSEL> LM vt+0x38 GetLanguageDirectoryName patched: language %d -> Res\\Text\\%s", g_lang_over, g_lang_folder[g_lang_ini]);
+    }
+    __try { ((void (__fastcall *)(void *, void *, int))vt[0x14 / 4])(lm, NULL, g_lang_over); }   /* AddAvailableLanguage */
+    __except (EXCEPTION_EXECUTE_HANDLER) { logf("LANGSEL> AddAvailableLanguage(%d) faulted", g_lang_over); }
 }
 
 typedef char (__cdecl *LANG_REGINT)(DWORD, int *);
@@ -9139,6 +9247,7 @@ static char __cdecl lang_regint(DWORD s, int *out) {
         lang = b && e > b + 9 && e - b < 512 && !IsBadReadPtr(b, (UINT_PTR)(e - b)) && !_strnicmp(e - 9, "\\Language", 9);
     }
     if (lang && g_lang_over > 0 && out && !IsBadWritePtr(out, 4)) {
+        lang_prepare_lm();
         *out = g_lang_over;
         logf("LANGSEL> game asked for its language: answered %d (Res\\Text\\%s, %s) from sc3resize.ini", g_lang_over,
              g_lang_folder[g_lang_ini], g_lang_label[g_lang_ini]);
@@ -9155,10 +9264,11 @@ static char __cdecl lang_regint(DWORD s, int *out) {
 /* DllMain: read the choice, hook the read. The exe's code is identical in GOG 2.0.0.3 and 2.0.949 here. */
 static void lang_install(void) {
     BYTE *f = (BYTE *)GetModuleHandleA(NULL) + 0x6c06;
-    char p[MAX_PATH], v[32];
+    char p[MAX_PATH], v[MAX_PATH], e[8];
     DWORD old;
     int i;
     if (!g_langsel) { logf("LANGSEL> off (SC3RESIZE_LANGSEL=0)"); return; }
+    if (GetEnvironmentVariableA("SC3RESIZE_LANGANY", e, sizeof(e))) g_langany = atoi(e);
     lang_scan();
     ho_ini_path(p, sizeof(p));
     GetPrivateProfileStringA("language", "folder", "", v, sizeof(v), p);
@@ -9182,12 +9292,19 @@ static void lang_install(void) {
          g_lang_n, g_lang_ini >= 0 ? g_lang_label[g_lang_ini] : "the game's own choice");
 }
 
-/* "Idioma: Espanol", plus "(al reiniciar)" once it differs from what this start runs */
+/* "Idioma: Espanol", plus "(al reiniciar)" once it differs from what this start runs. While a DBCS language runs (its
+   fonts read bytes >= 0x81 as lead bytes) the caption is folded to ASCII (code page 1252 -> 20127 best fit). */
 static void lang_caption(char *out, int cap, int es) {
     const char *nm = g_lang_pick < 0 ? (SC3TR(es, "resize.automatic", "Autom\xe1tico", "Automatic")) : g_lang_label[g_lang_pick];
     _snprintf(out, cap, "%s: %s%s", SC3TR(es, "resize.language", "Idioma", "Language"), nm,
               g_lang_pick != g_lang_ini ? (SC3TR(es, "resize.on_restart", " (al reiniciar)", " (on restart)")) : "");
     out[cap - 1] = 0;
+    if (lang_is_dbcs(lang_cur_id())) {
+        WCHAR w[128];
+        int i, n = MultiByteToWideChar(1252, 0, out, -1, w, 128);
+        if (n > 0) { w[127] = 0; WideCharToMultiByte(20127, 0, w, -1, out, cap, NULL, NULL); out[cap - 1] = 0; }
+        for (i = 0; out[i]; i++) if ((BYTE)out[i] >= 0x80) out[i] = '?';
+    }
 }
 
 static void lang_click(void *win) {
