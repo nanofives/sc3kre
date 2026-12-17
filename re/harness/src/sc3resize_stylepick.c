@@ -188,9 +188,74 @@ static int spx_read_boxes(void *win, DWORD *mask) {
     return got;
 }
 
+/* ---- TREEBOX (task treemix 2026-12-17, Simtropolis NicoMT: "mix tree styles, much like you can already do with
+ * building styles"). One checkbox under each icon of the dialog's Trees row (children E558C351 + landscapes + i, the
+ * i-th of scheme GetFloraSetIds, SIMUI 0x1005da98), the icon is its label. The game logic is sc3netmod TREEMIX
+ * (sc3netmod_treemix.c): the ticked styles are what new trees are, at random among them; none ticked = the picked
+ * icon's style. On OK the ticked icons' flora set ids go to sc3netmod_trees_pending before the dialog's SetCityScheme.
+ * No boxes when sc3netmod is not loaded, TREEMIX is off or the tree_mix package is not installed (sc3netmod_trees_dialog
+ * returns 0). SC3RESIZE_TREEBOX=0: no boxes. ---- */
+static int   g_treebox = 1;
+#define TBX_CB0  0x5C3D53A0     /* box of icon i = TBX_CB0 + i */
+#define TBX_NMAX 8
+static DWORD g_tbx_ids[TBX_NMAX];
+static DWORD g_tbx_shown, g_tbx_mask0;
+static int   g_tbx_n;
+typedef int  (__cdecl *TBX_DLG)(int, DWORD *, int, DWORD *);
+typedef void (__cdecl *TBX_PEND)(const DWORD *, int);
+typedef DWORD (__cdecl *TBX_BASE)(void);
+static void tbx_add(void *win, int newcity) {
+    HMODULE m = GetModuleHandleA("sc3netmod.dll"), sui = GetModuleHandleA("SIMUI.DLL");
+    TBX_DLG dlg = m ? (TBX_DLG)GetProcAddress(m, "sc3netmod_trees_dialog") : NULL;
+    TBX_BASE ib = m ? (TBX_BASE)GetProcAddress(m, "sc3netmod_trees_icon_base") : NULL;
+    LONG rc[64][4];
+    DWORD ids[64], ticked = 0, base, col;
+    int nc, n, i, k, ok = 0;
+    void *fac;
+    g_tbx_n = 0; g_tbx_shown = 0;
+    if (!g_treebox || !dlg || !ib || !sui) return;
+    n = dlg(newcity, g_tbx_ids, TBX_NMAX, &ticked);
+    if (n <= 0) { logf("TREEBOX> no tree boxes: TREEMIX off or the tree_mix package is not installed"); return; }
+    if (ho_v(win, 0x78, 1, TBX_CB0, 0, 0, 0, 0)) return;
+    fac = ((void *(__cdecl *)(void))((BYTE *)sui + 0x85065))();
+    if (!fac || IsBadReadPtr(fac, 4)) { logf("TREEBOX> no widget factory"); return; }
+    col = ho_v(fac, 0x80, 1, 0x62e56a2e, 0, 0, 0, 0);
+    base = ib();
+    nc = spx_children(win, rc, ids, 64);
+    g_tbx_n = n; g_tbx_mask0 = ticked;
+    for (i = 0; i < n; i++) {
+        for (k = 0; k < nc && ids[k] != base + (DWORD)i; k++) ;
+        if (k == nc) continue;            /* icon not found: the style keeps its tick */
+        if (mp_checkbox(fac, win, TBX_CB0 + i, "", (ticked >> i) & 1, (int)(rc[k][0] + rc[k][2]) / 2 - 7, (int)rc[k][3] + 2, 16, col)) {
+            ok++; g_tbx_shown |= 1u << i;
+        }
+    }
+    logf("TREEBOX> %s: %d tree box(es) of %d style(s) (icons from %08lX), ticked %02lX", newcity ? "New City" : "City Properties",
+         ok, n, base, ticked);
+}
+static void tbx_ok(void *win) {
+    HMODULE m = GetModuleHandleA("sc3netmod.dll");
+    TBX_PEND pd = m ? (TBX_PEND)GetProcAddress(m, "sc3netmod_trees_pending") : NULL;
+    DWORD sel[TBX_NMAX], mk = g_tbx_mask0;
+    int i, n = 0;
+    if (!pd || !g_tbx_n || !ho_v(win, 0x78, 1, TBX_CB0, 0, 0, 0, 0)) return;
+    for (i = 0; i < g_tbx_n; i++) {
+        void *o = NULL;
+        if (!(g_tbx_shown & (1u << i))) continue;
+        if ((ho_v(win, 0x80, 3, TBX_CB0 + i, 0x8810, (DWORD)&o, 0, 0) & 0xff) && o) {
+            if (ho_v(o, 0x38, 0, 0, 0, 0, 0, 0) & 0xff) mk |= 1u << i; else mk &= ~(1u << i);
+            ho_v(o, 0x08, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    for (i = 0; i < g_tbx_n; i++) if ((mk >> i) & 1) sel[n++] = g_tbx_ids[i];
+    pd(sel, n);
+    logf("TREEBOX> OK: tree boxes %02lX (opened with %02lX)%s", mk, g_tbx_mask0, n ? "" : " - none ticked: the picked icon's style");
+}
+
 static DWORD __fastcall spx_msg(void *self, void *edx, DWORD win, DWORD msg, DWORD p3, DWORD p4, DWORD p5) {
     DWORD a[5], r;
     (void)edx;
+    if (msg == 3 && p3 == 1 && p4 == SPX_OK && win) tbx_ok((void *)win);   /* TREEBOX */
     if (msg == 3 && p3 == 1 && p4 == SPX_OK && win && g_spcheck && ho_v((void *)win, 0x78, 1, SPX_CB0, 0, 0, 0, 0)) {
         SPX_COUNT cnt; SPX_INFOF inf; SPX_DMASK dm; SPX_PMASK pm;
         DWORD m;
@@ -216,6 +281,7 @@ static DWORD __fastcall spx_msg(void *self, void *edx, DWORD win, DWORD msg, DWO
         int mode = (self && !IsBadReadPtr((BYTE *)self + 8, 4)) ? *(int *)((BYTE *)self + 8) : 0;   /* dialog +0xec, self = +0xe4 */
         if (g_spcheck && spx_api2(&cnt, &inf, &dm, &pm)) spx_add_boxes((void *)win, mode >= 1 && mode <= 3);
         else spx_add((void *)win);      /* the stylepairs radio row (SC3RESIZE_SPCHECK=0 or an older sc3netmod) */
+        tbx_add((void *)win, mode >= 1 && mode <= 3);   /* TREEBOX */
     }
     return r;
 }

@@ -383,6 +383,11 @@
       "items": {"$ref": "#/$defs/growable"},
       "description": "Task growable: custom zoned buildings ADDED to a BUILDFAM.IXF family, so they grow in zones next to the stock members (re/tools/netmod/netpack_growables.py, re/analysis/BUILDING_PICK.md 6 C, verify/growable/RESULTS.md)."
     },
+    "flora_sets": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/flora_set"},
+      "description": "Task treemix: every tree style (flora set, Res/Sprites/FloraSets/<set>, or 00000000 = the base trees) gets its own tree ids: each of the 29 stock tree exemplars {0xFFD30C03, 0x80F48961, id} is copied at id + offset (the set's own record where it has one, else the stock one), the set's frame tables go to CSAttrib_Korea.IXF and its pixels to Res/Sprites/<group>_netpack_flora.DAT. sc3netmod TREEMIX plants them when a city ticks several tree styles (re/tools/netmod/netpack_florasets.py, verify/treemix/RESULTS.md)."
+    },
     "style_sets": {
       "type": "array",
       "items": {"$ref": "#/$defs/style_set"},
@@ -390,6 +395,15 @@
     }
   },
   "$defs": {
+    "flora_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set", "offset"],
+      "properties": {
+        "set": {"type": "string", "pattern": "^[0-9A-Fa-f]{8}$", "description": "The tree style's folder under Apps/Res/Sprites/FloraSets (39edf62b North West, 79ef435a Jungle, c55a6d62 Desert, c55a6d84 Black Forest), or 00000000 for the base trees."},
+        "offset": {"type": "integer", "minimum": 100000, "multipleOf": 100000, "description": "New tree id = base id + offset. sc3netmod TREEMIX reads id / 100000 back as the style, so each entry needs its own multiple of 100000."}
+      }
+    },
     "style_set": {
       "type": "object",
       "additionalProperties": false,

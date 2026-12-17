@@ -19576,6 +19576,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
           if (GetEnvironmentVariableA("SC3RESIZE_QUERYID", v, sizeof(v))) g_queryid = atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_SPMIX", v, sizeof(v))) g_spmix = atoi(v);   /* task stylepick */
           if (GetEnvironmentVariableA("SC3RESIZE_SPCHECK", v, sizeof(v))) g_spcheck = atoi(v);   /* stylesets: style boxes */
+          if (GetEnvironmentVariableA("SC3RESIZE_TREEBOX", v, sizeof(v))) g_treebox = atoi(v);   /* task treemix: tree boxes */
           if (GetEnvironmentVariableA("SC3RESIZE_STYLESETS", v, sizeof(v))) g_ssw = atoi(v);     /* stylesets: Styles window */
           if (GetEnvironmentVariableA("SC3RESIZE_LANDFILL", v, sizeof(v))) g_landfill = atoi(v);   /* task landfill */
           if (GetEnvironmentVariableA("SC3RESIZE_RESTORE", v, sizeof(v))) g_restore = atoi(v);     /* task restore */

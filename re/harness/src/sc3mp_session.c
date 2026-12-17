@@ -51,6 +51,8 @@
  *                                                (mods\styles\*.ini, sc3netmod_styles_signature): a style one side
  *                                                lacks, or with other buildings, would grow different buildings on
  *                                                each PC. SC3MP_STYLECHECK=0 leaves them out.
+ *   env SC3NETMOD_TREEMIX_ACTIVE=<0|1>           TREEMIX (2026-12-17): sc3netmod plants the tree_mix copies (TREEMIX on
+ *                                                and the package installed): the other side would plant other tree ids.
  *   ini <file>/<section>/<key>=<value>           every key of the mod ini files in [mp] compare_ini= (default
  *                                                simrun.ini, bigcity.ini, landfill.ini, perf.ini) minus [mp] ignore_ini=
  *                                                (default: perf.ini display keys).
@@ -682,6 +684,12 @@ static char *manifest_build(int *out_len) {
             }
             mp_log("MANIFEST> %d added building style(s)", ns);
         }
+    }
+    {   /* TREEMIX (task treemix 2026-12-17): a PC without TREEMIX or the tree_mix package plants other tree ids */
+        typedef int (__cdecl *TAF)(void);
+        HMODULE nm = GetModuleHandleA("sc3netmod.dll");
+        TAF ta = nm ? (TAF)GetProcAddress(nm, "sc3netmod_trees_active") : NULL;
+        mf_add(&m, "env SC3NETMOD_TREEMIX_ACTIVE=%d", ta ? ta() : 0);
     }
     mp_log("MANIFEST> %d files, %d env switches, %d ini keys, %d bytes, %lu ms", files, envs, inis, m.len, GetTickCount() - t0);
     *out_len = m.len;

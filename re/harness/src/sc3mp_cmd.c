@@ -1035,14 +1035,17 @@ static DWORD __fastcall h_scheme(BYTE *sc, void *e, DWORD land, DWORD flora, DWO
         typedef int (__cdecl *FK)(DWORD *, int);
         FT take = (FT)modfn("sc3netmod.dll", "sc3netmod_stylepick_take_pending");
         FK takek = (FK)modfn("sc3netmod.dll", "sc3netmod_styles_take_pending_keys");   /* STYLESETS */
-        int mix = take ? take() : -1, nk = -1, i;
-        DWORD keys[32];
+        FK taket = (FK)modfn("sc3netmod.dll", "sc3netmod_trees_take_pending_keys");    /* TREEMIX */
+        int mix = take ? take() : -1, nk = -1, nt = -1, i;
+        DWORD keys[32], tkeys[8];
         if (takek) nk = takek(keys, 32);
+        if (taket) nt = taket(tkeys, 8);
         if (g == G_REF) { g_refused++; return 0; }
         rb_begin(SC3MP_C_SCHEME); rb_u32(land); rb_u32(flora); rb_u32(set); rb_u8((BYTE)prog); rb_u8((BYTE)(signed char)mix);
         rb_u8((BYTE)(nk < 0 ? 0xFF : nk)); for (i = 0; i < nk; i++) rb_u32(keys[i]);
+        rb_u8(0x54); rb_u8((BYTE)(nt < 0 ? 0xFF : nt)); for (i = 0; i < nt && i < 8; i++) rb_u32(tkeys[i]);   /* TREEMIX: 'T', tree boxes */
         rb_end();
-        mp_log("CMD> City Properties style recorded: landscape %08lX flora %08lX set %08lX, mix %d, %d style box key(s)", land, flora, set, mix, nk);
+        mp_log("CMD> City Properties style recorded: landscape %08lX flora %08lX set %08lX, mix %d, %d style box key(s), %d tree box key(s)", land, flora, set, mix, nk, nt);
         return 1;
     }
     { PASS_BEGIN(); r = ((TC4)orig_of(sc, 0x18))(sc, e, land, flora, set, prog); PASS_END(); }
@@ -1713,6 +1716,15 @@ DWORD cmd_apply(BYTE *city, const BYTE *rec, DWORD len, char *out, int cap) {
                     mp_log("CMD> City Properties style boxes: %u key(s) -> mask %08lX%s", b[14], m, miss ? " ### some styles are not installed here" : "");
                 }
             }
+            {   /* TREEMIX (task treemix 2026-12-17): 'T', u8 count (0xFF none), the ticked tree styles' flora set ids */
+                DWORD off = 15u + ((blen >= 15 && b[14] != 0xFF) ? 4u * b[14] : 0u);
+                if (blen >= off + 2 && b[off] == 0x54 && b[off + 1] != 0xFF && blen >= off + 2 + 4u * b[off + 1]) {
+                    typedef void (__cdecl *FTP)(const DWORD *, int);
+                    FTP tp = (FTP)modfn("sc3netmod.dll", "sc3netmod_trees_pending");
+                    if (tp) tp((const DWORD *)(b + off + 2), b[off + 1]);
+                    mp_log("CMD> City Properties tree boxes: %u key(s)%s", b[off + 1], tp ? "" : " ### sc3netmod has no TREEMIX");
+                }
+            }
             if (mpa) mpa(1);
             __try { r = ((TC4)vslot(sc, 0x18))(sc, NULL, *(DWORD *)b, *(DWORD *)(b + 4), *(DWORD *)(b + 8), b[12]) & 0xff; }
             __finally { if (mpa) mpa(0); }
@@ -2245,6 +2257,67 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
         else if (n >= 3 && pend) pend(atoi(a[2]));
         r = ((TC4)vslot(sc, 0x18))(sc, NULL, land, flora, set, 1) & 0xff;
         mp_log("TEST> City Properties OK: SetCityScheme(%08lX, %08lX, %08lX, 1) %lu, recorded %lu", land, flora, set, r, g_recorded);
+        return 1;
+    }
+    /* TREEMIX test lines (task treemix 2026-12-17): "trees <flora set hex> ..." = City Properties OK with those tree boxes
+       ticked ("trees none" = none), the calls the dialog makes (sc3netmod_trees_pending, then SetCityScheme as the dialog,
+       sc3netmod_stylepick_mp_apply); "plant x0 z0 x1 z1" = the tree tool on every cell of the rect (flora layer city
+       vt+0x148, PlaceFlora vt+0x58); "treecount x0 z0 x1 z1" logs the trees of the rect per tree style. */
+    if (!_stricmp(a[0], "trees") && n >= 2) {
+        BYTE *sc = scheme_obj();
+        DWORD land = 0, flora = 0, set = 0, ids[8], r;
+        int k = 0, i;
+        typedef void (__cdecl *FTP)(const DWORD *, int);
+        typedef void (__cdecl *FA)(int);
+        FTP tp = (FTP)modfn("sc3netmod.dll", "sc3netmod_trees_pending");
+        FA mpa = (FA)modfn("sc3netmod.dll", "sc3netmod_stylepick_mp_apply");
+        if (!sc || !tp) { mp_log("TEST> trees: %s", sc ? "sc3netmod has no TREEMIX" : "no scheme object"); return 1; }
+        for (i = 1; i < n && k < 8; i++) if (_stricmp(a[i], "none")) ids[k++] = strtoul(a[i], NULL, 16);
+        ((TC1)vslot(sc, 0x20))(sc, NULL, (DWORD)&land);
+        ((TC1)vslot(sc, 0x48))(sc, NULL, (DWORD)&flora);
+        ((TC1)vslot(sc, 0x64))(sc, NULL, (DWORD)&set);
+        tp(ids, k);
+        if (mpa) mpa(1);
+        r = ((TC4)vslot(sc, 0x18))(sc, NULL, land, flora, set, 1) & 0xff;
+        if (mpa) mpa(0);
+        mp_log("TEST> trees: City Properties OK with %d tree box(es): SetCityScheme(%08lX, %08lX, %08lX, 1) %lu", k, land, flora, set, r);
+        return 1;
+    }
+    if (!_stricmp(a[0], "savecity") && n >= 2) {   /* treemix: sc3autosave SAVEPATH (the game's Save, game thread) */
+        typedef int (__cdecl *FS)(const char *);
+        FS sp = (FS)modfn("sc3autosave.dll", "sc3autosave_save_path");
+        const char *t = strstr(g_test_line, a[1]);
+        mp_log("TEST> savecity \"%s\": %d", t ? t : a[1], sp ? sp(t ? t : a[1]) : -1);
+        return 1;
+    }
+    if ((!_stricmp(a[0], "plant") || !_stricmp(a[0], "treecount")) && n >= 5) {
+        BYTE *fl = (BYTE *)((TC0)vslot(city, 0x148))(city, NULL);
+        LONG x, z, x0 = atol(a[1]), z0 = atol(a[2]), x1 = atol(a[3]), z1 = atol(a[4]);
+        int plant = !_stricmp(a[0], "plant"), cells = 0, done = 0;
+        long cnt[7] = { 0, 0, 0, 0, 0, 0, 0 };   /* 0 stock id, 1..5 tree_mix style 0..4, 6 other ids */
+        if (!fl) { mp_log("TEST> %s: no flora layer", a[0]); return 1; }
+        for (x = x0; x <= x1; x++) for (z = z0; z <= z1; z++) {
+            LONG c[3];
+            c[0] = (x << 8) | 0x80; c[1] = (z << 8) | 0x80; c[2] = 0;
+            cells++;
+            if (plant) { __try { done += ((TC1)vslot(fl, 0x58))(fl, NULL, (DWORD)c) & 0xff; } __except (1) { } continue; }
+            __try {
+                BYTE *mgr = *(BYTE **)(fl + 0x20);          /* the flora layer's occupant manager (SIMGEOM 0x1000c250) */
+                void **occ = NULL;
+                if (mgr && (((DWORD (__fastcall *)(void *, void *, LONG *, void ***))vslot(mgr, 0x78))(mgr, NULL, c, &occ) & 0xff) && occ) {
+                    if ((((TC0)vslot(occ, 0x54))(occ, NULL) & 0xff) == 5) {
+                        void **att = (void **)((TC0)vslot(occ, 0x80))(occ, NULL);
+                        DWORD *key = att ? (DWORD *)((TC0)vslot(att, 0x14))(att, NULL) : NULL;
+                        DWORD id = key ? key[2] : 0, st = id / 100000;
+                        cnt[st == 0 ? 0 : st <= 5 ? st : 6]++;
+                    }
+                    ((TC0)vslot(occ, 0x08))(occ, NULL);
+                }
+            } __except (1) { }
+        }
+        if (plant) mp_log("TEST> plant: tree tool on %d cell(s) of [%ld,%ld]-[%ld,%ld]: %d planted", cells, x0, z0, x1, z1, done);
+        else mp_log("TEST> treecount [%ld,%ld]-[%ld,%ld] %d cell(s): stock ids %ld, base %ld, NW %ld, jungle %ld, desert %ld, black forest %ld, other %ld",
+                    x0, z0, x1, z1, cells, cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], cnt[5], cnt[6]);
         return 1;
     }
     if (!_stricmp(a[0], "props")) {

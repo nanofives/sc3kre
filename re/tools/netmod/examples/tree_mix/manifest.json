@@ -1,0 +1,29 @@
+{
+  "netpack": 1,
+  "name": "tree_mix",
+  "version": "1.0.0",
+  "author": "sc3kre",
+  "description": "All five tree styles (the base trees, North West, Jungle, Desert and Black Forest) can grow side by side in one city: every tree of each style is added as a NEW tree id (id + 100000 x style), so nothing stock is replaced. With sc3netmod TREEMIX (default on) the boxes under the Trees icons of New City and City Properties pick which styles new trees use, at random among the ticked ones; standing trees keep their look and the city saves which style each tree has.",
+  "flora_sets": [
+    {
+      "set": "00000000",
+      "offset": 100000
+    },
+    {
+      "set": "39edf62b",
+      "offset": 200000
+    },
+    {
+      "set": "79ef435a",
+      "offset": 300000
+    },
+    {
+      "set": "c55a6d62",
+      "offset": 400000
+    },
+    {
+      "set": "c55a6d84",
+      "offset": 500000
+    }
+  ]
+}
