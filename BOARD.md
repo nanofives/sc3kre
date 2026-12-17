@@ -28,7 +28,7 @@ Brief `re/sessions/ROUND_2026-12-17_simtropolis.md`. Reply on the thread waits u
   new trees pick among ticked styles by cell hash, standing trees keep their look (City Properties no longer re-skins
   trees; `SC3NETMOD_TREEMIX=0` = stock), record 0x54524545, sc3mp join check. 13 in-game checks, `verify/treemix/RESULTS.md`.
   Not run: 2-player session, New City with boxes. **Release step:** `py -3.12 re/tools/netmod/netpack.py install
-  re/tools/netmod/examples/tree_mix stage/src`, then re-stage (no package = no boxes, stock trees).
+  re/tools/netmod/examples/tree_mix --tree stage/src`, then re-stage (no package = no boxes, stock trees).
 - Main builds all 13 mods after both merges (fresh sc3dev tree, 2026-12-17).
 - **iPad art** (Koodu offer): owner wants it shipped in releases. Waits for Koodu's rip; ask in the post-round reply.
 
