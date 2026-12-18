@@ -1932,6 +1932,24 @@ function BLDWEB_LIB() {
   const FAM_TYPE = 0x81F53D09, FAM_GROUP = 0x01F58D3D;
   const TEXT_TYPE = 0x2026960B, TEXT_GROUP = 0xA1096A4F;
   const OVL = 'mods/netmod/overlay/';
+  // task bricklane: per-language names, bldimport.py NAME_LANGS / FOLDER_LANG / TWIN_DIRS / lang_names / name_in
+  const NAME_LANGS = ['en', 'es', 'de', 'fr', 'it', 'nl', 'sv'];
+  const FOLDER_LANG = { 'ENGLISH': 'en', 'ENGLISH-UK': 'en', 'FRENCH': 'fr', 'GERMAN': 'de', 'ITALIAN': 'it', 'DUTCH': 'nl', 'SWEDISH': 'sv' };
+  const TWIN_DIRS = { 'ENGLISH': ['es', OVL + 'langtwin/es/Apps/Res/Text/ENGLISH/'] };
+  function langNames(v) {
+    if (v === undefined || v === null) return [{}, null];
+    if (typeof v !== 'object' || Array.isArray(v)) return [{}, 'names must be an object {language code: name}'];
+    const out = {};
+    for (const k of Object.keys(v).sort()) {
+      const t = v[k];
+      if (!NAME_LANGS.includes(k)) return [{}, 'names: language ' + JSON.stringify(k) + ' is not one of ' + NAME_LANGS.join(', ')];
+      if (typeof t !== 'string' || !pyStrip(t)) return [{}, 'names.' + k + ' must be a non-empty text'];
+      if (cp1252Encode(pyStrip(t)) === null) return [{}, 'names.' + k + ' ' + JSON.stringify(t) + " has characters the game's text files cannot hold (cp1252)"];
+      out[k] = pyStrip(t);
+    }
+    return [out, null];
+  }
+  const nameIn = (e, code) => (code && e.names && code in e.names) ? e.names[code] : e.name;
   const OCC_KOREA = 'Apps/Res/Occupant/OccupantAttribs_Korea.IXF', CS_KOREA = 'Apps/Res/Sprites/CSAttrib_Korea.IXF';
   const BUILDFAM = 'Apps/Res/BUILDFAM.IXF', NAMES = 'SC3StringsNetpack.IXF';
   const DEFAULT_CLASS = { R: { 1: 3300, 2: 3900, 3: 4500, 4: 4500 }, C: { 1: 5100, 2: 5700, 3: 6300, 4: 6700 }, I: { 1: 8700, 2: 8700, 3: 8900, 4: 9100 } };
@@ -2073,12 +2091,12 @@ function BLDWEB_LIB() {
   for (const [a, b] of [[0x1F5D, 0x1F61], [0x1F8B, 0x1F8F], [0x1F98, 0x1F9C]]) for (let k = a; k < b; k++) FOUR_PIECE.add(k);
   // task lotshape: 5x5, and no base whose type's [AgentTypeHierarchy] parent is 11000 Military (bldimport.REWARD no_parent)
   const REWARD = { sizes: [1, 2, 3, 4, 5], label: 'Reward', population: 20000, year: 0, no_parent: ['11000'] };
-  const CIVIC_INI = PLUGIN_DIR + 'bldimport_civic.ini';
+  const CIVIC_INI = PLUGIN_DIR + 'bldimport_civic.txt';
   const RW_PLUGIN_NAME = 'bldimport_rewards', RW_DIR = 'Apps/PlugIn/' + RW_PLUGIN_NAME + '/';
   const RW_PIN = RW_DIR + RW_PLUGIN_NAME + '.pin', RW_DAT = RW_DIR + RW_PLUGIN_NAME + '.dat';
-  const REWARD_INI = RW_DIR + 'bldimport_rewards.ini', TYPES_INI = RW_DIR + 'bldimport_types.ini';
+  const REWARD_INI = RW_DIR + 'bldimport_rewards.txt', TYPES_INI = RW_DIR + 'bldimport_types.txt';
   // task lmimport (round 2026-12-01): bldimport.LANDMARK_INI, milestone_rule, landmark_ini
-  const LANDMARK_INI = PLUGIN_DIR + 'bldimport_landmarks.ini';
+  const LANDMARK_INI = PLUGIN_DIR + 'bldimport_landmarks.txt';
   const MILESTONE_MEASURES = ['pop', 'year', 'funds', 'rating', 'eq', 'le', 'rewards', 'landmarks', 'crime', 'pollution', 'landvalue'], MILESTONE_MAX = 2147483647;
   const MILESTONE_RANGE = { rating: 100, pollution: 100, crime: 255, landvalue: 255 };
   function milestoneRule(v) {             // -> [rule, null] or [null, why]
@@ -2678,6 +2696,8 @@ function BLDWEB_LIB() {
       else if (port === null && !lm && table && !growFamilies(table.get(cls).families, n).length) why = 'class ' + cls + ' grows only from fixed-layout families (' +
         table.get(cls).families.join(',') + '): a ' + lotStr(n) + ' lot cannot grow there';
       else if (cp1252Encode(name) === null) why = 'name ' + JSON.stringify(name) + " has characters the game's text files cannot hold (cp1252)";
+      const [lnames, lerr] = langNames(m.names);      // task bricklane: per-language names (bldimport.lang_names)
+      if (!why && lerr) why = lerr;
       let desc = null;
       if (!why && lm) {
         desc = 'description' in m ? m.description : null;
@@ -2701,6 +2721,7 @@ function BLDWEB_LIB() {
       else if (kind === 'civic') cls = civic ? civic.get('civic:' + base).landuse : null;   // the base's type id
       else if (kind === 'reward') cls = nid;                                               // its own type id = its id
       out.push({ id: nid, file: f, name, lot: n, class: cls, weight: w, model: m, kind: (port !== null || lm) ? kind : 'growable' });
+      if (Object.keys(lnames).length) out[out.length - 1].names = lnames;
       const e0 = out[out.length - 1];
       if (lm) e0.desc = desc;
       if (lock) e0.lock = lock;
@@ -2932,7 +2953,7 @@ function BLDWEB_LIB() {
         if (opt.onFrames) opt.onFrames(e, frames, info);
         continue;
       }
-      names.push([TEXT_GROUP, nid, TEXT_TYPE, u8cat([packU32s(nm.length), nm])]);
+      names.push(e);
       const copies = !!tg.copies;
       const efams = growFamilies(tg.families, n);
       for (const f of efams) {
@@ -2971,7 +2992,18 @@ function BLDWEB_LIB() {
       files.set(OVL + OCC_KOREA, occ.length ? upsert(await cur(OVL + OCC_KOREA), occ) : await cur(OVL + OCC_KOREA));
       files.set(OVL + CS_KOREA, cs.length ? upsert(await cur(OVL + CS_KOREA), cs) : await cur(OVL + CS_KOREA));
       if (pix.length) files.set(OVL + PIX_DAT, newContainer(pix));
-      for (const lang of langs) { const rel = OVL + 'Apps/Res/Text/' + lang + '/' + NAMES; files.set(rel, names.length ? upsert(await cur(rel), names) : await cur(rel)); }
+      const recs = code => names.map(x => { const t = cp1252Encode(nameIn(x, code)); return [TEXT_GROUP, x.id, TEXT_TYPE, u8cat([packU32s(t.length), t])]; });
+      for (const lang of langs) {
+        const rel = OVL + 'Apps/Res/Text/' + lang + '/' + NAMES;
+        files.set(rel, names.length ? upsert(await cur(rel), recs(FOLDER_LANG[lang.toUpperCase()])) : await cur(rel));
+        const tw = TWIN_DIRS[lang.toUpperCase()];           // task bricklane: the language twin of this folder
+        if (tw) {
+          const trel = tw[1] + NAMES;
+          let base = await cur(trel);
+          if (base === null && names.some(x => x.names && 'es' in x.names)) base = await cur(rel);
+          if (base !== null) files.set(trel, names.length ? upsert(base, recs(tw[0])) : base);
+        }
+      }
       let bf = await cur(OVL + BUILDFAM);
       if (bf === null) bf = await game.read(BUILDFAM);
       bf = buildfamLines(bf, lines);
@@ -3068,6 +3100,12 @@ function BLDWEB_LIB() {
       }
     }
     const fileOf = async rel => { const h = await fileHandle(rel); return h ? h.getFile() : null; };
+    // issue #4: removeEntry(name) runs Chromium's name check, so a file the browser will not name (a .ini written by an
+    // older importer or by bldimport.py) cannot be removed by name; the handle's own remove() needs no name
+    async function dropEntry(d, h) {
+      if (typeof h.remove === 'function') { try { await h.remove(); return; } catch (e) { /* not supported here: by name */ } }
+      await d.removeEntry(h.name);
+    }
     return {
       root,
       async exists(rel) { return !!(await fileHandle(rel)); },
@@ -3085,19 +3123,28 @@ function BLDWEB_LIB() {
         const parts = rel.split('/').filter(Boolean), name = parts.pop();
         const d = await dir(parts, true);
         const tmp = name + '.bldimport-tmp';
-        const th = await d.getFileHandle(tmp, { create: true });
-        const w = await th.createWritable(); await w.write(data); await w.close();
-        const old = await fileHandle(rel);
-        if (old) await d.removeEntry(old.name);
-        if (typeof th.move === 'function') { try { await th.move(name); return; } catch (e) { /* fall through */ } }
-        const nh = await d.getFileHandle(name, { create: true });
-        const w2 = await nh.createWritable(); await w2.write(data); await w2.close();
-        await d.removeEntry(tmp);
+        let th = null;
+        try {
+          th = await d.getFileHandle(tmp, { create: true });
+          const w = await th.createWritable(); await w.write(data); await w.close();
+          const old = await fileHandle(rel);
+          if (old) await dropEntry(d, old);
+          if (typeof th.move === 'function') { try { await th.move(name); return; } catch (e) { /* fall through */ } }
+          const nh = await d.getFileHandle(name, { create: true });
+          const w2 = await nh.createWritable(); await w2.write(data); await w2.close();
+          await d.removeEntry(tmp);
+        } catch (e) {
+          // issue #4: a refused name used to leave <name>.bldimport-tmp behind and surface only the browser's
+          // "Name is not allowed."; take the temp file away and say which file could not be written
+          if (th) { try { await d.removeEntry(tmp); } catch (e2) { /* not there, or moved */ } }
+          throw new BldError('could not write ' + rel + ' in the game folder: ' + (e && e.message || e) +
+            (e && e.name === 'TypeError' && /not allowed/i.test(e.message || '') ? ' (the browser refuses to create a file with this name)' : ''));
+        }
       },
       async remove(rel) {
         const parts = rel.split('/').filter(Boolean), name = parts.pop();
         const d = await dir(parts, false); const h = await fileHandle(rel);
-        if (d && h) await d.removeEntry(h.name);
+        if (d && h) await dropEntry(d, h);
       },
       // models-folder view
       async get(rel) { const f = await fileOf(rel); return f ? new Uint8Array(await f.arrayBuffer()) : null; },
