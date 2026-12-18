@@ -1,0 +1,194 @@
+{
+ "sc3resize.dll": {
+  "job": "w2wxff1z9h",
+  "status": "Scan finished. 0/12 scanners reported malware.",
+  "progress": {
+   "id": "w2wxff1z9h",
+   "meta": {
+    "startstamp": "December 19, 2026 at 12:12:27\u202fAM GMT+1",
+    "finishstamp": "December 19, 2026 at 12:12:32\u202fAM GMT+1",
+    "placeinqueue": null,
+    "statustext": "Scan finished. 0/12 scanners reported malware.",
+    "noresulttext": "No result available"
+   },
+   "filescanner": {
+    "bitdefender": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "clamav": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "cyren": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "drweb": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "escan": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "fortinet": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "gdata": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "ikarus": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "k7": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "kaspersky": {
+     "sigfiledate": "Dec 19, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "trendmicro": {
+     "sigfiledate": "Dec 17, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "vba32": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "zxcore": {
+     "sigfiledate": "",
+     "resulttext": "Filetype not supported",
+     "malwarename": "",
+     "cssresultclass": "result-unavailable"
+    }
+   },
+   "filescanjobmeta": []
+  },
+  "flagged": []
+ },
+ "sc3mods.dll": {
+  "job": "bvfrc6d1r4",
+  "status": "Scan finished. 0/12 scanners reported malware.",
+  "progress": {
+   "id": "bvfrc6d1r4",
+   "meta": {
+    "startstamp": "December 19, 2026 at 12:12:43\u202fAM GMT+1",
+    "finishstamp": "December 19, 2026 at 12:12:50\u202fAM GMT+1",
+    "placeinqueue": null,
+    "statustext": "Scan finished. 0/12 scanners reported malware.",
+    "noresulttext": "No result available"
+   },
+   "filescanner": {
+    "bitdefender": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "clamav": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "cyren": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "drweb": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "escan": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "fortinet": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "gdata": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "ikarus": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "k7": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "kaspersky": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "trendmicro": {
+     "sigfiledate": "Dec 17, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "vba32": {
+     "sigfiledate": "Dec 18, 2026",
+     "resulttext": "Found nothing",
+     "malwarename": "",
+     "cssresultclass": "result-clean"
+    },
+    "zxcore": {
+     "sigfiledate": "",
+     "resulttext": "Filetype not supported",
+     "malwarename": "",
+     "cssresultclass": "result-unavailable"
+    }
+   },
+   "filescanjobmeta": []
+  },
+  "flagged": []
+ }
+}

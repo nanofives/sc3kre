@@ -1,0 +1,3 @@
+stage/release_1218b/manifest.json vs stage/release/manifest.json: 0 added, 2 changed, 0 removed
+M Apps/sc3mods.dll
+M Apps/sc3resize.dll

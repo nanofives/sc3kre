@@ -1,0 +1,26 @@
+== sc3autosave.dll 135680 vs 135680
+6 bytes differ {'.rsrc': 6}
+== sc3bigcity.dll 152576 vs 152576
+4 bytes differ {'.rsrc': 4}
+== sc3dataview.dll 162304 vs 162304
+6 bytes differ {'.rsrc': 6}
+== sc3landfill.dll 137728 vs 137728
+6 bytes differ {'.rsrc': 6}
+== sc3mods.dll 131072 vs 131072
+100350 bytes differ {'header': 9, '.text': 81488, '.rdata': 16066, '.data': 7, '.reloc': 2780}
+== sc3mp.dll 514560 vs 514560
+0 bytes differ {}
+== sc3netmod.dll 737280 vs 737280
+0 bytes differ {}
+== sc3overscroll.dll 136192 vs 136192
+6 bytes differ {'.rsrc': 6}
+== sc3perf.dll 229376 vs 229376
+6 bytes differ {'.rsrc': 6}
+== sc3resize.dll 1088512 vs 1088000
+size differs: 1088512 vs 1088000
+== sc3restore.dll 154112 vs 154112
+6 bytes differ {'.rsrc': 6}
+== sc3simrun.dll 162304 vs 162304
+6 bytes differ {'.rsrc': 6}
+== sc3undo.dll 161280 vs 161280
+4 bytes differ {'.rsrc': 4}
