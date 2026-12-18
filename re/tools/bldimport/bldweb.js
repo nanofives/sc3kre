@@ -2091,12 +2091,12 @@ function BLDWEB_LIB() {
   for (const [a, b] of [[0x1F5D, 0x1F61], [0x1F8B, 0x1F8F], [0x1F98, 0x1F9C]]) for (let k = a; k < b; k++) FOUR_PIECE.add(k);
   // task lotshape: 5x5, and no base whose type's [AgentTypeHierarchy] parent is 11000 Military (bldimport.REWARD no_parent)
   const REWARD = { sizes: [1, 2, 3, 4, 5], label: 'Reward', population: 20000, year: 0, no_parent: ['11000'] };
-  const CIVIC_INI = PLUGIN_DIR + 'bldimport_civic.ini';
+  const CIVIC_INI = PLUGIN_DIR + 'bldimport_civic.txt';
   const RW_PLUGIN_NAME = 'bldimport_rewards', RW_DIR = 'Apps/PlugIn/' + RW_PLUGIN_NAME + '/';
   const RW_PIN = RW_DIR + RW_PLUGIN_NAME + '.pin', RW_DAT = RW_DIR + RW_PLUGIN_NAME + '.dat';
-  const REWARD_INI = RW_DIR + 'bldimport_rewards.ini', TYPES_INI = RW_DIR + 'bldimport_types.ini';
+  const REWARD_INI = RW_DIR + 'bldimport_rewards.txt', TYPES_INI = RW_DIR + 'bldimport_types.txt';
   // task lmimport (round 2026-12-01): bldimport.LANDMARK_INI, milestone_rule, landmark_ini
-  const LANDMARK_INI = PLUGIN_DIR + 'bldimport_landmarks.ini';
+  const LANDMARK_INI = PLUGIN_DIR + 'bldimport_landmarks.txt';
   const MILESTONE_MEASURES = ['pop', 'year', 'funds', 'rating', 'eq', 'le', 'rewards', 'landmarks', 'crime', 'pollution', 'landvalue'], MILESTONE_MAX = 2147483647;
   const MILESTONE_RANGE = { rating: 100, pollution: 100, crime: 255, landvalue: 255 };
   function milestoneRule(v) {             // -> [rule, null] or [null, why]
@@ -3100,6 +3100,12 @@ function BLDWEB_LIB() {
       }
     }
     const fileOf = async rel => { const h = await fileHandle(rel); return h ? h.getFile() : null; };
+    // issue #4: removeEntry(name) runs Chromium's name check, so a file the browser will not name (a .ini written by an
+    // older importer or by bldimport.py) cannot be removed by name; the handle's own remove() needs no name
+    async function dropEntry(d, h) {
+      if (typeof h.remove === 'function') { try { await h.remove(); return; } catch (e) { /* not supported here: by name */ } }
+      await d.removeEntry(h.name);
+    }
     return {
       root,
       async exists(rel) { return !!(await fileHandle(rel)); },
@@ -3117,19 +3123,28 @@ function BLDWEB_LIB() {
         const parts = rel.split('/').filter(Boolean), name = parts.pop();
         const d = await dir(parts, true);
         const tmp = name + '.bldimport-tmp';
-        const th = await d.getFileHandle(tmp, { create: true });
-        const w = await th.createWritable(); await w.write(data); await w.close();
-        const old = await fileHandle(rel);
-        if (old) await d.removeEntry(old.name);
-        if (typeof th.move === 'function') { try { await th.move(name); return; } catch (e) { /* fall through */ } }
-        const nh = await d.getFileHandle(name, { create: true });
-        const w2 = await nh.createWritable(); await w2.write(data); await w2.close();
-        await d.removeEntry(tmp);
+        let th = null;
+        try {
+          th = await d.getFileHandle(tmp, { create: true });
+          const w = await th.createWritable(); await w.write(data); await w.close();
+          const old = await fileHandle(rel);
+          if (old) await dropEntry(d, old);
+          if (typeof th.move === 'function') { try { await th.move(name); return; } catch (e) { /* fall through */ } }
+          const nh = await d.getFileHandle(name, { create: true });
+          const w2 = await nh.createWritable(); await w2.write(data); await w2.close();
+          await d.removeEntry(tmp);
+        } catch (e) {
+          // issue #4: a refused name used to leave <name>.bldimport-tmp behind and surface only the browser's
+          // "Name is not allowed."; take the temp file away and say which file could not be written
+          if (th) { try { await d.removeEntry(tmp); } catch (e2) { /* not there, or moved */ } }
+          throw new BldError('could not write ' + rel + ' in the game folder: ' + (e && e.message || e) +
+            (e && e.name === 'TypeError' && /not allowed/i.test(e.message || '') ? ' (the browser refuses to create a file with this name)' : ''));
+        }
       },
       async remove(rel) {
         const parts = rel.split('/').filter(Boolean), name = parts.pop();
         const d = await dir(parts, false); const h = await fileHandle(rel);
-        if (d && h) await d.removeEntry(h.name);
+        if (d && h) await dropEntry(d, h);
       },
       // models-folder view
       async get(rel) { const f = await fileOf(rel); return f ? new Uint8Array(await f.arrayBuffer()) : null; },
