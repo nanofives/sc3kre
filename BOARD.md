@@ -15,7 +15,11 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
-## Round 2026-12-17: Simtropolis feedback (merged on main, NOT released)
+## Released 2026-12-18: `sc3mods-2026-12-18` (GitHub + LAN)
+
+GitHub https://github.com/nanofives/sc3kre/releases/tag/sc3mods-2026-12-18 (target eacea9b4), three assets: main zip 335,185,166 bytes, extras_1 1,249,800,677, extras_2 1,214,585,279; digests match. 12-11 marked superseded. LAN label 2026-12-18, 10 of 10 changed files verified; `stage/release` = 12-18 (old: `stage/release_1211_old`). Record: `verify/mods_release_1218/RESULTS.md`. Extras were rebuilt (each look carries 2 data files that now hold tree_mix records). **Trap:** after any `netpack.py install` into stage\src, re-run the Brick Lane `bldimport.py build` + `stylepack.py from-bldimport` steps (the tree_mix install dropped Brick Lane until rel1218 restored it). Simtropolis post: `verify/mods_release_1218/simtropolis_post_1218.html` + `_links.html`, owner posts it. Before anything from Koodu's iPad rip ships, check the publish policy (EA art).
+
+## Round 2026-12-17: Simtropolis feedback (released in sc3mods-2026-12-18)
 
 Brief `re/sessions/ROUND_2026-12-17_simtropolis.md`. Reply on the thread waits until this round ships.
 - **langany** (Koodu, CJK packs; owner: picker support only, no EA language files shipped): merged 9c24df71. LANGSEL lists
