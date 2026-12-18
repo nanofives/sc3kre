@@ -99,7 +99,7 @@ rewards out of PlugIn for the stock game. sc3resize (CIVVAR / NEWREWARD) makes t
                       description  optional: the line under the name; else the base's own
                     The exemplar is the base's own (same type id, coverage, price, prop 0x65 kept). Each press of the
                     stock button builds the next look: the stock building, then the civic entries of that base in
-                    models.json order, then the stock one again. Written to bldimport_civic.ini [Variants] / [Names].
+                    models.json order, then the stock one again. Written to bldimport_civic.txt [Variants] / [Names].
                     Without the plugin a placed look comes back as the stock building of its type (measured) when
                     it is on the stock lot; on another lot it comes back as an empty lot (civlot).
   "kind": "reward"  a new entry of Rewards and Opportunities. models.json fields:
@@ -110,8 +110,8 @@ rewards out of PlugIn for the stock game. sc3resize (CIVVAR / NEWREWARD) makes t
                       description  optional: the line under the name; else the name
                       name         may not hold ; = or line breaks (it goes into the reward row)
                     Its type id = its id (38000-38999, the ids.json block; 38xxx is free in every SYS.PAK ini). Written
-                    to bldimport_rewards.ini [REWARD_BUILDINGS] (<type>=<name> ;<population>;<year>;0;0, the stock row
-                    format, read with the game's own ini class) and bldimport_types.ini ([AgentTypes] /
+                    to bldimport_rewards.txt [REWARD_BUILDINGS] (<type>=<name> ;<population>;<year>;0;0, the stock row
+                    format, read with the game's own ini class) and bldimport_types.txt ([AgentTypes] /
                     [AgentTypeHierarchy], the base reward type's CitySim.ini rows with our type): a placed reward of an
                     undeclared type stops the game while the city loads. The loader declares them whenever it runs, mods
                     on or off (owner call "Loader declares"). The bare stock exe does not: sc3mods_patch -Restore moves
@@ -176,20 +176,20 @@ PLUGIN_DIR = "Apps/PlugIn/" + PLUGIN_NAME + "/"
 LM_PIN, LM_DAT = PLUGIN_DIR + PLUGIN_NAME + ".pin", PLUGIN_DIR + PLUGIN_NAME + ".dat"
 # task civmod (2026-11-19): civic looks and new rewards, also plugin kinds (re/analysis/CIVIC_REWARD.md 3). The two
 # files below are read by sc3resize (sc3resize_civic.c); the game's plugin scan reads only *.pin and sprite *.DAT.
-CIVIC_INI = PLUGIN_DIR + "bldimport_civic.ini"
+CIVIC_INI = PLUGIN_DIR + "bldimport_civic.txt"
 # rewards are a plugin of their own (owner call 2026-11-19 "Loader declares"): a placed reward of an undeclared type stops
 # the game on load, so sc3mods_patch -Restore takes this one folder out of Apps\PlugIn and the bare stock exe never sees
 # a reward exemplar. The type declarations are made by the loader (sc3mods.dll) from TYPES_INI.
 RW_PLUGIN_NAME = "bldimport_rewards"
 RW_DIR = "Apps/PlugIn/" + RW_PLUGIN_NAME + "/"
 RW_PIN, RW_DAT = RW_DIR + RW_PLUGIN_NAME + ".pin", RW_DIR + RW_PLUGIN_NAME + ".dat"
-REWARD_INI = RW_DIR + "bldimport_rewards.ini"
-TYPES_INI = RW_DIR + "bldimport_types.ini"   # the reward types' [AgentTypes] / [AgentTypeHierarchy] rows
+REWARD_INI = RW_DIR + "bldimport_rewards.txt"
+TYPES_INI = RW_DIR + "bldimport_types.txt"   # the reward types' [AgentTypes] / [AgentTypeHierarchy] rows
 PLUGIN_KINDS = ("landmark", "civic", "reward")
 # task lmimport (round 2026-12-01): per-landmark data for the mods, read by sc3resize LMLOCK (lock=) and LMSEL (volume=)
 # with GetPrivateProfileString: one section per landmark, [0x<group>,0x<instance>] of its exemplar (type 0x207EDC0E).
 # Written only when a landmark has a milestone, so an install without one writes the same files as before.
-LANDMARK_INI = PLUGIN_DIR + "bldimport_landmarks.ini"
+LANDMARK_INI = PLUGIN_DIR + "bldimport_landmarks.txt"
 # models.json "milestone" of a landmark = lmlock's rule syntax (re/sessions/STATUS_lmlock.md "rule syntax"): empty =
 # the class default, "none" = never locked, else "<measure> <number>, ..." (each holds when the measure is >= the
 # number, crime and pollution when <=, all must hold) or "built <type id> <count>". Ranges: rating and pollution 0..100,
@@ -701,7 +701,7 @@ def milestone_rule(v):
 
 
 def landmark_ini(rows):
-    """bldimport_landmarks.ini (task lmimport): rows [(id, name bytes, rule, size class, buff)] in install order; lock=
+    """bldimport_landmarks.txt (task lmimport): rows [(id, name bytes, rule, size class, buff)] in install order; lock=
     when the rule is set, volume=class:N when the class is, buff= when the purpose is (task lmbuff; its header line only
     then, so an install without one writes the same file as before)."""
     out = (b"; bldimport landmarks (task lmimport), read by sc3resize LMLOCK (lock=) and LMSEL (volume=) with\r\n"
@@ -722,7 +722,7 @@ def landmark_ini(rows):
 
 
 def civic_ini(lines, names):
-    """bldimport_civic.ini (task civmod): [Variants] <base instance>=<ids in group LM_GROUP, models.json order> and
+    """bldimport_civic.txt (task civmod): [Variants] <base instance>=<ids in group LM_GROUP, models.json order> and
     [Names] <id>=<name>, read by sc3resize CIVVAR (each press of the stock button: stock look, then each variant)."""
     out = (b"; bldimport civic looks (task civmod), read by sc3resize CIVVAR. Each press of the stock button builds the\r\n"
            b"; next look: the stock building, then these, in order. Variants are instances in group 0x%08X.\r\n"

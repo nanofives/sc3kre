@@ -110,9 +110,15 @@ static int     g_rw_n, g_rw_logged[RW_MAX];
 static DWORD   g_at_type[RW_MAX];             /* the types the loader declared (sc3mods_reward_types) */
 static int     g_at_n = -1;                   /* -1 = not asked yet */
 
-/* <PlugIn root>\PlugIn\<leaf>, leaf = "<plugin folder>\<file>" */
+/* <PlugIn root>\PlugIn\<leaf>, leaf = "<plugin folder>\<file>".
+   Issue #4 (2026-12-18): the importer names its files .txt now, because Chromium's File System Access API refuses to
+   create a .ini file on Windows (download_file_types.asciipb: ini = DANGEROUS, so getFileHandle throws "Name is not
+   allowed."). The format inside is unchanged. A leaf given as .ini resolves to the .txt twin when that file exists,
+   else to the .ini an older importer wrote. */
 static void cv_path(char *out, int cap, const char *leaf) {
     char exe[MAX_PATH], ini[MAX_PATH], root[MAX_PATH], *s;
+    int n;
+    DWORD a;
     GetModuleFileNameA(NULL, exe, sizeof(exe));
     if ((s = strrchr(exe, '\\'))) s[1] = 0;
     wsprintfA(ini, "%sSC3U.ini", exe);
@@ -120,6 +126,12 @@ static void cv_path(char *out, int cap, const char *leaf) {
     if (!root[0]) lstrcpynA(root, exe, sizeof(root));
     else if (root[lstrlenA(root) - 1] != '\\') lstrcatA(root, "\\");
     wsprintfA(out, "%.200sPlugIn\\%.60s", root, leaf);
+    n = lstrlenA(out);
+    if (n > 4 && !lstrcmpiA(out + n - 4, ".ini")) {
+        lstrcpyA(out + n - 4, ".txt");
+        a = GetFileAttributesA(out);
+        if (a == INVALID_FILE_ATTRIBUTES || (a & FILE_ATTRIBUTE_DIRECTORY)) lstrcpyA(out + n - 4, ".ini");
+    }
     (void)cap;
 }
 

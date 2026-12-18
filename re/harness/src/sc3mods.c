@@ -453,8 +453,14 @@ static void at_install(void) {
     GetPrivateProfileStringA("Directories", "PlugIn", "", root, sizeof(root), ini);
     if (!root[0]) lstrcpynA(root, dir, sizeof(root));
     else if (root[lstrlenA(root) - 1] != '\\') lstrcatA(root, "\\");
-    _snprintf(g_at_path, sizeof(g_at_path), "%sPlugIn\\bldimport_rewards\\bldimport_types.ini", root);
+    /* issue #4 (2026-12-18): the importer writes bldimport_types.txt (Chromium refuses to create a .ini file); the
+       .ini name is what an older importer wrote, read when there is no .txt */
+    _snprintf(g_at_path, sizeof(g_at_path), "%sPlugIn\\bldimport_rewards\\bldimport_types.txt", root);
     g_at_path[sizeof(g_at_path) - 1] = 0;
+    if (GetFileAttributesA(g_at_path) == INVALID_FILE_ATTRIBUTES) {
+        _snprintf(g_at_path, sizeof(g_at_path), "%sPlugIn\\bldimport_rewards\\bldimport_types.ini", root);
+        g_at_path[sizeof(g_at_path) - 1] = 0;
+    }
     if (GetFileAttributesA(g_at_path) == INVALID_FILE_ATTRIBUTES) g_at_path[0] = 0;   /* no reward types; the landmark
                                                                                           buff types still go in */
     if (c1[-6] != 0x68 || *(DWORD *)(c1 - 5) != (DWORD)exe + 0xcb70 || c1[0] != 0xe8 ||

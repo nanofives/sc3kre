@@ -70,7 +70,7 @@ RULES = [
     (r"re/tools/bldimport/webtest/(run_all\.sh|suite\.py|suite_trace/.*|nodefs\.mjs|chrome\.mjs)$", {"all"}),
     (r"re/tools/bldimport/webtest/sc4_set_cover\.py$", {"none"}),          # evidence tool, the suite never runs it
     (r"re/tools/bldimport/webtest/pagetest\.(js|mjs)$", {"page"}),
-    (r"re/tools/bldimport/webtest/(golden_setup\.py|golden\.mjs|install_golden\.mjs|zip_golden\.mjs)$", {"bld"}),
+    (r"re/tools/bldimport/webtest/(golden_setup\.py|golden\.mjs|install_golden\.mjs|zip_golden\.mjs|fsa_names\.mjs)$", {"bld"}),
     (r"re/tools/bldimport/webtest/(sc3font_check\.py|fonts_inline\.mjs)$", {"fonts"}),
     (r"re/tools/bldimport/webtest/sc3pack_", {"pack"}),
     (r"re/tools/bldimport/webtest/sc4_install", {"install"}),
@@ -185,6 +185,8 @@ def steps_for(a, py, node):
     add("golden.mjs (bldweb.js vs pack, every file + frame)", "sc3", ["bld"], [node + [h("golden.mjs"), "--golden", work, "--game", game, "--cases", "testmodels,bld,kenney,styles,ports,landmarks,civic,lotshape,lotgrow,sharp,lmlock,lmbig,lmbuff", "--frames"]])
     add("install_golden.mjs (install, re-install, restore)", "sc3", ["bld"], [node + [h("install_golden.mjs"), "--golden", work, "--game", game, "--case", "kenney"]])
     add("zip_golden.mjs (.zip route)", "sc3", ["bld"], [node + [h("zip_golden.mjs"), "--golden", work, "--game", game, "--case", "kenney"]])
+    # issue #4: the game-folder writer against Chrome's name rule (a .ini name is refused on Windows), temp folder only
+    add("fsa_names.mjs (game-folder writer vs Chrome's name rule)", "bldread", ["bld"], [node + [h("fsa_names.mjs")]])
     for c in ["kenney", "bld", "styles", "ports", "landmarks", "civic", "lotshape", "lotgrow", "lmbig"]:
         add("pagetest.mjs %s (the page in headless Chrome)" % c, "sc3page", PG, [node + [h("pagetest.mjs"), "--golden", work, "--game", game, "--case", c]])
     add("pagetest.mjs landmarkdesc (the Description box typed in the page, installed = bldimport.py)", "sc3page", PG,

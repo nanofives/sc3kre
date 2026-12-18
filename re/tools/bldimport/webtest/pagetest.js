@@ -8,6 +8,21 @@
   try {
     const qs = new URLSearchParams(location.search);
     const man = await (await fetch(qs.get('bldtest'))).json();
+    // issue #4 (2026-12-18): Chrome's name check for a user-picked folder on Windows (webtest/nodefs.mjs chromiumRefuses,
+    // the same rule): a refused name throws the browser's TypeError 'Name is not allowed.' before any create, open,
+    // remove or rename by name. The stand-ins used to accept every name, so a .ini output passed here and failed in Chrome.
+    const DANGEROUS_WIN = new Set(['ini', 'cfg', 'scf', 'local']);
+    const RESERVED = new Set(['con', 'prn', 'aux', 'nul', 'clock$', 'conin$', 'conout$', 'desktop.ini', 'thumbs.db',
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(k => ['com' + k, 'lpt' + k])]);
+    const refused = (name) => {
+      if (!name || name === '.' || name === '..' || /[\\/"*:<>?|\x00-\x1f]/.test(name)) return true;
+      if (/[\s.~]$/.test(name) || /^\s/.test(name)) return true;
+      const dot = name.lastIndexOf('.'), ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+      if (ext === 'lnk' || ext === 'scf' || ext === 'url' || (ext.startsWith('{') && ext.endsWith('}')) || DANGEROUS_WIN.has(ext)) return true;
+      const low = name.toLowerCase().replace(/[ .]+$/, '');
+      return RESERVED.has(low) || RESERVED.has(low.split('.')[0].trim());
+    };
+    const checkName = (n) => { if (refused(n)) throw new TypeError("Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."); };
     class MemFile {
       constructor(name, url) { this.kind = 'file'; this.name = name; this.url = url; this.data = null; this.blob = null; }
       async getFile() {
@@ -16,13 +31,14 @@
         return new File([this.blob], this.name);
       }
       async createWritable() { const parts = []; return { write: async d => { parts.push(d); }, close: async () => { this.data = new Uint8Array(await new Blob(parts).arrayBuffer()); this.blob = null; this.written = true; } }; }
-      async move(n) { this.parent.kids.delete(this.name.toLowerCase()); this.name = n; this.parent.kids.set(n.toLowerCase(), this); }
+      async remove() { this.parent.kids.delete(this.name.toLowerCase()); }
+      async move(n) { checkName(n); this.parent.kids.delete(this.name.toLowerCase()); this.name = n; this.parent.kids.set(n.toLowerCase(), this); }
     }
     class MemDir {
       constructor(name) { this.kind = 'directory'; this.name = name; this.kids = new Map(); }
-      async getDirectoryHandle(n, o = {}) { let d = this.kids.get(n.toLowerCase()); if (d && d.kind !== 'directory') throw new DOMException(n, 'TypeMismatchError'); if (!d) { if (!o.create) throw new DOMException(n, 'NotFoundError'); d = new MemDir(n); this.kids.set(n.toLowerCase(), d); } return d; }
-      async getFileHandle(n, o = {}) { let f = this.kids.get(n.toLowerCase()); if (f && f.kind !== 'file') throw new DOMException(n, 'TypeMismatchError'); if (!f) { if (!o.create) throw new DOMException(n, 'NotFoundError'); f = new MemFile(n, null); f.data = new Uint8Array(0); f.parent = this; this.kids.set(n.toLowerCase(), f); } return f; }
-      async removeEntry(n) { if (!this.kids.delete(n.toLowerCase())) throw new DOMException(n, 'NotFoundError'); }
+      async getDirectoryHandle(n, o = {}) { checkName(n); let d = this.kids.get(n.toLowerCase()); if (d && d.kind !== 'directory') throw new DOMException(n, 'TypeMismatchError'); if (!d) { if (!o.create) throw new DOMException(n, 'NotFoundError'); d = new MemDir(n); this.kids.set(n.toLowerCase(), d); } return d; }
+      async getFileHandle(n, o = {}) { checkName(n); let f = this.kids.get(n.toLowerCase()); if (f && f.kind !== 'file') throw new DOMException(n, 'TypeMismatchError'); if (!f) { if (!o.create) throw new DOMException(n, 'NotFoundError'); f = new MemFile(n, null); f.data = new Uint8Array(0); f.parent = this; this.kids.set(n.toLowerCase(), f); } return f; }
+      async removeEntry(n) { checkName(n); if (!this.kids.delete(n.toLowerCase())) throw new DOMException(n, 'NotFoundError'); }
       async *entries() { for (const k of [...this.kids.values()]) yield [k.name, k]; }
     }
     function tree(base, files) {

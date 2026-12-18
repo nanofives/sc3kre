@@ -53,7 +53,7 @@ LANDMARK_DESC = "Typed in the page, Córdoba"
 LMBULK_DESC = "Pack landmark, Córdoba"
 LMBULK_KEEP = "house_tex.obj"
 LMBULK_MILESTONE = "pop 50000 , YEAR 1960"     # written as typed; the .ini gets the canonical "pop 50000, year 1960"
-# case lmlock: the milestone field per landmark (bldimport_landmarks.ini, lmlock's rule syntax): several rules, never
+# case lmlock: the milestone field per landmark (bldimport_landmarks.txt, lmlock's rule syntax): several rules, never
 # locked, the class default (empty), a refused rule, a .bld with a hex building type
 LMLOCK_RULES = {"obelisk_2x2.obj": "pop 50000, year 1960, Crime 20, landvalue 120, pollution 30", "pavilion_3x3.obj": "none", "civic_1x1.obj": "",
                 "landmark_5x5.obj": "rating 101", "Garvey Plaza.bld": "built 0x3908 1, funds 100000, rating 60"}   # plop2: case landmarkdesc (cp1252 0xF3 in the game's text record)
@@ -95,8 +95,8 @@ def main():
             subprocess.run([sys.executable, MAKE, d], check=True, capture_output=True)
         elif c == "civic":
             # task civmod: kinds civic and reward (make_testmodels.py --civmod: a police look 3x3, two 2x2 rewards, one
-            # locked, a landmark, three refused entries): the plugins Apps/PlugIn/bldimport (+ bldimport_civic.ini) and
-            # Apps/PlugIn/bldimport_rewards (.pin, .dat, bldimport_rewards.ini, bldimport_types.ini)
+            # locked, a landmark, three refused entries): the plugins Apps/PlugIn/bldimport (+ bldimport_civic.txt) and
+            # Apps/PlugIn/bldimport_rewards (.pin, .dat, bldimport_rewards.txt, bldimport_types.txt)
             subprocess.run([sys.executable, MAKE, "--civmod", d], check=True, capture_output=True)
         elif c == "lotgrow":
             # task lotgrowb (2026-11-24): w x d growables, the 3500 / 3700 copy families + their rule rows (overlay
