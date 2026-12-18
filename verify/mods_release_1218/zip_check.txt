@@ -1,0 +1,24 @@
+stage/sc3mods_2026-12-18.zip: 514 entries. Against stage/sc3mods_2026-12-11.zip without extras/ (510 entries): 4 added, 7 changed, 0 removed
+  extras/ entries in the main zip: 0
+  old entries keep their order: True
+  entries also in the stage: 506 byte-equal, 1 differ ['mods/netmod/overlay/Apps/Sys/SYS.PAK']
+  ledger / packs / bldimport entries: 0
+  bridgeprice.ini: True | bridgepick pictures: 16
+  README.txt header: Release 2026-12-18 (replaces 2026-12-11)
+stage/sc3mods_2026-12-18_extras_1.zip: 1563 entries, 1563 byte-equal to their source, 0 differ, folders ['long_green', 'long_grey', 'susp_concrete', 'susp_redbrick'], size 1,249,800,677 = 1.164 GiB
+stage/sc3mods_2026-12-18_extras_2.zip: 1512 entries, 1512 byte-equal to their source, 0 differ, folders ['arch_green', 'arch_steel', 'avenue_underpass_more', 'viaduct'], size 1,214,585,279 = 1.131 GiB
+extras zips together: 3074 distinct entries, in both: ['extras/bridge_looks/README.txt']; source files 3072 + 2 READMEs
+main size 335,185,166 = 0.312 GiB
+  changed outside extras:
+    M Apps/sc3mods.dll 130048 -> 131072
+    M Apps/sc3netmod.dll 728576 -> 737280
+    M Apps/sc3resize.dll 1082368 -> 1088000
+    M Apps/sc3mp.dll 511488 -> 514560
+    M README.txt 138634 -> 144029
+    M mods/netmod/overlay/Apps/Res/Occupant/OccupantAttribs_Korea.IXF 2333226 -> 2391180
+    M mods/netmod/overlay/Apps/Res/Sprites/CSAttrib_Korea.IXF 2739916 -> 2776036
+  added:
+    A mods/netmod/overlay/Apps/Res/Sprites/257C90E7_netpack_flora.DAT 1982119
+    A mods/netmod/overlay/Apps/Res/Sprites/45576AE7_netpack_flora.DAT 936354
+    A mods/netmod/overlay/Apps/Res/Sprites/4562073E_netpack_flora.DAT 612880
+    A mods/netmod/overlay/Apps/Res/Sprites/556105FA_netpack_flora.DAT 1109552

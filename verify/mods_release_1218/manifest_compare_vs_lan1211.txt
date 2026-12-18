@@ -1,0 +1,11 @@
+stage/release_1218/manifest.json vs stage/release/manifest.json: 4 added, 6 changed, 0 removed
+A mods/netmod/overlay/Apps/Res/Sprites/257C90E7_netpack_flora.DAT
+A mods/netmod/overlay/Apps/Res/Sprites/45576AE7_netpack_flora.DAT
+A mods/netmod/overlay/Apps/Res/Sprites/4562073E_netpack_flora.DAT
+A mods/netmod/overlay/Apps/Res/Sprites/556105FA_netpack_flora.DAT
+M Apps/sc3mods.dll
+M Apps/sc3mp.dll
+M Apps/sc3netmod.dll
+M Apps/sc3resize.dll
+M mods/netmod/overlay/Apps/Res/Occupant/OccupantAttribs_Korea.IXF
+M mods/netmod/overlay/Apps/Res/Sprites/CSAttrib_Korea.IXF

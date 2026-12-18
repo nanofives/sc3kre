@@ -1,0 +1,13 @@
+changed 6
+  Apps/sc3mods.dll
+  Apps/sc3netmod.dll
+  Apps/sc3resize.dll
+  Apps/sc3mp.dll
+  mods/netmod/overlay/Apps/Res/Occupant/OccupantAttribs_Korea.IXF
+  mods/netmod/overlay/Apps/Res/Sprites/CSAttrib_Korea.IXF
+added 4
+  mods/netmod/overlay/Apps/Res/Sprites/257C90E7_netpack_flora.DAT
+  mods/netmod/overlay/Apps/Res/Sprites/45576AE7_netpack_flora.DAT
+  mods/netmod/overlay/Apps/Res/Sprites/4562073E_netpack_flora.DAT
+  mods/netmod/overlay/Apps/Res/Sprites/556105FA_netpack_flora.DAT
+removed 0

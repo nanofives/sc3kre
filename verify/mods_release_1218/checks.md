@@ -1,0 +1,7 @@
+- New City with three tree boxes ticked (posted clicks on the real dialog): the generated terrain planted 209 trees, all in the three ticked styles (79 / 74 / 63), 0 failed. A patch planted with the tree tool mixes the same three. Saved: 329 trees written with their style.
+- That save opens in the game without the mods, every tree in the city's own style.
+- A city saved by 2026-12-11 (the bridge lab) loads: 856 of 856 road pieces restored, its 29 bridges unchanged, 2,829 trees with the game's own ids, no tree styles.
+- The language button with a Japanese folder made here (not an EA pack) under a name the game does not know: listed as "Japanese (JapaneseTest)", loaded as language 15, the game's menu draws its Japanese strings, the mods' text falls back to English.
+- `tree_mix` validated against every package installed in the release: OK, 0 errors.
+- `extras`: 58 of 58 switches by the README steps (release to each look and back, look to look, release to the add-on and back) give exactly the intended files. Every look and the add-on carry the tree copies' data.
+- Jotti: the four changed DLLs 0 of 12.
