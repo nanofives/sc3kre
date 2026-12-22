@@ -15,6 +15,13 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Released 2026-12-22: `sc3mods-2026-12-22` (GitHub + LAN), forced bridges over pipes
+
+Only `Apps/sc3netmod.dll` changed (FBPIPEHOLD2: a forced bridge over side-by-side pipe or subway lines no longer deletes cells beside the road). 230 of 230 checks in one run, which also ran TREEMIX in a two-player session for the first time. The 12-18 extras still apply. Records: `verify/mods_release_1222/RESULTS.md`, `verify/mptrees/RESULTS.md`. Forum post for 12-18 to 12-22: owner posts it.
+
+**Next release, built, not merged:** slow start fix (`dev/mptrees/work/slowstart/slowstart.patch`: 30 s install waits in sc3resize switch features off on a slow start, a slow host goes out of sync), with the ROADOVER fix (off in every full mod set, not written) and one all-green run. Water colour choice (`dev/watersel`, `verify/watersel/RESULTS.md`: Original, Deep ocean, Clear blue, River teal), shorten the pending language caption first.
+**Open:** issue #5 not reproduced in 46 runs (`verify/issue5/RESULTS.md`), asked the reporter for logs. Crash seen once at SIMSPR 0x1001CB5C while loading. Owner 2026-12-21: NO iPad / DS art, only features the game lacks.
+
 ## Released 2026-12-18b: `sc3mods-2026-12-18b` (GitHub + LAN), issue #4
 
 GitHub https://github.com/nanofives/sc3kre/releases/tag/sc3mods-2026-12-18b, one asset 335,185,810 bytes (digest matches); the 12-18 extras still apply (no data change). Changed: sc3mods.dll + sc3resize.dll read the importer settings files as `.txt` first, then `.ini` (Chromium refuses to create `.ini`: sc3kre#4). Importer page published (bldweb.js, also carries the 12-07 per-language names), live hash checked. LAN label 2026-12-18b, `stage/release_1218_old` kept. Replies posted on #4 (fix) and #5 (asked for details). Open: #4 stays open until the reporter confirms. A run of the importer that stops halfway records nothing (leftovers look like game files); the `.ini` smoke run logged 8 handled faults at KERNEL32+0x2D680, not investigated. Record: `verify/mods_release_1218b/RESULTS.md`, `verify/issue4/RESULTS.md`.
@@ -38,7 +45,7 @@ Brief `re/sessions/ROUND_2026-12-17_simtropolis.md`. Reply on the thread waits u
   Not run: 2-player session, New City with boxes. **Release step:** `py -3.12 re/tools/netmod/netpack.py install
   re/tools/netmod/examples/tree_mix --tree stage/src`, then re-stage (no package = no boxes, stock trees).
 - Main builds all 13 mods after both merges (fresh sc3dev tree, 2026-12-17).
-- **iPad art** (Koodu offer): owner wants it shipped in releases. Waits for Koodu's rip; ask in the post-round reply.
+- **iPad art** (Koodu offer): dropped by the owner 2026-12-21.
 
 ## Released 2026-12-11: `sc3mods-2026-12-11` (GitHub + LAN)
 

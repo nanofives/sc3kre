@@ -2320,6 +2320,39 @@ int cmd_test_ctl(BYTE *city, int n, char a[][64]) {
                     x0, z0, x1, z1, cells, cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], cnt[5], cnt[6]);
         return 1;
     }
+    /* MPTREES test line (stream mptrees 2026-12-21): "treedump x0 z0 x1 z1 <file>" writes one line per tree of the rect,
+       "x z id" (id = the occupant's instance: id / 100000 = 0 stock id, 1..5 tree_mix style 0..4), read as treecount
+       reads it. Test only (SC3MP_TEST test lines), no game state touched. */
+    if (!_stricmp(a[0], "treedump") && n >= 6) {
+        BYTE *fl = (BYTE *)((TC0)vslot(city, 0x148))(city, NULL);
+        LONG x, z, x0 = atol(a[1]), z0 = atol(a[2]), x1 = atol(a[3]), z1 = atol(a[4]);
+        const char *path = strstr(g_test_line, a[5]);
+        long trees = 0;
+        FILE *f;
+        if (!fl) { mp_log("TEST> treedump: no flora layer"); return 1; }
+        f = fopen(path ? path : a[5], "w");
+        if (!f) { mp_log("TEST> treedump: cannot write %s", path ? path : a[5]); return 1; }
+        for (x = x0; x <= x1; x++) for (z = z0; z <= z1; z++) {
+            LONG c[3];
+            c[0] = (x << 8) | 0x80; c[1] = (z << 8) | 0x80; c[2] = 0;
+            __try {
+                BYTE *mgr = *(BYTE **)(fl + 0x20);
+                void **occ = NULL;
+                if (mgr && (((DWORD (__fastcall *)(void *, void *, LONG *, void ***))vslot(mgr, 0x78))(mgr, NULL, c, &occ) & 0xff) && occ) {
+                    if ((((TC0)vslot(occ, 0x54))(occ, NULL) & 0xff) == 5) {
+                        void **att = (void **)((TC0)vslot(occ, 0x80))(occ, NULL);
+                        DWORD *key = att ? (DWORD *)((TC0)vslot(att, 0x14))(att, NULL) : NULL;
+                        fprintf(f, "%ld %ld %lu\n", x, z, key ? key[2] : 0);
+                        trees++;
+                    }
+                    ((TC0)vslot(occ, 0x08))(occ, NULL);
+                }
+            } __except (1) { }
+        }
+        fclose(f);
+        mp_log("TEST> treedump [%ld,%ld]-[%ld,%ld]: %ld tree(s) written", x0, z0, x1, z1, trees);
+        return 1;
+    }
     if (!_stricmp(a[0], "props")) {
         BYTE *sc = scheme_obj();
         DWORD land = 0, flora = 0, set = 0, pset = 0;

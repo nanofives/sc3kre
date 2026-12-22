@@ -1,0 +1,10 @@
+testzip: None
+stage/sc3mods_2026-12-22.zip: 514 entries vs stage/sc3mods_2026-12-18b.zip 514: 0 added, 2 changed, 0 removed
+  changed Apps/sc3netmod.dll 737280 -> 738816
+  changed README.txt 145985 -> 148111
+  same order: True
+  extras/ entries: 0
+  ledger/packs/bldimport state entries: 0
+  byte-equal to the stage: 506, different: 1 ['mods/netmod/overlay/Apps/Sys/SYS.PAK'], not in the stage: 7
+  Apps/sc3netmod.dll == stage: True
+  Apps/sc3mods.dll == stage: True

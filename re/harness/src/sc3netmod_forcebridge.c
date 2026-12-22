@@ -1195,6 +1195,18 @@ typedef BYTE (__stdcall *PFN_FbProt)(int net, int id);                          
 typedef char (__fastcall *PFN_FbCommit)(void *mgr, void *edx, void *layer, DWORD a2, DWORD net, DWORD cost, DWORD *box,
                                          DWORD *cells, DWORD n, DWORD a8);                    /* FUN_10014a23 */
 static int g_fbpm_on, g_fbpm_slope;
+/* FBPIPEHOLD2 (stream mptrees 2026-12-21, SC3NETMOD_FBPIPEHOLD2=0 = the old window: a run cell and its 4 neighbours):
+   the slope commit ends in the tiling rules pass, which goes on from every piece it changed to that piece's neighbours,
+   and it removes a piece that stands on ground with one raised corner. Such cells lie along both sides of the approaches,
+   so a commit can drop pieces well outside its run: the axis-1 commit on (102,50) dropped the diagonal (101,49) / (101,51)
+   of paired pipe lines, and row 2 of an avenue (z 43) dropped (101,41) on the far side of row 1
+   (verify/mptrees/RESULTS.md). With it on, every piece of the layer in the run's box grown by FBPM_HOLD_R cells is held
+   for the commit, and a cell the commit left empty gets its piece back. Game thread only (the static lists). */
+#define FBPM_HOLD_R 16
+#define FBPM_HOLD_N ((32 + 2 * FBPM_HOLD_R) * (1 + 2 * FBPM_HOLD_R))
+static int g_fbpm_hold2;
+static void *g_fbpm_old[FBPM_HOLD_N];
+static int g_fbpm_ox[FBPM_HOLD_N], g_fbpm_oz[FBPM_HOLD_N];
 static volatile LONG g_fbpm_rec;                  /* 1 while a forced run of the stock builder records (fb_forced) */
 static DWORD g_fbpm_tid;
 static BYTE *g_fbpm_m, *g_fbpm_mgr;
@@ -1430,8 +1442,8 @@ static void fbpm_slopes(BYTE *mgr, const BYTE *moved) {
         int x = g_fbpm_c[i].x, z = g_fbpm_c[i].z, sub = g_fbpm_c[i].sub, dx = ax ? 0 : 1, dz = ax ? 1 : 0, n = 0, k, j, nm = 0;
         int run[32];
         DWORD cells[3 * 32], box[6] = { 0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff };
-        void *old[32 * 5];
-        int ox[32 * 5], oz[32 * 5], no = 0;
+        void **old = g_fbpm_old;
+        int *ox = g_fbpm_ox, *oz = g_fbpm_oz, no = 0;
         BYTE *at[32], ob[32], vh[33][2];
         char r = 0;
         void *layer = *(void **)(mgr + (sub ? 0x44 : 0x40));
@@ -1455,7 +1467,7 @@ static void fbpm_slopes(BYTE *mgr, const BYTE *moved) {
         for (k = 0; k < n; k++) {
             int cx = g_fbpm_c[run[k]].x, cz = g_fbpm_c[run[k]].z, q;
             cells[3 * k] = (DWORD)(cx << 8); cells[3 * k + 1] = (DWORD)(cz << 8); cells[3 * k + 2] = 0;
-            for (q = 0; q < 5; q++) {      /* the cell and its 4 neighbours: the commit's retile can remove a neighbour */
+            for (q = 0; q < 5 && !g_fbpm_hold2; q++) {   /* the cell and its 4 neighbours: the retile can remove a neighbour */
                 int px = cx + (q == 1) - (q == 2), pz = cz + (q == 3) - (q == 4), cell[3], t;
                 for (t = 0; t < no; t++) if (ox[t] == px && oz[t] == pz) break;
                 if (t < no) continue;
@@ -1464,6 +1476,18 @@ static void fbpm_slopes(BYTE *mgr, const BYTE *moved) {
                 __except (EXCEPTION_EXECUTE_HANDLER) { old[no] = NULL; }
                 if (old[no]) { ox[no] = px; oz[no] = pz; no++; }
             }
+        }
+        if (g_fbpm_hold2) {                /* FBPIPEHOLD2: every piece of the run's box grown by FBPM_HOLD_R */
+            int px, pz;
+            for (px = x - FBPM_HOLD_R; px <= x + (n - 1) * dx + FBPM_HOLD_R; px++)
+                for (pz = z - FBPM_HOLD_R; pz <= z + (n - 1) * dz + FBPM_HOLD_R; pz++) {
+                    int cell[3];
+                    if (px < 0 || pz < 0 || no >= FBPM_HOLD_N) continue;
+                    cell[0] = px << 8; cell[1] = pz << 8; cell[2] = 0; old[no] = NULL;
+                    __try { if (!((PFN_FbGet)VT(layer, 0x78))(layer, 0, cell, &old[no])) old[no] = NULL; }
+                    __except (EXCEPTION_EXECUTE_HANDLER) { old[no] = NULL; }
+                    if (old[no]) { ox[no] = px; oz[no] = pz; no++; }
+                }
         }
         for (k = 0; k <= n; k++) {
             ((PFN_FbAlt)g_fb_alt)(mgr, 0, x + k * dx, z + k * dz, &vh[k][0]);
@@ -2485,6 +2509,8 @@ static void forcebridge_install(BYTE *m) {
         }
     }
     g_fbpm_slope = g_fbpm_on && !env_off("SC3NETMOD_FBPIPESLOPE");
+    g_fbpm_hold2 = g_fbpm_slope && !env_off("SC3NETMOD_FBPIPEHOLD2");   /* FBPIPEHOLD2 (mptrees) */
+    logf("forcebridge: FBPIPEHOLD2 (slope commits hold every pipe / subway piece within 16 cells) %s", g_fbpm_hold2 ? "on" : "off");
     logf("forcebridge: FBPIPEMOVE (pipes / subway under an approach stay, re-seated on the new ground) %s, slope pieces %s",
          g_fbpm_on ? "on" : "off", g_fbpm_slope ? "on" : "off (SC3NETMOD_FBPIPESLOPE=0)");
     logf("forcebridge: armed (slot +0x144 wrapped, walk calls 0x100012eb/0x10001302/0x10001368/0x100013b9, lowering loop 0x10001dbb/0x10001df4), deck = lower end %+d, mode %d",
