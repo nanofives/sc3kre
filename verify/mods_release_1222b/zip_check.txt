@@ -1,0 +1,18 @@
+testzip: None
+stage/sc3mods_2026-12-22b.zip: 514 entries vs stage/sc3mods_2026-12-22.zip 514: 0 added, 10 changed, 0 removed
+  changed Apps/sc3lang/de.txt 76084 -> 76677
+  changed Apps/sc3lang/en.txt 59778 -> 60178
+  changed Apps/sc3lang/es.txt 43264 -> 43573
+  changed Apps/sc3lang/fr.txt 77005 -> 77601
+  changed Apps/sc3lang/it.txt 75747 -> 76331
+  changed Apps/sc3lang/nl.txt 74964 -> 75584
+  changed Apps/sc3lang/sv.txt 74281 -> 74887
+  changed Apps/sc3resize.dll 1088512 -> 1098752
+  changed Apps/sc3mp.dll 514560 -> 529408
+  changed README.txt 148111 -> 151151
+  same order: True
+  extras/ entries: 0
+  ledger/packs/bldimport state entries: 0
+  byte-equal to the stage: 506, different: 1 ['mods/netmod/overlay/Apps/Sys/SYS.PAK'], not in the stage: 7
+  Apps/sc3resize.dll == stage: True
+  Apps/sc3mods.dll == stage: True

@@ -481,10 +481,10 @@ static void rwk_install(void) {
     static const BYTE sel[17] = { 0x81, 0x7e, 0x24, 0x81, 0x25, 0xe9, 0x22, 0xc6, 0x46, 0x29, 0x01,
                                   0x0f, 0x85, 0x41, 0x02, 0x00, 0x00 };                                        /* 0x10069281 */
     BYTE *A = NULL, *S = NULL;
-    DWORD old;
-    int st = 0;
+    DWORD old, t0 = GetTickCount();
     if (!g_rewlock) { logf("REWLOCK> off (sc3resize.ini [buildings] rewlock=0 or SC3RESIZE_REWLOCK=0): the Rewards list is stock"); return; }
-    while (st++ < 300 && (!(A = (BYTE *)GetModuleHandleA("SIMADV.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL")))) Sleep(100);
+    while ((!(A = (BYTE *)GetModuleHandleA("SIMADV.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL"))) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("REWLOCK", t0, A && S);
     if (!A || !S) { logf("REWLOCK> SIMADV / SIMUI not loaded: off"); g_rewlock = 0; return; }
     if (A[0xb0a8] != 0xe8 || (DWORD)(A + 0xb0ad + *(LONG *)(A + 0xb0a9)) != (DWORD)A + 0xb1dd ||
         memcmp(S + 0x68abd, bld, sizeof(bld)) || memcmp(S + 0x69281, sel, sizeof(sel)) ||

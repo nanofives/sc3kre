@@ -15,11 +15,17 @@ and to the tracker: 5,895 exe C0 -> C1, 300 rows added, 7,858 DLL C0 -> C1 by id
 are `<addr>_<name>.c`, old exports in `*_pre_cv`), and 42 wrong session names were fixed by an audit. Detail and trust limits:
 `re/analysis/CV_SYMBOLS.md`. Check there, or `re/tools/vtname.py`, before naming an exe function or a `vt+0x..` slot by hand.
 
+## Released 2026-12-22b: `sc3mods-2026-12-22b` (GitHub + LAN), ROADOVER, water colours, slow starts
+
+`sc3resize.dll`, `sc3mp.dll` and the 7 `sc3lang` files changed. ROADOVER sits under every wrapper of SIMNTWRK 0x10014a23 (it was off in every full mod set since 12-06). WATERSEL: Original, Deep ocean, Clear blue, River teal on the mods page. ARMWAIT: install waits up to 10 minutes, armed state in the join manifest. Owner kept the cautious ROADOVER cases (forced bridge and normal bridge near houses refuse). Records: `verify/mods_release_1222b/RESULTS.md`, `verify/mptrees/RESULTS.md`, `verify/watersel/RESULTS.md`. Forum post 12-18 to 12-22b: owner posts it.
+
+**Open:** SIMSPR 0x1001CB5C crash while loading and a stuck start (r14), each seen once in test builds, unexplained. Issue #5 waits for the reporter's logs. sc3perf.c still waits 60 s for SIMNTWRK / SIMGEOM.
+
 ## Released 2026-12-22: `sc3mods-2026-12-22` (GitHub + LAN), forced bridges over pipes
 
 Only `Apps/sc3netmod.dll` changed (FBPIPEHOLD2: a forced bridge over side-by-side pipe or subway lines no longer deletes cells beside the road). 230 of 230 checks in one run, which also ran TREEMIX in a two-player session for the first time. The 12-18 extras still apply. Records: `verify/mods_release_1222/RESULTS.md`, `verify/mptrees/RESULTS.md`. Forum post for 12-18 to 12-22: owner posts it.
 
-**Next release, built, not merged:** slow start fix (`dev/mptrees/work/slowstart/slowstart.patch`: 30 s install waits in sc3resize switch features off on a slow start, a slow host goes out of sync), with the ROADOVER fix (off in every full mod set, not written) and one all-green run. Water colour choice (`dev/watersel`, `verify/watersel/RESULTS.md`: Original, Deep ocean, Clear blue, River teal), shorten the pending language caption first.
+**Next release:** shipped as 12-22b, above.
 **Open:** issue #5 not reproduced in 46 runs (`verify/issue5/RESULTS.md`), asked the reporter for logs. Crash seen once at SIMSPR 0x1001CB5C while loading. Owner 2026-12-21: NO iPad / DS art, only features the game lacks.
 
 ## Released 2026-12-18b: `sc3mods-2026-12-18b` (GitHub + LAN), issue #4

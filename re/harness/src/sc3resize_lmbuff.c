@@ -345,13 +345,14 @@ static int lmb_package(void) {
 
 static void lmb_install(void) {
     BYTE *G = NULL, *S = NULL;
-    DWORD *v, old;
-    int st = 0;
+    DWORD *v, old, t0 = GetTickCount();
+    int restamp = 0;   /* how many of the two restamp patches are in: both, or the block does not count as armed */
     if (!g_lmbuff) { logf("LMBUFF> off (sc3resize.ini [buildings] lmbuff=0 or SC3RESIZE_LMBUFF=0): landmarks keep their stock types"); return; }
     if (!GetModuleHandleA("sc3mods.dll") || !GetProcAddress(GetModuleHandleA("sc3mods.dll"), "sc3mods_lmbuff_types")) {
         logf("LMBUFF> off: this sc3mods.dll does not declare landmark buff types (older loader)"); return; }
-    while (st++ < 300 && (!(G = (BYTE *)GetModuleHandleA("SIMGEOM.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL")) ||
-                          !GetModuleHandleA("SIMADV.DLL"))) Sleep(100);
+    while ((!(G = (BYTE *)GetModuleHandleA("SIMGEOM.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL")) ||
+            !GetModuleHandleA("SIMADV.DLL") || !GetModuleHandleA("SIMSERV.DLL") || !GetModuleHandleA("SIMECO.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("LMBUFF", t0, G && S);
     if (!G || !S) { logf("LMBUFF> SIMGEOM / SIMUI not loaded: off"); return; }
     if (!lmb_package()) { logf("LMBUFF> off: the netpack package landmark_buffs is not installed (no landmark rows in mods\\netmod\\overlay\\Apps\\Sys\\SYS.PAK) or sc3netmod is off"); return; }
     v = (DWORD *)(G + 0x29278);
@@ -362,6 +363,7 @@ static void lmb_install(void) {
     InterlockedExchange((LONG volatile *)(v + 7), (LONG)(DWORD)lmb_init_load);
     InterlockedExchange((LONG volatile *)(v + 9), (LONG)(DWORD)lmb_init_city);
     {   int cr = lmb_nop4("SIMSERV.DLL", 0x1000776e, 0xf0), po = lmb_nop4("SIMECO.DLL", 0x100077d7, 0xe8);
+        restamp = (cr ? 1 : 0) + (po ? 1 : 0);
         logf("LMBUFF> restamp on load: crime %s, pollution %s", cr ? "on (SIMSERV 0x1000776e)" : "NOT patched (differs from shipped)",
              po ? "on (SIMECO 0x100077d7)" : "NOT patched (differs from shipped)"); }
     g_lmb_sel = (DWORD)S + 0x69029;
@@ -374,6 +376,7 @@ static void lmb_install(void) {
     }
     g_lms_after_select = lmb_after_all;   /* LMSEL's direct selection call (lms_select_first) */
     g_lmb_ready = 1;
+    if (restamp == 2) arm_on(ARM_LMBUFF);   /* the retype below may still wait for the first city: the hooks do it then */
     {   /* early: as soon as the loader declared the types and the attrib cache stops growing, before any city exists
            (the sim agent of an occupant takes its type when it is made; the Init wrappers stay as the fallback) */
         BYTE *A = (BYTE *)GetModuleHandleA("SIMADV.DLL");
@@ -406,4 +409,4 @@ static void lmb_install(void) {
          g_lmlock ? ", Effect line through LMLOCK's selection hook" : ", Effect line at SIMUI 0x1006759f");
 }
 
-static DWORD WINAPI lmb_thread(LPVOID x) { (void)x; lmb_install(); return 0; }
+static DWORD WINAPI lmb_thread(LPVOID x) { (void)x; lmb_install(); arm_done(ARM_LMBUFF); return 0; }

@@ -53,6 +53,11 @@
  *                                                each PC. SC3MP_STYLECHECK=0 leaves them out.
  *   env SC3NETMOD_TREEMIX_ACTIVE=<0|1>           TREEMIX (2026-12-17): sc3netmod plants the tree_mix copies (TREEMIX on
  *                                                and the package installed): the other side would plant other tree ids.
+ *   env SC3RESIZE_ARMED_<NAME>=<0|1|starting>    ARMWAIT (2026-12-22): how the sc3resize blocks that change the simulated
+ *                                                city ended their install on this PC (sc3resize_armed: RELOCATE, ROADOVER,
+ *                                                ZONEDEMO, NEWREWARD, LMLOCK, LMBUFF). One that gave up on a slow start is a
+ *                                                desync. "starting" on either side = refused with "still starting, try
+ *                                                again", never as a difference; the host reads its own again on each HELLO.
  *   ini <file>/<section>/<key>=<value>           every key of the mod ini files in [mp] compare_ini= (default
  *                                                simrun.ini, bigcity.ini, landfill.ini, perf.ini) minus [mp] ignore_ini=
  *                                                (default: perf.ini display keys).
@@ -508,7 +513,8 @@ static const char *const k_env_skip[] = { "SC3MODS_DIR", "SC3MODS_LIST", "SC3MOD
                                           "SC3MODS_OFF", "SC3MODS_LANGTABLES", "SC3_PID", "SC3_SESSION", "SC3RESIZE_WINMEM",
                                           /* mpforce: the force mode at start (a tool state, carried by each net record) and
                                              the bridge window's test answer (record time only: the record carries the type) */
-                                          "SC3NETMOD_FORCESPAN", "SC3NETMOD_BRIDGEPICK_AUTO", NULL };
+                                          "SC3NETMOD_FORCESPAN", "SC3NETMOD_BRIDGEPICK_AUTO",
+                                          "SC3RESIZE_ARMWAIT",   /* a time limit: SC3RESIZE_ARMED_* says what came of it */ NULL };
 static int env_skipped(const char *name) {
     int i;
     char up[128];
@@ -691,6 +697,22 @@ static char *manifest_build(int *out_len) {
         TAF ta = nm ? (TAF)GetProcAddress(nm, "sc3netmod_trees_active") : NULL;
         mf_add(&m, "env SC3NETMOD_TREEMIX_ACTIVE=%d", ta ? ta() : 0);
     }
+    {   /* ARMWAIT: the sim blocks of sc3resize as they really ended (they wait for the game's DLLs in their own threads) */
+        typedef int (__cdecl *AMF)(int, char *, int);
+        HMODULE rm = GetModuleHandleA("sc3resize.dll");
+        AMF am = rm ? (AMF)GetProcAddress(rm, "sc3resize_armed") : NULL;
+        char an[32];
+        int k, st;
+        for (k = 0; am && (st = am(k, an, sizeof(an))) >= 0; k++) {
+            char ek[64];
+            _snprintf(ek, sizeof(ek), "SC3RESIZE_ARMED_%s", an);
+            ek[sizeof(ek) - 1] = 0;
+            if (in_list(g_ignore_env, ek)) continue;   /* [mp] ignore_env= (tests) */
+            if (st == 2) mf_add(&m, "env SC3RESIZE_ARMED_%s=starting", an);
+            else mf_add(&m, "env SC3RESIZE_ARMED_%s=%d", an, st);
+            envs++;
+        }
+    }
     mp_log("MANIFEST> %d files, %d env switches, %d ini keys, %d bytes, %lu ms", files, envs, inis, m.len, GetTickCount() - t0);
     *out_len = m.len;
     if (!m.buf) { m.buf = (char *)malloc(1); m.buf[0] = 0; }
@@ -732,6 +754,7 @@ static void field(char *out, int cap, const char *v, int vl) {   /* a value for 
  *   line 1  "proto\t<guest>\t<host>" | "started" | "full\t<max>" | "mismatch\t<differences>"
  *   then, for mismatch, up to 4 item lines:
  *   "fdiff\t<FILE>\t<host desc>\t<guest desc>"  "fhost\t<FILE>"  "fyou\t<FILE>"
+ *   "swait\t<host|you>\t<SWITCH>"  that PC's mods are still starting (ARMWAIT): try again
  *   "sdiff\t<SWITCH>\t<host>\t<guest>"          "shost\t<SWITCH>\t<host>"  "syou\t<SWITCH>\t<guest>"
  * Returns the number of differences (0 = same mod set, `out` empty). */
 static int manifest_compare(const char *host, const char *guest, char *out, int cap) {
@@ -761,6 +784,12 @@ static int manifest_compare(const char *host, const char *guest, char *out, int 
                 if (is_file) _snprintf(line, sizeof(line), "%s\t%s", pass ? "fyou" : "fhost", name);
                 else if (is_style) _snprintf(line, sizeof(line), "%s\t%s", pass ? "yyou" : "yhost", name);
                 else _snprintf(line, sizeof(line), "%s\t%s\t%s", pass ? "syou" : "shost", name, v1);
+            } else if (!pass && !strncmp(key, "env SC3RESIZE_ARMED_", 20) &&
+                       ((al == 8 && !strncmp(eq + 1, "starting", 8)) || (bl == 8 && !strncmp(bv, "starting", 8)))) {
+                /* not settled yet: neither equal nor different. One line per PC is enough */
+                const char *who = al == 8 && !strncmp(eq + 1, "starting", 8) ? "host" : "you";
+                _snprintf(line, sizeof(line), "swait\t%s\t%s", who, name);
+                if (strstr(items, who[0] == 'h' ? "swait\thost" : "swait\tyou")) { mp_log("MISMATCH> %s", line); line[0] = 0; }
             } else if (!pass && (al != bl || strncmp(eq + 1, bv, al))) {
                 if (is_style) {
                     _snprintf(line, sizeof(line), "ydiff\t%s", name);
@@ -837,6 +866,10 @@ static void reject_text(const char *payload, int loc, char *out, int cap) {
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_fyou"), "%s: t\xfa lo tienes cargado, el anfitri\xf3n no", "%s: you have it loaded, the host does not"), f[1]);
             else if (!strcmp(f[0], "sdiff"))
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_sdiff"), "opci\xf3n %s distinta (anfitri\xf3n %s, la tuya %s)", "switch %s differs (host %s, yours %s)"), f[1], f[2], f[3]);
+            else if (!strcmp(f[0], "swait"))
+                _snprintf(piece, sizeof(piece), "%s", !strcmp(f[1], "host")
+                          ? RT(SC3KEY("mp.rj_waithost"), "el juego del anfitri\xf3n todav\xed" "a est\xe1 arrancando, prueba de nuevo en unos segundos", "the host's game is still starting, try again in a few seconds")
+                          : RT(SC3KEY("mp.rj_waityou"), "tu juego todav\xed" "a est\xe1 arrancando, prueba de nuevo en unos segundos", "your game is still starting, try again in a few seconds"));
             else if (!strcmp(f[0], "shost"))
                 _snprintf(piece, sizeof(piece), RT(SC3KEY("mp.rj_shost"), "opci\xf3n %s: el anfitri\xf3n tiene %s, t\xfa no la tienes", "switch %s: the host has %s, you do not set it"), f[1], f[2]);
             else if (!strcmp(f[0], "yhost"))   /* STYLESETS: mods\styles\<file> */
@@ -1686,6 +1719,7 @@ static void host_on_hello(int conn, const BYTE *d, DWORD len) {
     else {
         /* the host's own manifest is built once per session (mp_host): one build took 15.1 s on the game thread in
          * verify/mpnet run4 (46 freshly copied files; 31-62 ms in the other runs) */
+        if (g_host_mf && strstr(g_host_mf, "=starting\n")) { free(g_host_mf); g_host_mf = NULL; }   /* ARMWAIT: built before every block had settled */
         if (!g_host_mf) g_host_mf = manifest_build(&hl);
         host_mf = g_host_mf;
         mine = strchr(text, '\n');   /* skip the name line: the rest is the manifest */

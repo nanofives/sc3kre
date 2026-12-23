@@ -154,6 +154,7 @@ static void logf(const char *fmt, ...) {
     LeaveCriticalSection(&g_lock);
     OutputDebugStringA(line);
 }
+#include "sc3resize_armwait.c"   /* ARMWAIT: the one wait for the game's DLLs, and which sim blocks armed (SC3RESIZE_ARMWAIT=<seconds>) */
 
 /* The default log (no SC3RESIZE_LOG) is capped so a long play session cannot grow it without bound:
  * an owner session with many resizes wrote ~1.6 MB (verify/handtest_1006). An explicit SC3RESIZE_LOG
@@ -8901,6 +8902,7 @@ static int g_modtoggle = 1;   /* MODTOGGLE page C, SC3RESIZE_MODTOGGLE=0 off */
 #define MP_MPUI_BTN 0x02F95D30   /* MPUI: "Multijugador..." on the mods page, opens sc3mp's window after an OK close */
 #define MP_MBT_BOX  0x02F95D40   /* MENUBTN: "Botones Multijugador y Estilos en el menu" */
 #define MP_MLB_BOX  0x02F95D41   /* MENULBL: "Textos del menu nitidos" */
+#define MP_WS_BTN   0x02F95D80   /* WATERSEL: "Agua: <look>" in the bottom row, each click the next water look */
 #define MBT_PAGE_X  30           /* MENUBTN row on the mods page (measured on the page picture) */
 #define MBT_PAGE_Y  128
 #define MBT_PAGE_W  180
@@ -8935,7 +8937,7 @@ static int   g_mp_page;                      /* 0 = the game's page, 1 = mods */
 static int   g_mp_as_on, g_mp_as_min, g_mp_as_ind, g_mp_simrun, g_mp_undo, g_mp_undobtn, g_mp_ovs_pct, g_mp_edge;
 
 static const DWORD k_mp_page_ids[] = { MP_BTN_BACK, MP_TITLE, MP_H_UI, MP_H_PERF, MP_H_AS, MP_H_OTHER, MP_AS_ON, MP_AS_IND,
-    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, MP_MBT_BOX, MP_MLB_BOX, CS_HDR,
+    MP_AS_GRP, MP_AS_LBL, MP_H_BLD, MP_BLD_MOVE, MP_BLD_OVER, MP_AS_UNAUTO, MP_SIMRUN, MP_UNDO, MP_UNDOBTN, MP_EDGE, MP_OVS_SL, MP_OVS_LBL, MP_FPS_GRP, MP_FPS_LBL, MP_PUSH, MP_AS_M60, MP_LANG_BTN, MP_FEAT_BTN, MP_WS_BTN, MP_WX_LBL, MP_WX_BOX, MP_EXB_LBL, MP_EXB_GRP, MP_MPUI_BTN, MP_MBT_BOX, MP_MLB_BOX, CS_HDR,
     MP_PANEL, HO_LABEL, HO_GROUP, HO_SMOOTH, PP_FPS, PP_BUSY, CZ_BOX, CS_ARROW_LBL, CS_ARROW, CS_DRAG_LBL, CS_DRAG };
 #define MP_NPAGE (sizeof(k_mp_page_ids) / sizeof(k_mp_page_ids[0]))
 
@@ -9294,9 +9296,13 @@ static void lang_install(void) {
 
 /* "Idioma: Espanol", plus "(al reiniciar)" once it differs from what this start runs. While a DBCS language runs (its
    fonts read bytes >= 0x81 as lead bytes) the caption is folded to ASCII (code page 1252 -> 20127 best fit). */
+static int ws_row(void);
 static void lang_caption(char *out, int cap, int es) {
     const char *nm = g_lang_pick < 0 ? (SC3TR(es, "resize.automatic", "Autom\xe1tico", "Automatic")) : g_lang_label[g_lang_pick];
-    _snprintf(out, cap, "%s: %s%s", SC3TR(es, "resize.language", "Idioma", "Language"), nm,
+    if (g_lang_pick != g_lang_ini && ws_row())   /* WATERSEL's narrow button (194 px): no "Idioma: " while a pick is pending */
+        _snprintf(out, cap, "%s%s", nm, SC3TR(es, "resize.on_restart", " (al reiniciar)", " (on restart)"));
+    else
+        _snprintf(out, cap, "%s: %s%s", SC3TR(es, "resize.language", "Idioma", "Language"), nm,
               g_lang_pick != g_lang_ini ? (SC3TR(es, "resize.on_restart", " (al reiniciar)", " (on restart)")) : "");
     out[cap - 1] = 0;
     if (lang_is_dbcs(lang_cur_id())) {
@@ -9665,6 +9671,11 @@ static int mt_close(void *win) {
     return ch;
 }
 
+static int g_watersel;   /* WATERSEL (sc3resize_watersel.c, default 1 there) */
+static int ws_page_build(void *fac, void *win, int es, int x, int y, int w, int h);   /* WATERSEL (sc3resize_watersel.c) */
+static int ws_page_close(void *win);
+static void ws_click(void *win);
+static int ws_row(void);   /* WATERSEL: the row is shown (switch on and the palette hook in) */
 /* the mods page, layout (Preferences is 480x472, local coords) */
 #define MP_X0 18
 #define MP_BX 6      /* the two buttons: left edge on the panel frames above (owner 2026-10-28) */
@@ -9789,12 +9800,16 @@ static void mp_build(void *win) {
             n += mp_checkbox(fac, win, MP_UNDO, SC3TR(es, "resize.undo", "Deshacer (Ctrl+Z)", "Undo (Ctrl+Z)"), g_mp_undo, 180, 412, 140, col);
             n += mp_checkbox(fac, win, MP_UNDOBTN, SC3TR(es, "resize.undo_buttons", "Botones de deshacer", "Undo buttons"), g_mp_undobtn, 330, 412, 140, col);
         }
-        n += mp_button(fac, win, MP_BTN_BACK, SC3TR(es, "resize.back", "Volver", "Back"), MP_BX, mp_btn_y(win, MP_BH), 110, MP_BH);
+        n += mp_button(fac, win, MP_BTN_BACK, SC3TR(es, "resize.back", "Volver", "Back"), MP_BX, mp_btn_y(win, MP_BH), ws_row() ? 74 : 110, MP_BH);   /* WATERSEL: 6..80 */
         if (g_langsel && g_lang_n > 1) {   /* LANGSEL: between Volver and the OK tick (x 432) */
             char lt[96];
             g_lang_page0 = g_lang_pick;
             lang_caption(lt, sizeof(lt), es);
-            n += mp_button(fac, win, MP_LANG_BTN, lt, 124, mp_btn_y(win, MP_BH), 300, MP_BH);
+            n += mp_button(fac, win, MP_LANG_BTN, lt, ws_row() ? 86 : 124, mp_btn_y(win, MP_BH), ws_row() ? 194 : 300, MP_BH);   /* WATERSEL: 86..280 */
+        }
+        if (ws_row()) {   /* WATERSEL: the water list, 286..424 (Volver 6..80, Idioma 86..280; the whole slot without LANGSEL) */
+            int two = g_langsel && g_lang_n > 1;
+            n += ws_page_build(fac, win, es, two ? 286 : 86, mp_btn_y(win, MP_BH), two ? 138 : 338, MP_BH);
         }
         logf("MODSPAGE> Preferences 0x%08lX: %d controls added", (DWORD)win, n);
     }
@@ -9908,6 +9923,7 @@ static void mp_close(void *win, DWORD id) {
         logf("LANGSEL> OK: saved %s for the next start", g_lang_pick < 0 ? "Automatic (the game decides)" : g_lang_label[g_lang_pick]);
         ch++;
     }
+    ch += ws_page_close(win);   /* WATERSEL: live on OK */
     if (g_modtoggle) ch += mt_close(win);   /* MODTOGGLE: sc3mods.ini, next start */
     logf("MODSPAGE> OK: %d mod setting(s) written", ch);
 }
@@ -9920,6 +9936,7 @@ static DWORD __fastcall ho_prefs_msg(void *self, void *edx, DWORD win, DWORD msg
         return 1;
     }
     if (g_modspage && g_langsel && msg == 3 && p3 == 1 && win && p4 == MP_LANG_BTN) { lang_click((void *)win); return 1; }
+    if (g_modspage && g_watersel && msg == 3 && p3 == 1 && win && p4 == MP_WS_BTN) { ws_click((void *)win); return 1; }   /* WATERSEL */
     if (g_modspage && g_mtpages && msg == 3 && p3 == 1 && win && p4 == MT_PAGE_BTN && g_mp_page == 2) { mt_flip((void *)win); return 1; }   /* MTPAGES */
     if (g_modspage && g_mpui && msg == 3 && p3 == 1 && win && p4 == MP_MPUI_BTN) {
         /* MPUI: Preferencias is modal, so close it first, through the OK button's own path (settings on the pages are
@@ -10010,6 +10027,7 @@ static void ho_install(HMODULE sui) {
 }
 
 #include "sc3resize_natworld.c"   /* NATWORLD: Classic Natural World colours, switchable (SC3RESIZE_NATWORLD=0) */
+#include "sc3resize_watersel.c"   /* WATERSEL: water colour list on the mods page (SC3RESIZE_WATERSEL=0) */
 #include "sc3resize_terrpanel.c"   /* TERRPANEL: taller terrain editor panel + "Bosque denso" (SC3RESIZE_TERRPANEL=0) */
 #include "sc3resize_cheatfix.c"   /* CHEATFIX: "SimDate" reaches Extra Cheats (SC3RESIZE_CHEATFIX=0) */
 #include "sc3resize_foresttool.c"   /* FORESTTOOL: "forestfill" button in the Paisaje flyout (SC3RESIZE_FORESTTOOL=0) */
@@ -11253,10 +11271,11 @@ static void rl_install(void) {
                                         0x10006b02, 0x10006b21, 0x10006b40, 0x10006b5f };
     HMODULE g = NULL;
     BYTE *s, *c;
-    DWORD *vt, old;
-    int i, st = 0;
+    DWORD *vt, old, t0 = GetTickCount();
+    int i;
     if (g_rl_envoff) { logf("RELOCATE> off (SC3RESIZE_RELOCATE=0, SC3RESIZE_PLOPOVER=0 and ROTPLACE off)"); return; }
-    while (st++ < 300 && !(g = GetModuleHandleA("SIMGEOM.DLL"))) Sleep(100);
+    while (!(g = GetModuleHandleA("SIMGEOM.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("RELOCATE", t0, g != NULL);
     if (!g) { logf("RELOCATE> SIMGEOM.DLL not loaded: off"); return; }
     s = (BYTE *)g + 0x76b4; c = (BYTE *)g + 0x7760;
     vt = (DWORD *)((BYTE *)g + 0x292c0 + 0x24);
@@ -11281,6 +11300,7 @@ static void rl_install(void) {
         c[0] = 0xE9; *(DWORD *)(c + 1) = (DWORD)rl_commit_stub - (DWORD)(c + 5);
         FlushInstructionCache(GetCurrentProcess(), c, 5);
     }
+    arm_on(ARM_RELOCATE);
     logf("RELOCATE> on: Mover button %s, auto-demolish of zoned buildings under a placed building %s "
          "(layer slots + site check SIMGEOM+0x76b4 + commit SIMGEOM+0x7760)", g_relocate ? "on" : "off", g_plopover ? "on" : "off");
     logf("ROTPLACE> %s (TAB while placing a square building; set before insert at the commit SIMGEOM+0x7760)", g_rp ? "on" : "off");
@@ -11304,13 +11324,13 @@ static void rl_install(void) {
  * 2. tool vt+0x4c / +0x50 (cost, base calls them after the compute +0x54): stock writes tool+0x34 then 0x100259b8 (funds
  *    < +0x34 -> +0x39 = 1, Apply posts "no funds" 0x20). We add the bulldozing of every distinct zoned building under the
  *    path cells (path+8..+0xc, 12-byte points x<<8, z<<8, y) and run 0x100259b8 again.
- * 3. netmgr vt+0xf0 0x10014a23 (thiscall 8 args, ret 0x20: layer, sel, netType, cost, ?, points, count, ?), reached from
+ * 3. (the hook point and the moment of the demolition changed 2026-12-22, see ROUNDER below) 0x10014a23 (thiscall 8 args, ret 0x20: layer, sel, netType, cost, ?, points, count, ?), reached from
  *    the build slots +0x94.. through +0xec 0x10014807: for netType 1 road / 2 rail / 3 power / 4 highway, demolish the zoned
  *    buildings under the points (rl_remove), run the stock build, withdraw the bulldozing. This runs inside tool Apply,
  *    where sc3undo records occupant removals. */
 #define RO_NPRED 4
 #define RO_NTOOL 4
-static DWORD g_ro_pred_orig[RO_NPRED], g_ro_cost_orig[RO_NTOOL], g_ro_f0_orig;
+static DWORD g_ro_pred_orig[RO_NPRED], g_ro_cost_orig[RO_NTOOL];
 static HMODULE g_ro_ntwrk;
 
 static void *ro_budget(void) {
@@ -11431,6 +11451,38 @@ static DWORD ro_cost(int i, BYTE *tool, DWORD sel) {
 #define RO_COST(k) static DWORD __fastcall ro_cost##k(void *s, void *e, DWORD sel) { (void)e; return ro_cost(k, (BYTE *)s, sel); }
 RO_COST(0) RO_COST(1) RO_COST(2) RO_COST(3)
 
+/* ROUNDER (stream mpnext 2026-12-22): ROADOVER sits UNDER every wrapper of netmgr slot +0xf0, not on the slot. Since the
+ * forced tunnel shipped (12-06) sc3netmod wraps that slot (forcetunnel ft_drag, forcebridge fbx_drag) before ro_install runs,
+ * so the "slot is stock" test switched ROADOVER off in every full mod set. Chaining on top of them would demolish the houses
+ * before a wrapper refuses or asks: above a forced tunnel nothing has to go, and in a session sc3mp's h_net swallows the
+ * tool's call, so an outer hook would demolish on the drawing PC alone. So:
+ *  1. the stock function itself is detoured: SIMNTWRK 0x10014a23 `mov eax, imm32` (5 bytes, then call __EH_prolog). Every
+ *     wrapper that goes through with a drag ends there, with the cells it really builds (forced tunnel: the 4 end cells),
+ *     and sc3mp's apply reaches it on every PC. net 5 / 6 (pipes, subway, FBPIPESLOPE's commits) pass untouched.
+ *  2. the buildings are only NOTED at entry and go at 0x10014e21 `call [eax+0xc0]`, where the plain build starts. The stock
+ *     code gets there when the bridge stage (+0x144 road / rail / power, +0x148 highway) returned 0: there was no water, or the
+ *     bridge IS built. It returned 1 when the player said No, or when the bridge was refused, also after a Yes (measured
+ *     2026-12-22, Frankfurt (7..24, z 45): "possible damage to surrounding buildings", dialog 0x285). Then every building
+ *     stays and nothing is charged. A forced tunnel hands over its 4 end cells after it was accepted, so buildings above it
+ *     stay. A forced bridge refuses a building under its span with its own reason.
+ *  A site patch, not a slot: nothing else in the mods wraps +0xc0, and sc3mp swaps slots while it applies a record. */
+static struct { int on, net; DWORD tid; ROSet s; LONG extra; int done, gone; } g_ro_p;
+static BYTE *g_ro_tramp;
+
+static void __cdecl ro_commit(void) {
+    void *bu;
+    int i;
+    if (!g_ro_p.on || g_ro_p.done || g_ro_p.tid != GetCurrentThreadId()) return;
+    g_ro_p.done = 1;
+    for (i = 0; i < g_ro_p.s.n; i++) {
+        const LONG *q = g_ro_p.s.rect[i];
+        if (!rl_occ_at_is((DWORD)q[0], (DWORD)q[1], g_ro_p.s.occ[i])) { g_ro_p.gone++; continue; }   /* a bridge end took it */
+        g_ro_p.gone += rl_remove(g_ro_p.s.occ[i], g_ro_p.s.rect[i], "zoned building under the drag");
+    }
+    bu = ro_budget();
+    if (bu && g_ro_p.extra > 0) ho_v(bu, 0x14, 1, (DWORD)g_ro_p.extra, 0, 0, 0, 0);   /* Withdraw, the slot PLOPOVER uses */
+}
+
 static DWORD __fastcall ro_build(void *mgr, void *edx, DWORD layer, DWORD sel, DWORD net, DWORD cost, DWORD a4,
                                  DWORD pts, DWORD cnt, DWORD a7) {
     static const char *nm[5] = { "?", "road", "rail", "power line", "highway" };
@@ -11438,12 +11490,13 @@ static DWORD __fastcall ro_build(void *mgr, void *edx, DWORD layer, DWORD sel, D
     ROSet s;
     LONG extra, funds, after;
     void *bu;
-    int i, gone = 0;
     (void)edx;
     a[0] = layer; a[1] = sel; a[2] = net; a[3] = cost; a[4] = a4; a[5] = pts; a[6] = cnt; a[7] = a7;
-    if (!g_plopover || net < 1 || net > 4 || !cnt) return rz_thiscall_ret(mgr, (void *)g_ro_f0_orig, a, 8);
-    extra = ro_collect((const LONG *)pts, cnt, &s);
-    if (!s.n) return rz_thiscall_ret(mgr, (void *)g_ro_f0_orig, a, 8);
+    if (!g_plopover || net < 1 || net > 4 || !cnt || g_ro_p.on) return rz_thiscall_ret(mgr, g_ro_tramp, a, 8);
+    s.n = 0; extra = 0;
+    __try { extra = ro_collect((const LONG *)pts, cnt, &s); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { s.n = 0; logf("ROADOVER> fault reading the drag's cells: stock build"); }
+    if (!s.n) return rz_thiscall_ret(mgr, g_ro_tramp, a, 8);
     bu = ro_budget();
     funds = bu ? (LONG)ho_v(bu, 0x10, 0, 0, 0, 0, 0, 0) : 0;
     if (!bu || funds < (LONG)cost + extra) {
@@ -11451,13 +11504,36 @@ static DWORD __fastcall ro_build(void *mgr, void *edx, DWORD layer, DWORD sel, D
              cost, extra);
         return 0;
     }
-    for (i = 0; i < s.n; i++) gone += rl_remove(s.occ[i], s.rect[i], "zoned building under the drag");
-    r = rz_thiscall_ret(mgr, (void *)g_ro_f0_orig, a, 8);
-    if (extra > 0) ho_v(bu, 0x14, 1, (DWORD)extra, 0, 0, 0, 0);   /* Withdraw, the slot PLOPOVER uses */
+    g_ro_p.net = (int)net; g_ro_p.tid = GetCurrentThreadId(); g_ro_p.s = s; g_ro_p.extra = extra;
+    g_ro_p.done = g_ro_p.gone = 0; g_ro_p.on = 1;
+    __try {
+        r = rz_thiscall_ret(mgr, g_ro_tramp, a, 8);
+    } __finally { g_ro_p.on = 0; }
     after = (LONG)ho_v(bu, 0x10, 0, 0, 0, 0, 0, 0);
-    logf("ROADOVER> %s build over %d zoned building(s) (%d removed), %lu cell point(s): %s, network %lu + bulldozing %ld; "
-         "funds %ld -> %ld", nm[net], s.n, gone, cnt, (r & 0xff) ? "built" : "BUILD FAILED", cost, extra, funds, after);
+    if (g_ro_p.done)
+        logf("ROADOVER> %s build over %d zoned building(s) (%d removed), %lu cell point(s): returned %lu, network %lu + bulldozing "
+             "%ld; funds %ld -> %ld", nm[net], s.n, g_ro_p.gone, cnt, r & 0xff, cost, extra, funds, after);
+    else
+        logf("ROADOVER> %s drag over %d zoned building(s) not built (declined or refused): every building stays, funds %ld -> %ld",
+             nm[net], s.n, funds, after);
     return r;
+}
+static __declspec(naked) void ro_c0_thunk(void) {   /* 0x10014e21 call [eax+0xc0] */
+    __asm {
+        pushad
+        call ro_commit
+        popad
+        jmp  dword ptr [eax + 0xc0]
+    }
+}
+static int ro_site(BYTE *at, const BYTE *want, int n, BYTE op, void *to) {
+    DWORD old;
+    int i;
+    if (memcmp(at, want, n) || !VirtualProtect(at, n, PAGE_EXECUTE_READWRITE, &old)) return 0;
+    at[0] = op; *(DWORD *)(at + 1) = (DWORD)to - (DWORD)(at + 5);
+    for (i = 5; i < n; i++) at[i] = 0x90;
+    FlushInstructionCache(GetCurrentProcess(), at, n);
+    return 1;
 }
 
 static void ro_install(void) {
@@ -11471,15 +11547,15 @@ static void ro_install(void) {
     char v[8];
     HMODULE n = NULL;
     BYTE *m;
-    DWORD d, *f0;
-    int i, st = 0;
+    DWORD d, t0 = GetTickCount();
+    int i;
     if (GetEnvironmentVariableA("SC3RESIZE_ROADOVER", v, sizeof(v)) && !atoi(v)) {
         logf("ROADOVER> off (SC3RESIZE_ROADOVER=0)"); return;
     }
-    while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
+    while (!(n = GetModuleHandleA("SIMNTWRK.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("ROADOVER", t0, n != NULL);
     if (!n) { logf("ROADOVER> SIMNTWRK.DLL not loaded: off"); return; }
     m = (BYTE *)n; d = (DWORD)n;   /* the offsets above are from the module base (DLL preferred base 0x10000000) */
-    f0 = (DWORD *)(m + 0x2c7bc + 0xf0);
     /* sc3netmod's CROSS block wraps slot +0xc of the road / highway / rail predicates too, and skips a slot that no
        longer holds the stock function (measured 2026-10-28: whichever mod came second lost its hook). The loader maps
        every mod at process init, so when sc3netmod is there, wait until it has wrapped them, then chain what the slot
@@ -11511,19 +11587,31 @@ static void ro_install(void) {
     for (i = 0; i < RO_NTOOL; i++)
         if (((DWORD *)(m + tvt[i]))[0x4c / 4] != d + tfn[i] || ((DWORD *)(m + tvt[i]))[0x50 / 4] != d + tfn[i]) {
             logf("ROADOVER> SIMNTWRK tool vtable +0x%lX differs from shipped: not installed", tvt[i]); return; }
-    if (*f0 != d + 0x14a23) { logf("ROADOVER> SIMNTWRK netmgr +0xf0 differs from shipped: not installed"); return; }
-    g_ro_ntwrk = n;
+    {   static const BYTE c06[6] = { 0xff, 0x90, 0xc0, 0, 0, 0 };
+        BYTE *f = m + 0x14a23;
+        BYTE own[5];
+        if (f[0] != 0xb8 || f[5] != 0xe8 || memcmp(m + 0x14e21, c06, 6)) {
+            logf("ROADOVER> SIMNTWRK 0x10014a23 / 0x10014e21 differ from shipped: not installed"); return; }
+        g_ro_tramp = (BYTE *)VirtualAlloc(NULL, 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+        if (!g_ro_tramp) { logf("ROADOVER> no memory: not installed"); return; }
+        memcpy(g_ro_tramp, f, 5); memcpy(own, f, 5);
+        g_ro_tramp[5] = 0xE9; *(DWORD *)(g_ro_tramp + 6) = (DWORD)(f + 5) - (DWORD)(g_ro_tramp + 10);
+        g_ro_ntwrk = n;
+        if (!ro_site(m + 0x14e21, c06, 6, 0xE8, (void *)ro_c0_thunk)) {
+            logf("### ROADOVER> build site not patched: not installed"); return; }
+        if (!ro_site(f, own, 5, 0xE9, (void *)ro_build)) { logf("### ROADOVER> 0x10014a23 not detoured: not installed"); return; }
+    }
     for (i = 0; i < RO_NPRED; i++) rl_patch_slot(&((DWORD *)(m + pvt[i]))[3], pw[i], &g_ro_pred_orig[i]);
     for (i = 0; i < RO_NTOOL; i++) {
         DWORD dummy;
         rl_patch_slot(&((DWORD *)(m + tvt[i]))[0x4c / 4], cw[i], &g_ro_cost_orig[i]);
         rl_patch_slot(&((DWORD *)(m + tvt[i]))[0x50 / 4], cw[i], &dummy);
     }
-    rl_patch_slot(f0, (void *)ro_build, &g_ro_f0_orig);
+    arm_on(ARM_ROADOVER);
     logf("ROADOVER> on: road / highway / rail / power-line drags over zoned buildings %s (4 drag predicates, 4 tool cost "
-         "slots, netmgr +0xf0)", g_plopover ? "demolish them" : "refuse (PLOPOVER off)");
+         "slots, drag build 0x10014a23 under every wrapper, buildings go once the build is certain)", g_plopover ? "demolish them" : "refuse (PLOPOVER off)");
 }
-static DWORD WINAPI ro_thread(LPVOID p) { (void)p; ro_install(); return 0; }   /* it may wait for sc3netmod */
+static DWORD WINAPI ro_thread(LPVOID p) { (void)p; ro_install(); arm_done(ARM_ROADOVER); return 0; }   /* it may wait for sc3netmod */
 
 /* ================= ZONEDEMO (task zonedemo 2026-10-29, re/analysis/ZONEDEMO.md)
  * Owner: (1) zoning over zoned buildings of ANOTHER zone type demolishes them and zones the cells, buildings of the
@@ -11667,12 +11755,12 @@ static DWORD __fastcall zd_put(void *self, void *edx, DWORD zt, LONG *rect, DWOR
 static void zd_install(void) {
     char v[8];
     HMODULE m = NULL;
-    DWORD *vt;
-    int st = 0;
+    DWORD *vt, t0 = GetTickCount();
     if (GetEnvironmentVariableA("SC3RESIZE_ZONEDEMO", v, sizeof(v)) && !atoi(v)) {
         logf("ZONEDEMO> off (SC3RESIZE_ZONEDEMO=0)"); return;
     }
-    while (st++ < 300 && !(m = GetModuleHandleA("SIMRCI.DLL"))) Sleep(100);
+    while (!(m = GetModuleHandleA("SIMRCI.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("ZONEDEMO", t0, m != NULL);
     if (!m) { logf("ZONEDEMO> SIMRCI.DLL not loaded: off"); return; }
     vt = (DWORD *)((BYTE *)m + 0x4d1e0);
     if (vt[0x84 / 4] != (DWORD)m + 0x3559f || vt[0x88 / 4] != (DWORD)m + 0x3591f) {
@@ -11681,10 +11769,11 @@ static void zd_install(void) {
     g_zd_rci = m;
     rl_patch_slot(&vt[0x84 / 4], (void *)zd_can, &g_zd_can_orig);
     rl_patch_slot(&vt[0x88 / 4], (void *)zd_put, &g_zd_put_orig);
+    arm_on(ARM_ZONEDEMO);
     logf("ZONEDEMO> on: zone tools over zoned buildings of another type, and DeZone over any, %s (zone layer CanZone "
          "+0x84, PlaceZone +0x88)", g_plopover ? "demolish them" : "refuse (PLOPOVER off)");
 }
-static DWORD WINAPI zd_thread(LPVOID p) { (void)p; zd_install(); return 0; }
+static DWORD WINAPI zd_thread(LPVOID p) { (void)p; zd_install(); arm_done(ARM_ZONEDEMO); return 0; }
 
 static int rp_label(BYTE *view, char *out, int cap);   /* ROTPLACE, below: the rotation line of the cost label */
 static int rdm_label(BYTE *view, char *out, int cap);  /* ROADMENU, below: the road width line of the cost label */
@@ -16275,10 +16364,10 @@ static int pkr_hook(BYTE *fn, void *detour, void **orig, const char *name) {
 
 static void pkr_install(HMODULE sui) {
     HMODULE g = NULL;
-    DWORD *slot;
-    int st = 0;
+    DWORD *slot, t0 = GetTickCount();
     if (!g_picker) { logf("PICKER> off (SC3RESIZE_PICKER=0)"); return; }
-    while (st++ < 300 && !(g = GetModuleHandleA("SIMGEOM.DLL"))) Sleep(100);
+    while (!(g = GetModuleHandleA("SIMGEOM.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("PICKER", t0, g != NULL);
     if (!g) { logf("PICKER> SIMGEOM.DLL not loaded: off"); return; }
     slot = (DWORD *)((BYTE *)g + 0x2984c + 0x48);
     {   /* the "?" handler's three calls we repeat: FUN_10014b0d, FUN_10065c35, FUN_10014b2e (rel32 at +0x29, +0x50, +0x71) */
@@ -16497,6 +16586,7 @@ static void rz_musicfocus(int active) {
 }
 
 static LRESULT CALLBACK rz_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (m == WM_DESTROY) arm_close();   /* ARMWAIT: the game closes, end every install wait */
     if (m == WM_MOUSEMOVE) zk_note_move(lp);   /* ZOOMKEEP: the point a zoom re-posts */
     if (m == WM_ACTIVATEAPP) rz_musicfocus(wp != 0);   /* MUSICFOCUS */
     if (m == WM_SIZE && wp == SIZE_MINIMIZED) rz_musicfocus(0);
@@ -19358,19 +19448,20 @@ static DWORD WINAPI intro_watcher(LPVOID param) {
     return 0;
 }
 
-static DWORD WINAPI rz_watcher(LPVOID param) {
+static int g_rz_async;   /* the blocks below started: each install reports its own armed state (ARMWAIT) */
+static DWORD WINAPI rz_watcher_run(LPVOID param) {
     HMODULE ss = NULL, gz = NULL;
-    int tries = 0;
+    DWORD t0 = GetTickCount();
     (void)param;
     /* Both modules load after DllMain, so wait for them rather than assuming. */
-    while (tries++ < 600 && (!ss || !gz)) {
+    for (;;) {   /* ARMWAIT: up to 10 minutes (60 s before 2026-12-22) */
         ss = GetModuleHandleA("SIMSPR.DLL");
         gz = GetModuleHandleA("GZGraphicD.dll");
-        if (ss && gz) break;
-        Sleep(100);
+        if ((ss && gz) || !arm_more60(t0)) break;
     }
+    arm_note("sc3resize (HUD, view and the blocks started with them)", t0, ss && gz);
     if (!ss || !gz) {
-        logf("### RESIZE: SIMSPR/GZGraphicD never loaded after %d tries - mod inactive", tries);
+        logf("### RESIZE: SIMSPR/GZGraphicD never loaded after %lu s - mod inactive", (GetTickCount() - t0) / 1000);
         return 0;
     }
     logf("### RESIZE: SIMSPR base 0x%08lX (relocated: %s)  GZGraphicD base 0x%08lX (%s)",
@@ -19425,6 +19516,7 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
         if (GetEnvironmentVariableA("SC3RESIZE_TP_TREEBAR", v, sizeof(v))) g_tp_treebar = atoi(v);   /* TERRPANEL TREEBAR */
         if (GetEnvironmentVariableA("SC3RESIZE_TP_SLICE", v, sizeof(v))) g_tp_slice = atoi(v);       /* TERRPANEL FILLSLICE */
         if (GetEnvironmentVariableA("SC3RESIZE_NATWORLD", v, sizeof(v))) g_natworld = atoi(v);   /* NATWORLD */
+        if (GetEnvironmentVariableA("SC3RESIZE_WATERSEL", v, sizeof(v))) g_watersel = atoi(v);   /* WATERSEL */
         if (GetEnvironmentVariableA("SC3RESIZE_SALTFIX_DUMP", v, sizeof(v))) g_sf_dump = atoi(v); }
     CreateThread(NULL, 0, sf_watcher, NULL, 0, NULL);
 
@@ -19458,8 +19550,9 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
         (void)patch_hud_reflow;   /* referenced to avoid an unused-function warning; not installed */
         return 0;
     }
-    { int st = 0; HMODULE sui = NULL;
-      while (st++ < 300 && !(sui = GetModuleHandleA("SIMUI.DLL"))) Sleep(100);
+    { DWORD t0 = GetTickCount(); HMODULE sui = NULL;
+      while (!(sui = GetModuleHandleA("SIMUI.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+      arm_note("HUD and every block started after it", t0, sui != NULL);
       if (sui) {
           patch_hud_reflow(sui);
           patch_fieldbg(sui);
@@ -19477,6 +19570,7 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
           qi_install(sui);   /* QUERYID: "Copiar ID" button in the query (?) dialog */
           spx_install(sui);  /* SPMIX: "Mix all three styles" box in City Properties (task stylepick) */
           tp_install(sui);   /* TERRPANEL: taller terrain editor panel */
+          nw_install();      /* WATERSEL: the palette hook when TERRPANEL is off (no-op after tp_install's call) */
           wx_startup();      /* WEATHER: saved rain and clouds switch */
           cf_install();      /* CHEATFIX */
           if (!g_cdcdlog) ft_install(sui); else logf("FORESTTOOL> off: SC3RESIZE_CDCDLOG holds FUN_1004cdcd");   /* FORESTTOOL */
@@ -19488,17 +19582,18 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
           rcb_install(sui);  /* RCIBARS: A / P capacity-in-use bars on the RCI meter */
           exb_install(sui);  /* EXCHBTN: the RCI globe button (SimCity Exchange) -> Simtropolis; after rcb_install */
           lms_install((BYTE *)sui);   /* LMSEL: landmark list by visual volume + class tabs */
-          rl_install();      /* RELOCATE: "Mover" in the "?" of rewards/landmarks, auto-demolish of zoned buildings */
+          g_rz_async = 1;
+          rl_install(); arm_done(ARM_RELOCATE);      /* RELOCATE: "Mover" in the "?" of rewards/landmarks, auto-demolish of zoned buildings */
           {   HANDLE t = CreateThread(NULL, 0, cvrw_thread, NULL, 0, NULL);   /* CIVVAR + NEWREWARD: civic looks,
                                                                               new rewards (bldimport plugin data) */
-              if (t) CloseHandle(t); else { cv_install(); rw_install(); } }
+              if (t) CloseHandle(t); else { cv_install(); rw_install(); arm_done(ARM_NEWREWARD); } }
           pkr_install(sui);  /* PICKER: eyedropper (minimap button, Ctrl+F) */
           {   HANDLE t = CreateThread(NULL, 0, ro_thread, NULL, 0, NULL);   /* ROADOVER: road / highway / rail /
                                                                             power drags over zoned buildings demolish them */
-              if (t) CloseHandle(t); else ro_install(); }
+              if (t) CloseHandle(t); else { ro_install(); arm_done(ARM_ROADOVER); } }
           {   HANDLE t = CreateThread(NULL, 0, zd_thread, NULL, 0, NULL);   /* ZONEDEMO: zoning over zoned buildings
                                                                             of another type (or DeZone) demolishes them */
-              if (t) CloseHandle(t); else zd_install(); }
+              if (t) CloseHandle(t); else { zd_install(); arm_done(ARM_ZONEDEMO); } }
           {   HANDLE t = CreateThread(NULL, 0, ph_thread, NULL, 0, NULL);   /* PLACEHINTS: what an airport / seaport
                                                                             drag can grow, a plop's land value halo */
               if (t) CloseHandle(t); else ph_install(); }
@@ -19508,7 +19603,7 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
           rz_diag_arrows_install();   /* DIAGARROWS (test only, SC3RESIZE_DIAG_ARROWS=1) */
           cursormap_install();   /* CURSORMAP: GZWIND's GetCursorPos helper maps through the zoom factor */
       }
-      else logf("--- HUD: SIMUI.DLL never loaded after %d tries - capture NOT armed, HUD stays native", st); }
+      else logf("--- HUD: SIMUI.DLL never loaded after %lu s - capture NOT armed, HUD stays native", (GetTickCount() - t0) / 1000); }
     if (g_hudlab) {
         DWORD tid;
         HANDLE ph = CreateThread(NULL, 0, rz_prof_thread, NULL, 0, &tid);
@@ -19518,8 +19613,15 @@ static DWORD WINAPI rz_watcher(LPVOID param) {
     return 0;
 }
 
+static DWORD WINAPI rz_watcher(LPVOID param) {
+    DWORD r = rz_watcher_run(param);
+    if (!g_rz_async) { arm_done(ARM_RELOCATE); arm_done(ARM_ROADOVER); arm_done(ARM_ZONEDEMO); arm_done(ARM_NEWREWARD); }   /* never started: off, not starting */
+    return r;
+}
+
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     (void)reserved;
+    if (reason == DLL_PROCESS_DETACH) arm_close();
     if (reason == DLL_PROCESS_ATTACH) {
         if (!sc3mods_guard(inst, "sc3resize")) return TRUE;   /* not our loader: stay inert (sc3mods_guard.h) */
         g_self = (HMODULE)inst;
@@ -19528,6 +19630,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         QueryPerformanceFrequency(&g_freq);
         QueryPerformanceCounter(&g_t0);
         log_open();
+        arm_init();   /* ARMWAIT: before the first install thread */
         { char v[16];
           g_minzoom = GetEnvironmentVariableA("SC3RESIZE_MINZOOM", v, sizeof(v)) && atoi(v);
           if (GetEnvironmentVariableA("SC3RESIZE_READYMS", v, sizeof(v)) && atoi(v) >= 0)
@@ -19650,14 +19753,14 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
               if (GetEnvironmentVariableA("SC3RESIZE_LMLOCK", v, sizeof(v))) g_lmlock = atoi(v) ? 1 : 0;
               g_lmpet = GetPrivateProfileIntA("lmlock", "petition", 1, lp) ? 1 : 0;   /* PETITION (lmpet 2026-12-01): on by default, acts with LMLOCK */
               if (GetEnvironmentVariableA("SC3RESIZE_LMPET", v, sizeof(v))) g_lmpet = atoi(v) ? 1 : 0;
-              if (g_lmlock && (t = CreateThread(NULL, 0, lml_thread, NULL, 0, NULL))) CloseHandle(t); else lml_install(); }
+              if (g_lmlock && (t = CreateThread(NULL, 0, lml_thread, NULL, 0, NULL))) CloseHandle(t); else { lml_install(); arm_done(ARM_LMLOCK); } }
           {   char lp[MAX_PATH]; HANDLE t;   /* LMBUFF (lmbuff 2026-12-01): on by default, sc3resize.ini [buildings] lmbuff=0, env wins */
               ho_ini_path(lp, sizeof(lp));
               g_lmbuff = GetPrivateProfileIntA("buildings", "lmbuff", 1, lp) ? 1 : 0;
               g_lmb_log = GetPrivateProfileIntA("buildings", "lmbuff_log", 1, lp);
               if (GetEnvironmentVariableA("SC3RESIZE_LMBUFF", v, sizeof(v))) g_lmbuff = atoi(v) ? 1 : 0;
               if (GetEnvironmentVariableA("SC3RESIZE_LMBUFF_LOG", v, sizeof(v))) g_lmb_log = atoi(v);
-              if (g_lmbuff && (t = CreateThread(NULL, 0, lmb_thread, NULL, 0, NULL))) CloseHandle(t); else lmb_install(); }
+              if (g_lmbuff && (t = CreateThread(NULL, 0, lmb_thread, NULL, 0, NULL))) CloseHandle(t); else { lmb_install(); arm_done(ARM_LMBUFF); } }
           {   char lp[MAX_PATH]; HANDLE t;   /* REWLOCK (rewlock 2026-12-01): on by default, sc3resize.ini [buildings] rewlock=0, env wins */
               ho_ini_path(lp, sizeof(lp));
               g_rewlock = GetPrivateProfileIntA("buildings", "rewlock", 1, lp) ? 1 : 0;

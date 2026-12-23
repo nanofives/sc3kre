@@ -435,7 +435,7 @@ resize.move_button=Bouton Déplacer
 # en: No limit
 resize.no_limit=Illimité
 # en: " (on restart)"
-resize.on_restart=" (au redémarrage)"
+resize.on_restart=" (redémarrage)"
 # en: Past the map edge
 resize.past_map_edge=Au-delà du bord
 # en: Performance
@@ -1179,6 +1179,10 @@ mp.rj_sdiff=l'option %s diffère (hôte %s, vous %s)
 mp.rj_shost=option %s : l'hôte a %s, pas vous
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=option %s : vous avez %s, pas l'hôte
+# en: the host's game is still starting, try again in a few seconds
+mp.rj_waithost=le jeu de l'hôte est encore en cours de démarrage, réessayez dans quelques secondes
+# en: your game is still starting, try again in a few seconds
+mp.rj_waityou=votre jeu est encore en cours de démarrage, réessayez dans quelques secondes
 # en: Sending the city "%s" (%lu KB) to %d player(s)
 mp.sending=Envoi de la ville "%s" (%lu Ko) à %d joueurs
 # en: Start failed: no city is loaded
@@ -1910,3 +1914,15 @@ bridgepick.part_rail=voie
 bridgepick.part_road=route
 # en: Bridge $%s + %s $%s = $%s
 bridgepick.total_line=Pont $%s + %s $%s = $%s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Clear blue
+resize.ws_clear=Bleu clair
+# en: Deep ocean
+resize.ws_deep=Océan
+# en: Water
+resize.ws_label=Eau
+# en: Original
+resize.ws_stock=Original
+# en: River teal
+resize.ws_teal=Turquoise

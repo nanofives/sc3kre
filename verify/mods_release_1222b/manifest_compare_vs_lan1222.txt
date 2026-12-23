@@ -1,0 +1,11 @@
+label 2026-12-22 -> 2026-12-22b
+stage/release_1222b vs stage/release: 0 added, 9 changed, 0 removed
+  Apps/sc3lang/de.txt
+  Apps/sc3lang/en.txt
+  Apps/sc3lang/es.txt
+  Apps/sc3lang/fr.txt
+  Apps/sc3lang/it.txt
+  Apps/sc3lang/nl.txt
+  Apps/sc3lang/sv.txt
+  Apps/sc3mp.dll
+  Apps/sc3resize.dll

@@ -1,25 +1,31 @@
 # STATUS mptrees (2026-12-22)
 
 ## goal
-Two-game loopback session testing TREEMIX and forced bridges over water pipes (FBPIPEMOVE). Fix what fails.
+Next release in one build: slow start fix, water colours, ROADOVER fix. (The pipe fix shipped as sc3mods-2026-12-22.)
 
-## verdict
-- **Pipe fix: ready, 230 of 230 checks in one run (p1) on the pipe-only build.** One DLL ships: `dev/mptrees_pipe/inst/sc3netmod.dll`,
-  SHA-256 8eb9f4f7a0d8e8984c61b84fd106caa79fc133e571e09ffc91e5159f5f618705 (main 963bbd68 + sc3netmod_forcebridge.c).
-- **Slow start fix: separate, later release** (Mariano, 2026-12-22). Every slow start case passed, but no run of that build is all
-  green yet (r19 256/258, r22 253/254, r23 255/258: test faults and an overloaded PC).
-Detail: `verify/mptrees/RESULTS.md`.
+## state
+Workspace `dev/mpnext/{wt,tree,inst}`, branch child/mpnext from main dfa3f132, uncommitted. Built and in the full run
+`dev/mpnext/work/f1.log` (script `work/full.sh`, hashes `work/f1.before` / `.after`).
+- slowstart.patch and the watersel diff applied. New files hidden by .gitignore, need `git add -f`:
+  `re/harness/src/sc3resize_watersel.c`, `re/harness/src/sc3resize_armwait.c`, `re/tools/sc3mp/mpwater_test.py`. Also new: `re/tools/ws_lab.py`.
+- Changed DLLs: sc3resize.dll, sc3mp.dll. Changed text: the 7 files of `sc3lang`. sc3netmod.dll = the released bytes.
+- ROADOVER: hook under every wrapper, buildings go when the build is certain (`re/analysis/ROADOVER.md` 2b in the worktree).
+- Language button: no "Idioma: " while a pick is pending, French suffix "(redemarrage)". Fits in all 7 (`work/langs/sheet.png`).
+- Driver: waits follow the files the game opens, tests `ro` and `romp`.
+
+## results
+- f1 (one run, final DLLs, hashes same before and after): 346 of 349 in the main driver, water back-to-Original check failed too.
+  Three test faults, fixed and rechecked (water mask 0 of 154433 on f1's pictures, tunnel Yes button s9 21 of 21; tree check
+  not rerun yet). Start W: the test city was missing. No all-green run yet.
+- DLLs tested: sc3resize 0200ee7f42237aa5e7f056a247c6bc81df0be4dd4a007ed923c6915d65571ead, sc3mp
+  ea55882beb076d719eca6a777ad5974373cc3c31c22a6fb74835485c189b3467, sc3netmod 8eb9f4f7... (released).
 
 ## open
-- Slow start release: put the closing and held-file cases on the progress wait, then one all-green run. Fix ROADOVER with it
-  (`ro_install` must chain slot +0xf0 as ROADMENU does; today it never installs with the full mod set).
-- SIMSPR 0x1001CB5C loading crash: seen once (r18), trigger unknown.
-- Main menu start of r14 (city not up after 300 s): log not kept. May have been a slow start. Not seen again.
-- sc3perf.c waits 60 s for SIMNTWRK / SIMGEOM: not changed.
+- **Start freeze: closed**, a test city missing from the workspace (`verify/mptrees/RESULTS.md`, last section). r14 stays unexplained.
+- **Run f2: all checks passed**, `water` in a rerun (f2w). Ready for review and release by the parent.
+- ROADOVER: the three cautious behaviours stay as built unless the owner says otherwise. New files too: `re/tools/minidump.py`.
+- SIMSPR 0x1001CB5C loading crash: seen once (r18). sc3perf.c 60 s waits: not changed.
 
-## files owned
-- `dev/mptrees_pipe/{wt,tree,inst}` (branch child/mptrees_pipe, uncommitted): the pipe-only build.
-- `dev/mptrees/{wt,tree,inst}` (branch child/mptrees, uncommitted): both fixes, driver, fb_probe.py.
-- `dev/mptrees/work`: `pipefix.patch`, `treedump_test_only.patch`, `slowstart/slowstart.patch` (each applies to main 963bbd68).
-- MAIN: `verify/mptrees/RESULTS.md`, this file, `verify/mptrees/owner_shots/` (local only).
-Nothing committed, pushed or released. No game or driver running.
+## older workspaces (keep until released)
+`dev/mptrees_pipe` (released pipe build), `dev/mptrees` (slow start work, patches in `work/`).
+Nothing committed, pushed or released.

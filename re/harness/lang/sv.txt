@@ -1179,6 +1179,10 @@ mp.rj_sdiff=inställningen %s skiljer sig (värd %s, din %s)
 mp.rj_shost=inställning %s: värden har %s, du har den inte satt
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=inställning %s: du har %s, värden har den inte satt
+# en: the host's game is still starting, try again in a few seconds
+mp.rj_waithost=värdens spel håller fortfarande på att starta, försök igen om några sekunder
+# en: your game is still starting, try again in a few seconds
+mp.rj_waityou=ditt spel håller fortfarande på att starta, försök igen om några sekunder
 # en: Sending the city "%s" (%lu KB) to %d player(s)
 mp.sending=Skickar staden "%s" (%lu KB) till %d spelare
 # en: Start failed: no city is loaded
@@ -1910,3 +1914,15 @@ bridgepick.part_rail=spår
 bridgepick.part_road=väg
 # en: Bridge $%s + %s $%s = $%s
 bridgepick.total_line=Bro $%s + %s $%s = $%s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Clear blue
+resize.ws_clear=Ljusblå
+# en: Deep ocean
+resize.ws_deep=Hav
+# en: Water
+resize.ws_label=Vatten
+# en: Original
+resize.ws_stock=Original
+# en: River teal
+resize.ws_teal=Turkos

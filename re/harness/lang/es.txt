@@ -457,6 +457,8 @@ mp.rj_fyou=%s: tú lo tienes cargado, el anfitrión no
 mp.rj_more=y %d más (ver sc3mp.log en el PC del anfitrión)
 mp.rj_proto=versión de protocolo %d, el anfitrión usa la %d: usen el mismo sc3mp.dll
 mp.rj_sdiff=opción %s distinta (anfitrión %s, la tuya %s)
+mp.rj_waithost=el juego del anfitrión todavía está arrancando, prueba de nuevo en unos segundos
+mp.rj_waityou=tu juego todavía está arrancando, prueba de nuevo en unos segundos
 mp.rj_shost=opción %s: el anfitrión tiene %s, tú no la tienes
 mp.rj_started=la partida ya empezó y el anfitrión no acepta jugadores nuevos (rejoin=0 en sc3mp.ini)
 mp.rj_syou=opción %s: la tuya es %s, el anfitrión no la tiene
@@ -848,6 +850,11 @@ resize.wpreview_row=No se puede: fila %d: %s%s
 resize.wpreview_short=Forzar puente necesita un arrastre de al menos 9 celdas
 resize.wpreview_side_slope=pendiente de costado en la celda %ld,%ld: la calle tiene que ir a lo largo de la pendiente
 resize.wpreview_start_water=empieza en el agua (celda %ld,%ld): un puente necesita tierra en los dos extremos
+resize.ws_clear=Azul claro
+resize.ws_deep=Océano
+resize.ws_label=Agua
+resize.ws_stock=Original
+resize.ws_teal=Turquesa
 resize.wx_label=Clima:
 resize.wx_rain=Lluvia y nubes
 

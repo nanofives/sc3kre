@@ -881,6 +881,8 @@ mp.rj_more=and %d more (see sc3mp.log on the host)
 mp.rj_proto=protocol version %d, the host runs version %d: use the same sc3mp.dll
 # sc3mp_session.c
 mp.rj_sdiff=switch %s differs (host %s, yours %s)
+mp.rj_waithost=the host's game is still starting, try again in a few seconds
+mp.rj_waityou=your game is still starting, try again in a few seconds
 # sc3mp_session.c
 mp.rj_shost=switch %s: the host has %s, you do not set it
 # sc3mp_session.c
@@ -1655,6 +1657,16 @@ resize.wpreview_short=Force bridge needs a drag of at least 9 cells
 resize.wpreview_side_slope=slope across the drag at cell %ld,%ld: the road has to run along the slope
 # sc3resize_roadmenu.c
 resize.wpreview_start_water=starts on water (cell %ld,%ld): a bridge needs land at both ends
+# sc3resize_watersel.c
+resize.ws_clear=Clear blue
+# sc3resize_watersel.c
+resize.ws_deep=Deep ocean
+# sc3resize_watersel.c
+resize.ws_label=Water
+# sc3resize_watersel.c
+resize.ws_stock=Original
+# sc3resize_watersel.c
+resize.ws_teal=River teal
 # sc3resize.c
 resize.wx_label=Weather:
 # sc3resize.c

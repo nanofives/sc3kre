@@ -353,13 +353,13 @@ static int gp_key(UINT m, WPARAM wp, LPARAM lp) {
 }
 
 static void gp_install(void) {
-    DWORD *slot;
-    int st = 0;
-    while (st++ < 300 && !(g_gp_spr = (BYTE *)GetModuleHandleA("SIMSPR.DLL"))) Sleep(100);
+    DWORD *slot, t0 = GetTickCount();
+    while (!(g_gp_spr = (BYTE *)GetModuleHandleA("SIMSPR.DLL")) && arm_more(t0)) { }   /* ARMWAIT, one limit for both waits */
     g_gp_geom = (BYTE *)GetModuleHandleA("SIMGEOM.DLL");
     g_gp_ui = (BYTE *)GetModuleHandleA("SIMUI.DLL");
-    while (st++ < 300 && (!g_gp_geom || !g_gp_ui)) {
-        Sleep(100); g_gp_geom = (BYTE *)GetModuleHandleA("SIMGEOM.DLL"); g_gp_ui = (BYTE *)GetModuleHandleA("SIMUI.DLL"); }
+    while ((!g_gp_geom || !g_gp_ui) && arm_more(t0)) {
+        g_gp_geom = (BYTE *)GetModuleHandleA("SIMGEOM.DLL"); g_gp_ui = (BYTE *)GetModuleHandleA("SIMUI.DLL"); }
+    arm_note("GHOSTPLACE", t0, g_gp_spr && g_gp_geom && g_gp_ui);
     logf("STYLEKEY> %s; LOOKMENU> %s", g_stylekey ? "on: the key left of 1 (scan 0x29) / with Shift switch a building's look while placing (Q stays the zoning hotkey)" : "off (stylekey=0)",
          g_lookmenu ? "on: civic buttons and Rewards picks open the look list window" : "off: no look window, the remembered look (Shift opens the window)");
     if (!g_gp) { logf("GHOSTPLACE> off (sc3resize.ini [buildings] ghost=0 or SC3RESIZE_GHOST=0)"); return; }

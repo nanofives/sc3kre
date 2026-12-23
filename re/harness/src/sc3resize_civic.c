@@ -788,11 +788,11 @@ static BYTE __fastcall rwl_getsel(BYTE *cat, void *edx, void **out) {
 
 static void rwl_install(void) {
     BYTE *S = NULL;
-    DWORD *slot, old;
-    int st = 0;
+    DWORD *slot, old, t0 = GetTickCount();
     if (!g_rewardlook) { logf("REWARDLOOK> off (sc3resize.ini [buildings] rewardlooks=0 or SC3RESIZE_REWARDLOOK=0): Rewards list stock"); return; }
     if (!g_civstyle) { logf("REWARDLOOK> off: CIVSTYLE is off (the style looks come from it): Rewards list stock"); g_rewardlook = 0; return; }
-    while (st++ < 300 && !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL"))) Sleep(100);
+    while (!(S = (BYTE *)GetModuleHandleA("SIMUI.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("REWARDLOOK", t0, S != NULL);
     if (!S) { logf("REWARDLOOK> SIMUI.DLL not loaded: off"); g_rewardlook = 0; return; }
     slot = (DWORD *)(S + 0xab510);
     if (*slot != (DWORD)S + 0x6959c || *(DWORD *)(S + 0xab4f4 + 0x14) != (DWORD)S + 0x67513 ||
@@ -810,8 +810,8 @@ static void cv_install(void) {
     static const BYTE want_m[6] = { 0x57, 0x8d, 0x45, 0xc4, 0x57, 0x50 }; /* 0x1000afba push edi; lea eax,[ebp-0x3c]; push edi; push eax */
     HMODULE g = NULL;
     BYTE *s, *sm;
-    DWORD old;
-    int st = 0, i, nv = 0;
+    DWORD old, t0 = GetTickCount();
+    int i, nv = 0;
     if (!g_civvar && !g_civstyle) { logf("CIVVAR> off (civicvariants=0 / SC3RESIZE_CIVVAR=0) and CIVSTYLE off (civicstyles=0 / SC3RESIZE_CIVSTYLE=0): stock buttons"); return; }
     if (g_civvar) cv_load();
     else { g_cv_n = 0; logf("CIVVAR> off (sc3resize.ini [buildings] civicvariants=0 or SC3RESIZE_CIVVAR=0): no imported looks"); }
@@ -823,7 +823,8 @@ static void cv_install(void) {
         logf("CIVVAR> no civic variants (%s %s): not installed, the civic buttons are stock", p, cv_exists(p) ? "lists none" : "not found");
         return;
     }
-    while (st++ < 300 && !(g = GetModuleHandleA("SIMGEOM.DLL"))) Sleep(100);
+    while (!(g = GetModuleHandleA("SIMGEOM.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("CIVVAR / CIVSTYLE", t0, g != NULL);
     if (!g) { logf("CIVVAR> SIMGEOM.DLL not loaded: off"); g_cv_n = 0; g_civstyle = 0; return; }
     s = (BYTE *)g + 0xb1a3;
     if (memcmp(s - 6, want, sizeof(want)) || s[0] != 0xe8 || (DWORD)(s + 5 + *(LONG *)(s + 1)) != (DWORD)g + 0x9443) {
@@ -985,8 +986,7 @@ static void rw_install(void) {
     HMODULE m = NULL;
     BYTE *c, *u, *A;
     char p[MAX_PATH], sec[8192], *e;
-    DWORD old;
-    int st = 0;
+    DWORD old, t0 = GetTickCount();
     if (!g_newreward) { logf("NEWREWARD> off (sc3resize.ini [buildings] newrewards=0 or SC3RESIZE_NEWREWARD=0)"); return; }
     cv_path(p, sizeof(p), "bldimport_rewards\\bldimport_rewards.ini");
     g_rw_n = 0;
@@ -998,7 +998,8 @@ static void rw_install(void) {
             if (!rw_is_ours(t)) g_rw_type[g_rw_n++] = t;
         }
     if (!g_rw_n) { logf("NEWREWARD> no reward rows (%s %s): not installed, rewards are stock", p, cv_exists(p) ? "lists none" : "not found"); return; }
-    while (st++ < 300 && !(m = GetModuleHandleA("SIMADV.DLL"))) Sleep(100);
+    while (!(m = GetModuleHandleA("SIMADV.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("NEWREWARD", t0, m != NULL);
     if (!m) { logf("NEWREWARD> SIMADV.DLL not loaded: off"); g_rw_n = 0; return; }
     A = (BYTE *)m; c = A + 0x6f80; u = A + 0xa7fa;
     if (c[0] != 0xe8 || (DWORD)(c + 5 + *(LONG *)(c + 1)) != (DWORD)A + 0x7989 || memcmp(u, unl, sizeof(unl)) ||
@@ -1013,9 +1014,10 @@ static void rw_install(void) {
     FlushInstructionCache(GetCurrentProcess(), u, 6);
     InterlockedExchange((LONG volatile *)(c + 1), (LONG)((DWORD)rw_load_wrap - (DWORD)(c + 5)));
     FlushInstructionCache(GetCurrentProcess(), c, 5);
+    arm_on(ARM_NEWREWARD);
     {   char t[400]; int i, n = 0;
         for (i = 0; i < g_rw_n && n < 360; i++) n += wsprintfA(t + n, " %lu", g_rw_type[i]);
         logf("NEWREWARD> on: %d reward row(s) from %s, types%s (rows after SIMADV+0x7989 via +0x6f80, unlock at +0xa7fa)", g_rw_n, p, t); }
 }
 
-static DWORD WINAPI cvrw_thread(LPVOID x) { (void)x; cv_install(); rw_install(); return 0; }
+static DWORD WINAPI cvrw_thread(LPVOID x) { (void)x; cv_install(); rw_install(); arm_done(ARM_NEWREWARD); return 0; }

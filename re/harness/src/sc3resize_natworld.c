@@ -17,7 +17,8 @@
  * The 16-bit packing and row order are not read from the decoder: they are measured on the first stock load, by
  * comparing the table against the stock file on disk packed four ways (565 / 555, rows top-down / bottom-up). No match
  * of 98% or better = NATWORLD writes nothing (logged).
- * SC3RESIZE_NATWORLD=0: nothing installed. The switch is saved as sc3resize.ini [natworld] on=0|1. */
+ * SC3RESIZE_NATWORLD=0: no Natural World colours or switch (the hook still goes in for WATERSEL unless SC3RESIZE_WATERSEL=0).
+ * The switch is saved as sc3resize.ini [natworld] on=0|1. */
 
 static int   g_natworld = 1;          /* feature present */
 static int   g_nw_on;                 /* the switch */
@@ -26,6 +27,10 @@ static void *g_nw_orig_load;          /* trampoline of SIMDIRT 0x10016cce */
 static HMODULE g_nw_dm;
 typedef struct { int w, h; BYTE *rgb; } NW_PAL;
 static NW_PAL g_nw[9];                /* slot 1..8, from sc3natworld.bin */
+static int   g_nw_data;               /* sc3natworld.bin read: the Natural World switch is offered (WATERSEL needs the hook alone) */
+static void  ws_after_load(BYTE *e, int id);   /* WATERSEL (sc3resize_watersel.c): water colours after the stock / NW load */
+static int   ws_active(void);
+static void  ws_startup(void);
 
 static void nw_ini(char *p, int cap) { ho_ini_path(p, cap); }
 
@@ -155,7 +160,7 @@ static void nw_after_load(void *holder, int id) {
     BYTE *e = nw_entry(holder, id), *st;
     int slot = id == 4 ? nw_land_slot(holder) : id >= 6 && id <= 8 ? id : 0, w, h, fmt, best = -1, bf = -1, y, x;
     WORD **rows;
-    if (!e || !slot || !g_nw[slot].rgb) return;
+    if (!e || !slot) return;
     if (g_nw_fmt == -1) {
         st = nw_stock(slot, &w, &h);
         if (!st) { logf("NATWORLD> stock palette slot %d not readable from disk", slot); return; }
@@ -165,7 +170,7 @@ static void nw_after_load(void *holder, int id) {
         logf("NATWORLD> table vs stock file (slot %d): best %d.%d%% as %s, rows %s -> %s", slot, best / 10, best % 10,
              bf & 1 ? "555" : "565", bf & 2 ? "bottom-up" : "top-down", g_nw_fmt >= 0 ? "colours can be written" : "NO MATCH, off");
     }
-    if (!g_nw_on || g_nw_fmt < 0) return;
+    if (!g_nw_on || g_nw_fmt < 0 || !g_nw[slot].rgb) { if (id >= 6) ws_after_load(e, id); return; }
     w = g_nw[slot].w; h = g_nw[slot].h;
     rows = *(WORD ***)(e + 4);
     if ((int)*(WORD *)(e + 2) + 1 != h || !rows) { logf("NATWORLD> id %d: table has %d rows, ours %d: not written", id, *(WORD *)(e + 2) + 1, h); return; }
@@ -175,6 +180,7 @@ static void nw_after_load(void *holder, int id) {
         for (x = 0; x < w; x++) r[x] = nw_pack(g_nw[slot].rgb + (y * w + x) * 3, g_nw_fmt);
     }
     logf("NATWORLD> palette %d written (%s %d, %dx%d)", id, id == 4 ? "landscape" : "file slot", slot, w, h);
+    if (id >= 6) ws_after_load(e, id);   /* WATERSEL: a chosen water look wins over Natural World's water */
 }
 
 static void __fastcall nw_load_detour(void *self, void *edx, DWORD id) {
@@ -185,16 +191,12 @@ static void __fastcall nw_load_detour(void *self, void *edx, DWORD id) {
     __try { nw_after_load(self, (int)(id & 0xff)); } __except (EXCEPTION_EXECUTE_HANDLER) { logf("NATWORLD> fault after loading palette %lu", id & 0xff); }
 }
 
-/* the switch: reload ids 4, 6, 7, 8 the way a landscape change does (FUN_10016c45) */
-static void nw_set(int on) {
-    char p[MAX_PATH];
+/* reload ids 4, 6, 7, 8 the way a landscape change does (FUN_10016c45); also WATERSEL's live switch */
+static void nw_reload(void) {
     void *holder, *city, *ms;
     DWORD m[4] = { 0x45462fd2, 0, 0, 0 };
     static const int ids[4] = { 4, 6, 7, 8 };
     int i;
-    g_nw_on = on;
-    nw_ini(p, sizeof(p));
-    WritePrivateProfileStringA("natworld", "on", on ? "1" : "0", p);
     if (!g_nw_dm || !g_nw_orig_load) return;
     holder = *(void **)((BYTE *)g_nw_dm + 0x24a28);
     if (!holder) return;
@@ -204,6 +206,16 @@ static void nw_set(int on) {
     for (i = 0; i < 4; i++) nw_load_detour(holder, NULL, (DWORD)ids[i]);
     if (ms) ho_v(ms, 0x10, 2, (DWORD)m, 0, 0, 0, 0);
     if (city) { ho_v(city, 0x220, 0, 0, 0, 0, 0, 0); ho_v(city, 0x238, 0, 0, 0, 0, 0, 0); }
+}
+
+/* the switch */
+static void nw_set(int on) {
+    char p[MAX_PATH];
+    g_nw_on = on;
+    nw_ini(p, sizeof(p));
+    WritePrivateProfileStringA("natworld", "on", on ? "1" : "0", p);
+    if (!g_nw_dm || !g_nw_orig_load) return;
+    nw_reload();
     logf("NATWORLD> switch %s: palettes 4, 6, 7, 8 reloaded, refresh posted", on ? "ON (Natural World)" : "OFF (stock)");
 }
 
@@ -211,19 +223,23 @@ static void nw_install(void) {
     char p[MAX_PATH];
     BYTE *fn, ex[5];
     HMODULE dm = GetModuleHandleA("SIMDIRT.DLL");
-    if (!g_natworld) { logf("NATWORLD> off (SC3RESIZE_NATWORLD=0)"); return; }
+    static int done;
+    if (done++) return;   /* tp_install and the WATERSEL line after it both ask */
+    ws_startup();         /* WATERSEL: the saved look, before the startup pass below */
+    if (!g_natworld) logf("NATWORLD> off (SC3RESIZE_NATWORLD=0)");
     if (!dm) { logf("NATWORLD> SIMDIRT.DLL not loaded: off"); return; }
-    if (!nw_load_data()) return;
+    g_nw_data = g_natworld && nw_load_data();
+    if (!g_nw_data && !g_watersel) return;   /* WATERSEL needs the palette hook even without sc3natworld.bin */
     fn = (BYTE *)dm + 0x16cce;
     if (fn[0] != 0xB8 || fn[5] != 0xE8) { logf("NATWORLD> SIMDIRT 0x10016cce differs from shipped: off"); return; }
     memcpy(ex, fn, 5);                         /* mov eax, <EH handler>; the call to _EH_prolog after it stays in place */
     g_nw_dm = dm;
     nw_ini(p, sizeof(p));
-    g_nw_on = GetPrivateProfileIntA("natworld", "on", 0, p) != 0;
+    g_nw_on = g_nw_data && GetPrivateProfileIntA("natworld", "on", 0, p) != 0;
     ho_hook(dm, 0x16cce, ex, 5, (void *)nw_load_detour, &g_nw_orig_load, "SIMDIRT palette load 0x10016cce");
     if (!g_nw_orig_load) return;
-    logf("NATWORLD> on: switch %s", g_nw_on ? "ON" : "off");
+    logf("NATWORLD> on: switch %s%s", g_nw_on ? "ON" : "off", g_nw_data ? "" : " (no Natural World data: hook for WATERSEL only)");
     {   void *holder = *(void **)((BYTE *)dm + 0x24a28);   /* palettes already loaded at startup: measure / apply now */
-        if (holder) __try { nw_after_load(holder, 6); if (g_nw_on) { nw_after_load(holder, 4); nw_after_load(holder, 7); nw_after_load(holder, 8); } }
+        if (holder) __try { nw_after_load(holder, 6); if (g_nw_on || ws_active()) { nw_after_load(holder, 4); nw_after_load(holder, 7); nw_after_load(holder, 8); } }
                     __except (EXCEPTION_EXECUTE_HANDLER) { logf("NATWORLD> fault on the startup pass"); } }
 }

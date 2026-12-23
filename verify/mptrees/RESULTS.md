@@ -1,6 +1,6 @@
 # mptrees: mixed tree styles and forced bridges over water pipes in a two-player session (2026-12-22)
 
-Stream "mptrees". Two games on LIVING-PC in one loopback session, windowed, posted input, sc3mp test lines and Frida reads,
+Stream "mptrees". Two games on the test PC in one loopback session, windowed, posted input, sc3mp test lines and Frida reads,
 test slot, my PIDs only. Driver: `re/tools/sc3mp/mptrees_test.py` (new). Two separate fixes live in this stream: the
 **pipe fix** (this part, ships first, alone) and the **slow start fix** (last section, a later release).
 
@@ -144,7 +144,27 @@ city was up; every other case passed). The slow start release still needs one al
 `sc3resize_armwait.c` (ignored by .gitignore, needs `git add -f`), `sc3mp_session.c`, 7 lang files. The worktree copy in
 `dev/mptrees/wt` is intact. Not changed: sc3perf.c waits 60 s for SIMNTWRK and SIMGEOM.
 
-**Goes with it: ROADOVER is off in every full mod set.** `ro_install` (sc3resize.c) refuses unless the network manager's
-slot +0xf0 is still stock (SIMNTWRK 0x10014a23). sc3netmod wraps that slot (forced tunnel / forced bridge), so the log
-says `SIMNTWRK netmgr +0xf0 differs from shipped: not installed`. Effect: road, highway, rail and power line drags over
-zoned buildings act as in the stock game. The fix is to chain the slot as ROADMENU does. Not written.
+**Went with it:** ROADOVER was off in every full mod set (slot +0xf0 taken by sc3netmod). Fixed in the next section.
+
+## Next release build `dev/mpnext` (2026-12-22): slow start, water colours, ROADOVER
+Main dfa3f132 + slowstart.patch + watersel + the ROADOVER hook under every wrapper (`re/analysis/ROADOVER.md` 2b).
+DLLs: sc3resize 0200ee7f42237aa5e7f056a247c6bc81df0be4dd4a007ed923c6915d65571ead, sc3mp
+ea55882beb076d719eca6a777ad5974373cc3c31c22a6fb74835485c189b3467, all others as released 12-22. 7 sc3lang files changed.
+
+**Run f2, three parts at once, hashes equal before and after in each:**
+| part | checks |
+|---|---|
+| 1 `close eu avenue boulevard` | 97 of 97 |
+| 1 water looks (ws_lab g2), two players with different water | all passed, 0 of 154433 water pixels differ after Original |
+| 2 `ro romp late menu nopack` | 131 of 131 |
+| 3 `water sp all` | 120 of 124: `water` never ran, its city file was missing (below) |
+| 3 rerun `water`, file in place, same DLLs (f2w) | 11 of 11 |
+
+ROADOVER limits: posted drags could not be aimed on the test hill and some banks, so those cases hand exact cells to the drag build.
+
+## Closed: the "frozen" start of f1 (2026-12-22) was a missing test file
+f1 start W and f2 part 3 (2 of 2 tries) were all the same test, `water`. Its city `mptrees_water.sc3` was not copied into the new
+workspace `dev/mpnext`. The stacks of both f2 starts show the main thread in USER32 `MessageBoxTimeoutA` -> `SoftModalMessageBox`:
+an error box waiting for OK. Not a game or mod fault. Every other start in f1, st1 (50) and f2 came up. The f1 start left no
+stacks: same test, same missing file, same symptom.
+r14's start (existing city, log not kept) is not explained by this and stays a single unexplained case.

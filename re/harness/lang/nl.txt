@@ -1179,6 +1179,10 @@ mp.rj_sdiff=schakelaar %s verschilt (host %s, jij %s)
 mp.rj_shost=schakelaar %s: de host heeft %s, jij stelt hem niet in
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=schakelaar %s: jij hebt %s, de host stelt hem niet in
+# en: the host's game is still starting, try again in a few seconds
+mp.rj_waithost=het spel van de host is nog aan het opstarten, probeer het over een paar seconden opnieuw
+# en: your game is still starting, try again in a few seconds
+mp.rj_waityou=jouw spel is nog aan het opstarten, probeer het over een paar seconden opnieuw
 # en: Sending the city "%s" (%lu KB) to %d player(s)
 mp.sending=Stad "%s" (%lu KB) wordt naar %d spelers verzonden
 # en: Start failed: no city is loaded
@@ -1910,3 +1914,15 @@ bridgepick.part_rail=spoor
 bridgepick.part_road=weg
 # en: Bridge $%s + %s $%s = $%s
 bridgepick.total_line=Brug $%s + %s $%s = $%s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Clear blue
+resize.ws_clear=Lichtblauw
+# en: Deep ocean
+resize.ws_deep=Oceaan
+# en: Water
+resize.ws_label=Water
+# en: Original
+resize.ws_stock=Origineel
+# en: River teal
+resize.ws_teal=Turkoois

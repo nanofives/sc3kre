@@ -1179,6 +1179,10 @@ mp.rj_sdiff=Schalter %s weicht ab (Host %s, bei Ihnen %s)
 mp.rj_shost=Schalter %s: beim Host %s, bei Ihnen nicht gesetzt
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=Schalter %s: bei Ihnen %s, beim Host nicht gesetzt
+# en: the host's game is still starting, try again in a few seconds
+mp.rj_waithost=das Spiel des Hosts startet noch, bitte in ein paar Sekunden erneut versuchen
+# en: your game is still starting, try again in a few seconds
+mp.rj_waityou=Ihr Spiel startet noch, bitte in ein paar Sekunden erneut versuchen
 # en: Sending the city "%s" (%lu KB) to %d player(s)
 mp.sending=Stadt "%s" (%lu KB) wird an %d Spieler gesendet
 # en: Start failed: no city is loaded
@@ -1910,3 +1914,15 @@ bridgepick.part_rail=Gleis
 bridgepick.part_road=Straße
 # en: Bridge $%s + %s $%s = $%s
 bridgepick.total_line=Brücke $%s + %s $%s = $%s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Clear blue
+resize.ws_clear=Hellblau
+# en: Deep ocean
+resize.ws_deep=Ozean
+# en: Water
+resize.ws_label=Wasser
+# en: Original
+resize.ws_stock=Original
+# en: River teal
+resize.ws_teal=Türkis

@@ -253,7 +253,7 @@ static void tp_build(void *win) {
     g_ho_lblcol = 0;
     col = ho_v(fac, 0x80, 1, 0x62e56a2e, 0, 0, 0, 0);
     ok += mp_checkbox(fac, win, TP_FOREST, SC3TR(es, "resize.tp_forest", "Bosque denso", "Dense forest"), g_tp_forest, 16, h + 26, w - 32, col);
-    if (g_nw_orig_load)   /* NATWORLD: only when sc3natworld.bin was read and the palette hook is in */
+    if (g_nw_orig_load && g_nw_data)   /* NATWORLD: only when sc3natworld.bin was read and the palette hook is in */
         ok += mp_checkbox(fac, win, TP_NATWORLD, SC3TR(es, "resize.tp_natworld", "Natural World", "Natural World"), g_nw_on, 16, h + 46, w - 32, col);
     g_tp_win = win;
     logf("TERRPANEL> panel %d x %d -> %d x %d, %d controls added, forest %s", w, h, w, h + TP_STRIP_H, ok, g_tp_forest ? "on" : "off");

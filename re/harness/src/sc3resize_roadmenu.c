@@ -948,8 +948,7 @@ static void rdm_install(void) {
     char v[16];
     HMODULE n = NULL;
     BYTE *m;
-    DWORD *cs, *bs;
-    int st = 0;
+    DWORD *cs, *bs, t0 = GetTickCount();
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_LOG", v, sizeof(v))) g_rdm_log = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_TAB", v, sizeof(v))) g_rdm_tab = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_ROADMENU_SIDE", v, sizeof(v))) g_rdm_centre = atoi(v);
@@ -961,7 +960,8 @@ static void rdm_install(void) {
     if (GetEnvironmentVariableA("SC3RESIZE_DIAGSNAP", v, sizeof(v))) g_dps = atoi(v);                  /* diagpanel */
     tbp_ini();   /* TOOLPANEL: its switches (the panel runs for buildings with ROADMENU off too) */
     if (!g_rdm) { logf("ROADMENU> off (sc3resize.ini [roads] widthmenu=0 or SC3RESIZE_ROADMENU=0)"); return; }
-    while (st++ < 300 && !(n = GetModuleHandleA("SIMNTWRK.DLL"))) Sleep(100);
+    while (!(n = GetModuleHandleA("SIMNTWRK.DLL")) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("ROADMENU", t0, n != NULL);
     if (!n) { logf("ROADMENU> SIMNTWRK.DLL not loaded: off"); g_rdm = 0; return; }
     m = (BYTE *)n;
     cs = (DWORD *)(m + 0x2c3e8 + 0xc);

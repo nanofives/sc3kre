@@ -48,11 +48,11 @@ returns 1 on a road piece.
    Each building counts once however many drag cells it covers. Only cells the selection layer marks 0x23 count
    (`0x10021b37()` vt+0x8c, then vt+0x30(point, &kind), the test +0xf0 makes before building a point,
    `0x10014ab2..0x10014acb`), so a building under a cell refused for another reason is neither charged nor demolished.
-3. netmgr vt+0xf0 (slot `0x1002c8ac`): for netType 1 / 2 / 3 / 4, the zoned buildings under the points are removed through
-   `rl_remove` (demolition layer vt+0x6c, no rubble, no charge). Then the stock build runs, and the bulldozing is withdrawn
-   (budget vt+0x14). Funds short of build + bulldozing: refused, nothing removed (measured: the game's tool+0x39 did not
-   stop Apply in that case, this test did). This runs inside tool Apply, so sc3undo
-   journals the removals: one undo restores the houses and refunds the whole price.
+3. The drag build `0x10014a23` (since 2026-12-22 the function itself, section 2b; before that its slot `0x1002c8ac`): for
+   netType 1 / 2 / 3 / 4 the zoned buildings under the points are noted, and removed through `rl_remove` (demolition layer
+   vt+0x6c, no rubble, no charge) when the build is certain. The bulldozing is withdrawn then (budget vt+0x14). Funds short of
+   build + bulldozing: refused, nothing removed (measured: the game's tool+0x39 did not stop Apply in that case, this test
+   did). This runs inside tool Apply, so sc3undo journals the removals: one undo restores the houses and refunds the whole price.
 4. **sc3netmod coexistence.** sc3netmod's CROSS block wraps slot +0xc of the road / highway / rail predicates
    (`sc3netmod.c` g_preds) and skips a slot that no longer holds the stock function. ROADOVER did the same at first, so
    whichever mod patched second lost its hook (measured: 2 launches with sc3netmod skipped, 1 with ROADOVER not installed).
@@ -60,14 +60,35 @@ returns 1 on a road piece.
    three slots to point into sc3netmod.dll, and chains them: ours, then sc3netmod's, then stock. Measured: sc3netmod wraps
    at 234 ms, ROADOVER chains at 249 ms.
 
+## 2b. Under every wrapper (2026-12-22)
+
+From 2026-12-06 to 2026-12-22 ROADOVER was off in every full mod set: sc3netmod wraps slot +0xf0 (forced tunnel, forced
+bridge) before `ro_install` runs, and the install refused a slot that was not stock. Chaining on top of those wrappers would
+remove houses before a wrapper refuses or asks, and in a session on the drawing PC alone (sc3mp swallows the tool's call and
+replays it on every PC). So the hook moved below them:
+
+- `0x10014a23` starts with a 5-byte `mov eax, imm32`: detoured there. Every wrapper and sc3mp's apply end in it with the cells
+  that are really built.
+- The buildings go at `0x10014e21` `call [eax+0xc0]`, where the plain build starts. The code gets there when the bridge stage
+  (netmgr +0x144, highway +0x148) returned 0: no water, or the bridge is built. After a No, or a refused bridge, it does not.
+
+| case | buildings |
+|---|---|
+| plain road, highway, rail, power line, Avenue, Boulevard | under the drag: demolished and charged |
+| bridge question answered No, or bridge refused (0x285) | all stay, nothing charged |
+| forced tunnel | above the tunnel: stay (the wrapper hands over the 4 end cells) |
+| forced bridge, building under the span | refused with the forced bridge's reason, all stay |
+| forced bridge, building on the land part of the drag | demolished and charged |
+
+Stock detail: `0x10014a23` clears a plant on the drag's first two cells before the bridge stage, so a refused drag can take a
+tree there. Test: `re/tools/sc3mp/mptrees_test.py ro romp`.
+
 ## 3. Not covered
 
 - On-ramp tool and sc3netmod templates (netmgr +0xac path, predicates 2 / 0 / 0): unchanged.
 - Pipes and subway: unchanged (they already pass under buildings in stock).
 - Sloped cells: `0x100107d1` uses the secondary predicates, so a zoned building on a slope cell the compute tests that way
   stays refused. Not run.
-- Highway: hooked like the others, predicate measured accepting the houses, but no highway was built over zoned houses in
-  game. The test line ran beside a road and a civic building, which the 2-wide highway band refuses in stock.
 - Power line: built in game over zoned buildings (HUD power flyout, pylon icon). Stock refuses a power line over a
   building (predicate `0x1001adaf`, measured 0 in `-Stock`), so demolishing is new, not a change to something stock allowed.
 - Roads built beside an existing road join into an sc3netmod avenue (11204), as any parallel road drag does. Those avenue

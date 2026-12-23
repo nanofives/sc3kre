@@ -722,10 +722,10 @@ static void lml_install(void) {
     static const BYTE sv[7] = { 0x2b, 0x45, 0xd0, 0x8b, 0x17, 0x8b, 0xcf };   /* 0x1000747f */
     static const BYTE ld[7] = { 0x8b, 0x45, 0xe0, 0x80, 0x7d, 0xf2, 0x00 };   /* 0x100072cd */
     BYTE *A = NULL, *S = NULL;
-    DWORD *slot, old;
-    int st = 0;
+    DWORD *slot, old, t0 = GetTickCount();
     if (!g_lmlock) { logf("LMLOCK> off (sc3resize.ini [lmlock] on=0 or SC3RESIZE_LMLOCK=0): every landmark listed as stock"); return; }
-    while (st++ < 300 && (!(A = (BYTE *)GetModuleHandleA("SIMADV.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL")))) Sleep(100);
+    while ((!(A = (BYTE *)GetModuleHandleA("SIMADV.DLL")) || !(S = (BYTE *)GetModuleHandleA("SIMUI.DLL"))) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("LMLOCK", t0, A && S);
     if (!A || !S) { logf("LMLOCK> SIMADV / SIMUI not loaded: off"); g_lmlock = 0; return; }
     slot = (DWORD *)(A + 0x30474);
     if (A[0xb0c9] != 0xe8 || (DWORD)(A + 0xb0ce + *(LONG *)(A + 0xb0ca)) != (DWORD)A + 0xb0dd ||
@@ -749,6 +749,7 @@ static void lml_install(void) {
     g_lms_after_select = lmb_after_all;      /* lmselect's own direct selection call (lms_select_first): this and LMBUFF */
 #endif
     lmp_install(A);                            /* PETITION */
+    arm_on(ARM_LMLOCK);
     logf("LMLOCK> on: landmark list SIMADV+0xb0c9, selection SIMUI+0x6759f, tick SIMADV+0x9495, save +0x747f, load +0x72cd / +0x30474%s",
 #ifdef SC3_LMSEL
          " (classes from lmselect)"
@@ -758,7 +759,7 @@ static void lml_install(void) {
          );
 }
 
-static DWORD WINAPI lml_thread(LPVOID x) { (void)x; lml_install(); return 0; }
+static DWORD WINAPI lml_thread(LPVOID x) { (void)x; lml_install(); arm_done(ARM_LMLOCK); return 0; }
 
 /* ================= PETITION (lmpet, round 2026-12-01 round 2; evidence re/analysis/LANDMARK_LOCKS.md 8,
  * verify/lmlock/RESULTS.md 6). A real City Planner style petition when landmarks unlock, in place of the in-frame box.

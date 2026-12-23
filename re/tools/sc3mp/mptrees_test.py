@@ -120,14 +120,51 @@ class Shared:
 _wait = T.Game.wait
 
 
-def wait_progress(self, pred, timeout, what="", *a, **k):
-    """a city that still loads is not a failure: on a starved PC one start opened its files for more than 600 s (r22 E). After
-    the normal time the wait goes on while the game keeps opening files (sc3netmod.log overlay lines); 300 s without one,
-    a closed game or 3600 s in all end it"""
-    st = _wait(self, pred, timeout, what, *a, **k)
-    if st or what != "city loaded":
-        return st
-    p, t0 = os.path.join(self.inst, "sc3netmod.log"), time.time()
+STACK_JS = """rpc.exports = { st() { return Process.enumerateThreads().map(t => { let b = [];
+  try { b = Thread.backtrace(t.context, Backtracer.FUZZY).slice(0, 40).map(a => { const m = Process.findModuleByAddress(a);
+    return m ? m.name + '+0x' + a.sub(m.base).toString(16) : a.toString(); }); } catch (e) { b = ['' + e]; }
+  const pc = t.context.pc, m = Process.findModuleByAddress(pc);
+  return [t.id, t.state, m ? m.name + '+0x' + pc.sub(m.base).toString(16) : pc.toString(), b]; }); } };"""
+
+
+def stacks(g, what):
+    """every thread's pc and stack, twice 2 s apart, into <out>/stuck_<tag>_<pid>.txt (the session of the spawn, no new attach)"""
+    fn = os.path.join(os.path.abspath(g.ctx.a.out), "stuck_%s_%d.txt" % (g.tag, g.pid))
+    import minidump                     # first: it does not touch the game, the live stacks can end it
+    g.ctx.say("%s: minidump %s" % (g.tag, minidump.dump(g.pid, fn[:-4] + ".dmp")))
+    try:
+        sc = g.session.create_script(STACK_JS)
+        sc.load()
+        with open(fn, "w") as f:
+            for n in (1, 2):
+                f.write("==== sample %d (%s)\n" % (n, what))
+                for t in sc.exports_sync.st():
+                    f.write("tid %x %s pc %s\n    %s\n" % (t[0], t[1], t[2], "\n    ".join(t[3])))
+                time.sleep(2)
+        sc.unload()
+        g.ctx.say("%s: thread stacks -> %s" % (g.tag, fn))
+    except Exception as e:
+        g.ctx.say("%s: no thread stacks: %r" % (g.tag, e))
+
+
+def t_starts(ctx):
+    """MPTREES_STARTS starts with a city, stops at the first that hangs and leaves its thread stacks"""
+    n = int(os.environ.get("MPTREES_STARTS", "100"))
+    for i in range(1, n + 1):
+        g = T.Game(ctx, "W", city=CITY, env=dict(M.ENV))
+        t0 = time.time()
+        ok = follow(g, lambda: _wait(g, lambda st: st.get("city"), 5, "city"), "starts", quiet=60)
+        ctx.check(ok, "start %d of %d: city up after %.0f s" % (i, n, time.time() - t0))
+        g.kill()
+        if not ok:
+            break
+        ctx.gap()
+
+
+def follow(g, probe, what, limit=3600, quiet=180):
+    """probe() until it is true, for as long as the game keeps opening files (sc3netmod.log overlay lines): `quiet` s without
+    one, a closed game or `limit` s end it. On a starved PC a start took more than 600 s (r22 E, r23 K and M)"""
+    p, t0 = os.path.join(g.inst, "sc3netmod.log"), time.time()
 
     def opened():
         try:
@@ -136,20 +173,65 @@ def wait_progress(self, pred, timeout, what="", *a, **k):
         except OSError:
             return 0
     n, t = opened(), time.time()
-    while time.time() - t0 < 3600 - timeout and time.time() - t < 300 and _alive(self.pid):
-        st = _wait(self, pred, 15, "city loaded, still opening files")
-        if st:
-            self.ctx.say("%s: SLOW START, city loaded %.0f s after the normal %d s" % (self.tag, time.time() - t0, timeout))
-            return st
+    while time.time() - t0 < limit and time.time() - t < quiet and _alive(g.pid):
+        r = probe()
+        if r:
+            return r
         m = opened()
         if m != n:
             n, t = m, time.time()
-    self.ctx.say("%s: STUCK START: no file opened for %.0f s, at the main menu %s, alive %s" % (
-        self.tag, time.time() - t, at_menu(self.pid), _alive(self.pid)))
+    if _alive(g.pid):
+        g._stuck = True
+        stacks(g, what)
+    g.ctx.say("%s: STUCK START (%s): no file opened for %.0f s, at the main menu %s, alive %s" % (
+        g.tag, what, time.time() - t, at_menu(g.pid), _alive(g.pid)))
     return None
 
 
+FREEZES = []
+
+
+def wait_progress(self, pred, timeout, what="", *a, **k):
+    """a slow start is not a failure: the wait for a city follows the files the game opens. A start that opens none for 180 s
+    is frozen (f1 W): stacks saved, killed, counted, and the caller starts it once more (again())"""
+    if what != "city loaded":
+        return _wait(self, pred, timeout, what, *a, **k)
+    t0 = time.time()
+
+    def probe():
+        st = self.status()
+        if pred(st):
+            return st
+        time.sleep(0.5)
+    st = follow(self, probe, what)
+    if st:
+        self.ctx.say("%s: city loaded after %.1f s" % (self.tag, time.time() - t0))
+    elif getattr(self, "_stuck", False):
+        FREEZES.append("%s pid %d" % (self.tag, self.pid))
+        self.ctx.check(False, "FREEZE: start %s pid %d opened no file for 180 s, closed" % (self.tag, self.pid))
+        self.kill()
+    return st
+
+
+def again(fn):
+    """fn starts a game and returns it or None: one more try when that start froze (the freeze stays a failed check)"""
+    def run(ctx, *a, **k):
+        n = len(FREEZES)
+        g = fn(ctx, *a, **k)
+        if g is None and len(FREEZES) > n:
+            ctx.gap()
+            g = fn(ctx, *a, **k)
+        return g
+    return run
+
+
+def first_host(ctx, **k):
+    g = T.Game(ctx, "A", **k)
+    return g if g.wait(lambda st: st.get("city"), 300, "city loaded") else None
+
+
 T.Game.wait = wait_progress
+T.host_up, T.guest_up, first_host = again(T.host_up), again(T.guest_up), again(first_host)
 
 
 def frida_setup(ctx):
@@ -231,7 +313,7 @@ KEEP = {m for m, v in sys.modules.items() if _is_tool(v)}      # the driver's ow
 
 def _tool(ctx, g, args, env=None, timeout=180):
     guard()
-    e = dict(os.environ, SC3_PID=str(g.pid), SC3_CITY=os.path.join(ctx.tree, "Cities", F.CITY), SC3_LAB_DIR=g.lab)
+    e = dict(os.environ, SC3_PID=str(g.pid), SC3_CITY=os.path.join(ctx.tree, "Cities", getattr(g, "aim_city", F.CITY)), SC3_LAB_DIR=g.lab)
     e.update(env or {})
     code, out, err = run_tool(args, e, g.lab)
     ls = (out + err).strip().splitlines()
@@ -539,8 +621,8 @@ def t_all(ctx):
     env = dict(M.ENV)
     trees_dump = {}
     # ---- 1a: the host's city has several tree styles before anyone joins
-    a = T.Game(ctx, "A", city=CITY, env=dict(env, SC3RESIZE_FRAMEDUMP=os.path.join(d, "dump_A_"), SC3NETMOD_BRIDGEPICK_AUTO="3"))
-    if not ctx.check(a.wait(lambda st: st.get("city"), 300, "city loaded"), "A: Roadless Paradise loaded"):
+    a = first_host(ctx, city=CITY, env=dict(env, SC3RESIZE_FRAMEDUMP=os.path.join(d, "dump_A_"), SC3NETMOD_BRIDGEPICK_AUTO="3"))
+    if not ctx.check(a, "A: Roadless Paradise loaded"):
         return
     F.lab(a)
     time.sleep(3)
@@ -703,8 +785,12 @@ def t_all(ctx):
     da, dc = compare_trees(ctx, a, c, "1e_rejoin", ["P0", "P1", "P2", "P3", "P4", "P5"])
     if da:
         bd = trees_dump["before_drop"] or {}
-        sd = sorted(k for k in set(bd) | set(da) if norm(bd).get(k) != norm(da).get(k))
-        ctx.check(bd and not sd, "1e: after the resync every tree stands where it stood with the style, type and density it had before B left (%d trees, %d differ%s)"
+        # the session runs a few days between the resync and the pause and the sim can remove trees then (f1: 2, the same on
+        # both games). The load line says how many trees came back from the save; after that a tree may only be gone
+        gone = sorted(k for k in set(bd) - set(da) if k not in dc)
+        sd = sorted(k for k in (set(bd) | set(da)) - set(gone) if norm(bd).get(k) != norm(da).get(k))
+        ctx.say("  1e: %d tree(s) removed by the sim after the resync, on both games: %s" % (len(gone), gone[:8]))
+        ctx.check(bd and not sd and m_ and int(m_.group(1)) == len(bd), "1e: after the resync every tree stands where it stood with the style, type and density it had before B left (%d trees, %d differ%s)"
                   % (len(da), len(sd), ": %s" % sd[:6] if sd else ""))
         idv = sorted(k for k in set(bd) & set(da) if bd[k] != da[k])
         pairs = sorted({(bd[k] % 100000, da[k] % 100000) for k in idv})
@@ -742,6 +828,7 @@ SP_CASES = [("x", [((x, 47), (x, 53)) for x in (101, 102, 112, 113)], (100, 50),
 EU_CASES = [("A", [], (492, 461), (504, 461)), ("C", [], (306, 492), (306, 504))]   # verify/eu1024 sites A and C
 
 
+@again
 def sp_game(ctx, tag, city, env):
     # the bridge type window is modal: answered by BRIDGEPICK_AUTO, as in the session runs (else the test line blocks)
     e = dict(M.ENV, SC3NETMOD_BRIDGEPICK_AUTO="3")
@@ -749,6 +836,7 @@ def sp_game(ctx, tag, city, env):
     g = T.Game(ctx, tag, city=city, env=e)
     if not ctx.check(g.wait(lambda st: st.get("city"), 600, "city loaded"), "%s: %s loaded (%s)" % (tag, city, env or "defaults")):
         return None
+    g.aim_city = city                    # roadover_drive aims with this city's terrain heights
     F.lab(g)
     time.sleep(5)
     if "pause depth 0" not in F.tool(ctx, g, [os.path.join(TOOLS, "sc3pause.py")]):
@@ -856,9 +944,13 @@ def t_rep(ctx):
     env = dict(M.ENV, SC3RESIZE_ROADMENU_MODE="1", SC3NETMOD_BRIDGEPICK_AUTO="1")
     for i in range(1, n + 1):
         a = T.host_up(ctx, env=env, city=CITY)
+        if not ctx.check(a, "rep %d of %d: host up" % (i, n)):
+            break
         F.lab(a)
         ctx.gap()
         b = T.guest_up(ctx, "B", "Beto", env=env, city=CITY)
+        if not ctx.check(b, "rep %d of %d: guest up" % (i, n)):
+            break
         F.lab(b)
         b.wait(lambda s: s.get("state") == "JOINING" and s.get("my_id", "-1") != "-1", 120, "welcomed")
         if i % 2 and "pause depth 0" not in F.tool(ctx, a, [os.path.join(TOOLS, "sc3pause.py")]):   # every other session: host
@@ -904,6 +996,7 @@ rpc.exports = { off() { on = false; } };
 SIM_BLOCKS = ("RELOCATE", "ROADOVER", "ZONEDEMO", "NEWREWARD", "LMLOCK", "LMBUFF")
 
 
+@again
 def late_game(ctx, tag, env=None, delay=0, ini=None, city=CITY, wait=True):
     def mutate(dst):
         if ini:
@@ -1084,9 +1177,7 @@ def t_close(ctx):
         finally:
             mplan.BIND_JS = keep
         t0 = time.time()
-        while time.time() - t0 < 300 and _alive(g.pid) and not at_menu(g.pid):
-            time.sleep(0.25)
-        ok = at_menu(g.pid)       # the menu itself is up: the intro screen before it loads the sprites and closes only after that
+        ok = follow(g, lambda: at_menu(g.pid) or time.sleep(0.25), "main menu")       # the menu itself is up: the intro screen before it loads the sprites and closes only after that
         ctx.say("  %s: main menu up %s after %.1f s" % (tag, ok, time.time() - t0))
         waiting = not rz_lines(g, r"ZONEDEMO> (on|SIMRCI)")
         h = sc3io.game_hwnd(g.pid)
@@ -1154,7 +1245,7 @@ def t_menu(ctx):
     for share, name in ((0, "no sharing"), (1, "read sharing")):
         h = k.CreateFileW(p, 0x80000000, share, None, 3, 0, None)
         g = late_game(ctx, "M", None, 0, None, os.path.basename(p), wait=False)
-        st = g.wait(lambda s: s.get("city"), 90 if not share else 600, "held city loaded")
+        st = g.wait(lambda s: s.get("city"), 90 if not share else 600, "city loaded" if share else "held city loaded")
         got.append(bool(st))
         ctx.say("  at the main menu: %s" % at_menu(g.pid))
         ctx.say("MENU TEST: city file held with %s: city loaded %s" % (name, bool(st)))
@@ -1163,6 +1254,339 @@ def t_menu(ctx):
         ctx.gap()
     ctx.check(got == [False, True], "menu: a city file held with no sharing does not load, one held with read sharing does (%s)" % got)
     os.remove(p)
+
+
+# ---- ROADOVER: network drags over zoned buildings (sc3resize, on again in the full mod set)
+RO_CITY = "Berlin, Germany.sc3"
+
+
+def zoned(g, bx):
+    """the zoned buildings of a box, from sc3mp's test line findzoned (one column a call: it stops at 12 buildings):
+    [(type, x0, z0, x1, z1, zone)]"""
+    k0, n = len(g.log()), bx[2] - bx[0] + 1
+    for x in range(bx[0], bx[2] + 1):
+        g.ctl("findzoned %d %d %d %d" % (x, bx[1], x, bx[3]))
+    t0 = time.time()
+    while time.time() - t0 < 60 and g.log()[k0:].count("TEST> findzoned [") < n:
+        time.sleep(0.3)
+    return sorted(tuple(map(int, m)) for m in re.findall(
+        r"TEST> zoned building type (\d+) cells \[(-?\d+) (-?\d+) (-?\d+) (-?\d+)\] zone (\d+)", g.log()[k0:]))
+
+
+def ro_lines(g):
+    return [l for l in rz_lines(g, r"ROADOVER> ") if " drag over " not in l or "not built" in l]
+
+
+PAUSED = {"SC3_FORCE_PAUSED": "1"}      # the driver's own session is on the game since the spawn: no attach while paused
+RO_FARM, RO_FRAN = "Farmsville.sc3", "Frankfurt, Germany.sc3"
+RO_RIVER = ((7, 45), (24, 45))           # Frankfurt: houses on the bank, 6 cells of water
+RO_SACR, RO_RIVER2 = "Sacramento, CA.sc3", ((148, 53), (148, 74))      # flat banks, 6 cells of water, houses inland
+RO_HILL = ((192, 67), (192, 79))         # Frankfurt: a hill with houses on it
+RO_TOOLS = {"road": "road", "avenue": "road", "boulevard": "road", "rail": "rail", "highway": "hway", "power": "0x10005001"}
+RO_ROWS = {"avenue": 2, "boulevard": 3, "highway": 2}
+
+
+def undo_lines(g):
+    try:
+        with open(os.path.join(g.inst, "sc3undo.log"), errors="replace") as f:
+            return [ln.split("] ", 1)[-1].strip() for ln in f if re.search(r"UNDO> entry \d+ .*refunded", ln)]
+    except OSError:
+        return []
+
+
+MODAL_JS = """rpc.exports = { rect() {      // the focus window (GZGraphicD+0x6cdb8 -> sink +0x30 -> +0x30), its screen rect +0x14
+  const f = Process.getModuleByName('GZGraphicD.dll').base.add(0x6cdb8).readPointer().add(0x30).readPointer().add(0x30).readPointer();
+  return f.isNull() ? null : [0, 4, 8, 12].map(o => f.add(0x14 + o).readS32()); } };"""
+
+
+def dismiss(ctx, g, tries=4):
+    """answer the open modal window: Enter (= Yes) first, then a posted click on its check button: the engineer's report
+    ignores Enter and Escape. -> tries used"""
+    import sc3io
+    sc = g.session.create_script(MODAL_JS)
+    sc.load()
+    n = 0
+    for _ in range(tries):
+        q = sc.exports_sync.rect()
+        if not q:
+            break
+        ctx.say("  %s: modal window %s" % (g.tag, q))
+        sc3io.key(sc3io.game_hwnd(g.pid), 0x0D)
+        time.sleep(1.5)
+        if not sc.exports_sync.rect():
+            n += 1
+            break
+        sc3io.click(sc3io.game_hwnd(g.pid), q[2] - 27, q[3] - 22)        # one button: the check
+        time.sleep(0.8)
+        if sc.exports_sync.rect():
+            sc3io.click(sc3io.game_hwnd(g.pid), q[2] - 83, q[3] - 20)    # No / Si: Si
+        n += 1
+        time.sleep(1.5)
+    left = sc.exports_sync.rect()
+    sc.unload()
+    if left:
+        ctx.say("  %s: a modal window is still open: %s" % (g.tag, left))
+    return n
+
+
+def no_trees(rows):
+    """fb_probe alt rows without the tree marker (major type 5): the stock drag build 0x10014a23 clears the plant on its first
+    two cells (vt+0x3c, +0x74, +0x48) before it asks or refuses anything"""
+    return ["".join(" " if c == "5" and k >= 6 and (k - 6) % 4 == 2 else c for k, c in enumerate(r)) for r in rows]
+
+
+def ro_state(ctx, g, bx, tag):
+    return zoned(g, bx), F.cells(ctx, g, bx, tag), F.heights(ctx, g, bx, tag)
+
+
+def wait_new(fn, n0, timeout=60):
+    t0 = time.time()
+    while time.time() - t0 < timeout and len(fn()) <= n0:
+        time.sleep(0.5)
+    time.sleep(2)
+    return fn()[n0:]
+
+
+def ro_case(ctx, g, name, kind, p0, p1, stays=False, tabs=0, force=0, enter=0, houses_stay=False, pic=False, river=False, direct=False):
+    """one real tool drag over zoned buildings, checked, then one undo, checked. direct: the exact cells go to the manager's
+    drag build (sc3mp test line `road`: slot +0xf0 with the cells marked valid, as the tool's Apply leaves them), for hills and
+    banks where a posted drag cannot be aimed"""
+    bx = F.box_of(p0, p1, 4)
+    line = [(p0[0] + (k if p1[0] != p0[0] else 0), p0[1] + (k if p1[1] != p0[1] else 0)) for k in range(max(p1[0] - p0[0], p1[1] - p0[1]) + 1)]
+    z0, c0, h0 = ro_state(ctx, g, bx, name + "_0")
+    under = [b for b in z0 if any(b[1] <= x <= b[3] and b[2] <= z <= b[4] for x, z in line)]
+    ctx.check(under, "%s: %d zoned building(s) under the drag line" % (name, len(under)))
+    mid = line[len(line) // 2]
+    if river or force == 1:              # long lines: 6 cells lower on the screen, clear of the Calles panel
+        mid = (mid[0] - 6, mid[1] - 6)
+    F.rd(ctx, g, "cam", "%d,%d" % mid, env=PAUSED)
+    F.rd(ctx, g, "tool", RO_TOOLS[kind], env=PAUSED)
+    for _ in range(tabs):
+        F.rd(ctx, g, "key", "0x09", env=PAUSED)
+    if force:
+        k0 = len(F.netmod_lines(g, r"F(9|10) -> (force span )?mode"))
+        F.rd(ctx, g, "key", "0x%x" % (0x78 if force == 1 else 0x79), env=PAUSED)
+        ml = wait_new(lambda: F.netmod_lines(g, r"F(9|10) -> (force span )?mode"), k0)
+        ctx.check(ml and ml[-1].endswith(str(force)), "%s: force mode %d on (%s)" % (name, force, ml[-1:]))
+    n0, f0, u0 = len(ro_lines(g)), len(F.netmod_lines(g, r"forcetunnel: |forcebridge: ")), len(undo_lines(g))
+    if direct:
+        g.ctl("road 1 %d %d %d %d" % (p0 + p1))
+    else:
+        F.rd(ctx, g, "drag", "%d,%d" % p0, "%d,%d" % p1, env=PAUSED)
+    if enter:
+        time.sleep(4)
+        dismiss(ctx, g)
+    ls = wait_new(lambda: ro_lines(g), n0, 20 if (force or stays) else 60)
+    fl = F.netmod_lines(g, r"forcetunnel: |forcebridge: ")[f0:]
+    ctx.say("  %s: %s | %s" % (name, ls, fl[-6:]))
+    if pic:
+        im = F.frame(ctx, g, name)
+        if im:
+            im.save(os.path.join(ctx.a.out, "ro_%s.jpg" % name), quality=88)
+    dismiss(ctx, g)
+    F.rd(ctx, g, "key", "0x1B", env=PAUSED)
+    z1, c1, h1 = ro_state(ctx, g, bx, name + "_1")
+    gone = [b for b in z0 if b not in z1]
+    new = {c for c in c1 if c1[c] != c0.get(c)}
+    if stays:          # "refused": the stock builder said no after it shaped the ground, which stock leaves so (FORCE_BRIDGE.md)
+        mo = [re.search(r"funds (\d+) -> (\d+)", l) for l in ls]
+        ctx.check(z1 == z0 and c1 == c0 and (stays == "refused" or no_trees(h1) == no_trees(h0)) and not any("removed)" in l for l in ls)
+                  and any("not built" in l for l in ls) and all(x and x[1] == x[2] for x in mo),
+                  "%s: nothing built, nothing charged, every building and piece stays (%d buildings)" % (name, len(z0)))
+        return ls, fl, z0, z1
+    if houses_stay:
+        ctx.check(z1 == z0 and new, "%s: the tunnel is built (%d new pieces) and every building above it stays (%d)" % (name, len(new), len(z0)))
+    else:
+        ctx.check(gone and set(under) <= set(gone), "%s: the %d building(s) under the line are gone (%d in all)" % (name, len(under), len(gone)))
+        built = [c for c in line if "%d,%d" % c in new]
+        ctx.check(len(built) == len(line), "%s: a piece on each of the %d cells of the line (%d new pieces in the box)" % (name, len(line), len(new)))
+    m = [re.search(r"network (\d+) \+ bulldozing (\d+); funds (\d+) -> (\d+)", l) for l in ls]
+    m = [tuple(map(int, x.groups())) for x in m if x]
+    if not force and not houses_stay:
+        ctx.check(m and all((a - b >= n + e if river else a - b == n + e) and e > 0 for n, e, a, b in m), "%s: charged the drag + the bulldozing (%s)" % (name, m))
+    if direct:                          # sc3undo records tool drags only: this case's undo is in the session test
+        return ls, fl, z0, z1
+    g.ctl("undo")
+    ul = wait_new(lambda: undo_lines(g), u0)
+    z2, c2, h2 = ro_state(ctx, g, bx, name + "_2")
+    ctx.check(z2 == z0 and c2 == c0 and h2 == h0, "%s: ONE undo: every building, piece and height as before (%s)" % (name, ul[-1:]))
+    if m and ul:
+        paid = m[0][2] - m[-1][3]
+        ctx.check("$%d refunded" % paid in ul[-1], "%s: the undo refunded all of it ($%d)" % (name, paid))
+    return ls, fl, z0, z1
+
+
+def ro_game(ctx, tag, city, env):
+    g = sp_game(ctx, tag, city, dict({"SC3RESIZE_ROADMENU_MODE": "0", "SC3NETMOD_BRIDGEPICK_AUTO": "1",
+                                      "SC3RESIZE_FRAMEDUMP": os.path.join(os.path.abspath(ctx.a.out), "dump_%s_" % tag)}, **env))
+    if g:
+        F.rd(ctx, g, "key", "0x50")         # paused: the sim must not touch the lots between two looks
+        time.sleep(2)
+    return g
+
+
+def t_ro(ctx):
+    """ROADOVER in single player, all mods: each tool over the same houses, then Force bridge / tunnel and a river"""
+    g = ro_game(ctx, "RF", RO_FARM, {})
+    if not g:
+        return
+    ctx.check(rz_lines(g, r"ROADOVER> on: "), "ro: ROADOVER is on in the full mod set (%s)" % rz_lines(g, r"ROADOVER> on: ")[-1:])
+    a, b = (111, 30), (111, 37)
+    if os.environ.get("RO_ONLY"):            # lab runs: the Frankfurt cases alone
+        g.kill()
+        ctx.started.remove(g)
+        return t_ro_frankfurt(ctx)
+    ro_case(ctx, g, "road", "road", a, b, pic=True)
+    ro_case(ctx, g, "rail", "rail", a, b)
+    ro_case(ctx, g, "highway", "highway", a, b, pic=True)
+    ro_case(ctx, g, "power", "power", a, b)
+    ro_case(ctx, g, "avenue", "avenue", a, b, tabs=1)
+    ro_case(ctx, g, "boulevard", "boulevard", a, b, tabs=1)
+    F.rd(ctx, g, "tool", "road", env=PAUSED)
+    F.rd(ctx, g, "key", "0x09", env=PAUSED)        # back to Road
+    ro_case(ctx, g, "forcebridge_road", "road", (131, 48), (144, 48), stays=True, force=2, enter=1)
+    g.kill()
+    ctx.started.remove(g)
+    ctx.gap()
+    g = ro_game(ctx, "RO", RO_FARM, {"SC3RESIZE_PLOPOVER": "0"})
+    if g:
+        z0 = zoned(g, F.box_of(a, b, 4))
+        F.rd(ctx, g, "cam", "111,33", env=PAUSED)
+        F.rd(ctx, g, "tool", "road", env=PAUSED)
+        F.rd(ctx, g, "drag", "111,30", "111,37", env=PAUSED)
+        time.sleep(5)
+        ctx.check(zoned(g, F.box_of(a, b, 4)) == z0 and z0, "ro: with Construir sobre zonas off the same drag leaves all %d buildings" % len(z0))
+        g.kill()
+        ctx.started.remove(g)
+        ctx.gap()
+    t_ro_frankfurt(ctx)
+
+
+def t_ro_frankfurt(ctx):
+    for auto in ("1", "-1"):
+        g = ro_game(ctx, "RC" if auto == "1" else "RN", RO_FRAN, {"SC3NETMOD_BRIDGEPICK_AUTO": auto})
+        if not g:
+            return
+        if auto == "1":
+            ro_case(ctx, g, "river_refused", "road", *RO_RIVER, stays="refused", direct=True, enter=1)
+            ro_case(ctx, g, "forcetunnel_road", "road", *RO_HILL, direct=True, force=1, enter=1, houses_stay=True, pic=True)
+        else:
+            ro_case(ctx, g, "river_no", "road", *RO_RIVER, stays=True, direct=True)
+        g.kill()
+        ctx.started.remove(g)
+        ctx.gap()
+    g = ro_game(ctx, "RS", RO_SACR, {})
+    if g:
+        ro_case(ctx, g, "river_yes", "road", *RO_RIVER2, pic=True, river=True)
+        g.kill()
+        ctx.started.remove(g)
+        ctx.gap()
+
+
+def ro2(ctx, a, b, bx, tag):
+    return {g.tag: ro_state(ctx, g, bx, tag) for g in (a, b)}
+
+
+def t_romp(ctx):
+    """ROADOVER in a two-player session (Frankfurt): both players drag over zoned buildings, one undo each, then days and saves"""
+    d = os.path.abspath(ctx.a.out)
+    env = dict(M.ENV, SC3RESIZE_ROADMENU_MODE="0", SC3NETMOD_BRIDGEPICK_AUTO="1")
+    a = T.host_up(ctx, env=dict(env, SC3RESIZE_FRAMEDUMP=os.path.join(d, "dump_A_")), city=RO_FRAN)
+    if not ctx.check(a, "romp: host A is hosting"):
+        return
+    ctx.gap()
+    b = T.guest_up(ctx, "B", "Beto", env=dict(env, SC3RESIZE_FRAMEDUMP=os.path.join(d, "dump_B_")), city=RO_FRAN)
+    if not ctx.check(b and b.wait(lambda s: s.get("state") == "JOINING" and s.get("my_id", "-1") != "-1", 90, "welcomed"), "romp: B welcomed"):
+        return
+    for g in (a, b):
+        F.lab(g)
+        g.aim_city = RO_FRAN
+        ctx.check(armed(ctx, g).get("ROADOVER") == "1", "romp: %s sends SC3RESIZE_ARMED_ROADOVER=1" % g.tag)
+    if "pause depth 0" not in F.tool(ctx, a, [os.path.join(TOOLS, "sc3pause.py")]):
+        F.rd(ctx, a, "key", "0x50")
+        time.sleep(1)
+    F.tool(ctx, a, [os.path.join(TOOLS, "set_funds.py"), "3000000"])
+    a.ctl("start")
+    up = lambda s: s.get("state") == "RUNNING" and s.get("turn_state") not in (None, "OFF")   # noqa: E731
+    ctx.check(a.wait(up, 240, "A running") and b.wait(up, 90, "B running"), "romp: A and B RUNNING")
+    time.sleep(4)
+    pause_both(ctx, a, (a, b), "romp")
+    flat = ((74, 27), (81, 27))
+    cases = [("A", "road", "road") + flat + (0, 0, ""), ("B", "rail", "rail") + flat + (0, 0, ""),
+             ("A", "highway", "highway") + flat + (0, 0, ""), ("B", "power", "power") + flat + (0, 0, ""),
+             ("B", "avenue", "avenue") + flat + (1, 0, ""),
+             ("A", "fbridge", "road", (51, 138), (51, 151), 0, 2, "stays"),
+             ("A", "river", "road") + RO_RIVER + (0, 2, "keep"), ("A", "ftunnel", "road") + RO_HILL + (0, 1, "")]
+    if os.environ.get("RO_ONLY"):            # lab runs
+        cases = [c for c in cases if c[1] in os.environ["RO_ONLY"].split(",")]
+    for tag, name, kind, p0, p1, tabs, force, mode in cases:
+        g = {"A": a, "B": b}[tag]
+        bx = F.box_of(p0, p1, 4)
+        s0 = ro2(ctx, a, b, bx, "mp_%s_0" % name)
+        ctx.check(s0["A"] == s0["B"] and s0["A"][0], "romp %s: before: %d zoned buildings, pieces and heights equal on both games" % (name, len(s0["A"][0])))
+        F.rd(ctx, g, "cam", "%d,%d" % ((p0[0] + p1[0]) // 2, (p0[1] + p1[1]) // 2), env=PAUSED)
+        F.rd(ctx, g, "tool", RO_TOOLS[kind], env=PAUSED)
+        for _ in range(tabs):
+            F.rd(ctx, g, "key", "0x09", env=PAUSED)
+        for k in range(3 if force else 0):
+            k0 = len(F.netmod_lines(g, r"F(9|10) -> (force span )?mode"))
+            F.rd(ctx, g, "key", "0x%x" % (0x78 if force == 1 else 0x79), env=PAUSED)
+            ml = wait_new(lambda: F.netmod_lines(g, r"F(9|10) -> (force span )?mode"), k0)
+            if ml and ml[-1].endswith(str(force)):
+                break
+        n0 = {x.tag: len(F.applies(x)) for x in (a, b)}
+        r0 = {x.tag: len(ro_lines(x)) for x in (a, b)}
+        rec0 = int(g.status().get("cmds_recorded", "0"))
+        if name in ("fbridge", "river", "ftunnel"):
+            g.ctl("road 1 %d %d %d %d" % (p0 + p1))          # exact cells, see ro_case's direct
+        else:
+            F.rd(ctx, g, "drag", "%d,%d" % p0, "%d,%d" % p1, env=PAUSED)
+        t0 = time.time()
+        while time.time() - t0 < 30 and int(g.status().get("cmds_recorded", "0")) <= rec0:
+            time.sleep(0.5)
+        if mode == "stays":
+            time.sleep(6)
+            la, lb = [F.strip_seq(F.applies(x)[n0[x.tag]:]) for x in (a, b)]
+        else:
+            la, lb = wait_applies(ctx, a, b, n0, 1, name)
+        ls = {x.tag: ro_lines(x)[r0[x.tag]:] for x in (a, b)}
+        ctx.say("  %s APPLY %s | %s" % (name, [l[:260] for l in la], ls["A"]))
+        dismiss(ctx, g)                                          # the reason on the drawing PC: its window holds the clock
+        F.rd(ctx, g, "key", "0x1B", env=PAUSED)
+        s1 = ro2(ctx, a, b, bx, "mp_%s_1" % name)
+        gone = len(set(s0["A"][0]) - set(s1["A"][0]))
+        if mode == "stays":
+            ctx.check(la == lb and s1["A"] == s1["B"] and s1["A"][:2] == s0["A"][:2] and no_trees(s1["A"][2]) == no_trees(s0["A"][2]), "romp %s: refused, every building, piece and height stays on both games (%d buildings)" % (name, len(s0["A"][0])))
+            continue
+        ctx.check(la == lb and la and s1["A"] == s1["B"] and s1["A"][1] != s0["A"][1],
+                  "romp %s: %s's drag built the same on both games (%d buildings gone, pieces and heights equal)" % (name, tag, gone))
+        ctx.check(gone == 0 if name == "ftunnel" else (gone > 0 and ls["A"] == ls["B"]),
+                  "romp %s: %s" % (name, "every building above the tunnel stays" if name == "ftunnel" else "the same buildings and the same price on both games (%d)" % gone))
+        if mode != "keep":
+            n0 = {x.tag: len(F.applies(x)) for x in (a, b)}
+            g.ctl("undo")
+            la, lb = wait_applies(ctx, a, b, n0, 1, name + " undo")
+            s2 = ro2(ctx, a, b, bx, "mp_%s_2" % name)
+            ctx.check(la == lb and any("undid entry" in l for l in la) and s2["A"] == s2["B"] == s0["A"],
+                      "romp %s: ONE undo by %s: every building, piece and height as before, on both games" % (name, tag))
+    for g in (a, b):
+        dismiss(ctx, g)
+    resume(ctx, a, (a, b))
+    pa, pb = os.path.join(d, "romp_A.sc3"), os.path.join(d, "romp_B.sc3")
+    for p_ in (pa, pb):
+        if os.path.exists(p_):
+            os.remove(p_)
+    k = M.tday(a.status()) + 15
+    a.ctl("saveat %d %s" % (k, pa))
+    b.ctl("saveat %d %s" % (k, pb))
+    a.ctl("speed 3")
+    ctx.check(M.run_script(ctx, {"A": a, "B": b}, [], k, 900), "romp: ran to boundary %d" % k)
+    ok = a.wait(lambda s: s.get("turn_state") == "STOPPED", 180, "A saved") and b.wait(lambda s: s.get("turn_state") == "STOPPED", 180, "B saved")
+    ctx.check(ok, "romp: both saved at %d" % k)
+    time.sleep(2)
+    M.final_checks(ctx, a, b, k, "romp")
+    res = M.compare_saves(ctx, pa, pb, "romp")
+    ctx.check(res and res[0], "romp: saves at boundary %d equal" % k)
 
 
 def t_eu(ctx):
@@ -1364,6 +1788,9 @@ def main():
 
     def init(self, *x, **k):
         guard()
+        c = k.get("city")
+        if c and not os.path.exists(os.path.join(ctx.tree, "Cities", c)):
+            raise Guard("STOP: no city file %s in %s" % (c, ctx.tree))      # else the game waits in an error box (f1, f2 W)
         init0(self, *x, **k)
         games.append(self)
 
@@ -1401,7 +1828,7 @@ def main():
     try:
         for t in a.tests:
             {"all": t_all, "sp": t_sp, "eu": t_eu, "avenue": lambda c: t_rows(c, 1), "boulevard": lambda c: t_rows(c, 2),
-             "nopack": t_nopack, "burst": t_burst, "rep": t_rep, "late": t_late, "close": t_close, "menu": t_menu, "water": t_water}[t](ctx)
+             "nopack": t_nopack, "burst": t_burst, "rep": t_rep, "late": t_late, "close": t_close, "menu": t_menu, "water": t_water, "ro": t_ro, "romp": t_romp, "starts": t_starts}[t](ctx)
             for g in list(ctx.started):
                 g.kill()
             ctx.started.clear()
@@ -1423,6 +1850,7 @@ def main():
         time.sleep(2)
         print("frida: %d game(s), %d attach(es), %d tool queries on shared sessions; folders in %s: %d before the clean-up, %d after"
               % (len(games), ATTACHES["real"], ATTACHES["shared"], TMPD, n1, purge()), flush=True)
+        print("FREEZES: %d of %d starts %s" % (len(FREEZES), len(games), FREEZES), flush=True)
         print("starts: %d, crashed while loading: %d %s" % (len(games), len(CRASHES), CRASHES), flush=True)
         print("mptrees: %d of %d checks pass -> %s" % (n, len(ctx.checks), "PASS" if ok else "FAIL"), flush=True)
 

@@ -1068,8 +1068,8 @@ static void ph_install(void) {
     static void *const bfn[4] = { (void *)ph_bprev0, (void *)ph_bprev1, (void *)ph_bprev2, (void *)ph_bprev3 };
     char v[8];
     HMODULE rci = NULL, geom = NULL, spr = NULL;
-    DWORD *slot;
-    int st = 0, i, nb = 0;
+    DWORD *slot, t0 = GetTickCount();
+    int i, nb = 0;
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS", v, sizeof(v))) g_ph = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_ZONE", v, sizeof(v))) g_ph_zone = atoi(v);
     if (GetEnvironmentVariableA("SC3RESIZE_PLACEHINTS_PLOP", v, sizeof(v))) g_ph_plop = atoi(v);
@@ -1091,8 +1091,9 @@ static void ph_install(void) {
         g_ph_shiftmode = !lstrcmpiA(v, "force") ? 1 : !lstrcmpiA(v, "never") ? 2 : 0;
     if (!g_ph) { logf("PLACEHINTS> off (SC3RESIZE_PLACEHINTS=0)"); return; }
     pw_install();
-    while (st++ < 300 && !((rci = GetModuleHandleA("SIMRCI.DLL")) && (geom = GetModuleHandleA("SIMGEOM.DLL")) &&
-                           (spr = GetModuleHandleA("SIMSPR.DLL")))) Sleep(100);
+    while (!((rci = GetModuleHandleA("SIMRCI.DLL")) && (geom = GetModuleHandleA("SIMGEOM.DLL")) &&
+             (spr = GetModuleHandleA("SIMSPR.DLL"))) && arm_more(t0)) { }   /* ARMWAIT */
+    arm_note("PLACEHINTS", t0, rci && geom && spr);
     if (!rci || !geom || !spr) { logf("PLACEHINTS> SIMRCI / SIMGEOM / SIMSPR not loaded: off"); g_ph = 0; return; }
     g_ph_rci = (BYTE *)rci; g_ph_geom = (BYTE *)geom; g_ph_spr = (BYTE *)spr;
     slot = (DWORD *)(g_ph_spr + 0x67894 + 0x50);

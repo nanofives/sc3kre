@@ -1179,6 +1179,10 @@ mp.rj_sdiff=l'opzione %s è diversa (host %s, tua %s)
 mp.rj_shost=opzione %s: l'host ha %s, tu non la imposti
 # en: switch %s: yours is %s, the host does not set it
 mp.rj_syou=opzione %s: tu hai %s, l'host non la imposta
+# en: the host's game is still starting, try again in a few seconds
+mp.rj_waithost=il gioco dell'host si sta ancora avviando, riprova tra qualche secondo
+# en: your game is still starting, try again in a few seconds
+mp.rj_waityou=il tuo gioco si sta ancora avviando, riprova tra qualche secondo
 # en: Sending the city "%s" (%lu KB) to %d player(s)
 mp.sending=Invio della città "%s" (%lu KB) a %d giocatori
 # en: Start failed: no city is loaded
@@ -1910,3 +1914,15 @@ bridgepick.part_rail=binario
 bridgepick.part_road=strada
 # en: Bridge $%s + %s $%s = $%s
 bridgepick.total_line=Ponte $%s + %s $%s = $%s
+
+# ---- added by sc3lang.py merge (machine translation, needs native review)
+# en: Clear blue
+resize.ws_clear=Azzurro
+# en: Deep ocean
+resize.ws_deep=Oceano
+# en: Water
+resize.ws_label=Acqua
+# en: Original
+resize.ws_stock=Originale
+# en: River teal
+resize.ws_teal=Turchese
